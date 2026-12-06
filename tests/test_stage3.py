@@ -122,3 +122,52 @@ def test_graph_run_finds_the_optimum_for_n4():
     ann.advance(1600)
     ann.check()
     assert ann.best_length == 33
+
+
+def test_replica_exchange_keeps_one_chain_per_level():
+    s = Settings(n=5, chains=32, ladder=8, t_min=0.1, t_max=2.0, seed=8)
+    ann = Annealer(starting_routes("random", 5, seed=8), s, "cpu")
+    for _ in range(300):
+        ann.step()
+    ann.check()
+    assert sorted(ann.chain_at.view(-1).tolist()) == list(range(32))
+    for g in range(4):                                       # each ladder keeps its own chains
+        assert sorted(ann.chain_at[g].tolist()) == list(range(8 * g, 8 * g + 8))
+    assert torch.allclose(ann.temps[ann.chain_at], ann.level_temps.expand(4, -1))
+    assert int(ann.swaps_made.sum()) > 0 and (ann.swaps_tried > 0).all()
+    with pytest.raises(ValueError):
+        Annealer(starting_routes("random", 5), Settings(n=5, chains=30, ladder=8), "cpu")
+
+
+@cuda
+def test_replica_exchange_under_graphs():
+    s = Settings(n=5, chains=64, ladder=16, t_min=0.1, t_max=2.0, seed=9)
+    ann = Annealer(starting_routes("random", 5, seed=9), s, "cuda")
+    ann.advance(16 * 10)
+    ann.check()
+    assert sorted(ann.chain_at.view(-1).tolist()) == list(range(64))
+    assert torch.allclose(ann.temps[ann.chain_at], ann.level_temps.expand(4, -1))
+    assert int(ann.swaps_made.sum()) > 0
+
+
+def test_undo_restores_the_exact_state():
+    ann = Annealer(starting_routes("random", 5, seed=10), Settings(n=5, chains=32, seed=10), "cpu")
+    for forward in (True, False):
+        before = ann.nxt.clone(), ann.prv.clone(), ann.cost.clone()
+        kick = ann._move(forward, "kick")
+        repair = ann._move(forward, "heat", anchor=kick[6])
+        assert bool(kick[0].any())
+        everyone = torch.ones(32, dtype=torch.bool)
+        ann._undo(forward, repair, everyone)
+        ann._undo(forward, kick, everyone)
+        assert all(torch.equal(x, y) for x, y in zip(before, (ann.nxt, ann.prv, ann.cost)))
+
+
+@pytest.mark.parametrize("device", ["cpu"] + (["cuda"] if torch.cuda.is_available() else []))
+def test_compound_moves_keep_chains_valid(device):
+    s = Settings(n=5, chains=64, seed=11, kick_every=2, t_kick=1.0, ladder=8, t_min=0.1, t_max=1.0)
+    ann = Annealer(starting_routes("random", 5, seed=11), s, device)
+    start = ann.best_length
+    ann.advance(16 * 8)
+    ann.check()
+    assert ann.best_length < start and evaluate(ann.best_string(), 5).valid

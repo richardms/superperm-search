@@ -73,6 +73,9 @@ class Settings:
     max_candidate_weight: int = 3
     restart_every: int = 20000   # steps between restarts; 0 = never
     restart_fraction: float = 0.25   # share of chains (the worst) replaced by copies of the best
+    kick_every: int = 0          # every kick_every-th step is a compound move (kick + repair); 0 = never
+    t_kick: float = 1.0          # temperature for choosing the kick of a compound move
+    ladder: int = 0              # replica exchange: chains form ladders of this many temperatures; 0 = off
     seed: int = 0
 
 
@@ -113,7 +116,23 @@ class Annealer:
         self.ks = torch.arange(K, device=dev)
         self.base = self.rows * M               # offset of each chain in the flattened lists
 
-        if B > 1:
+        self.ladder = L = s.ladder if s.ladder > 1 else 0
+        if L:
+            # Replica exchange: B / L independent ladders. Chain g*L + l starts on level l of ladder g;
+            # chain_at[g, l] says which chain currently holds level l, and swaps move temperatures, not routes.
+            if B % L:
+                raise ValueError("chains must be a multiple of ladder")
+            ratio = (s.t_max / s.t_min) ** (1.0 / (L - 1))
+            self.level_temps = s.t_min * ratio ** torch.arange(L, device=dev, dtype=torch.float32)
+            self.chain_at = torch.arange(B, device=dev).view(B // L, L).contiguous()
+            self.temps = self.level_temps.repeat(B // L)
+            self._flat_level_temps = self.temps.clone()
+            beta = 1.0 / self.level_temps
+            self._pairs = [torch.arange(p, L - 1, 2, device=dev) for p in (0, 1)]
+            self._dbeta = [beta[l] - beta[l + 1] for l in self._pairs]
+            self.swaps_tried = torch.zeros(L - 1, device=dev)
+            self.swaps_made = torch.zeros(L - 1, device=dev)
+        elif B > 1:
             ratio = (s.t_max / s.t_min) ** (1.0 / (B - 1))
             self.temps = s.t_min * ratio ** torch.arange(B, device=dev, dtype=torch.float32)
         else:
@@ -177,10 +196,11 @@ class Annealer:
     @torch.no_grad()
     def step(self, force_accept: bool = False) -> None:
         """One heat-bath move per chain. Even steps anchor the segment's start, odd steps its end."""
-        self._move(self.steps % 2 == 0, force_accept)
+        parity = self.steps % 2
+        self._step_kind(parity == 0, self.steps, force_accept)
         self.steps += 1
         if not force_accept:
-            self._track_best()
+            self._after_move(parity)
             self._sync_best()
 
     @torch.no_grad()
@@ -203,33 +223,63 @@ class Annealer:
                 self.steps += G
                 done += G
         while done < steps:
-            self._move(self.steps % 2 == 0, False)
+            parity = self.steps % 2
+            self._step_kind(parity == 0, self.steps, False)
             self.steps += 1
-            self._track_best()
+            self._after_move(parity)
             done += 1
         self._sync_best()
 
     def _capture(self) -> None:
         G = self.graph_steps
-        saved = self.nxt.clone(), self.prv.clone(), self.cost.clone(), self.best_val.clone(), self.best_nxt.clone()
+        saved = [t.clone() for t in self._state()]
         state = self.gen.get_state()
         stream = torch.cuda.Stream(self.device)
         stream.wait_stream(torch.cuda.current_stream(self.device))
         with torch.cuda.stream(stream):            # warm-up outside the graph, as capture requires
             for i in range(2):
-                self._move(i % 2 == 0, False)
-                self._track_best()
+                self._step_kind(i % 2 == 0, i + 1, False)
+                self._after_move(i % 2)
         torch.cuda.current_stream(self.device).wait_stream(stream)
         graph = torch.cuda.CUDAGraph()
         with torch.cuda.graph(graph):
             for i in range(G):
-                self._move(i % 2 == 0, False)
-                self._track_best()
+                self._step_kind(i % 2 == 0, i, False)
+                self._after_move(i % 2)
         # Capture records the work without running it; undo the warm-up so no step is applied twice.
-        for dst, src in zip((self.nxt, self.prv, self.cost, self.best_val, self.best_nxt), saved):
+        for dst, src in zip(self._state(), saved):
             dst.copy_(src)
         self.gen.set_state(state)
         self._graph = graph
+
+    def _state(self) -> list:
+        """Every tensor a step mutates."""
+        out = [self.nxt, self.prv, self.cost, self.best_val, self.best_nxt]
+        if self.ladder:
+            out += [self.chain_at, self.temps, self.swaps_tried, self.swaps_made]
+        return out
+
+    def _after_move(self, parity: int) -> None:
+        if self.ladder:
+            self._exchange(parity)
+        self._track_best()
+
+    def _exchange(self, parity: int) -> None:
+        """Replica exchange between neighbouring levels (l, l+1) with l of the given parity, in every ladder.
+
+        Accept with probability min(1, exp((1/T_l - 1/T_l+1) * (E_l - E_l+1))), E = route cost.
+        """
+        levels = self._pairs[parity]
+        if len(levels) == 0:
+            return
+        a, b = self.chain_at[:, levels], self.chain_at[:, levels + 1]
+        gain = self._dbeta[parity] * (self.cost[a] - self.cost[b]).to(torch.float32)
+        accept = torch.log(self._rand(*a.shape).clamp_(min=1e-12)) < gain
+        self.chain_at[:, levels] = torch.where(accept, b, a)
+        self.chain_at[:, levels + 1] = torch.where(accept, a, b)
+        self.temps[self.chain_at.view(-1)] = self._flat_level_temps
+        self.swaps_tried.index_add_(0, levels, torch.ones_like(gain).sum(0))
+        self.swaps_made.index_add_(0, levels, accept.to(torch.float32).sum(0))
 
     def _track_best(self) -> None:
         low, chain = self.cost.min(dim=0)
@@ -243,7 +293,41 @@ class Annealer:
             self.best_route = self._walk(self.best_nxt)
             self.best_cost = low
 
-    def _move(self, forward: bool, force_accept: bool) -> None:
+    def _step_kind(self, forward: bool, index: int, force_accept: bool) -> None:
+        k = self.s.kick_every
+        if k and not force_accept and index % k == k - 1:
+            self._compound(forward)
+        else:
+            self._move(forward, "force" if force_accept else "heat")
+
+    def _compound(self, forward: bool) -> None:
+        """A kick and a repair, accepted or undone together.
+
+        The kick is drawn from the usual neighbourhood at temperature t_kick, with "stay" ruled out. The
+        repair is a normal heat-bath move anchored where the kick closed its gap (the node that now follows
+        the kicked segment's old neighbour), so it can fix the most likely damage. The pair is kept with
+        probability min(1, exp(-(d_kick + d_repair) / T)); otherwise both are undone.
+        """
+        kick = self._move(forward, "kick")
+        repair = self._move(forward, "heat", anchor=kick[6])
+        total = (kick[1] + repair[1]).to(torch.float32)
+        keep = torch.log(self._rand(self.B).clamp_(min=1e-12)) < -total / self.temps
+        undo = ~keep
+        self._undo(forward, repair, undo)
+        self._undo(forward, kick, undo)
+
+    def _undo(self, forward: bool, record, undo) -> None:
+        _, delta, a_idx, a_old, b_idx, b_old, _ = record
+        ahead, behind = (self.nxt, self.prv) if forward else (self.prv, self.nxt)
+        ahead, behind = ahead.view(-1), behind.view(-1)
+        behind[b_idx] = torch.where(undo, b_old, behind[b_idx])
+        ahead[a_idx] = torch.where(undo, a_old, ahead[a_idx])
+        self.cost -= torch.where(undo, delta, torch.zeros_like(delta))
+
+    def _move(self, forward: bool, mode: str, anchor=None):
+        """One heat-bath move per chain. mode: "heat" (normal), "force" (any valid move, uniformly) or
+        "kick" (heat bath at t_kick without the option to stay). Returns what is needed to undo it:
+        (accepted, cost change, ahead indices, their old values, behind indices, their old values, beyond)."""
         s, B, K, M, N = self.s, self.B, self.K, self.M, self.N
         ahead, behind = (self.nxt, self.prv) if forward else (self.prv, self.nxt)
         ahead, behind = ahead.view(-1), behind.view(-1)
@@ -254,12 +338,13 @@ class Annealer:
 
         # Anchor: one end of the segment. Forward: its first node, usually snapped back to the start of
         # its run. Backward: its last node, usually snapped on to the end of its run.
-        anchor = self._randint(N, B)
-        snapping = self._rand(B) < s.p_snap
-        for _ in range(self.n - 1):
-            outside = behind[base + anchor]
-            snapping = snapping & (w(outside, anchor) == 1)
-            anchor = torch.where(snapping, outside, anchor)
+        if anchor is None:
+            anchor = self._randint(N, B)
+            snapping = self._rand(B) < s.p_snap
+            for _ in range(self.n - 1):
+                outside = behind[base + anchor]
+                snapping = snapping & (w(outside, anchor) == 1)
+                anchor = torch.where(snapping, outside, anchor)
         outside = behind[base + anchor]                # the node just outside the anchored end
 
         # Walk K nodes from the anchor; path[:, j] is the candidate far end, path[:, j+1] the node beyond it.
@@ -291,8 +376,11 @@ class Annealer:
         valid = ks < limit[:, :, None]
 
         # Heat bath: choose among all valid moves and "stay" with probability proportional to exp(-delta/T).
-        if force_accept:
+        if mode == "force":
             logits = torch.where(valid, 0.0, -torch.inf).view(B, -1)
+            logits = torch.cat([logits, torch.full((B, 1), -1e9, device=self.device)], dim=1)
+        elif mode == "kick":
+            logits = torch.where(valid, -delta.to(torch.float32) / s.t_kick, -torch.inf).view(B, -1)
             logits = torch.cat([logits, torch.full((B, 1), -1e9, device=self.device)], dim=1)
         else:
             logits = torch.where(valid, -delta.to(torch.float32) / self.temps[:, None, None], -torch.inf).view(B, -1)
@@ -307,15 +395,20 @@ class Annealer:
         join_c, join_next_c = joins[self.rows, c], joins_next[self.rows, c]
 
         # Apply; chains that stay rewrite their current links.
+        a_idx = torch.stack([base + outside, base + join_c, base + far_c])
+        b_idx = torch.stack([base + beyond_c, base + anchor, base + join_next_c])
+        a_old, b_old = ahead[a_idx], behind[b_idx]
         ahead[base + outside] = torch.where(accept, beyond_c, anchor)
         ahead[base + join_c] = torch.where(accept, anchor, join_next_c)
         ahead[base + far_c] = torch.where(accept, join_next_c, beyond_c)
         behind[base + beyond_c] = torch.where(accept, outside, far_c)
         behind[base + anchor] = torch.where(accept, join_c, outside)
         behind[base + join_next_c] = torch.where(accept, far_c, join_c)
-        self.cost += torch.where(accept, move_delta, torch.zeros_like(move_delta)).to(torch.int64)
+        move_delta = torch.where(accept, move_delta, torch.zeros_like(move_delta)).to(torch.int64)
+        self.cost += move_delta
         if self.count_moves:
             self.moves_made += int(accept.sum())
+        return accept, move_delta, a_idx, a_old, b_idx, b_old, beyond_c
 
     @torch.no_grad()
     def restart(self) -> None:
@@ -363,6 +456,16 @@ def _candidates(W: np.ndarray, max_weight: int):
 
 
 # ---- driver ---------------------------------------------------------------
+
+def ladder_stats(ann: Annealer) -> dict:
+    """Swap acceptance and the cost spread along the ladders, for the status line. Empty without ladders."""
+    if not ann.ladder:
+        return {}
+    rate = (ann.swaps_made / ann.swaps_tried.clamp(min=1)).cpu().numpy()
+    by_level = (ann.cost[ann.chain_at] + ann.n).float()          # (ladders, levels) lengths
+    return {"swap_rate_min": round(float(rate.min()), 3), "swap_rate_mean": round(float(rate.mean()), 3),
+            "coldest_median": int(by_level[:, 0].median()), "hottest_median": int(by_level[:, -1].median())}
+
 
 def starting_routes(init: str, n: int, seed: int = 0) -> np.ndarray:
     """init: "recursive", "random", or a path to a file of superpermutations (one per line)."""
@@ -438,7 +541,8 @@ def run(settings: Settings, init: str = "recursive", steps: int | None = None, s
             lengths = ann.lengths()
             record("status", best=ann.best_length, best_excess=excess_of_length(ann.best_length, n),
                    current_min=int(lengths.min()), current_median=int(lengths.median()),
-                   moves_per_second=round(ann.steps * ann.B / (now - t0)), elapsed=round(now - t0, 1))
+                   moves_per_second=round(ann.steps * ann.B / (now - t0)), elapsed=round(now - t0, 1),
+                   **ladder_stats(ann))
         if (steps is not None and ann.steps >= steps) or (seconds is not None and now - t0 >= seconds):
             break
     ann.check()
