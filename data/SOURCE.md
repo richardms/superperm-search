@@ -20,3 +20,14 @@ From the same repository and commit, used for comparison in Stage 2:
   `7_5906/7_5906_nsk*_2SYMM_FS.txt` files joined, one string per line.
 - `5907-jupiter.txt`, `5908-egan.txt`, `5912-derived-from-872.txt`,
   `5913-palindromic.txt`: earlier records, copied from `superpermutations/7/`.
+
+## `n7_5905_rebuilt_from_teodorescu_kernel.txt`
+
+A length-5,905 superpermutation built by this project's own solver
+(`superperm/complete_tree.py`, OR-Tools CP-SAT, about 2 seconds) from the kernel
+`4666446666-6666466636666-666646646666-666646646666-6666366646666-6666446664`
+that Andrei Teodorescu published with the 5,905 record on 17 August 2026:
+https://groups.google.com/g/superpermutators/c/D5sKkV2jBuc/m/bjLMtWZiAQAJ
+The kernel is his; the 66 2-cycles completing it were found here. It has not been
+compared with his two published strings, so it may or may not be the same string.
+It equals the record length and is not a new record.

@@ -177,3 +177,25 @@ def build_route(kernel: Kernel, two_cycles) -> np.ndarray | None:
             return route if i == t.n_perms - 1 else None
         cur = int(nxt[cur])
     return None
+
+def components(kernel: Kernel, two_cycles) -> int:
+    """How many separate pieces the 1-cycles fall into: 1 means the kernel and 2-cycles hang together.
+
+    The kernel counts as one piece; each chosen 2-cycle joins the 1-cycles it contains.
+    """
+    t = tables(kernel.n)
+    parent = np.arange(t.n_cycles)
+
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    groups = [kernel.cycles] + [t.tc_cycles[int(x)] for x in two_cycles]
+    for g in groups:
+        root = find(int(g[0]))
+        for c in g[1:]:
+            parent[find(int(c))] = root
+    return len({find(c) for c in range(t.n_cycles)})
+
