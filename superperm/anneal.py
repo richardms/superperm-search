@@ -110,6 +110,7 @@ class Annealer:
         self.nxt = torch.from_numpy(nxt).to(dev)
         self.prv = torch.from_numpy(prv).to(dev)
         self.rows = torch.arange(B, device=dev)
+        self.ks = torch.arange(K, device=dev)
         self.base = self.rows * M               # offset of each chain in the flattened lists
 
         if B > 1:
@@ -121,8 +122,15 @@ class Annealer:
         self.steps = 0
         self.moves_made = 0
         self.count_moves = False   # set True to count applied moves (costs a GPU sync per step)
-        self.best_cost = int(self.cost.min())
-        self.best_route = self.route_of(int(self.cost.argmin()))
+        # The best ring seen so far, tracked on the device so that steps need no host sync.
+        first = int(self.cost.argmin())
+        self.best_val = self.cost[first].clone()
+        self.best_nxt = self.nxt[first].clone()
+        self.best_cost = int(self.best_val)
+        self.best_route = self.route_of(first)
+        self.use_graph = self.device.type == "cuda"
+        self.graph_steps = 16      # steps captured in one CUDA graph (even, so both directions alternate)
+        self._graph = None
 
     # ---- helpers ----------------------------------------------------------
     def _w(self, a, b):
@@ -144,7 +152,10 @@ class Annealer:
 
     def route_of(self, chain: int) -> np.ndarray:
         """Walk one chain's ring from the depot and return its route. Raises if the ring is broken."""
-        nxt = self.nxt[chain].cpu().numpy()
+        return self._walk(self.nxt[chain])
+
+    def _walk(self, nxt_row) -> np.ndarray:
+        nxt = nxt_row.cpu().numpy()
         route = np.empty(self.N, dtype=np.int64)
         cur = self.N
         for i in range(self.N):
@@ -166,8 +177,74 @@ class Annealer:
     @torch.no_grad()
     def step(self, force_accept: bool = False) -> None:
         """One heat-bath move per chain. Even steps anchor the segment's start, odd steps its end."""
+        self._move(self.steps % 2 == 0, force_accept)
+        self.steps += 1
+        if not force_accept:
+            self._track_best()
+            self._sync_best()
+
+    @torch.no_grad()
+    def advance(self, steps: int) -> None:
+        """Run `steps` steps with no host sync in between, then bring the best route up to date.
+
+        On CUDA the steps are replayed from a captured CUDA graph, which removes almost all of the
+        per-step launch overhead. Counting moves forces the plain path.
+        """
+        done = 0
+        if self.use_graph and not self.count_moves:
+            if self.steps % 2:
+                self.step()
+                done += 1
+            G = self.graph_steps
+            while steps - done >= G:
+                if self._graph is None:
+                    self._capture()
+                self._graph.replay()
+                self.steps += G
+                done += G
+        while done < steps:
+            self._move(self.steps % 2 == 0, False)
+            self.steps += 1
+            self._track_best()
+            done += 1
+        self._sync_best()
+
+    def _capture(self) -> None:
+        G = self.graph_steps
+        saved = self.nxt.clone(), self.prv.clone(), self.cost.clone(), self.best_val.clone(), self.best_nxt.clone()
+        state = self.gen.get_state()
+        stream = torch.cuda.Stream(self.device)
+        stream.wait_stream(torch.cuda.current_stream(self.device))
+        with torch.cuda.stream(stream):            # warm-up outside the graph, as capture requires
+            for i in range(2):
+                self._move(i % 2 == 0, False)
+                self._track_best()
+        torch.cuda.current_stream(self.device).wait_stream(stream)
+        graph = torch.cuda.CUDAGraph()
+        with torch.cuda.graph(graph):
+            for i in range(G):
+                self._move(i % 2 == 0, False)
+                self._track_best()
+        # Capture records the work without running it; undo the warm-up so no step is applied twice.
+        for dst, src in zip((self.nxt, self.prv, self.cost, self.best_val, self.best_nxt), saved):
+            dst.copy_(src)
+        self.gen.set_state(state)
+        self._graph = graph
+
+    def _track_best(self) -> None:
+        low, chain = self.cost.min(dim=0)
+        better = low < self.best_val
+        self.best_nxt.copy_(torch.where(better, self.nxt.index_select(0, chain.view(1))[0], self.best_nxt))
+        self.best_val.copy_(torch.minimum(low, self.best_val))
+
+    def _sync_best(self) -> None:
+        low = int(self.best_val)
+        if low < self.best_cost:
+            self.best_route = self._walk(self.best_nxt)
+            self.best_cost = low
+
+    def _move(self, forward: bool, force_accept: bool) -> None:
         s, B, K, M, N = self.s, self.B, self.K, self.M, self.N
-        forward = self.steps % 2 == 0
         ahead, behind = (self.nxt, self.prv) if forward else (self.prv, self.nxt)
         ahead, behind = ahead.view(-1), behind.view(-1)
         base = self.base
@@ -204,9 +281,14 @@ class Annealer:
                  + w(far[:, None, :], joins_next[:, :, None])
                  - w(outside, anchor)[:, None, None] - w(far, beyond)[:, None, :]
                  - w(joins, joins_next)[:, :, None])
-        has_depot = torch.cummax(far == N, dim=1).values                                    # (B, K)
-        join_inside = torch.cummax(far[:, None, :] == joins[:, :, None], dim=2).values      # (B, C, K)
-        valid = ~has_depot[:, None, :] & ~join_inside & (joins != outside[:, None])[:, :, None]
+        # A segment may not run through the depot, and the destination may not lie inside it:
+        # segment length j is allowed only below the first place either is met.
+        ks = self.ks
+        depot_at = torch.where(far == N, ks, K).amin(dim=1)                                  # (B,)
+        join_at = torch.where(far[:, None, :] == joins[:, :, None], ks, K).amin(dim=2)       # (B, C)
+        limit = torch.minimum(join_at, depot_at[:, None])
+        limit = torch.where(joins == outside[:, None], 0, limit)
+        valid = ks < limit[:, :, None]
 
         # Heat bath: choose among all valid moves and "stay" with probability proportional to exp(-delta/T).
         if force_accept:
@@ -232,14 +314,8 @@ class Annealer:
         behind[base + anchor] = torch.where(accept, join_c, outside)
         behind[base + join_next_c] = torch.where(accept, far_c, join_c)
         self.cost += torch.where(accept, move_delta, torch.zeros_like(move_delta)).to(torch.int64)
-        self.steps += 1
-        self.moves_made += int(accept.sum()) if self.count_moves else 0
-
-        low = int(self.cost.min())
-        if low < self.best_cost and not force_accept:
-            chain = int(self.cost.argmin())
-            self.best_route = self.route_of(chain)
-            self.best_cost = low
+        if self.count_moves:
+            self.moves_made += int(accept.sum())
 
     @torch.no_grad()
     def restart(self) -> None:
@@ -305,7 +381,7 @@ def starting_routes(init: str, n: int, seed: int = 0) -> np.ndarray:
 
 def run(settings: Settings, init: str = "recursive", steps: int | None = None, seconds: float | None = None,
         scramble: int = 0, out_dir: str | Path = "results", device=None, report_every: float = 30.0,
-        audit_every: int = 50000, quiet: bool = False) -> Annealer:
+        audit_every: int = 50000, quiet: bool = False, block: int = 64) -> Annealer:
     """Anneal until `steps` or `seconds` is reached. New bests are verified, saved and logged to out_dir."""
     if steps is None and seconds is None:
         raise ValueError("give steps or seconds")
@@ -342,7 +418,14 @@ def run(settings: Settings, init: str = "recursive", steps: int | None = None, s
     saved = None
     last_report = t0
     while True:
-        ann.step()
+        # Advance to the next point where something has to happen, at most `block` steps at a time.
+        todo = block
+        for every in (settings.restart_every, audit_every):
+            if every:
+                todo = min(todo, every - ann.steps % every)
+        if steps is not None:
+            todo = min(todo, steps - ann.steps)
+        ann.advance(max(todo, 1))
         if saved is None or ann.best_length < saved:
             saved = save_best()
         if settings.restart_every and ann.steps % settings.restart_every == 0:

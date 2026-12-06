@@ -99,3 +99,26 @@ def test_starting_routes_from_file(tmp_path):
     f.write_text("1234\n")
     with pytest.raises(ValueError):
         starting_routes(str(f), 4)
+
+
+cuda = pytest.mark.skipif(not torch.cuda.is_available(), reason="needs CUDA")
+
+
+@cuda
+def test_graph_steps_keep_chains_valid_and_track_the_best():
+    ann = Annealer(starting_routes("random", 5, seed=6), Settings(n=5, chains=64, seed=6), "cuda")
+    ann.advance(3)                                  # odd count: one plain step to realign, then graphs
+    ann.advance(16 * 20 + 5)
+    assert ann.steps == 3 + 16 * 20 + 5 and ann._graph is not None
+    ann.check()
+    assert ann.best_cost <= int(ann.cost.min())
+    assert route_length(ann.best_route, 5) == ann.best_length
+    assert evaluate(ann.best_string(), 5).valid
+
+
+@cuda
+def test_graph_run_finds_the_optimum_for_n4():
+    ann = Annealer(starting_routes("random", 4, seed=7), Settings(n=4, chains=256, seed=7), "cuda")
+    ann.advance(1600)
+    ann.check()
+    assert ann.best_length == 33
