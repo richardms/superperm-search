@@ -51,3 +51,22 @@ search that shares no code with it, on the baseline, on 200 damaged copies of
 it, and on the known minimal strings for n = 1..5. The graph is checked entry
 by entry against a brute-force definition for n = 3, 4, 5 and on 3,000 random
 pairs for n = 7.
+
+## GPU setup
+
+Tested on Windows 11 with an RTX 3060 Ti (8 GB), NVIDIA driver 610.88 and
+Python 3.12. PyTorch comes from the official CUDA 13.0 wheel index, inside a
+project virtual environment (`.venv` is gitignored):
+
+```
+python -m venv .venv
+.venv\Scripts\python -m pip install --upgrade pip
+.venv\Scripts\python -m pip install numpy pytest
+.venv\Scripts\python -m pip install torch --index-url https://download.pytorch.org/whl/cu130
+.venv\Scripts\python -c "import torch; print(torch.__version__, torch.cuda.is_available(), torch.cuda.get_device_name(0))"
+.venv\Scripts\python -m pytest -q
+```
+
+This gave torch 2.14.1+cu130 and 25 passed tests. As a smoke benchmark,
+`route_lengths_torch` scores a batch of 4,096 random full routes in about
+6.4 ms (about 640,000 routes per second) with a peak of about 740 MB of VRAM.
