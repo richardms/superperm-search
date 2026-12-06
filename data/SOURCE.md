@@ -31,3 +31,12 @@ https://groups.google.com/g/superpermutators/c/D5sKkV2jBuc/m/bjLMtWZiAQAJ
 The kernel is his; the 66 2-cycles completing it were found here. It has not been
 compared with his two published strings, so it may or may not be the same string.
 It equals the record length and is not a new record.
+
+## Added for the token analysis (6 Dec 2026)
+
+- `known/5905/pr57_*.txt`: Andrei Teodorescu's and Theo H.'s 5,905 strings (9 files, 7 distinct),
+  from pull request 57 of https://github.com/superpermutators/superperm, folder `superpermutations/7/7_5905/`.
+- `known/n6_minimal_872_all45116.txt.xz`: every minimal n = 6 string up to relabelling (45,116 lines),
+  from https://github.com/jhalfar/superpermutations `words/n6/minimal-6-872.txt.xz` (Apache-2.0).
+- `tokens/n7_known_tokens.tsv`: every distinct known n = 7 string of 5,905 to 5,913 letters in the
+  next-letter token form of `superperm/tokens.py`, one per line.
