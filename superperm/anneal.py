@@ -73,6 +73,7 @@ class Settings:
     max_candidate_weight: int = 3
     restart_every: int = 20000   # steps between restarts; 0 = never
     restart_fraction: float = 0.25   # share of chains (the worst) replaced by copies of the best
+    restart_kicks: int = 0       # kicks (moves at t_kick, no staying) given to each restarted chain
     kick_every: int = 0          # every kick_every-th step is a compound move (kick + repair); 0 = never
     t_kick: float = 1.0          # temperature for choosing the kick of a compound move
     ladder: int = 0              # replica exchange: chains form ladders of this many temperatures; 0 = off
@@ -421,6 +422,14 @@ class Annealer:
         self.nxt[worst] = self.nxt[best].clone()
         self.prv[worst] = self.prv[best].clone()
         self.cost[worst] = self.cost[best].clone()
+        if self.s.restart_kicks:
+            # Iterated local search: perturb the fresh copies so they leave the best's basin, then let
+            # them cool again. Moves are made for every chain and undone where they are not wanted.
+            others = torch.ones(self.B, dtype=torch.bool, device=self.device)
+            others[worst] = False
+            for i in range(self.s.restart_kicks):
+                forward = i % 2 == 0
+                self._undo(forward, self._move(forward, "kick"), others)
 
     def scramble(self, steps: int) -> None:
         """Perturb every chain except chain 0 with `steps` moves accepted regardless of cost."""

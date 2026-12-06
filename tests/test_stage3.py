@@ -171,3 +171,16 @@ def test_compound_moves_keep_chains_valid(device):
     ann.advance(16 * 8)
     ann.check()
     assert ann.best_length < start and evaluate(ann.best_string(), 5).valid
+
+
+def test_restart_kicks_perturb_only_the_restarted_chains():
+    s = Settings(n=5, chains=16, seed=12, restart_fraction=0.5, restart_kicks=4, t_kick=1.0)
+    ann = Annealer(starting_routes("recursive", 5), s, "cpu")
+    ann.scramble(20)
+    order = torch.argsort(ann.cost)
+    keep = order[:8]
+    before = ann.nxt[keep].clone()
+    ann.restart()
+    ann.check()
+    assert torch.equal(ann.nxt[keep], before)                       # the better half is untouched
+    assert int((ann.cost[order[8:]] > ann.cost[order[0]]).sum()) > 0  # restarted copies were kicked
