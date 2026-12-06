@@ -1,15 +1,17 @@
-# Superpermutation n = 7 search: Stage 1 foundations
+# Superpermutation n = 7 search
 
 Goal of the project: an n = 7 superpermutation shorter than 5,906 characters.
-This is Stage 1 of the plan: a trusted evaluator, the baseline string, the
-overlap graph, and route/string conversion.
+Stage 1 of the plan is a trusted evaluator, the baseline string, the overlap
+graph, and route/string conversion. Stage 2 is the analysis of Egan's string in
+`superperm/analysis.py`, with findings in `docs/stage2_findings.md`.
 
 ## Use
 
 ```
 pip install -r requirements.txt
 python -m superperm data/egan_7_5906.txt     # verify a file, one candidate per line
-python -m pytest -q                          # 25 tests, about 2 seconds
+python -m superperm.analysis data/egan_7_5906.txt   # cycles, jumps and where the waste is
+python -m pytest -q                          # 32 tests, about 3 seconds
 ```
 
 ```python
