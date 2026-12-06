@@ -1,0 +1,387 @@
+"""Stage 3: batched simulated annealing over routes, on the GPU.
+
+Every chain holds one route through all n! permutations as a doubly linked list
+(`nxt`, `prv`), closed into a ring through one extra "depot" node whose edges
+cost nothing. The route is whatever lies between leaving the depot and coming
+back to it, so the start and end of the string are free to move like anything else.
+
+One step proposes one move per chain, all chains at once:
+
+    take a segment s..e of the route and re-insert it between p and np
+
+This changes three edges and never reverses anything (the graph is asymmetric,
+so reversal is useless). The cost change is
+
+    W[ps, ne] + W[p, s] + W[e, np] - W[ps, s] - W[e, ne] - W[p, np]
+
+where ps is the node before s and ne the node after e.
+
+A random single move almost never helps: in this graph nearly every edge costs
+7, so all three new edges have to be chosen together. Each step is therefore a
+heat-bath move over a whole neighbourhood, evaluated at once:
+
+  - Anchor one end of the segment at a random permutation, usually snapped to a
+    run boundary so that whole runs move together (a run = a stretch joined by
+    one-character steps inside one 1-cycle). Unsnapped anchors are what split a
+    1-cycle or shift a split point.
+  - Take every segment length up to max_segment from that anchor, and every
+    destination that joins cheaply onto the anchor (edge weight <= 3, nine of
+    them) plus sometimes one destination from anywhere: about 280 moves.
+  - Pick one of them, or "stay", with probability proportional to
+    exp(-cost change / T).
+
+Even steps anchor the start of the segment and odd steps its end, so both cheap
+ways of attaching a segment are covered.
+
+Nothing here imposes the mirror symmetry of Egan's strings.
+
+Score. length = n + sum of edge weights, and
+excess = length - n! - (n-1) - ((n-1)! - 1), the waste above the unavoidable.
+For n = 7: length 5,906 is excess 141 and the target is excess 140.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import time
+from dataclasses import asdict, dataclass
+from pathlib import Path
+
+import numpy as np
+import torch
+
+from .constructions import recursive_superperm
+from .evaluator import evaluate
+from .graph import overlap_graph
+from .route import hamiltonian_route, route_to_string
+
+
+def excess_of_length(length: int, n: int) -> int:
+    return length - math.factorial(n) - (n - 1) - (math.factorial(n - 1) - 1)
+
+
+@dataclass
+class Settings:
+    n: int = 7
+    chains: int = 4096
+    t_min: float = 0.12          # coldest chain; a +1 move is accepted with probability exp(-1/T)
+    t_max: float = 0.45          # hottest chain; temperatures are spaced geometrically between
+    max_segment: int = 28        # longest segment, in permutations
+    p_snap: float = 0.8          # chance the anchored end of the segment sits on a run boundary
+    p_uniform: float = 0.25      # chance that one of the destinations offered is anywhere at all
+    max_candidate_weight: int = 3
+    restart_every: int = 20000   # steps between restarts; 0 = never
+    restart_fraction: float = 0.25   # share of chains (the worst) replaced by copies of the best
+    seed: int = 0
+
+
+class Annealer:
+    def __init__(self, routes, settings: Settings, device=None):
+        """routes: (N,) or (k, N) array of permutation indices; chains are filled with them in rotation."""
+        self.s = s = settings
+        self.device = torch.device(device or ("cuda" if torch.cuda.is_available() else "cpu"))
+        self.n = n = s.n
+        self.N = N = math.factorial(n)
+        self.M = M = N + 1                      # node N is the depot
+        self.B = B = s.chains
+        self.K = K = max(1, min(s.max_segment, N - 2))
+        self.gen = torch.Generator(device=self.device).manual_seed(s.seed)
+        dev = self.device
+
+        W = overlap_graph(n)
+        Wd = np.zeros((M, M), dtype=np.int16)
+        Wd[:N, :N] = W
+        self.Wf = torch.from_numpy(Wd).to(dev).view(-1)
+        self.pred_cand, self.succ_cand = (torch.from_numpy(c).to(dev) for c in _candidates(W, s.max_candidate_weight))
+        self.C = self.pred_cand.shape[1] + 1    # plus one destination drawn from anywhere
+
+        routes = np.atleast_2d(np.asarray(routes, dtype=np.int64))
+        for r in routes:
+            if len(r) != N or len(set(r.tolist())) != N:
+                raise ValueError("each starting route must visit every permutation exactly once")
+        routes = routes[np.arange(B) % len(routes)]
+        ring = np.concatenate([np.full((B, 1), N), routes, np.full((B, 1), N)], axis=1)   # depot, route, depot
+        nxt = np.empty((B, M), dtype=np.int64)
+        prv = np.empty((B, M), dtype=np.int64)
+        rows = np.arange(B)[:, None]
+        nxt[rows, ring[:, :-1]] = ring[:, 1:]
+        prv[rows, ring[:, 1:]] = ring[:, :-1]
+        self.nxt = torch.from_numpy(nxt).to(dev)
+        self.prv = torch.from_numpy(prv).to(dev)
+        self.rows = torch.arange(B, device=dev)
+        self.base = self.rows * M               # offset of each chain in the flattened lists
+
+        if B > 1:
+            ratio = (s.t_max / s.t_min) ** (1.0 / (B - 1))
+            self.temps = s.t_min * ratio ** torch.arange(B, device=dev, dtype=torch.float32)
+        else:
+            self.temps = torch.full((1,), s.t_min, device=dev)
+        self.cost = self.recompute_cost()
+        self.steps = 0
+        self.moves_made = 0
+        self.count_moves = False   # set True to count applied moves (costs a GPU sync per step)
+        self.best_cost = int(self.cost.min())
+        self.best_route = self.route_of(int(self.cost.argmin()))
+
+    # ---- helpers ----------------------------------------------------------
+    def _w(self, a, b):
+        return self.Wf[a * self.M + b].to(torch.int32)
+
+    def _rand(self, *shape):
+        return torch.rand(*shape, device=self.device, generator=self.gen)
+
+    def _randint(self, high, *shape):
+        return torch.randint(0, high, shape, device=self.device, generator=self.gen)
+
+    def recompute_cost(self) -> torch.Tensor:
+        """Sum of edge weights of every chain, from scratch."""
+        idx = torch.arange(self.M, device=self.device) * self.M + self.nxt
+        return self.Wf[idx].sum(dim=1, dtype=torch.int64)
+
+    def lengths(self) -> torch.Tensor:
+        return self.cost + self.n
+
+    def route_of(self, chain: int) -> np.ndarray:
+        """Walk one chain's ring from the depot and return its route. Raises if the ring is broken."""
+        nxt = self.nxt[chain].cpu().numpy()
+        route = np.empty(self.N, dtype=np.int64)
+        cur = self.N
+        for i in range(self.N):
+            cur = nxt[cur]
+            route[i] = cur
+        if nxt[cur] != self.N or len(set(route.tolist())) != self.N or self.N in route:
+            raise RuntimeError("linked list is not a single ring through every permutation")
+        return route
+
+    def check(self) -> None:
+        """Assert that the tracked costs and the linked lists are consistent. For tests and periodic audits."""
+        assert torch.equal(self.cost, self.recompute_cost()), "tracked cost drifted"
+        back = torch.gather(self.prv, 1, self.nxt)
+        assert torch.equal(back, torch.arange(self.M, device=self.device).expand(self.B, -1)), "prv/nxt mismatch"
+        for chain in {0, self.B // 2, self.B - 1}:
+            self.route_of(chain)
+
+    # ---- one step ---------------------------------------------------------
+    @torch.no_grad()
+    def step(self, force_accept: bool = False) -> None:
+        """One heat-bath move per chain. Even steps anchor the segment's start, odd steps its end."""
+        s, B, K, M, N = self.s, self.B, self.K, self.M, self.N
+        forward = self.steps % 2 == 0
+        ahead, behind = (self.nxt, self.prv) if forward else (self.prv, self.nxt)
+        ahead, behind = ahead.view(-1), behind.view(-1)
+        base = self.base
+
+        def w(a, b):                                   # edge weight in route direction
+            return self._w(a, b) if forward else self._w(b, a)
+
+        # Anchor: one end of the segment. Forward: its first node, usually snapped back to the start of
+        # its run. Backward: its last node, usually snapped on to the end of its run.
+        anchor = self._randint(N, B)
+        snapping = self._rand(B) < s.p_snap
+        for _ in range(self.n - 1):
+            outside = behind[base + anchor]
+            snapping = snapping & (w(outside, anchor) == 1)
+            anchor = torch.where(snapping, outside, anchor)
+        outside = behind[base + anchor]                # the node just outside the anchored end
+
+        # Walk K nodes from the anchor; path[:, j] is the candidate far end, path[:, j+1] the node beyond it.
+        path = torch.empty((B, K + 1), dtype=torch.int64, device=self.device)
+        path[:, 0] = anchor
+        for k in range(K):
+            path[:, k + 1] = ahead[base + path[:, k]]
+        far, beyond = path[:, :K], path[:, 1:]
+
+        # Destinations: nodes that join cheaply onto the anchor, plus one node drawn from anywhere.
+        cand = (self.pred_cand if forward else self.succ_cand)[anchor]
+        anywhere = self._randint(M, B, 1)
+        use_any = self._rand(B, 1) < s.p_uniform
+        joins = torch.cat([cand, torch.where(use_any, anywhere, cand[:, :1])], dim=1)      # (B, C)
+        joins_next = ahead[base[:, None] + joins]      # the node currently after each destination
+
+        # Cost change of moving anchor..far[j] to sit between joins[c] and joins_next[c].  (B, C, K)
+        delta = (w(outside[:, None], beyond)[:, None, :] + w(joins, anchor[:, None])[:, :, None]
+                 + w(far[:, None, :], joins_next[:, :, None])
+                 - w(outside, anchor)[:, None, None] - w(far, beyond)[:, None, :]
+                 - w(joins, joins_next)[:, :, None])
+        has_depot = torch.cummax(far == N, dim=1).values                                    # (B, K)
+        join_inside = torch.cummax(far[:, None, :] == joins[:, :, None], dim=2).values      # (B, C, K)
+        valid = ~has_depot[:, None, :] & ~join_inside & (joins != outside[:, None])[:, :, None]
+
+        # Heat bath: choose among all valid moves and "stay" with probability proportional to exp(-delta/T).
+        if force_accept:
+            logits = torch.where(valid, 0.0, -torch.inf).view(B, -1)
+            logits = torch.cat([logits, torch.full((B, 1), -1e9, device=self.device)], dim=1)
+        else:
+            logits = torch.where(valid, -delta.to(torch.float32) / self.temps[:, None, None], -torch.inf).view(B, -1)
+            logits = torch.cat([logits, torch.zeros((B, 1), device=self.device)], dim=1)
+        gumbel = -torch.log(-torch.log(self._rand(B, logits.shape[1]).clamp_(1e-12, 1 - 1e-7)))
+        choice = (logits + gumbel).argmax(dim=1)
+        accept = choice < self.C * K
+        choice = choice.clamp(max=self.C * K - 1)
+        c, j = choice // K, choice % K
+        move_delta = delta.view(B, -1)[self.rows, choice]
+        far_c, beyond_c = path[self.rows, j], path[self.rows, j + 1]
+        join_c, join_next_c = joins[self.rows, c], joins_next[self.rows, c]
+
+        # Apply; chains that stay rewrite their current links.
+        ahead[base + outside] = torch.where(accept, beyond_c, anchor)
+        ahead[base + join_c] = torch.where(accept, anchor, join_next_c)
+        ahead[base + far_c] = torch.where(accept, join_next_c, beyond_c)
+        behind[base + beyond_c] = torch.where(accept, outside, far_c)
+        behind[base + anchor] = torch.where(accept, join_c, outside)
+        behind[base + join_next_c] = torch.where(accept, far_c, join_c)
+        self.cost += torch.where(accept, move_delta, torch.zeros_like(move_delta)).to(torch.int64)
+        self.steps += 1
+        self.moves_made += int(accept.sum()) if self.count_moves else 0
+
+        low = int(self.cost.min())
+        if low < self.best_cost and not force_accept:
+            chain = int(self.cost.argmin())
+            self.best_route = self.route_of(chain)
+            self.best_cost = low
+
+    @torch.no_grad()
+    def restart(self) -> None:
+        """Replace the worst chains with copies of the best current chain."""
+        k = int(self.B * self.s.restart_fraction)
+        if k == 0:
+            return
+        order = torch.argsort(self.cost)
+        best, worst = order[0], order[-k:]
+        self.nxt[worst] = self.nxt[best].clone()
+        self.prv[worst] = self.prv[best].clone()
+        self.cost[worst] = self.cost[best].clone()
+
+    def scramble(self, steps: int) -> None:
+        """Perturb every chain except chain 0 with `steps` moves accepted regardless of cost."""
+        keep = self.nxt[0].clone(), self.prv[0].clone(), self.cost[0].clone()
+        for _ in range(steps):
+            self.step(force_accept=True)
+        self.nxt[0], self.prv[0], self.cost[0] = keep
+        self.steps -= steps
+
+    @property
+    def best_length(self) -> int:
+        return self.best_cost + self.n
+
+    def best_string(self) -> str:
+        return route_to_string(self.best_route, self.n)
+
+
+def _candidates(W: np.ndarray, max_weight: int):
+    """Cheap in- and out-neighbours of every node (weight <= max_weight). Depot row points at itself."""
+    N = len(W)
+    preds, succs = [], []
+    n = int(W.max())
+    max_weight = min(max_weight, n - 1)
+    for k in range(1, max_weight + 1):
+        a, b = np.nonzero(W == k)                   # sorted by a; k! edges of weight k per node
+        succs.append(b.reshape(N, -1))
+        order = np.argsort(b, kind="stable")
+        preds.append(a[order].reshape(N, -1))
+    pred = np.concatenate(preds, axis=1)
+    succ = np.concatenate(succs, axis=1)
+    depot = np.full((1, pred.shape[1]), N)
+    return np.concatenate([pred, depot]).astype(np.int64), np.concatenate([succ, depot]).astype(np.int64)
+
+
+# ---- driver ---------------------------------------------------------------
+
+def starting_routes(init: str, n: int, seed: int = 0) -> np.ndarray:
+    """init: "recursive", "random", or a path to a file of superpermutations (one per line)."""
+    if init == "recursive":
+        return hamiltonian_route(recursive_superperm(n), n)[None, :]
+    if init == "random":
+        return np.random.default_rng(seed).permutation(math.factorial(n))[None, :]
+    lines = [l.strip() for l in Path(init).read_text().splitlines() if l.strip()]
+    routes = []
+    for line in lines:
+        if not evaluate(line, n).valid:
+            raise ValueError(f"{init}: a line is not a valid superpermutation for n={n}")
+        routes.append(hamiltonian_route(line, n))
+    return np.stack(routes)
+
+
+def run(settings: Settings, init: str = "recursive", steps: int | None = None, seconds: float | None = None,
+        scramble: int = 0, out_dir: str | Path = "results", device=None, report_every: float = 30.0,
+        audit_every: int = 50000, quiet: bool = False) -> Annealer:
+    """Anneal until `steps` or `seconds` is reached. New bests are verified, saved and logged to out_dir."""
+    if steps is None and seconds is None:
+        raise ValueError("give steps or seconds")
+    n = settings.n
+    ann = Annealer(starting_routes(init, n, settings.seed), settings, device)
+    out = Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    log = out / "log.jsonl"
+    run_id = time.strftime("%Y%m%d-%H%M%S")
+    meta = {"run": run_id, "init": init, "scramble": scramble, "device": str(ann.device), **asdict(settings)}
+
+    def record(event: str, **extra):
+        row = {"event": event, "time": time.strftime("%Y-%m-%dT%H:%M:%S"), "step": ann.steps, **extra}
+        with log.open("a") as f:
+            f.write(json.dumps(row) + "\n")
+        if not quiet:
+            print(json.dumps(row), flush=True)
+
+    def save_best():
+        string = ann.best_string()
+        ev = evaluate(string, n)
+        if not ev.valid or ev.length > ann.best_length:
+            raise RuntimeError("best route failed verification")
+        path = out / f"n{n}_{ev.length}_{run_id}.txt"
+        path.write_text(string + "\n")
+        record("best", length=ev.length, excess=excess_of_length(ev.length, n), file=path.name,
+               elapsed=round(time.time() - t0, 1))
+        return ev.length
+
+    t0 = time.time()
+    record("start", start_length=ann.best_length, start_excess=excess_of_length(ann.best_length, n), **meta)
+    if scramble:
+        ann.scramble(scramble)
+    saved = None
+    last_report = t0
+    while True:
+        ann.step()
+        if saved is None or ann.best_length < saved:
+            saved = save_best()
+        if settings.restart_every and ann.steps % settings.restart_every == 0:
+            ann.restart()
+        if audit_every and ann.steps % audit_every == 0:
+            ann.check()
+        now = time.time()
+        if now - last_report >= report_every:
+            last_report = now
+            lengths = ann.lengths()
+            record("status", best=ann.best_length, best_excess=excess_of_length(ann.best_length, n),
+                   current_min=int(lengths.min()), current_median=int(lengths.median()),
+                   moves_per_second=round(ann.steps * ann.B / (now - t0)), elapsed=round(now - t0, 1))
+        if (steps is not None and ann.steps >= steps) or (seconds is not None and now - t0 >= seconds):
+            break
+    ann.check()
+    record("end", best=ann.best_length, best_excess=excess_of_length(ann.best_length, n),
+           moves_per_second=round(ann.steps * ann.B / max(time.time() - t0, 1e-9)), elapsed=round(time.time() - t0, 1))
+    return ann
+
+
+def main(argv=None) -> int:
+    d = Settings()
+    ap = argparse.ArgumentParser(description="Batched simulated annealing for short superpermutations.")
+    ap.add_argument("--init", default="recursive",
+                    help='"recursive" (the 5,913 construction), "random", or a file of strings to start from')
+    ap.add_argument("--steps", type=int)
+    ap.add_argument("--seconds", type=float)
+    ap.add_argument("--scramble", type=int, default=0, help="unconditional moves applied to all chains but one first")
+    ap.add_argument("--out", default="results")
+    ap.add_argument("--device")
+    ap.add_argument("--report-every", type=float, default=30.0)
+    for name, value in asdict(d).items():
+        ap.add_argument("--" + name.replace("_", "-"), type=type(value), default=value)
+    args = ap.parse_args(argv)
+    settings = Settings(**{k: getattr(args, k) for k in asdict(d)})
+    run(settings, args.init, args.steps, args.seconds, args.scramble, args.out, args.device, args.report_every)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

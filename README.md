@@ -11,7 +11,7 @@ graph, and route/string conversion. Stage 2 is the analysis of Egan's string in
 pip install -r requirements.txt
 python -m superperm data/egan_7_5906.txt     # verify a file, one candidate per line
 python -m superperm.analysis data/egan_7_5906.txt   # cycles, jumps and where the waste is
-python -m pytest -q                          # 32 tests, about 3 seconds
+python -m pytest -q                          # 42 tests, about 25 seconds
 ```
 
 ```python
@@ -25,6 +25,23 @@ s2 = route_to_string(route)       # back to a string
 Wt = overlap_graph_torch(7, "cuda")
 lengths = route_lengths_torch(routes, Wt)   # routes: (chains, 5040) tensor -> (chains,) lengths
 ```
+
+## Stage 3: annealing
+
+`superperm/anneal.py` runs thousands of simulated-annealing chains at once on the
+GPU. Each step moves a segment of the route (usually whole runs) to a cheap new
+place, chosen by a heat-bath over about 280 candidate moves per chain. No mirror
+symmetry is imposed. `python -m superperm.anneal --help` lists the settings.
+
+```
+python -m superperm.anneal --init data/known/egan_7_5906_all83.txt --seconds 900
+```
+
+`--init` takes `recursive` (the 5,913 construction), `random`, or a file of
+strings. Results go to the gitignored `results/` folder (or `--out`): `log.jsonl`
+records the settings, status lines and every new best, and each new best string
+is verified and saved as its own file. Scores are reported as excess: length
+5,906 is excess 141, and the target is excess 140 (length 5,905).
 
 ## Conventions
 

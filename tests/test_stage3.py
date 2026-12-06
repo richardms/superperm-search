@@ -1,0 +1,101 @@
+import json
+
+import numpy as np
+import pytest
+
+torch = pytest.importorskip("torch")
+
+from superperm import evaluate, overlap_graph, route_length  # noqa: E402
+from superperm.anneal import Annealer, Settings, _candidates, excess_of_length, run, starting_routes  # noqa: E402
+from superperm.constructions import recursive_superperm  # noqa: E402
+
+
+def test_excess_of_length():
+    assert excess_of_length(5906, 7) == 141 and excess_of_length(5884, 7) == 119
+    assert excess_of_length(5913, 7) == 148
+
+
+def test_candidates():
+    W = overlap_graph(5)
+    pred, succ = _candidates(W, 3)
+    assert pred.shape == succ.shape == (121, 9)           # 1 + 2 + 6 cheap neighbours, plus the depot row
+    for a in range(120):
+        assert sorted(W[a, succ[a]]) == [1, 2, 2, 3, 3, 3, 3, 3, 3] == sorted(W[pred[a], a])
+        assert len(set(succ[a])) == 9 and len(set(pred[a])) == 9
+    assert (pred[120] == 120).all() and (succ[120] == 120).all()
+
+
+def test_starting_state_matches_route():
+    route = starting_routes("recursive", 5)[0]
+    ann = Annealer(route, Settings(n=5, chains=8), "cpu")
+    ann.check()
+    assert ann.best_length == route_length(route, 5) == 153
+    assert (ann.route_of(3) == route).all()
+
+
+@pytest.mark.parametrize("n", [4, 5])
+def test_moves_keep_every_chain_a_valid_route(n):
+    ann = Annealer(starting_routes("random", n, seed=1), Settings(n=n, chains=32, seed=1, t_min=0.3, t_max=2.0), "cpu")
+    W = overlap_graph(n)
+    for i in range(400):
+        ann.step(force_accept=(i % 3 == 0))               # mix forced and annealed moves
+        if i % 50 == 0:
+            ann.check()
+    ann.check()
+    for chain in range(32):
+        route = ann.route_of(chain)                        # raises if not a single ring
+        assert sorted(route.tolist()) == list(range(len(W)))
+        assert int(ann.lengths()[chain]) == route_length(route, n)
+    assert evaluate(ann.best_string(), n).valid and len(ann.best_string()) == ann.best_length
+
+
+def test_finds_the_optimum_for_n4():
+    ann = Annealer(starting_routes("random", 4, seed=2), Settings(n=4, chains=64, seed=2), "cpu")
+    assert ann.best_length > 33
+    for i in range(3000):
+        ann.step()
+        if i % 500 == 499:
+            ann.restart()
+    assert ann.best_length == 33 and evaluate(ann.best_string(), 4).valid
+
+
+def test_restart_and_scramble():
+    ann = Annealer(starting_routes("recursive", 5), Settings(n=5, chains=16, seed=3, restart_fraction=0.5), "cpu")
+    ann.scramble(30)
+    ann.check()
+    lengths = ann.lengths()
+    assert int(lengths[0]) == 153 and int(lengths.max()) > 153     # chain 0 untouched, others perturbed
+    assert ann.steps == 0 and ann.best_length == 153
+    ann.restart()
+    ann.check()
+    assert int((ann.lengths() == 153).sum()) >= 9                   # worst half replaced by the best
+
+
+def test_same_seed_same_result():
+    def go():
+        ann = Annealer(starting_routes("random", 4, seed=5), Settings(n=4, chains=8, seed=5), "cpu")
+        for _ in range(200):
+            ann.step()
+        return ann.lengths().tolist()
+    assert go() == go()
+
+
+def test_run_logs_and_saves_verified_bests(tmp_path):
+    ann = run(Settings(n=4, chains=32, seed=4, restart_every=200), init="random", steps=1500,
+              out_dir=tmp_path, device="cpu", quiet=True, audit_every=500)
+    rows = [json.loads(l) for l in (tmp_path / "log.jsonl").read_text().splitlines()]
+    assert rows[0]["event"] == "start" and rows[0]["chains"] == 32 and rows[-1]["event"] == "end"
+    bests = [r for r in rows if r["event"] == "best"]
+    assert [b["length"] for b in bests] == sorted((b["length"] for b in bests), reverse=True)
+    saved = (tmp_path / bests[-1]["file"]).read_text().strip()
+    assert evaluate(saved, 4).valid and len(saved) == bests[-1]["length"] == ann.best_length
+    assert bests[-1]["excess"] == excess_of_length(ann.best_length, 4)
+
+
+def test_starting_routes_from_file(tmp_path):
+    f = tmp_path / "s.txt"
+    f.write_text(recursive_superperm(4) + "\n" + recursive_superperm(4) + "\n")
+    assert starting_routes(str(f), 4).shape == (2, 24)
+    f.write_text("1234\n")
+    with pytest.raises(ValueError):
+        starting_routes(str(f), 4)
