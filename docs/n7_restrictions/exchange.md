@@ -16,7 +16,7 @@ The report cuts a shortest order into pieces and shows that the pieces and rotat
 | In 644 of the 653 ordinary Stage 8 options the main path cannot contain three local patterns | [8.4](#84-one-string-two-labels) | The report's tables |
 | Three options and two profiles leave the mixed table under one extra tie-break | [8.5](#85-one-row-companions) | The extra tie-break |
 | Seven options are eight complete pieces with one mark missing | [8.6](#86-companions-that-are-a-complete-piece-with-one-mark-missing) | The report's bound of eight non-pure pieces |
-| Eight of the 18 readings of one open option are a denser ring with one mark unselected | [8.7](#87-the-16-row-companion-with-a-four) | Links to [issue 3](https://github.com/richardms/superperm-search/issues/3) |
+| Eight of the 18 readings of one open option are a denser ring with one mark unselected. They are excluded if the answer to [issue 3](https://github.com/richardms/superperm-search/issues/3) in [pull request 15](https://github.com/richardms/superperm-search/pull/15) stands | [8.7](#87-the-16-row-companion-with-a-four) | That answer |
 
 Run the checks from the repository root. They take about a minute.
 
@@ -208,8 +208,11 @@ Read from right to left, the last two lines say that the nine fours of the form 
 | R2 | If there are eight, at least seven are complete |
 | R3 | In the mixed family the total excess is at most one. With eight complete pieces it is at most two |
 | R4 | A mixed configuration has one of the 601 profiles of `mixed_profiles.csv`, whose main scores run from 0 to 16, and one of the open options of `mixed_options.csv`. An all-complete configuration is one of the open cases of `all_complete.csv` |
+| R5 | In the mixed family the companion has $g\le0$, or it has ten rows, six holes and $g=2$ |
 
 Each of these is read here as a statement about **every** minimal order. By part 3 of the theorem it then holds for every spanning tree of the window graph of a minimal order. If one of them was proved only for a particular representative, the steps below that cite it do not follow.
+
+R5 is not in the report at the commit this note was written against. [Pull request 15](https://github.com/richardms/superperm-search/pull/15) adds it in answer to issue 3, from an earlier calculation of the project. Only the steps marked R5 use it.
 
 ### 8.2 Bridges
 
@@ -226,7 +229,9 @@ In the plain mixed case let $e$ be a spare window of the main path. The cycle it
 
 **Every spare window of the main path lies in a class that the main path already marks.** In particular a `231` on the main path, or a four with a third-class window, is possible only if the skipped class is marked elsewhere on the main path.
 
-For a spare window of the companion the same argument leaves two possibilities. Its class is marked by the companion itself, or it is marked by the main path, and then there is a spanning tree in which the main path has one mark fewer. Its score is $G-19$, $G-18$ or $G-17$, which is negative. The 601 profiles all have $G\ge0$. So **a spare window of the companion points back into the companion, unless the configuration is the same set of words as one with negative main score.** Those are the configurations whose companion scores more than $2+X+B$, the case raised in [issue 3](https://github.com/richardms/superperm-search/issues/3). Section 8.7 gives an instance.
+For a spare window of the companion the same argument leaves two possibilities. Its class is marked by the companion itself, or it is marked by the main path. In the second situation there is a spanning tree in which the companion has one mark more and the main path one mark fewer. The companion's score rises by 18 or 19, to at least 4, and the main score falls by 17, 18 or 19, below zero. The 601 profiles all have $G\ge0$, so the tables do not contain such a configuration. Whether one can exist is the question of [issue 3](https://github.com/richardms/superperm-search/issues/3), and R5 answers it.
+
+**With R5, every spare window of the companion lies in a class that the companion itself marks.** Section 8.7 gives an instance where this removes readings.
 
 ### 8.4 One string, two labels
 
@@ -237,7 +242,7 @@ $$
 (t,h,y,g)\leftrightarrow(t-1,h-6,y+1,g+1).
 $$
 
-The first relates a Stage 8 profile to the Stage 7 profile with one row fewer and score one higher, with the same companion and the same $B$. The second relates an ordinary companion to one with a four. Every label reached must be open (R4). In the plain mixed case these are the only exchanges there are, apart from the exception at the end of 8.3.
+The first relates a Stage 8 profile to the Stage 7 profile with one row fewer and score one higher, with the same companion and the same $B$. The second relates an ordinary companion to one with a four. Every label reached must be open (R4). In the plain mixed case, and with R5, these are the only exchanges there are.
 
 **Patterns that add a four** to a piece whose joins are all ordinary. On a companion read them cyclically.
 
@@ -264,7 +269,7 @@ The script reads the tables and finds:
 So:
 
 * In **644 of the 653** ordinary Stage 8 options the main path contains none of the three patterns that add a four. In 568 the companion contains none, and in **559** neither piece does.
-* In those 644 options, when the case is plain, a `231` on the main path must skip a class that the main path marks **inside** another row.
+* In those 644 options, when the case is plain, a `231` on the main path must skip a class that the main path marks **inside** another row. With R5 the same holds for a `231` on the companion in the 568 options where the companion has no open partner.
 * For eight of the 93 options with a four the ordinary partner is closed, so that four must not be removable. These are the options with the report's two forced companion words, `6666` closed by `3421` and `6646664666466` closed by `4231`. Neither four has a window, as required.
 * The seven open Stage 7 profiles are the profiles with one row fewer and score one higher than seven open Stage 8 profiles. A Stage 7 main path whose four can be removed is the same set of words as a Stage 8 main path with one row more, and it is counted in both.
 
@@ -318,7 +323,7 @@ The option $(r,G,t,h,B)=(80,13,16,9,0)$ has a companion of 16 rows, 9 holes and 
 
 The ring in the first line scores $g=8$. It is the 16-row ring of issue 3, which the report's tables do not consider. For those eight readings the spare window lies in a class outside the companion. By 8.2 that class is marked by the main path and the companion shares a class with the main path. There is then a spanning tree whose companion is the full ring and whose main path has one mark fewer, with score $-6$, $-5$ or $-4$.
 
-**Eight of the 18 readings of this open option are the same strings as configurations that have the denser ring as companion.** If such configurations are excluded for a reason the report does not record, these eight readings are excluded with them. If they are not, they belong to issue 3 and need not be searched here as well.
+**For eight of the 18 readings of this open option, every configuration has the same piece words as a minimal order whose companion is the denser ring.** [Pull request 15](https://github.com/richardms/superperm-search/pull/15) records that a ring of this type allows at most six other non-pure closed pieces at 5,904, which is where R5 comes from. **With R5 these eight readings are excluded, and ten remain.** Without it they belong to issue 3 and need not be searched here as well.
 
 ### 8.8 All-complete cases
 
@@ -352,7 +357,7 @@ Two things were run outside this repository.
 ## 10. What this does not show
 
 * These are necessary conditions on a minimal order. They do not decide whether length 5,904 is possible.
-* Section 8 inherits the report's results as inputs R1 to R4. The lower end of the main score in R4 is the ceiling on companion scores questioned in issue 3, so the second half of 8.3 and all of 8.7 depend on how that issue is settled.
+* Section 8 inherits the report's results as inputs R1 to R5. R5 is the ceiling on companion scores questioned in issue 3. It is taken from pull request 15, which was open and not merged when this was written. The last part of 8.3 and the conclusion of 8.7 rest on it.
 * The theorem describes the orders that share a set of piece words. Rearrangements that change the words are not classified. Lemma 5 is one of them, and there may be more.
 * Closed chains of complete pieces (8.6) and cycles of three or more insertion circles (8.5) are not analysed further.
 * Counts of options are counts of parameter labels. An option that goes may hold few configurations, and a restricted option may lose most of its configurations.
