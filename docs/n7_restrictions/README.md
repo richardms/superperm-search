@@ -236,6 +236,8 @@ The checker verifies the table arithmetic, reproduces both forced companion word
 | [mixed_options.csv](mixed_options.csv) | One row per surviving option, including companion length, score, excess, holes and pure-loop count. The first six columns identify the profile. |
 | [all_complete.csv](all_complete.csv) | All 230 scheduled triples. Blank search fields indicate an open case. Group maxima apply to the whole named group. Three individual cases were ruled out by score before enumerating endings. |
 | [check.py](check.py) | Reproducible local checks and table consistency tests. |
+| [exchange.md](exchange.md) | Follow-up note. Proves an exchange rule for the marks of a shortest order and lists what it implies for the open cases above. |
+| [exchange_check.py](exchange_check.py) | Checks for that note. About a minute, or a few seconds with `--quick`. |
 
 **Evidence boundary.** The figures above use completed case tests and saved group results. The separate mixed CPU run stores only a sample of its leads. The interrupted 13-row main-extension calculation, the incomplete 62–65-row batch and the long-companion test with one of 217 jobs outstanding contribute no new exclusions. Different checks can visit the same reading. Their raw traversal counts must not be added.
 
