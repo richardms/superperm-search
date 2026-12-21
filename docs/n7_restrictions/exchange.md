@@ -13,7 +13,7 @@ The report cuts a shortest order into pieces and shows that the pieces and rotat
 | A second rule, about twin row steps | [5](#5-twin-row-steps) | Same |
 | Which joins contain a valid window: `132`, `213`, `231` and 15 of the 23 shifts of four | [6](#6-which-joins-contain-a-valid-window) | Exhaustive check |
 | Rows and jump excess belong to the reading, not to the string | [7](#7-what-an-exchange-does-to-the-parameters) | Exhaustive check |
-| In 644 of the 653 ordinary Stage 8 options the main path cannot contain three local patterns | [8.4](#84-one-string-two-labels) | The report's tables |
+| In 644 of the 653 ordinary Stage 8 options the main path cannot contain three local patterns | [8.4](#84-one-set-of-words-two-labels) | The report's tables |
 | Three options and two profiles leave the mixed table under one extra tie-break | [8.5](#85-one-row-companions) | The extra tie-break |
 | Seven options are eight complete pieces with one mark missing | [8.6](#86-companions-that-are-a-complete-piece-with-one-mark-missing) | The report's bound of eight non-pure pieces |
 | Eight of the 18 readings of one open option are a denser ring with one mark unselected. They are excluded if the answer to [issue 3](https://github.com/richardms/superperm-search/issues/3) in [pull request 15](https://github.com/richardms/superperm-search/pull/15) stands | [8.7](#87-the-16-row-companion-with-a-four) | That answer |
@@ -142,7 +142,15 @@ $$
 
 because $e'=Ra$ and $p'=Re$ are one rotation away. If one of the removed arcs of $Q$ was the dummy, let $a\to g$ be the new dummy. The charge then drops. The two pieces have become one. They shared the class of $a$, where $A$ had $a$ and $Q$ had $e'$, and no other class. So the merged piece has one mark in every class it visits, and the graph is a tree with one mark fewer. Lemma 4 gives an order that is no longer and has fewer marks.
 
-If instead $v=b$ is the mark, $u=p'$ is spare and $a$ is the previous mark of $A$, so $D(a,b)=D(a,p')+1$, let $Q$ have the arc $e\to e'$ with $e=R^{-1}b$ and $e'=Rp'$, and let $e^-$ precede $e$. Let $e^-$ go to $b$, let $a$ go to $e'$, and unmark $e$. The same count applies. ∎
+If instead $v=b$ is the mark, $u=p'$ is spare and $a$ is the previous mark of $A$, so $D(a,b)=D(a,p')+1$, let $Q$ have the arc $e\to e'$ with $e=R^{-1}b$ and $e'=Rp'$, and let $e^-$ precede $e$. Let $e^-$ go to $b$, let $a$ go to $e'$, and unmark $e$. The removed arcs cost $D(a,p')+1+D(e^-,e)+1$. The new ones cost
+
+$$
+D(e^-,b)+D(a,e')\le\bigl(D(e^-,e)+1\bigr)+\bigl(D(a,p')+1\bigr),
+$$
+
+because $b=Re$ and $e'=Rp'$. If the dummy was $e^-\to e$, let $e^-\to b$ be the new dummy. If it was $e\to e'$, let $a\to e'$ be the new dummy. Either way the charge drops. The two pieces shared the class of $b$, where $Q$ had $e$, and no other class, and the rest is as in the first case. ∎
+
+The lemma counts the dummy as an arc of the main path. So it also applies when the twin step runs from the last mark of the main path to its first.
 
 **Corollary (twin circles).** Take a pure loop and a closed row of five marks on two insertion circles that share two classes. A minimal order does not contain both. The ring of ten marks that runs through five classes of each circle and changes circle with two `132` joins covers the same ten classes with the same charge, 12, and one mark fewer.
 
@@ -159,7 +167,7 @@ Take a join with code $c_1c_2\dots c_k$ and let $1\le j\le k-2$. The window afte
 | In the class the join enters | `213` | `1324` `2134` `2314` `3124` `3214` |
 | In a third class | `231` | `1342` `2143` `2314` `2341` `2413` `2431` `3142` `3241` |
 
-A four has two places for a window, and `1324`, `1342` and `2314` appear in two lines. Fifteen of the 23 shifts of four have a window. A four has one exactly when its code starts with `1` or `2` or has its `4` in one of the last two places. Of the 119 shifts of five, 44 have none.
+A four has two places for a window, and `1324`, `1342` and `2314` appear in two lines. Fifteen of the 23 shifts of four have a window. A four has one exactly when its code starts with `1` or `2` or has its `4` in one of the last two places. Of the 119 shifts of five, 44 have none. Thirty-five have a valid window in the middle, after two of the five letters, and for 25 of these it lies in a third class. Those 25 are two ordinary joins around a one-mark row whose mark is not selected, one five for each ordered pair of ordinary joins. For example `32541` is `321`, the missing mark, `321`.
 
 Read as steps between marks, `132` is a rotation followed by a row step, `213` a row step followed by a rotation, and `231` two row steps. Among the fours, `2431` is a row step followed by `321`, `3241` is `321` followed by a row step, and `2341` is three row steps.
 
@@ -178,13 +186,15 @@ The piece words do not change, so the charge of every piece is fixed. For the ma
 |---|---|
 | Select the window inside a `231` | One mark more, one row fewer |
 | Select a third-class window inside a four | One mark more, one unit of excess less |
+| Select a third-class window in the middle of a five | One mark and one row more, two units of excess less |
+| Select a third-class window beside the middle of a five | One mark more, one unit of excess less. A four remains |
 | Unselect a mark inside a row | One mark fewer, one row more. A `231` appears |
 | Unselect the first or last mark of a row of two or more, next to an ordinary join | One mark fewer, one unit of excess more. A four appears |
 | Unselect a one-mark row between two ordinary joins | One mark and one row fewer, two units of excess more. A five appears |
 | Unselect a mark of a pure loop | The loop becomes a closed row of five marks. $B$ falls by one and $u$ rises by one |
 | Unselect a mark of a complete piece | It becomes a ring of six rows and seven holes (20 of the 30 marks), or a piece of five rows with one hole and one four (the other 10) |
 
-By Lemma 2 each of these is exact as long as the two marks left as neighbours are at most five letters apart. In scores: one mark more with one row fewer adds 19 to $G$ or $g$, and one mark more with one unit of excess less adds 18.
+By Lemma 2 each of these is exact as long as the two marks left as neighbours are at most five letters apart. In scores: one mark more with one row fewer adds 19 to $G$ or $g$, one mark more with one unit of excess less adds 18, and the middle window of a five adds 17.
 
 Moving a mark by one rotation inside its class gives the following. The script checks each line for every ordinary join.
 
@@ -233,7 +243,7 @@ For a spare window of the companion the same argument leaves two possibilities. 
 
 **With R5, every spare window of the companion lies in a class that the companion itself marks.** Section 8.7 gives an instance where this removes readings.
 
-### 8.4 One string, two labels
+### 8.4 One set of words, two labels
 
 Moving a mark to a spare window of its own class on the same piece is always an exchange, in every option: the path of Lemma A is the mark itself. The piece keeps its number of marks, so $r+x$ and $t+y$ do not change. With R3 the only other labels the same words can then carry are
 
@@ -306,7 +316,7 @@ Seven open options have a companion with one of the two shapes that a complete p
 
 By the enumeration described in section 9 these are the only closed pieces with these parameters. The companion's word is then the word of a complete piece, and its one spare window lies in a class $C$ outside the companion. By R1 no piece on the path from $C$ to the companion is a pure loop. So the path runs through complete pieces and possibly the main path.
 
-* If the main path is on it, unselecting one of the main path's marks there and selecting the window gives **eight complete pieces**. This is an all-complete configuration with the same $B$, and with $X=0$, 1 or 2 according to where the main path lost its mark.
+* If the main path is on it, unselecting one of the main path's marks there and selecting the window gives **eight complete pieces**. This is an all-complete configuration with the same $B$, and with $X=0$, 1 or 2 according to where the main path lost its mark. $X=2$ arises when the mark was a one-mark row. That leaves a single five, which is open only for $B\le1$. So in the options with $B=2$ or 3 no one-mark row of the main path lies on this path.
 * Otherwise the path consists of complete pieces only. They form a closed chain of complete supports in which one piece always goes without a mark.
 
 So each configuration of these seven options is the same set of words as an all-complete configuration, or it contains such a closed chain. With a further tie-break, most complete pieces, only the closed chains remain in the mixed table.
@@ -327,12 +337,21 @@ The ring in the first line scores $g=8$. It is the 16-row ring of issue 3, which
 
 ### 8.8 All-complete cases
 
-With eight complete pieces, spare windows exist only on the main path, and pure-loop marks are bridges by 8.2. Let $e$ be a spare window of the main path.
+With eight complete pieces, spare windows exist only on the main path, and pure-loop marks are bridges by 8.2. The open cases are $B\le8$ without excess, $B\le9$ with one four, $B\le3$ with two fours and $B\le1$ with one five. Let $e$ be a spare window of the main path.
 
-* If its class is marked by the main path, moving that mark gives an all-complete configuration with the same $B$ and possibly another $X$, which must be open. The open cases are $B\le8$ for $X=0$, $B\le9$ for $X=1$ and $B\le3$ for $X=2$. So a pattern that adds a four is possible for $X=0$ with any open $B$, for $X=1$ only when $B\le3$, and never for $X=2$.
-* Otherwise the path from its class to the main path runs through complete pieces. Unselecting the first mark on it gives a mixed configuration whose companion is a complete piece with one mark missing. That is one of the seven options of 8.6, which requires a main path without a four and $B\le3$.
+* If its class is marked by the main path, moving that mark gives an all-complete configuration with the same $B$ and possibly another excess, which must be open. So a pattern that adds a four is possible for $X=0$ with any open $B$, for $X=1$ only when $B\le3$, and never for $X=2$. A move that leaves a five is possible only when $B\le1$.
+* Otherwise the path from its class to the main path runs through complete pieces. Unselecting the first mark on it gives a mixed configuration in which the main path has one mark more and the companion is a complete piece with one mark missing. That must be one of the seven options of 8.6. In all seven the main path has no excess. So the window must take away all the excess the main path had.
 
-**For $X=0$ or $1$ with $B\ge4$, and for $X=2$, every spare window of the main path lies in a class the main path already marks.** A `231` on the main path of such a case skips a class that the main path marks elsewhere.
+| Excess of the main path | Window whose class a complete piece may mark | Open for |
+|---|---|---|
+| None | Inside a `231` | $B\le3$ |
+| One four | Inside the four | $B\le3$ |
+| One five | In the middle of the five, which becomes two ordinary joins around a one-mark row | $B\le1$ |
+| Two fours | None | |
+
+For $B=3$ the mark that the complete piece gives up is inside a row. For smaller $B$ it can also be the first or last mark of a row.
+
+**For $X=0$ or $1$ with $B\ge4$, and for two fours, every spare window of the main path lies in a class the main path already marks. With a single five this holds for every spare window except the one in the middle of the five.** A `231` on the main path skips a class that the main path marks elsewhere, unless $X=0$ and $B\le3$.
 
 ## 9. Checks
 
@@ -341,11 +360,11 @@ With eight complete pieces, spare windows exist only on the main path, and pure-
 | Part | What is checked |
 |---|---|
 | 1 Charge | $D=w-1$ against the window distance for all 5,040 targets. Exact additivity on all 928 two-step paths of at most five letters. The triangle inequality on 200,000 random triples |
-| 2 Joins | The table of section 6, with Lemma 3 on every window, and the count for shift five |
+| 2 Joins | The table of section 6, with Lemma 3 on every window, and the counts for shift five, including the 25 fives that are two ordinary joins around a missing mark |
 | 3 Slides and twins | The table of section 7 for every ordinary join. The twin identity for all 5,040 row steps, the 2,520 pairs of circles that share two classes, and the ring of ten marks |
-| 4 Random orders | Twelve random tree-shaped orders with an open main path, joins of shift three to five, complete pieces with marks removed and partial circles. About 1,800 exchanges. Each gives one cycle through all permutations and is never longer. Length and piece words are unchanged unless an end of the main path or a two-mark piece was hit, or two marks ended more than five letters apart. Splices and twin merges lose a mark and never add length |
+| 4 Random orders | Twelve random tree-shaped orders with an open main path, joins of shift three to five, complete pieces with marks removed and partial circles. About 1,800 exchanges. Each gives one cycle through all permutations and is never longer. Length and piece words are unchanged unless an end of the main path or a two-mark piece was hit, or two marks ended more than five letters apart. Splices and twin merges lose a mark and never add length. Twin merges are also run with the twin step at the start of the main path, at its end and across its two ends. In the four cases where the dummy is one of the removed arcs the order gets shorter |
 | 5 Known strings | All 2,962 seven-symbol strings under `data/`. All are trees with no window shared between pieces. All 122 exchanges give the same string |
-| 6 Tables | Every count quoted in section 8, and the two shapes of a complete piece with one mark unselected |
+| 6 Tables | Every count quoted in section 8, the two shapes of a complete piece with one mark unselected, and the table of 8.8 |
 
 The random orders are not minimal. They test the constructions in the proofs: an exchange, a splice and a twin merge each give a single cycle with the predicted length and number of marks.
 

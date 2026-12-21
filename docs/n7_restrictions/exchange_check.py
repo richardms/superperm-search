@@ -214,8 +214,15 @@ def check_catalogue():
     five = catalogue(5)
     kinds = Counter(tuple(sorted({w for _, w, _, _ in e})) for e in five.values())
     assert len(five) == 119 and kinds[()] == 44
+    # A five with a third-class window in its middle is two ordinary joins around a one-mark row
+    # whose mark is left out. There is one such five for each pair of ordinary joins.
+    assert sum(any(j == 2 for j, _, _, _ in e) for e in five.values()) == 35
+    middle = [(a, b) for e in five.values() for j, w, a, b in e if j == 2 and w == "third"]
+    assert len(middle) == 25 and set(middle) == {(a, b) for a in three for b in three}
+    assert five["32541"] == [(2, "third", "321", "321")]
     print("2. Joins: shift 3 has windows in 132, 213, 231; shift 4: 8 codes without a window, "
-          "15 with (8 reach a third class); shift 5: 44 of 119 without")
+          "15 with (8 reach a third class); shift 5: 44 of 119 without, 25 are two ordinary joins "
+          "around a missing one-mark row")
     return three, four
 
 
@@ -549,7 +556,9 @@ def splice(model, add, mark, rng):
 
 def twin_merge(pieces, pair):
     """Lemma 5: piece A has a row step with one end marked and the other a spare window, and a
-    second piece runs along the twin step. Merge them and lose a mark."""
+    second piece runs along the twin step. Merge them and lose a mark. The second piece may be
+    the main path: if one of its two removed arcs is the dummy, the order is cut at the new arc
+    that the proof names."""
     ia, _, z1, q1, z2, e2 = pair
     nxt = {}
     for pc in pieces:
@@ -558,10 +567,15 @@ def twin_merge(pieces, pair):
     if z1 in pieces[ia]:                  # z1 marked, q1 = row_step(z1) spare; twin step e2 -> z2
         b = nxt[z1]
         nxt[z1], nxt[e2] = nxt.pop(z2), b
+        if final in (e2, z2):             # e2 -> z2 or z2 -> g was the dummy: z1 -> g is the new one
+            final = z1
     else:                                 # q1 marked, z1 spare
         a = next(x for x in nxt if nxt[x] == q1)
         before = next(x for x in nxt if nxt[x] == e2)
         nxt[before], nxt[a] = q1, nxt.pop(e2)
+        # If before -> e2 was the dummy, before -> q1 is the new one and the last mark stays.
+        if final == e2:                   # e2 -> z2 was the dummy: a -> z2 is the new one
+            final = a
     return order_from_map(nxt, final)
 
 
@@ -583,10 +597,14 @@ def all_circles():
     return CIRCLES
 
 
-def random_tree(rng, main_len=40, damaged=3, twins=0):
+def random_tree(rng, main_len=40, damaged=3, twins=0, on_main=None):
     """Random pieces whose graph is a spanning tree: a main path with joins of shift 3, 4, 5,
     complete pieces with up to three marks removed, `twins` planted twin pairs, then insertion
-    circles with six to two marks. Returns (pieces as lists of marks, planted pairs) or None."""
+    circles with six to two marks. Returns (pieces as lists of marks, planted pairs) or None.
+
+    on_main = (place, first) plants one more twin pair whose second piece is the main path. The
+    twin step is the last arc of the path ("last"), its first arc ("first") or the dummy itself
+    ("dummy"). `first` says which end of the row step in the other piece is the mark."""
     parent, used, pieces, planted = {}, set(), [], []
 
     def find(a):
@@ -605,22 +623,42 @@ def random_tree(rng, main_len=40, damaged=3, twins=0):
         used.update(piece)
         return True
 
+    place = on_main[0] if on_main else None
     while True:
         path, classes = [rng.choice(ALL)], set()
-        classes.add(canon(path[0]))
+        if place == "first":
+            path.append(row_step(path[0]))
+        classes.update(canon(m) for m in path)
+        body = main_len - (place in ("last", "dummy"))
         for _ in range(3000):
-            if len(path) == main_len:
+            if len(path) == body:
                 break
             d = rng.choices([1, 2, 3, 4], weights=[60, 25, 12, 3])[0]
             b = row_step(path[-1]) if d == 1 else rng.choice(successors(path[-1], d))
             if canon(b) not in classes:
                 path.append(b)
                 classes.add(canon(b))
-        if len(path) == main_len:
+        if len(path) < body:
+            continue
+        if place == "last":
+            path.append(row_step(path[-1]))
+        elif place == "dummy":
+            path.append(circle(path[0])[5])               # its row step is the first mark
+        if len({canon(m) for m in path}) == main_len:
             break
     add(path)
+    if on_main:
+        e, e1 = {"last": (path[-2], path[-1]), "first": (path[0], path[1]),
+                 "dummy": (path[-1], path[0])}[place]
+        z1, q1 = unrot(e1), rot(e)                        # the twin of the step e -> e1
+        assert row_step(e) == e1 and row_step(z1) == q1
+        short = [p for p in circle(z1) if p != (q1 if on_main[1] else z1)]
+        if not add(short):
+            return None
+        planted.append((len(pieces) - 1, 0, z1, q1, e1, e))
+    wanted = twins + len(planted)
     for _ in range(400):
-        if len(planted) == twins:
+        if len(planted) == wanted:
             break
         z1 = rng.choice(ALL)
         q1, z2, e2 = row_step(z1), rot(z1), unrot(row_step(z1))
@@ -661,7 +699,7 @@ def random_tree(rng, main_len=40, damaged=3, twins=0):
                     roots.add(r)
             if len(chosen) == want:
                 add(chosen)
-    if len({find(canon(q)) for q in ALL}) != 1 or len(planted) < twins:
+    if len({find(canon(q)) for q in ALL}) != 1 or len(planted) < wanted:
         return None
     return pieces, planted
 
@@ -673,7 +711,7 @@ def order_of(pieces):
     return order_from_map(nxt, pieces[0][-1])
 
 
-def check_random(seed, trees, moves, twin_trees):
+def check_random(seed, trees, moves, twin_trees, main_twin_trees=1):
     rng = random.Random(seed)
     stat, built = Counter(), 0
     while built < trees:
@@ -728,6 +766,26 @@ def check_random(seed, trees, moves, twin_trees):
             new = Order(order)
             assert new.is_tree() and new.marks() == base.marks() - 1 and new.length <= base.length
             stat["twin merge, length " + ("same" if new.length == base.length else "shorter")] += 1
+    # The same with the twin step on the main path: at its end, at its start, and as the dummy.
+    # In four of the six cases one of the removed arcs is the dummy, and the length must drop.
+    drops = {("last", True), ("dummy", True), ("first", False), ("dummy", False)}
+    for on_main in [(place, first) for place in ("last", "first", "dummy") for first in (True, False)]:
+        done = 0
+        while done < main_twin_trees:
+            made = random_tree(rng, main_len=30, damaged=0, on_main=on_main)
+            if made is None:
+                continue
+            pieces, planted = made
+            base = Order(order_of(pieces))
+            assert base.is_tree()
+            order = twin_merge(pieces, planted[0])
+            assert order is not None, "a twin merge on the main path did not give one cycle"
+            new = Order(order)
+            assert new.is_tree() and new.marks() == base.marks() - 1 and new.length <= base.length
+            assert new.length < base.length or on_main not in drops
+            done += 1
+            stat["twin merge on the main path, length "
+                 + ("same" if new.length == base.length else "shorter")] += 1
     assert stat["exchange, plain, length shorter"] == 0
     print(f"4. Random orders: {built} trees, each move checked")
     for k, v in sorted(stat.items()):
@@ -967,8 +1025,8 @@ def check_tables():
     neither = [o for o in plain if o not in main_up and o not in comp_up]
     fixed_four = sorted({(o[3], o[7]) for o in with_four if o not in comp_down})
     assert fixed_four == [(4, 0), (13, 6)]                 # the report's two forced companion words
-    print(f"      Stage 7: all 9 options have their Stage 8 partner (one more row, score one less, "
-          f"same companion) open")
+    print("      Stage 7: all 9 options have their Stage 8 partner (one more row, score one less, "
+          "same companion) open")
     print(f"      Stage 8, ordinary companion: {len(main_up)} of {len(plain)} options have an open "
           f"partner with a four on the main path, {len(comp_up)} have one with a four on the "
           f"companion, {len(neither)} have neither")
@@ -984,9 +1042,12 @@ def check_tables():
           f"read twice, {kinds['four without a window']} have a four without a window")
 
     # (e) all-complete cases at 5,904
-    rows = [r for r in read("all_complete.csv") if r["length"] == "5904"]
-    still = {(int(r["X"]), int(r["B"])) for r in rows if r["status"] == "open"}
+    rows = [r for r in read("all_complete.csv") if r["length"] == "5904" and r["status"] == "open"]
+    shifts = {(int(r["X"]), int(r["B"])): r["open_exceptional_shifts"] for r in rows}
+    still = set(shifts)
     assert still == {(X, B) for X, top in enumerate((8, 9, 3)) for B in range(top + 1)}
+    assert all(int(r["r"]) == 92 - int(r["X"]) - int(r["B"]) for r in rows)
+    assert {(X, v) for (X, _), v in shifts.items()} == {(0, "none"), (1, "4"), (2, "4+4"), (2, "5 or 4+4")}
     lines = []
     for X in (0, 1, 2):
         B_all = sorted(B for x, B in still if x == X)
@@ -997,8 +1058,42 @@ def check_tables():
         (0, list(range(9)), []), (1, [0, 1, 2, 3], list(range(9))), (2, [], [0, 1, 2, 3])]
     print("      all complete: one more four on the main path stays open for X=0 (every B) and for "
           "X=1 only when B <= 3; never for X=2")
+
+    # A spare window of the main path whose class is marked by a complete piece: selecting it and
+    # unselecting that mark gives a mixed configuration whose companion is a complete piece with
+    # one mark missing (inside a row, or at a row end). The main path then has `rows` rows and
+    # `excess` left. Which of these mixed configurations are open options? In every option the
+    # scores obey g = 2 + (all excess) + B - G, which gives the main score to look up.
+    assert all(o[6] == 2 + (8 - o[0]) + o[4] + o[5] - o[2] for o in opened)
+
+    def mates(rows, excess, B):
+        return tuple(excess + y <= 1 and (8 - excess, rows, 2 + excess + y + B - g, t, y, B, g, h) in opened
+                     for t, y, g, h in ((6, 0, -9, 7), (5, 1, -8, 1)))
+    allowed = defaultdict(list)
+    for (X, B), kinds in sorted(shifts.items()):
+        r = 92 - X - B
+        windows = {"231": (r - 1, X)}
+        if "4" in kinds:                                   # '4' or '4+4'
+            windows["four"] = (r, X - 1)
+        if "5" in kinds.split(" or "):
+            windows["end of the five"] = (r, X - 1)
+            windows["middle of the five"] = (r + 1, X - 2)
+        for kind, (rows2, excess) in windows.items():
+            if any(mates(rows2, excess, B)):
+                allowed[X, kind].append((B,) + mates(rows2, excess, B))
+    full = [(0, True, True), (1, True, True), (2, True, True), (3, True, False)]
+    assert allowed == {(0, "231"): full, (1, "four"): full, (2, "middle of the five"): full[:2]}
+    print("      all complete: a spare window of the main path can lie in a class marked by a complete "
+          "piece only inside a 231 for X=0 (B <= 3), inside the four for X=1 (B <= 3), or in the "
+          "middle of a single five for X=2 (B <= 1)")
+    # The other way round (section 8.6): the main path of one of the seven options gives up a mark
+    # and all eight pieces are complete. A 231 or a four may appear for every B, a five only for
+    # B <= 1.
+    for o in short:
+        assert (0, o[5]) in still and (1, o[5]) in still
+        assert ("5" in shifts[2, o[5]].split(" or ")) == (o[5] <= 1)
     return dict(removed=removed, short=short, main_up=main_up, comp_up=comp_up, comp_down=comp_down,
-                neither=neither)
+                neither=neither, allowed=dict(allowed))
 
 
 def main(quick=False):
@@ -1007,9 +1102,9 @@ def main(quick=False):
     check_slides()
     check_twins()
     if quick:
-        check_random(seed=5, trees=2, moves=40, twin_trees=1)
+        check_random(seed=5, trees=2, moves=40, twin_trees=1, main_twin_trees=1)
     else:
-        check_random(seed=5, trees=12, moves=150, twin_trees=6)
+        check_random(seed=5, trees=12, moves=150, twin_trees=6, main_twin_trees=3)
     check_known(full=not quick)
     check_tables()
 
