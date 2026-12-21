@@ -3,6 +3,7 @@
 Use Python 3.10+ with assertions enabled. This does not replay the large
 CPU/GPU traversals or establish the global minimum.
 """
+import argparse
 import csv
 from collections import Counter, defaultdict
 from functools import lru_cache
@@ -105,7 +106,66 @@ def check_tables():
     assert opened == ({(5903, X, B) for X in (0, 1) for B in range(3)} |
                       {(5904, X, B) for X, n in enumerate((9, 10, 4)) for B in range(n)})
     assert len(groups) == 47
-    print("All complete: 201 excluded, 29 open across both lengths")
+    receipts = table("group_results.csv")
+    assert len(receipts) == 47 and {s["completed_group"] for s in receipts} == groups
+    passing = Counter()
+    for s in receipts:
+        cases = [a for a in rows if a["completed_group"] == s["completed_group"]]
+        u = int(cases[0]["complete_pieces"])
+        assert len(cases) == int(s["triples"])
+        assert {a["group_max_union"] for a in cases} == {s["group_max_union"]}
+        endings = sum(int(a["exact_endings"]) for a in cases)
+        assert endings == int(s["exact_endings"]) <= int(s["retained_prefixes"])
+        passes = int(s["union_passes"])
+        assert (int(s["group_max_union"]) >= 29 * u) == (passes > 0)
+        assert 0 == int(s["leads"]) <= passes <= endings
+        if passes:
+            assert u == 8
+            passing.update(groups=1, triples=len(cases), endings=passes)
+    assert passing == {"groups": 12, "triples": 54, "endings": 6254}
+
+    extra = table("boundary_cases.csv")
+    boundary = {(int(a["length"]), int(a["X"]), int(a["B"])) for a in extra}
+    assert len(extra) == len(boundary) == 7 and seen.isdisjoint(boundary)
+    assert {b for L, x, b in seen | boundary if L == 5904 and x == 6} == {0, 1, 2}
+    for x, top in enumerate((31, 27, 24, 18, 12, 6, 2)):
+        assert {b for L, y, b in seen | boundary if L == 5904 and y == x} == set(range(top + 1))
+    assert all(int(a["paths"]) > 0 and 0 <= int(a["max_union"]) < 232 for a in extra)
+    assert sum(int(a["paths"]) for a in extra) == 48
+    print("All complete: 201 excluded in the queue, 7 outside it, 29 open across both lengths")
+
+
+def check_replay(executable):
+    """Check both boundaries and replay two whole groups including the supplier test."""
+    import subprocess
+    exe = str(Path(executable).resolve())
+    header, *lines, done = subprocess.check_output([exe, "--frontier"], text=True).splitlines()
+    assert header == "length X B paths max_union" and done == "Both schedule boundaries verified."
+    assert [line.split() for line in lines] == [list(r.values()) for r in table("boundary_cases.csv")]
+    print(done)
+    for x, lo, hi, raw_counts in [(1, 25, 27, [60, 14, 2]), (2, 21, 23, [30, 18, 2])]:
+        group = f"5904-u8-X{x}-B{lo}-{hi}"
+        cases = {int(r["B"]): int(r["exact_endings"]) for r in table("all_complete.csv")
+                 if r["completed_group"] == group}
+        receipt, = (r for r in table("group_results.csv") if r["completed_group"] == group)
+        for raw in (False, True):
+            cmd = [exe, "5904", str(x), str(lo), str(hi)] + (["--raw"] if raw else [])
+            *counts, tail = subprocess.check_output(cmd, text=True).splitlines()
+            result = {int(b[2:]): int(n) for b, _, n in map(str.split, counts)}
+            parts = tail.split()
+            assert parts[0] == ("raw" if raw else "retained")
+            summary = dict(zip(parts[1::2], map(int, parts[2::2])))
+            assert result == (dict(enumerate(raw_counts, lo)) if raw else cases)
+            assert summary["endings"] == sum(result.values())
+            assert summary["max_union"] == int(receipt["group_max_union"])
+            assert summary["leads"] == 0
+            if raw:
+                assert summary["union_passes"] == (8 if x == 1 else 0)
+            else:
+                assert summary["union_passes"] == int(receipt["union_passes"])
+                assert summary["prefixes"] == int(receipt["retained_prefixes"])
+                assert summary["checksum"] == int(receipt["endpoint_checksum"])
+            print(group, tail)
 
 
 def canon(p):
@@ -247,5 +307,10 @@ def check_neighbours(C, gaps):
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--replay", type=Path, help="path to the compiled replay executable")
+    args = parser.parse_args()
+    if args.replay:
+        check_replay(args.replay)
     check_tables()
     check_neighbours(*check_gaps())
