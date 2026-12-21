@@ -5,6 +5,8 @@ Stage 1 of the plan is a trusted evaluator, the baseline string, the overlap
 graph, and route/string conversion. Stage 2 is the analysis of Egan's string in
 `superperm/analysis.py`, with findings in `docs/stage2_findings.md`.
 
+[Seven-symbol restrictions at length 5,904](docs/n7_restrictions/README.md) summarises the 21 December 2026 results, lists the remaining cases and links to the verification script.
+
 ## Use
 
 ```
