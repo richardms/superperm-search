@@ -39,6 +39,7 @@ def check_tables():
         stage, r, x, J, G, T = p = key(row)
         assert stage in (6, 7, 8) and x == 8 - stage
         assert 8 * G == 3 * J + r - 21 * x and T == 99 - r - G
+        assert G >= x  # prior companion classification at u=8
         assert int(row["open_options"]) == counts[p]
         lost = row["first_absent_at_profile_count"]
         if counts[p]:
@@ -59,6 +60,8 @@ def check_tables():
         assert stage in (7, 8) and y in (0, 1) and B >= 0
         assert r + t + B + x + y == 97 and t + g == T
         assert 0 <= h <= 5 * t and 2 * t - 3 * h - 15 * y == g
+        assert ((t, h, y, g) == (10, 6, 0, 2) or
+                (g <= 0 and 5 * t - 8 * h - 33 * y <= -1))
         marks, rem = divmod(G + 16 * r + 15 * x, 3)
         assert rem == 0 and r <= marks <= 6 * r
         assert marks + 6 * t - h + 210 + 6 * B == 720 + 8 + B
@@ -75,6 +78,13 @@ def check_tables():
     forced = {(int(o["r"]), int(o["G"]), int(o["companion_rows"]),
                int(o["pure_loops"])) for o in options if by_profile[key(o)] == {1}}
     assert forced == {(82, 11, 13, 1), (83, 10, 13, 0), (92, 10, 4, 0)}
+    stage8 = [key(p) for p in profiles if p["stage"] == "8" and p["G"] == "8"]
+    assert len(stage8) == 12 and sum(counts[k] for k in stage8) == 40
+    assert {k[1] for k in stage8 if not counts[k]} == {85, 88, 94}
+    for stage, r, x, J, G, T in counts:
+        if stage == 7:
+            positions = [a for a in range(1, r) if ceiling(a) + ceiling(r - a) >= G + 15]
+            assert min(positions) == (3 if G >= 3 else 2)
     print("Mixed: 173 profiles, 755 options, 3 profiles requiring a four on the companion")
 
     rows = table("all_complete.csv")
@@ -200,13 +210,86 @@ def check_gaps():
     return C, gaps
 
 
+def check_witnesses():
+    # Isolated ordinary readings. Closure alone says nothing about placement.
+    for word, score, ring in [
+        ("4666466646664666", 8, True),
+        ("266646664666466466646664666", 6, True),
+        ("466466646664664666466646646664666", 12, True),
+        ("66664666466646646664666466466626664664666466646666", 22, False),
+    ]:
+        p, seen = START, set()
+        for k in map(int, word):
+            row = row_from(p)
+            for last, cls in row[:k]:
+                assert cls not in seen
+                seen.add(cls)
+            p = jump(last, "321")
+        assert 3 * len(seen) - 16 * len(word) == score
+        if ring:
+            assert p == START
+
+
+def check_splits():
+    # H[k] is the exact maximum score of an ordinary interval of k rows.
+    H = [0]
+
+    def extend(p, n, target, seen, word):
+        for k, (last, cls) in enumerate(row_from(p), 1):
+            if cls in seen:
+                break
+            seen = seen | {cls}
+            need = target - (3 * k - 16)
+            if need > H[n - 1]:
+                continue
+            if n == 1:
+                if need == 0:
+                    yield last, seen, word + str(k)
+            else:
+                for code, nxt in moves(last, 3):
+                    suffix = "" if code == "321" else f"[{code}]"
+                    yield from extend(nxt, n - 1, need, seen, word + str(k) + suffix)
+
+    def chains(n, target):
+        return extend(START, n, target, set(), "")
+
+    # Every cut bounds the score by the sum of two shorter maxima.
+    # Try successive values in the residue class -n mod 3 until attained.
+    for n in range(1, 32):
+        upper = min((H[i] + H[n - i] for i in range(1, n)), default=2)
+        while next(chains(n, upper), None) is None:
+            upper -= 3
+            assert upper >= -13 * n
+        H.append(upper)
+
+    splits = [a for a in range(1, 17) if H[a] + H[32 - a] >= 28]
+    assert splits == [5, 8, 9, 12, 13, 16]
+    found = []
+    for a in splits:
+        b = 32 - a
+        assert H[a] + H[b] == 28  # both intervals have to attain their maxima
+        longer = list(chains(b, H[b]))
+        for end, occ, w in chains(a, H[a]):
+            for code, start2 in moves(end, 4):
+                # The first four fixes the relabelling of the second interval.
+                relabel = str.maketrans(START, start2)
+                for last, other, v in longer:
+                    for close, nxt in moves(last.translate(relabel), 4):
+                        if nxt == START and occ.isdisjoint(canon(c.translate(relabel)) for c in other):
+                            found.append(f"{w}[{code}]{v}[{close}]")
+    assert sorted(found) == ["666466646666[4321]66664666466646646666[4321]",
+                             "666646664666[4321]66664664666466646666[4321]"]
+    print("Six possible splits by score, only 12+20 closes (two readings)")
+
+
 def ceiling(k):
     # Earlier ordinary-block bounds, assumed here for positive total excess.
     cap = 5 * k
     for start, value in [(6, 25), (9, 29), (13, 33), (20, 36), (24, 40), (31, 43)]:
         if k >= start:
             cap = value
-    upper = 13 if k >= 70 else 14 if k >= 46 else 20
+    assert 0 <= k <= 95
+    upper = 13 if 70 <= k <= 88 else 14 if k >= 46 else 20
     return max(3 * m - 16 * k for m in range(k, 6 * k + 1)
                if 8 * m - 43 * k <= cap and 3 * m - 16 * k <= upper)
 
@@ -248,4 +331,6 @@ def check_neighbours(C, gaps):
 
 if __name__ == "__main__":
     check_tables()
+    check_witnesses()
+    check_splits()
     check_neighbours(*check_gaps())
