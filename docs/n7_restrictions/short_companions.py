@@ -621,7 +621,7 @@ def check_saved(verbose=True):
 
 # ---------------------------------------------------------------- independent sets (issue #22)
 
-def settled_by_nesting():
+def settled_by_nesting(partly=None):
     """Options that need no search of their own type: {(t, h, y, main rows, pure loops): {reading: run}}.
 
     A main path shares at most one class with its companion, so it is also a main path beside every smaller
@@ -629,7 +629,8 @@ def settled_by_nesting():
     target when every reading of its companion type contains, up to relabelling, the companion of a run with
     the same bounds that lists the target and found no main path with seven eligible supports in a forest.
     The direction rule drops one direction of a main path, so the run of that companion's mirror image must
-    list the target without such a main path as well."""
+    list the target without such a main path as well.  An option of which only some readings contain such a
+    companion stays open; if `partly` is a dict it receives those options, with the readings that are settled."""
     info = {}
     for row in read_runs():
         entry = info.setdefault(row["run"], dict(word=row["word"], bounds=row["bounds"], targets={},
@@ -668,10 +669,10 @@ def settled_by_nesting():
                 if inside[name, t, h, y, k]:
                     via[k] = name
                     break
-            else:
-                break
-        else:
+        if len(via) == len(readings[t, h, y]):
             out[t, h, y, r, b] = via
+        elif via and partly is not None:
+            partly[t, h, y, r, b] = via
     return out
 
 
@@ -691,7 +692,8 @@ def check_profiles(verbose=True):
         assert r + t + b == 97 - y and m == 518 - 5 * b - (6 * t - h), row["run"]
         if (t, h, y) not in PARTIAL_TYPES:
             covered[t, h, y, r, b] = 3 * m - 16 * r
-    nested = settled_by_nesting()
+    partly = {}
+    nested = settled_by_nesting(partly)
     assert not set(nested) & set(covered)
     profiles, hit = defaultdict(lambda: [0, 0]), set()
     for o in options:
@@ -715,6 +717,12 @@ def check_profiles(verbose=True):
             group = list(group)
             print(f"  by nesting: companions with {t} rows, {h} holes, {y} four(s), main paths of "
                   f"{sorted(k[3] for k in group)} rows, from {sorted(set(nested[group[0]].values()))}")
+        some = defaultdict(list)
+        for (t, h, y, r, b), via in sorted(partly.items()):
+            some[t, h, y, tuple(sorted(via))].append(r)
+        for (t, h, y, readings), rows in some.items():
+            print(f"  still open: companions with {t} rows, {h} holes, {y} four(s), main paths of {rows} rows: only readings "
+                  f"{list(readings)} of {len(listed_readings(t, h, y))} are searched or contain a searched companion")
         print("options left in the other profiles touched: "
               + ", ".join(f"{k}: {n - c}" for k, (n, c) in sorted(touched.items(), reverse=True) if n > c))
     return {k: tuple(v) for k, v in profiles.items()}
