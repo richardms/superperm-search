@@ -222,7 +222,7 @@ For the 70–88 result, take the shortest pieces from each end attaining at leas
 
 ## The all-complete searches
 
-This is a separate calculation at two lengths. The unit counted is a triple $(L,X,B)$ with all $u$ non-pure pieces complete. For $d=5904-L$ and $u=8-d$, the main requires $r=140-d-6u-X-B$ and $J=-260+43d+26u+10X+3B$.
+At 5,903 this section covers only the family with seven non-pure closures, all complete. Its results give no exclusion for any other family at 5,903 or for shorter lengths. The unit counted is a triple $(L,X,B)$ with all $u$ non-pure pieces complete. For $d=5904-L$ and $u=8-d$, the main requires $r=140-d-6u-X-B$ and $J=-260+43d+26u+10X+3B$.
 
 | Length $L$ | $u$ | $X$ | Open $B$ | Permitted exceptional joins | Triples |
 |---:|---:|---:|---|---|---:|
@@ -233,9 +233,39 @@ This is a separate calculation at two lengths. The unit counted is a triple $(L,
 | 5,904 | 8 | 2 | 0–1 | One five or two fours | 2 |
 | 5,904 | 8 | 2 | 2–3 | Two fours only | 2 |
 
-The positive-excess queue has 36 of 41 groups complete and the zero-excess queue has 11 of 15. The 47 completed groups account for **201 of 230** scheduled triples, leaving six at 5,903 and 23 at 5,904. At 5,904, **all $X\ge3$ cases at this ceiling are excluded**. This supersedes earlier lists of allowed placements for three fours or a four and a five.
+The positive-excess queue has 36 of 41 groups complete and the zero-excess queue has 11 of 15. The 47 completed groups cover **201 of 230 scheduled triples**. The [seven additional cases](boundary_cases.csv) outside that queue were excluded separately. Together this accounts for **208 of 237 listed triples**. Six remain open at 5,903 and 23 at 5,904. At 5,904, all $X\ge3$ cases at this ceiling are excluded subject to the inputs below. No partial group is counted.
 
 For example, the final $X=3$, $B=0$–$2$ group at 5,904 reached 29,596,612 exact endings. The best union covered 186 classes, short of 232. The $X=2$, $B=4$–$6$ group reached 67,647,361 endings and a maximum of 216. A separate single-five search rules out that join at $B=2,3$.
+
+### What was outside the queue
+
+The queue limits describe which cases reached the workers. Isolated main paths exist beyond them. At 5,904 an earlier `Bound.cpp` calculation in the range $6X+B\ge36$ found 48 readings and rejected them by weight. That left $6X+B\le35$.
+
+At 5,903 each ordinary run of $k$ rows satisfies $J\le k+20$ by the envelope above. Summing over at most $X+1$ runs gives $-33+11X+B=(J+33X-r)/4\le5(X+1)$, hence $6X+B\le38$.
+
+At both lengths, combine the corresponding limit on $6X+B$ with $J\le43$ and, **only for $X>0$**, the project bound $G=X+B-8+7d\le20$. For example, at 5,904 with $X=1,B=28$, we have $6X+B=34$ and $J=42$, but $G=21$. The last bound explains why this queue stops at 27. The scheduled maxima in increasing order of $X$ from zero are $31,27,23,17,11,5$ at 5,904 and $26,20,19,16,12,8,2$ at 5,903.
+
+The new `--frontier` replay checks **every** unscheduled pair at both lengths without using the earlier score or weight bounds. A main needs $m=488+29d-5B$ marks in $r=92+5d-X-B$ rows, hence $h=64+d-6X-B$ holes. Nonnegative holes give $X\le10$. Outside the schedules $h\le38$.
+
+1. Find the least holes in an ordinary run of each length, stopping at 39 as a lower bound. Dropping the last row cannot increase holes. Each probe fixes its first mark by relabelling, tries all row lengths and ordinary joins, and uses only shorter suffix bounds. A witness ends a successful probe. Absence requires exhausting it.
+2. Split into $z+1$ nonempty ordinary runs at the $z$ exceptional joins. Minimise the sum of their hole bounds over all splits, ignoring collisions between runs. Every unscheduled case fails this bound for every $z<X$, ruling out shifts of five or more there.
+3. For $z=X$, enumerate the remaining cases with all 23 codes of shift four, rejecting repeated classes. Only seven cases have paths, all at 5,904. The largest union is 225, below 232. The separately recorded counts are unpruned by orientation. The original worker counters stay unchanged.
+
+### What the workers counted
+
+`exact_endings` counts readings that reach the exact row, excess and score target **after** the group's prefix tests and **before** coverage. Both orientations may survive. Different group boundaries can change the count. A zero maximum is also recorded when there are no endings.
+
+* For a target $S=J$, put $K=\lfloor r/2\rfloor$ and $F=\lceil(S-43)/2\rceil$. At least one direction has all its first $K$ prefix scores at least $F$. Otherwise the two disjoint deficient ends plus a middle worth at most 43 fall short. Reversal reflects the last six symbols of each mark and preserves incidence.
+* Among directions meeting this floor choose one with the largest minimum prefix score. Let $p_i$ include charges on entry and $M=\max(0,p_1,\ldots,p_{i-1})$. Require $p_i\ge\min(F,S-M)$ until some earlier $j\ge r-K$ has $p_j\ge S-F+1$. If this inequality fails, $p_i<F$ implies every later score is at most $p_i+43\le S-F$. Opposite prefixes cutting at $j$ have score at least $S-p_j$. The opposite direction then meets the floor and improves the minimum, a contradiction. The worker relaxes these limits over all targets in the group.
+* The replay uses the project's segment envelope for $J$ and the earlier exclusion of shifts above five. At 5,903 a six would give at most $86-99=-13$ against a target of at least $-5$. At 5,904 the only equality case under the positive-excess segment bound $G\le20$ is $X=3,B=0$, with both sides scoring 20. Its exclusion uses the earlier disjoint-pair test. In retained mode the $G$ bound also tightens suffixes when $X>0$. These historical bounds remain inputs to the group replay.
+
+For [#2](https://github.com/richardms/superperm-search/issues/2), at $(X,B)=(2,22)$ the first two of 18 listed readings need a 50-row suffix scoring 22 after the second four. The retained count is 16. At $(4,11)$ readings 1 and 5 of 24 reach $J=-15$ at row 15, below the group floor of $-14$. The retained count is 22. In both examples the reflected readings survive.
+
+### How the last coverage test works
+
+The [group table](group_results.csv) gives one row per completed group, reconciled with its completion log, empty pending queue and per-$B$ counts. At 5,903 no ending in the 24 groups passed union. At 5,904, 11 of 23 groups had no union passes. In the other 12 groups (54 triples), **6,254 retained endings** passed union. All failed the following supplier test.
+
+Keep the union of **all** complete supports that meet the main at most once. If $B>0$, add **every** insertion circle meeting the main at most once. Every class outside the main must now be covered, since those are all its possible suppliers. This relaxation even allows mutually incompatible choices. A single uncovered class rules out that ending. These groups needed no pricing certificate.
 
 ## Verification
 
@@ -252,7 +282,21 @@ The checker verifies the table arithmetic, tests the six splits of the 32-row co
 | [mixed_profiles.csv](mixed_profiles.csv) | All 601 profiles at the score-16 checkpoint. `first_absent_at_profile_count` identifies the first later table in the chronology that no longer contains that profile. |
 | [mixed_options.csv](mixed_options.csv) | One row per surviving option, including companion length, score, excess, holes and pure-loop count. The first six columns identify the profile. |
 | [all_complete.csv](all_complete.csv) | All 230 scheduled triples. Blank search fields indicate an open case. Group maxima apply to the whole named group. Three individual cases were ruled out by score before enumerating endings. |
+| [boundary_cases.csv](boundary_cases.csv) | All seven additional triples with main readings. The union maximum is per triple. |
+| [group_results.csv](group_results.csv) | Retained prefixes and endings, union maxima and passes, leads after the supplier test and the worker's order-independent endpoint checksum. |
 | [check.py](check.py) | Reproducible local checks and table consistency tests. |
+| [replay.cpp](replay.cpp) | Single-threaded C++17 verification of the schedule boundary or a selected group. |
+
+To replay both boundaries and two complete groups, compile the optional verifier. It reads no checkpoints. Run from the repository root.
+
+```sh
+c++ -O2 -std=c++17 docs/n7_restrictions/replay.cpp -o replay
+python docs/n7_restrictions/check.py --replay ./replay
+```
+
+The two groups at 5,904 have 74 retained endings versus 76 before the extra cuts for $X=1,B=25$–$27$, and 42 versus 50 for $X=2,B=21$–$23$. The first exercises the supplier test. The checker compares the retained counts, maxima, union passes, leads and checksums with the tables. Checksums help compare runs. They cannot establish completeness.
+
+To inspect readings directly, run `./replay 5904 2 21 23 --list` and repeat with `--raw --list`. Raw mode removes the orientation and $G$ cuts but still assumes the $J$ envelope and shifts through five. Use the original group range for receipt comparisons. Large groups can require trillions of prefixes.
 
 **Evidence boundary.** The figures above use completed case tests and saved group results. The separate mixed CPU run stores only a sample of its leads. The interrupted 13-row main-extension calculation, the incomplete 62–65-row batch and the long-companion test with one of 217 jobs outstanding contribute no new exclusions. Different checks can visit the same reading. Their raw traversal counts must not be added.
 
