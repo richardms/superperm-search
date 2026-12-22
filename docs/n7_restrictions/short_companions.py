@@ -217,9 +217,9 @@ def relabelled(class_set, s):
     return frozenset(relabelled_class(c, s) for c in class_set)
 
 
-def relabellings_onto(source, target):
-    """Every relabelling that maps the class set `source` onto the class set `target`."""
-    if len(source) != len(target):
+def relabellings_into(source, target):
+    """Every relabelling that maps the class set `source` into the class set `target`."""
+    if len(source) > len(target):
         return []
     first, out = min(source), []
     for image in target:                     # where the first class goes, and how it is rotated
@@ -230,6 +230,11 @@ def relabellings_onto(source, target):
             if all(relabelled_class(c, s) in target for c in source):
                 out.append(tuple(s))
     return out
+
+
+def relabellings_onto(source, target):
+    """Every relabelling that maps the class set `source` onto the class set `target`."""
+    return relabellings_into(source, target) if len(source) == len(target) else []
 
 
 def reversal_maps(words):
@@ -461,6 +466,15 @@ def listed_readings(t, h, y):
             for word, _ in module.readings(t, h, y)]
 
 
+# Companion types of which only some readings are searched.  Their runs are in the table as searches in their
+# own right, and as the smaller companion of the nesting rule; they settle no option of their own type.
+PARTIAL_TYPES = {(15, 12, 0)}
+
+
+def relabelled_mark(mark, s):
+    return tuple(s[v - 1] for v in mark)
+
+
 def check_saved(verbose=True):
     """Re-walk and re-test every saved main path and compare the totals with short_companions.csv."""
     runs, mains = read_runs(), read_mains()
@@ -479,13 +493,16 @@ def check_saved(verbose=True):
         sets = [frozenset(classes_of(walk(w, closed=True)[0])) for w in words]
         # A search sees only the classes of the companion.  So every reading of the list must be searched
         # itself or occupy the classes of a searched reading up to relabelling.
-        covered = {}
+        covered, missing = {}, []
         for j, w in enumerate(listed):
             if j not in readings:
                 classes = frozenset(classes_of(walk(w, closed=True)[0]))
                 same = [i for i, other in zip(searched, sets) if relabellings_onto(classes, other)]
-                assert same, (t, h, y, j, "a companion of the list was not searched")
-                covered[j] = same[0]
+                if same:
+                    covered[j] = same[0]
+                else:
+                    missing.append(j)
+        assert bool(missing) == ((int(t), int(h), int(y)) in PARTIAL_TYPES), (t, h, y, missing, "a companion of the list was not searched")
         mirrors[t, h, y] = {i: [(searched[k], perm) for k, perm in maps]
                             for i, maps in zip(searched, reversal_maps(words))}
         partners = {i: sorted({j for j, _ in mirrors[t, h, y][i]}) for i in searched}
@@ -505,10 +522,12 @@ def check_saved(verbose=True):
             print(f"companions with {t} rows, {h} holes, {y} four(s): {len(listed)} reading(s)"
                   + (f", {len(searched)} searched and the others relabellings of them {covered}" if covered else "")
                   + f"; mirror images {[partners[i] for i in searched]}"
-                  + (f"; the same classes up to relabelling, and the same counts: {twins}" if twins else ""))
+                  + (f"; the same classes up to relabelling, and the same counts: {twins}" if twins else "")
+                  + (f"; NOT a complete type: readings {missing} are not searched" if missing else ""))
     leads = touching = shortened = 0
     near = {}                         # type -> (main paths with seven or more eligible supports, largest forest, how often)
     paths = defaultdict(dict)         # (type, reading, target) -> class sequence -> does a saved reading tie?
+    closure = defaultdict(set)        # the same sequences, and for a run by orbits also their relabelled images
     for row in runs:
         t, h, y = (int(row[k]) for k in ("t", "h", "y"))
         rows_k, _ = walk(row["word"], closed=True)
@@ -521,6 +540,12 @@ def check_saved(verbose=True):
         assert 3 * m - 16 * r == int(options[r, t, h, y, loops_allowed]["G"]), row       # an open option
         assert row["bounds"] in ("report", "chain")    # report: block ceilings and score caps; chain: published row
         assert row["bounds"] == "chain" or y == 1      # the score caps need positive total excess
+        # A run by orbits searched only the first start mark of each orbit under the relabellings that map
+        # the companion onto itself.  Its list holds one main path per orbit; the others are their images.
+        assert row["start_marks"] in ("all", "orbits")
+        onto_itself = [s for s in relabellings_onto(companion, companion) if s != START]
+        assert row["start_marks"] == "all" or onto_itself, row["run"]
+        orbit_maps = onto_itself if row["start_marks"] == "orbits" else []
         stats = dict(mains=0, seven_eligible=0, with_forest=0, leads=0, max_eligible=0)
         lines = []
         for (r2, m2, start, word) in mains[row["run"]]:
@@ -537,8 +562,13 @@ def check_saved(verbose=True):
             assert first_half_at_least_last(lengths)
             half = r // 2
             tied = sum(lengths[:half]) == sum(lengths[r - half:])
-            seen = paths[(row["t"], row["h"], row["y"]), int(row["reading"]), (r, m)]
+            key = (row["t"], row["h"], row["y"]), int(row["reading"]), (r, m)
+            seen = paths[key]
             seen[tuple(main)] = seen.get(tuple(main), False) or tied
+            closure[key].add(tuple(main))
+            for s in orbit_maps:
+                assert relabelled_mark(start, s) > start, (row["run"], start, "not the first start mark of its orbit")
+                closure[key].add(tuple(relabelled_class(c, s) for c in main))
             eligible, nforest, lead = end_test(frozenset(main), companion, loops_allowed)
             if eligible >= 7:
                 size = largest_forest(frozenset(main), companion)
@@ -572,7 +602,7 @@ def check_saved(verbose=True):
             if tied:
                 tied_paths += 1
                 for partner, perm in mirrors[kind][reading]:
-                    assert mirror_image(sequence, perm) in paths.get((kind, partner, target), {}), (kind, reading, target)
+                    assert mirror_image(sequence, perm) in closure.get((kind, partner, target), ()), (kind, reading, target)
     if verbose:
         print(f"{len(runs)} rows of short_companions.csv agree with {sum(map(len, mains.values()))} saved main paths; leads: {leads}")
         print(f"{sum(map(len, paths.values()))} different class sequences; {tied_paths} have tied halves, and the mirror image "
@@ -591,19 +621,80 @@ def check_saved(verbose=True):
 
 # ---------------------------------------------------------------- independent sets (issue #22)
 
+def settled_by_nesting(partly=None):
+    """Options that need no search of their own type: {(t, h, y, main rows, pure loops): {reading: run}}.
+
+    A main path shares at most one class with its companion, so it is also a main path beside every smaller
+    companion inside it, and its eligible supports and their forests carry over.  An option is settled at its
+    target when every reading of its companion type contains, up to relabelling, the companion of a run with
+    the same bounds that lists the target and found no main path with seven eligible supports in a forest.
+    The direction rule drops one direction of a main path, so the run of that companion's mirror image must
+    list the target without such a main path as well.  An option of which only some readings contain such a
+    companion stays open; if `partly` is a dict it receives those options, with the readings that are settled."""
+    info = {}
+    for row in read_runs():
+        entry = info.setdefault(row["run"], dict(word=row["word"], bounds=row["bounds"], targets={},
+                                                 type=(int(row["t"]), int(row["h"]), int(row["y"]))))
+        entry["targets"][int(row["main_rows"]), int(row["main_marks"])] = row["mains_with_forest"] == row["leads"] == "0"
+    for entry in info.values():
+        entry["classes"] = frozenset(classes_of(walk(entry["word"], closed=True)[0]))
+    for entry in info.values():
+        mirror = frozenset(reversed_class(c) for c in entry["classes"])
+        entry["mirrors"] = [other for other in info.values() if other["bounds"] == entry["bounds"]
+                            and relabellings_onto(mirror, other["classes"])]
+    own = defaultdict(set)                       # targets with runs of the option's own, completely searched type
+    for entry in info.values():
+        if entry["type"] not in PARTIAL_TYPES:
+            own[entry["type"]].update(entry["targets"])
+    with open(HERE / "mixed_options.csv", newline="") as f:
+        options = [o for o in csv.DictReader(f) if o["x"] == "0" and int(o["companion_rows"]) <= 16]
+    readings, inside, out = {}, {}, {}
+    for o in options:
+        t, h, y, r, b = (int(o[k]) for k in ("companion_rows", "companion_holes", "companion_excess", "r", "pure_loops"))
+        target = (r, 518 - 5 * b - (6 * t - h))
+        if target in own[t, h, y]:
+            continue
+        sources = [name for name, entry in info.items()
+                   if entry["bounds"] == ("report" if y else "chain") and entry["targets"].get(target)
+                   and any(other["targets"].get(target) for other in entry["mirrors"])]
+        if not sources:
+            continue
+        if (t, h, y) not in readings:
+            readings[t, h, y] = [frozenset(classes_of(walk(w, closed=True)[0])) for w in listed_readings(t, h, y)]
+        via = {}
+        for k, classes in enumerate(readings[t, h, y]):
+            for name in sources:
+                if (name, t, h, y, k) not in inside:
+                    inside[name, t, h, y, k] = bool(relabellings_into(info[name]["classes"], classes))
+                if inside[name, t, h, y, k]:
+                    via[k] = name
+                    break
+        if len(via) == len(readings[t, h, y]):
+            out[t, h, y, r, b] = via
+        elif via and partly is not None:
+            partly[t, h, y, r, b] = via
+    return out
+
+
 def check_profiles(verbose=True):
-    """Which options of mixed_options.csv the runs cover, by profile (main rows, G).
+    """Which options of mixed_options.csv the runs settle, by profile (main rows, G).
 
     An option is a companion type with its number of pure loops.  A run covers it when the table has a row for
     that type and those main rows; check_saved has already made sure that every reading of the type is searched.
-    Returns {profile: (options, covered)} for the options with an ordinary main."""
+    The runs of a partly searched type cover no option.  An option without runs of its own is also settled when
+    every reading of its type contains a searched companion (settled_by_nesting).
+    Returns {profile: (options, settled)} for the options with an ordinary main."""
     with open(HERE / "mixed_options.csv", newline="") as f:
         options = [o for o in csv.DictReader(f) if o["x"] == "0"]
     covered = {}
     for row in read_runs():
         t, h, y, r, m, b = (int(row[k]) for k in ("t", "h", "y", "main_rows", "main_marks", "pure_loops"))
         assert r + t + b == 97 - y and m == 518 - 5 * b - (6 * t - h), row["run"]
-        covered[t, h, y, r, b] = 3 * m - 16 * r
+        if (t, h, y) not in PARTIAL_TYPES:
+            covered[t, h, y, r, b] = 3 * m - 16 * r
+    partly = {}
+    nested = settled_by_nesting(partly)
+    assert not set(nested) & set(covered)
     profiles, hit = defaultdict(lambda: [0, 0]), set()
     for o in options:
         key = tuple(int(o[k]) for k in ("companion_rows", "companion_holes", "companion_excess", "r", "pure_loops"))
@@ -613,15 +704,102 @@ def check_profiles(verbose=True):
             assert covered[key] == int(o["G"]), key
             count[1] += 1
             hit.add(key)
+        elif key in nested:
+            count[1] += 1
     assert hit == set(covered), "a run that is no option of mixed_options.csv"
     touched = {k: tuple(v) for k, v in profiles.items() if v[1]}
     emptied = sorted(k for k, (n, c) in touched.items() if n == c)
     if verbose:
-        print(f"{len(covered)} of the {len(options)} options with an ordinary main in mixed_options.csv are searched, "
-              f"in {len(touched)} profiles; every option is searched for {emptied}")
+        print(f"{len(covered)} of the {len(options)} options with an ordinary main in mixed_options.csv are searched"
+              + (f" and {len(nested)} more follow from a searched companion inside theirs" if nested else "")
+              + f", in {len(touched)} profiles; every option is settled for {emptied}")
+        for (t, h, y), group in itertools.groupby(sorted(nested), key=lambda k: k[:3]):
+            group = list(group)
+            print(f"  by nesting: companions with {t} rows, {h} holes, {y} four(s), main paths of "
+                  f"{sorted(k[3] for k in group)} rows, from {sorted(set(nested[group[0]].values()))}")
+        some = defaultdict(list)
+        for (t, h, y, r, b), via in sorted(partly.items()):
+            some[t, h, y, tuple(sorted(via))].append(r)
+        for (t, h, y, readings), rows in some.items():
+            print(f"  still open: companions with {t} rows, {h} holes, {y} four(s), main paths of {rows} rows: only readings "
+                  f"{list(readings)} of {len(listed_readings(t, h, y))} are searched or contain a searched companion")
         print("options left in the other profiles touched: "
               + ", ".join(f"{k}: {n - c}" for k, (n, c) in sorted(touched.items(), reverse=True) if n > c))
     return {k: tuple(v) for k, v in profiles.items()}
+
+
+def check_nested(verbose=True):
+    """Runs whose companion contains the companion of another run.
+
+    A main path shares at most one class with its companion K.  So it is also a main path, for the same rows
+    and marks, beside every companion whose classes lie inside K, and a support that is eligible beside K is
+    eligible beside the smaller companion.  Two runs with the same bounds, a common target and nested class
+    sets (up to relabelling) must therefore agree: the main paths beside the larger companion are exactly
+    the main paths beside the smaller one that share at most one class with the larger.  Where both lists
+    are saved in full that is tested both ways.  Where a list is shortened, every saved main path of the
+    larger companion must be saved beside the smaller one if that list would keep it, and the larger
+    companion cannot have more main paths.  The same one-way test holds when the larger companion has a
+    four and its run used the report's score bounds while the smaller is ordinary and used the chain row:
+    check_saved has made sure that every saved main path respects the chain row, so the main paths beside
+    the larger companion must all be in the list of the smaller.  Returns the nested pairs as (smaller run,
+    larger run, common targets, main paths compared)."""
+    runs, mains = read_runs(), read_mains()
+    info, saved = {}, defaultdict(set)
+    for row in runs:
+        entry = info.setdefault(row["run"], dict(word=row["word"], bounds=row["bounds"], targets={},
+                                                 orbits=row["start_marks"] == "orbits"))
+        entry["targets"][int(row["main_rows"]), int(row["main_marks"])] = row
+    for run, entry in info.items():
+        entry["classes"] = frozenset(classes_of(walk(entry["word"], closed=True)[0]))
+        # a run by orbits lists one main path per orbit: the others are its images
+        onto_itself = relabellings_onto(entry["classes"], entry["classes"]) if entry["orbits"] else [START]
+        for r, m, start, word in mains[run]:
+            sequence = classes_of(walk(word, start=start)[0])
+            for s in onto_itself:
+                saved[run, r, m].add(tuple(relabelled_class(c, s) for c in sequence))
+    pieces = supports()
+    pairs = []
+    for small, a in info.items():
+        for large, b in info.items():
+            common = sorted(set(a["targets"]) & set(b["targets"]))
+            if (a["bounds"], b["bounds"]) not in (("chain", "chain"), ("report", "report"), ("chain", "report")):
+                continue
+            if len(a["classes"]) >= len(b["classes"]) or not common:
+                continue
+            compared = 0
+            for s in relabellings_into(a["classes"], b["classes"]):
+                inverse = [0] * 7
+                for i, v in enumerate(s):
+                    inverse[v - 1] = i + 1
+                for r, m in common:
+                    row_a, row_b = a["targets"][r, m], b["targets"][r, m]
+                    full_a = int(row_a["complete_mains"]) * (len(relabellings_onto(a["classes"], a["classes"])) if a["orbits"] else 1)
+                    full_b = int(row_b["complete_mains"]) * (len(relabellings_onto(b["classes"], b["classes"])) if b["orbits"] else 1)
+                    assert full_b <= full_a, (small, large, r, m)
+                    for sequence in saved[large, r, m]:
+                        image = tuple(relabelled_class(c, inverse) for c in sequence)
+                        assert len(a["classes"].intersection(image)) <= 1
+                        kept = row_a["saved_main_paths"] == "all" or sum(
+                            1 for piece in pieces
+                            if len(piece.intersection(image)) <= 1 and len(piece & a["classes"]) <= 1) >= 7
+                        assert not kept or image in saved[small, r, m], (small, large, r, m, "missing beside the smaller")
+                        compared += kept
+                    if row_a["saved_main_paths"] == row_b["saved_main_paths"] == "all" and a["bounds"] == b["bounds"]:
+                        fitting = {image for image in (tuple(relabelled_class(c, s) for c in sequence)
+                                                       for sequence in saved[small, r, m])
+                                   if len(b["classes"].intersection(image)) <= 1}
+                        assert fitting == saved[large, r, m], (small, large, r, m, "the two lists disagree")
+                pairs.append((small, large, len(common), compared))
+                break                                       # one relabelling is enough for the comparison
+    if verbose and pairs:
+        inside = defaultdict(list)
+        for small, large, _, _ in pairs:
+            inside[small].append(large)
+        print(f"{len(pairs)} pairs of runs have nested companions and a common target; the main paths beside the "
+              f"larger companion are those beside the smaller one that fit, {sum(p[3] for p in pairs)} compared:")
+        for small, larger in inside.items():
+            print(f"  {small} inside {', '.join(larger)}")
+    return pairs
 
 
 def check_independent_sets(verbose=True):
@@ -840,6 +1018,7 @@ def main():
         return
     assert check_saved() == 0
     check_profiles()
+    check_nested()
     check_chain_row()
     check_independent_sets()
     if args.reference:
