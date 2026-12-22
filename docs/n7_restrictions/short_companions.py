@@ -716,8 +716,8 @@ def check_reference(verbose=True):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument("--search", type=Path, help="compiled short_companions.c")
-    parser.add_argument("--replay", type=Path, help="compiled replay.cpp, to compare two raw lists")
+    parser.add_argument("--search", help="compiled short_companions.c")
+    parser.add_argument("--replay", help="compiled replay.cpp, to compare two raw lists")
     parser.add_argument("--reference", action="store_true",
                         help="repeat four start marks with the slow search in this file (minutes)")
     parser.add_argument("--write-chain", type=Path, metavar="FILE",
