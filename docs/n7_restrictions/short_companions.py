@@ -683,7 +683,7 @@ def check_search(exe, replay=None, verbose=True):
 
 REPEAT_START, REPEAT_INDEX, REPEAT_MAINS = (1, 7, 5, 3, 4, 2, 6), 680, 75    # about a minute on one core
 REFIND_RUN = "16_9_1_r5"
-ORDINARY_REPEATS = 6
+ORDINARY_REPEATS = 3
 REFERENCE_START = (1, 3, 2, 4, 5, 6, 7)      # mark number 120 in lexicographic order
 REFERENCE_PREFIXES = 5_367_240               # visited from that mark by short_companions.c in the first run
 # The same comparison for an ordinary companion, where the only block bound is the published chain row:
