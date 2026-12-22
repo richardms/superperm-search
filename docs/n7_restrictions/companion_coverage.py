@@ -9,13 +9,25 @@ from collections import Counter, defaultdict
 from functools import cache
 
 if __package__:
-    from .check import START, moves, row_from, supports, table
+    from .check import START, jump, moves, row_from, supports, table
 else:
-    from check import START, moves, row_from, supports, table
+    from check import START, jump, moves, row_from, supports, table
 
 
 def rotations(reading):
     return {reading[i:] + reading[:i] for i in range(len(reading))}
+
+
+def support(word):
+    """Replay from START, e.g. after rotating a four to the closing join."""
+    p = START
+    classes = set()
+    for k, code in word:
+        row = row_from(p)[:k]
+        classes.update(c for _, c in row)
+        p = jump(row[-1][0], code)
+    assert p == START and len(classes) == sum(k for k, _ in word)
+    return classes
 
 
 def readings(rows, holes, fours=0):
@@ -24,6 +36,7 @@ def readings(rows, holes, fours=0):
     Cut after a maximum of rows * holes_so_far - holes * rows_so_far.
     Relabel the first mark to START. Tied cuts can give the same reading.
     """
+    assert fours in (0, 1)
     found = {}
 
     def extend(p, i, used, left, seen, word):
@@ -43,10 +56,14 @@ def readings(rows, holes, fours=0):
                         extend(nxt, i + 1, count, left - extra, seen, word + ((k, code),))
                     elif nxt == START:
                         reading = word + ((k, code),)
-                        found.setdefault(min(rotations(reading)), (reading, seen))
+                        if fours:
+                            # Use the report's names for the classes in this case.
+                            cut = next(j for j, (_, c) in enumerate(reading, 1) if len(c) == 4)
+                            reading = reading[cut:] + reading[:cut]
+                        found.setdefault(min(rotations(reading)), reading)
 
     extend(START, 0, 0, fours, set(), ())
-    return list(found.values())
+    return [(word, support(word)) for word in found.values()]
 
 
 @cache
