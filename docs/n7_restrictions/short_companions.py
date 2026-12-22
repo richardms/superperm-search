@@ -14,7 +14,7 @@ companions of each type, to confirm that the runs covered exactly that list.
 
     python docs/n7_restrictions/short_companions.py --reference
 
-repeats one start mark of the first run with the slow search in this file (about two minutes).
+repeats four start marks with the slow search in this file (about three minutes).
 """
 
 import argparse
@@ -137,8 +137,9 @@ def score_cap(k):
 
 
 # Row 0 of Table D of jhalfar/superpermutations (commit 507371d, proofs/n7_5901/table/capD.txt), read as the
-# least number of holes of an ordinary chain of k rows, for k = 1..96.  The runs of short_companions.md do not
-# use it.  It is here for the comparison with the report's ceilings and for runs with ordinary companions.
+# least number of holes of an ordinary chain of k rows, for k = 1..96.  The runs beside a companion with a four
+# do not use it.  The runs beside an ordinary companion have it as their only bound: the rows marked `chain`
+# in short_companions.csv.
 CHAIN_HOLES = (
     0, 0, 0, 0, 0, 2, 2, 2, 2, 4, 4, 4, 4, 6, 6, 6, 8, 8, 8, 8, 10, 10, 10, 10, 12, 12, 12, 14, 14, 14, 14, 16,
     16, 16, 18, 18, 19, 19, 20, 20, 21, 22, 22, 23, 24, 24, 25, 26, 26, 26, 27, 28, 29, 29, 30, 30, 31, 32, 32,
@@ -162,6 +163,19 @@ def blocks_ok(lengths, positive_excess, chain=False):
             if chain and 6 * k - n < CHAIN_HOLES[k - 1]:
                 return False
     return True
+
+
+def touches_chain(lengths):
+    """Does some block sit exactly on the chain row at a length where that row is tighter than the ceilings?"""
+    prefix = [0]
+    for k in lengths:
+        prefix.append(prefix[-1] + k)
+    for i in range(len(lengths)):
+        for j in range(i + 1, len(lengths) + 1):
+            k, n = j - i, prefix[j] - prefix[i]
+            if 6 * k - n == CHAIN_HOLES[k - 1] and (ceiling(k) + 43 * k) // 8 > n:
+                return True
+    return False
 
 
 def check_chain_row(verbose=True):
@@ -305,11 +319,12 @@ def end_test(main, companion, loops_allowed, limit=200_000):
 
 # ---------------------------------------------------------------- a slow reference search
 
-def reference_search(word, targets, start, positive_excess=True, direction=True):
+def reference_search(word, targets, start, positive_excess=True, direction=True, chain=False):
     """Every complete main path from ONE start mark beside the companion `word`, by a plain depth-first
     search.  Same rules as short_companions.c, written again from the note: rows of one to six marks, five
     ordinary joins, no class twice, at most one class shared with the companion, the block bounds on every
-    block of consecutive rows and on the rows still to come, and the direction rule.
+    block of consecutive rows and on the rows still to come, and the direction rule.  The block bounds are
+    the report's ceilings, with its score caps if `positive_excess`, and with the published chain row if `chain`.
     Returns (list of (rows, marks, row word), number of prefixes visited)."""
     marks = list(itertools.permutations(range(1, 8)))
     number = {m: i for i, m in enumerate(marks)}
@@ -322,6 +337,8 @@ def reference_search(word, targets, start, positive_excess=True, direction=True)
 
     def cap(k):
         b = min((ceiling(k) + 43 * k) // 8, 6 * k)
+        if chain and k:
+            b = min(b, 6 * k - CHAIN_HOLES[k - 1])
         return min(b, (score_cap(k) + 16 * k) // 3) if positive_excess else b
     caps = [cap(k) for k in range(longest + 1)]
 
@@ -462,7 +479,7 @@ def check_saved(verbose=True):
                   + (f", {len(searched)} searched and the others relabellings of them {covered}" if covered else "")
                   + f"; mirror images {[partners[i] for i in searched]}"
                   + (f"; the same classes up to relabelling, and the same counts: {twins}" if twins else ""))
-    leads = 0
+    leads = touching = 0
     paths = defaultdict(dict)         # (type, reading, target) -> class sequence -> does a saved reading tie?
     for row in runs:
         t, h, y = (int(row[k]) for k in ("t", "h", "y"))
@@ -485,7 +502,8 @@ def check_saved(verbose=True):
             main = classes_of(rows_m)
             assert len(lengths) == r and len(main) == m and len(set(main)) == m
             assert all(len(j) == 3 for j in joins)
-            assert blocks_ok(lengths, row["bounds"] == "report", row["bounds"] == "chain")
+            assert blocks_ok(lengths, row["bounds"] == "report", chain=True)     # the chain row holds for every real path
+            touching += touches_chain(lengths)
             assert first_half_at_least_last(lengths)
             half = r // 2
             tied = sum(lengths[:half]) == sum(lengths[r - half:])
@@ -516,6 +534,8 @@ def check_saved(verbose=True):
         print(f"{len(runs)} rows of short_companions.csv agree with {sum(map(len, mains.values()))} saved main paths; leads: {leads}")
         print(f"{sum(map(len, paths.values()))} different class sequences; {tied_paths} have tied halves, and the mirror image "
               f"of each is saved too")
+        print(f"every saved main path respects the published chain row, and {touching} sit exactly on it somewhere "
+              f"where it is tighter than the report's ceilings")
     return leads
 
 
@@ -598,11 +618,80 @@ def check_search(exe, replay=None, verbose=True):
     if verbose:
         print(f"start mark {start} of the first run again: {visited} prefixes, {len(again)} complete main paths, "
               f"exactly the saved ones")
+    # 4. The published chain row in place of the score caps.
+    import tempfile
+    marks = list(itertools.permutations(range(1, 8)))
+    with tempfile.TemporaryDirectory() as folder:
+        table = Path(folder) / "chain.txt"
+        table.write_text(" ".join(map(str, (0,) + CHAIN_HOLES)) + "\n")
+        half = {"FIXMAIN_HALF": "1"}
+        # (a) an ordinary companion: the prefix counts of the reference search
+        for mark, expected in ORDINARY_PREFIXES.items():
+            found, visited = run_search(exe, ORDINARY, "%d:%d" % ORDINARY_TARGET, -1, marks.index(mark), table, 0, env=half)
+            assert visited == expected and not found, (mark, visited)
+        # (b) a companion with a four: every saved main path is within the chain row, so the run without the
+        #     score caps must find it again (and may find more)
+        rows = {row["run"]: row for row in read_runs()}
+        by_start = defaultdict(set)
+        for r, m, s, w in read_mains()[REFIND_RUN]:
+            by_start[s].add((f"{r}:{m}", w))
+        refound = 0
+        for s in sorted(by_start, key=lambda s: (-len(by_start[s]), s))[:3]:
+            found, _ = run_search(exe, rows[REFIND_RUN]["word"], "80:431", -1, marks.index(s), table, 0, env=half)
+            assert by_start[s] <= {key(m) for m in found}, s
+            refound += len(by_start[s])
+        # (c) the ordinary runs: the first saved main path of up to ORDINARY_REPEATS runs.  Its start mark again
+        #     must give exactly the saved paths.  The direction rule dropped the mirror image of a path whose
+        #     halves do not tie.  Without the rule that image must be found beside the mirror image of the
+        #     companion, from one of the seven marks of its first class.
+        targets, readings, saved = defaultdict(list), defaultdict(dict), read_mains()
+        for row in read_runs():
+            if row["bounds"] == "chain":
+                targets[row["run"]].append(f"{row['main_rows']}:{row['main_marks']}")
+                readings[row["t"], row["h"], row["y"]][int(row["reading"])] = row["word"]
+        repeated = mirrored = 0
+        for run in [run for run in targets if saved[run]][:ORDINARY_REPEATS]:
+            row = rows[run]
+            r, m, s, w = saved[run][0]
+            expected = {(f"{r2}:{m2}", w2) for r2, m2, s2, w2 in saved[run] if s2 == s}
+            found, _ = run_search(exe, row["word"], ",".join(targets[run]), -1, marks.index(s), table, 0, env=half)
+            assert {key(x) for x in found} == expected, run
+            repeated += len(expected)
+            lengths = parse(w)[0]
+            if sum(lengths[:r // 2]) == sum(lengths[r - r // 2:]):
+                continue                                  # a tied path: check_saved has looked for its mirror image
+            listed = readings[row["t"], row["h"], row["y"]]
+            searched = sorted(listed)
+            maps = reversal_maps([listed[i] for i in searched])[searched.index(int(row["reading"]))]
+            partner, perm = searched[maps[0][0]], maps[0][1]
+            image = mirror_image(classes_of(walk(w, start=s)[0]), perm)
+            first, hit = image[0], False
+            for shift in range(7):
+                mark = first[shift:] + first[:shift]
+                found, _ = run_search(exe, listed[partner], ",".join(targets[run]), -1, marks.index(mark), table, 0)
+                hit = any(tuple(classes_of(walk(x["word"], start=mark)[0])) == image for x in found)
+                if hit:
+                    break
+            assert hit, (run, "the mirror image of a saved main path was not found")
+            mirrored += 1
+    if verbose:
+        print(f"chain row only: the prefix counts of the reference search beside the ordinary companion, and "
+              f"{refound} saved main paths of run {REFIND_RUN} found again from three start marks")
+        print(f"ordinary runs: {repeated} saved main paths found again from their start marks, no others; "
+              f"the mirror images of {mirrored} of them found without the direction rule")
 
 
 REPEAT_START, REPEAT_INDEX, REPEAT_MAINS = (1, 7, 5, 3, 4, 2, 6), 680, 75    # about a minute on one core
+REFIND_RUN = "16_9_1_r5"
+ORDINARY_REPEATS = 6
 REFERENCE_START = (1, 3, 2, 4, 5, 6, 7)      # mark number 120 in lexicographic order
 REFERENCE_PREFIXES = 5_367_240               # visited from that mark by short_companions.c in the first run
+# The same comparison for an ordinary companion, where the only block bound is the published chain row:
+# reading 0 of the 15-row, 14-hole list, target 82:442, and the prefixes visited from three start marks
+# (their numbers in lexicographic order are 120, 1000 and 4000).
+ORDINARY = "66646664[312]6[312]2662[312]6[312]4"
+ORDINARY_TARGET = (82, 442)
+ORDINARY_PREFIXES = {(1, 3, 2, 4, 5, 6, 7): 689_877, (2, 4, 3, 6, 7, 1, 5): 1_616_119, (6, 4, 2, 5, 7, 1, 3): 1_270_715}
 
 
 def check_reference(verbose=True):
@@ -617,6 +706,12 @@ def check_reference(verbose=True):
     if verbose:
         print(f"reference search from {''.join(map(str, REFERENCE_START))}: {visited} prefixes, "
               f"{len(found)} complete main path(s), as saved")
+    for start, expected in ORDINARY_PREFIXES.items():
+        found, visited = reference_search(ORDINARY, [ORDINARY_TARGET], start, positive_excess=False, chain=True)
+        assert visited == expected and not found, (start, visited, found)
+    if verbose:
+        print(f"reference search beside the ordinary 15-row companion, chain row only: "
+              f"{sorted(ORDINARY_PREFIXES.values())} prefixes from three start marks, no complete main path")
 
 
 def main():
@@ -624,7 +719,7 @@ def main():
     parser.add_argument("--search", type=Path, help="compiled short_companions.c")
     parser.add_argument("--replay", type=Path, help="compiled replay.cpp, to compare two raw lists")
     parser.add_argument("--reference", action="store_true",
-                        help="repeat one start mark of the first run with the slow search in this file (minutes)")
+                        help="repeat four start marks with the slow search in this file (minutes)")
     parser.add_argument("--write-chain", type=Path, metavar="FILE",
                         help="write the published chain row as a table file for short_companions.c and stop")
     args = parser.parse_args()
