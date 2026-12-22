@@ -136,8 +136,19 @@ def score_cap(k):
     return 13 if 70 <= k <= 88 else 14 if 46 <= k <= 95 else 20
 
 
-def blocks_ok(lengths, positive_excess):
-    """Every block of consecutive rows respects the ceilings (and the score caps for positive excess)."""
+# Row 0 of Table D of jhalfar/superpermutations (commit 507371d, proofs/n7_5901/table/capD.txt), read as the
+# least number of holes of an ordinary chain of k rows, for k = 1..96.  The runs of short_companions.md do not
+# use it.  It is here for the comparison with the report's ceilings and for runs with ordinary companions.
+CHAIN_HOLES = (
+    0, 0, 0, 0, 0, 2, 2, 2, 2, 4, 4, 4, 4, 6, 6, 6, 8, 8, 8, 8, 10, 10, 10, 10, 12, 12, 12, 14, 14, 14, 14, 16,
+    16, 16, 18, 18, 19, 19, 20, 20, 21, 22, 22, 23, 24, 24, 25, 26, 26, 26, 27, 28, 29, 29, 30, 30, 31, 32, 32,
+    33, 34, 34, 34, 35, 36, 36, 38, 38, 39, 40, 40, 41, 42, 42, 43, 44, 44, 45, 45, 46, 47, 47, 48, 49, 49, 51,
+    52, 52, 53, 54, 54, 55, 56, 57, 58, 58)
+
+
+def blocks_ok(lengths, positive_excess, chain=False):
+    """Every block of consecutive rows respects the ceilings, the score caps if the total excess is positive,
+    and the published chain row if asked."""
     prefix = [0]
     for k in lengths:
         prefix.append(prefix[-1] + k)
@@ -148,7 +159,25 @@ def blocks_ok(lengths, positive_excess):
                 return False
             if positive_excess and 3 * n - 16 * k > score_cap(k):
                 return False
+            if chain and 6 * k - n < CHAIN_HOLES[k - 1]:
+                return False
     return True
+
+
+def check_chain_row(verbose=True):
+    """The published chain row is never looser than the report's ceilings."""
+    equal = tighter = 0
+    for k in range(1, 97):
+        by_ceiling = min(6 * k, (ceiling(k) + 43 * k) // 8)
+        by_chain = 6 * k - CHAIN_HOLES[k - 1]
+        assert by_chain <= by_ceiling, k
+        equal += by_chain == by_ceiling
+        tighter += by_chain < by_ceiling
+    assert max(2 * k - 3 * CHAIN_HOLES[k - 1] for k in range(1, 96)) == 24      # the report: at most 24 through 95 rows
+    if verbose:
+        print(f"published chain row against the block ceilings, 1 to 96 rows: equal at {equal} lengths, "
+              f"tighter at {tighter}, never looser")
+    return equal, tighter
 
 
 def first_half_at_least_last(lengths):
@@ -173,20 +202,29 @@ def relabelled(class_set, s):
     return frozenset(relabelled_class(c, s) for c in class_set)
 
 
+def relabellings_onto(source, target):
+    """Every relabelling that maps the class set `source` onto the class set `target`."""
+    if len(source) != len(target):
+        return []
+    first, out = min(source), []
+    for image in target:                     # where the first class goes, and how it is rotated
+        for shift in range(7):
+            s = [0] * 7
+            for i in range(7):
+                s[first[i] - 1] = image[(i + shift) % 7]
+            if all(relabelled_class(c, s) in target for c in source):
+                out.append(tuple(s))
+    return out
+
+
 def reversal_maps(words):
     """For each companion word: the pairs (index, relabelling) such that the relabelled mirror image of its
     class set is the class set of words[index]."""
     sets = [frozenset(classes_of(walk(w, closed=True)[0])) for w in words]
-    index = defaultdict(list)
-    for i, s in enumerate(sets):
-        index[s].append(i)
     out = []
     for s in sets:
-        r = frozenset(reversed_class(c) for c in s)
-        found = []
-        for perm in itertools.permutations(range(1, 8)):
-            found.extend((i, perm) for i in index.get(relabelled(r, perm), ()))
-        out.append(found)
+        mirror = frozenset(reversed_class(c) for c in s)
+        out.append([(i, perm) for i, other in enumerate(sets) for perm in relabellings_onto(mirror, other)])
     return out
 
 
@@ -385,19 +423,32 @@ def check_saved(verbose=True):
     with open(HERE / "mixed_options.csv", newline="") as f:
         options = {(int(o["r"]), int(o["companion_rows"]), int(o["companion_holes"]), int(o["companion_excess"]),
                     int(o["pure_loops"])): o for o in csv.DictReader(f) if o["x"] == "0"}
+    assert set(mains) <= {row["run"] for row in runs}, "a saved main path belongs to no run of the table"
     by_type, mirrors = defaultdict(dict), {}
     for row in runs:
         by_type[row["t"], row["h"], row["y"]][int(row["reading"])] = row["word"]
     for (t, h, y), readings in by_type.items():
-        words = [readings[i] for i in sorted(readings)]
-        assert sorted(readings) == list(range(len(words)))
-        assert words == listed_readings(int(t), int(h), int(y)), (t, h, y, "not the list of companion_coverage.py")
-        mirrors[t, h, y] = reversal_maps(words)
-        partners = [sorted({i for i, _ in maps}) for maps in mirrors[t, h, y]]
-        assert all(partners), (t, h, y, "a reversed companion is missing from the list")
-        # Two readings with a common mirror image occupy the same classes up to relabelling.  A search sees
-        # only the classes, so their runs must agree in every count.
-        twins = [(i, j) for i in range(len(words)) for j in range(i + 1, len(words)) if partners[i] == partners[j]]
+        listed = listed_readings(int(t), int(h), int(y))
+        searched = sorted(readings)
+        assert all(i < len(listed) and readings[i] == listed[i] for i in searched), (t, h, y, "not the list of companion_coverage.py")
+        words = [readings[i] for i in searched]
+        sets = [frozenset(classes_of(walk(w, closed=True)[0])) for w in words]
+        # A search sees only the classes of the companion.  So every reading of the list must be searched
+        # itself or occupy the classes of a searched reading up to relabelling.
+        covered = {}
+        for j, w in enumerate(listed):
+            if j not in readings:
+                classes = frozenset(classes_of(walk(w, closed=True)[0]))
+                same = [i for i, other in zip(searched, sets) if relabellings_onto(classes, other)]
+                assert same, (t, h, y, j, "a companion of the list was not searched")
+                covered[j] = same[0]
+        mirrors[t, h, y] = {i: [(searched[k], perm) for k, perm in maps]
+                            for i, maps in zip(searched, reversal_maps(words))}
+        partners = {i: sorted({j for j, _ in mirrors[t, h, y][i]}) for i in searched}
+        assert all(partners.values()), (t, h, y, "a reversed companion is missing from the list")
+        # Two searched readings with a common mirror image occupy the same classes up to relabelling.
+        # Their runs must agree in every count.
+        twins = [(i, j) for i in searched for j in searched if i < j and partners[i] == partners[j]]
         counts = defaultdict(dict)
         for row in runs:
             if (row["t"], row["h"], row["y"]) == (t, h, y):
@@ -407,7 +458,9 @@ def check_saved(verbose=True):
         for i, j in twins:
             assert counts[i] == counts[j], (t, h, y, i, j, "relabelled companions with different counts")
         if verbose:
-            print(f"companions with {t} rows, {h} holes, {y} four(s): {len(words)} reading(s), reversal partners {partners}"
+            print(f"companions with {t} rows, {h} holes, {y} four(s): {len(listed)} reading(s)"
+                  + (f", {len(searched)} searched and the others relabellings of them {covered}" if covered else "")
+                  + f"; mirror images {[partners[i] for i in searched]}"
                   + (f"; the same classes up to relabelling, and the same counts: {twins}" if twins else ""))
     leads = 0
     paths = defaultdict(dict)         # (type, reading, target) -> class sequence -> does a saved reading tie?
@@ -421,7 +474,8 @@ def check_saved(verbose=True):
         assert r + t + loops_allowed == 97 - y                                   # the mixed-family budget
         assert m + len(companion) + 6 * loops_allowed + 210 == 719 + 9 + loops_allowed    # edges of the tree
         assert 3 * m - 16 * r == int(options[r, t, h, y, loops_allowed]["G"]), row       # an open option
-        assert y == 1                                  # positive total excess: the score caps apply
+        assert row["bounds"] in ("report", "chain")    # report: block ceilings and score caps; chain: published row
+        assert row["bounds"] == "chain" or y == 1      # the score caps need positive total excess
         stats = dict(mains=0, seven_eligible=0, with_forest=0, leads=0, max_eligible=0)
         for (r2, m2, start, word) in mains[row["run"]]:
             if (r2, m2) != (r, m):
@@ -431,7 +485,7 @@ def check_saved(verbose=True):
             main = classes_of(rows_m)
             assert len(lengths) == r and len(main) == m and len(set(main)) == m
             assert all(len(j) == 3 for j in joins)
-            assert blocks_ok(lengths, True)
+            assert blocks_ok(lengths, row["bounds"] == "report", row["bounds"] == "chain")
             assert first_half_at_least_last(lengths)
             half = r // 2
             tied = sum(lengths[:half]) == sum(lengths[r - half:])
@@ -452,12 +506,12 @@ def check_saved(verbose=True):
     # The direction rule keeps a main path whose halves tie in both directions.  So the mirror image of every
     # tied path must have been found as well, from another start mark and usually in another part or run.
     tied_paths = 0
-    for (kind, reading, target), seen in paths.items():
+    for (kind, reading, target), seen in list(paths.items()):
         for sequence, tied in seen.items():
             if tied:
                 tied_paths += 1
                 for partner, perm in mirrors[kind][reading]:
-                    assert mirror_image(sequence, perm) in paths[kind, partner, target], (kind, reading, target)
+                    assert mirror_image(sequence, perm) in paths.get((kind, partner, target), {}), (kind, reading, target)
     if verbose:
         print(f"{len(runs)} rows of short_companions.csv agree with {sum(map(len, mains.values()))} saved main paths; leads: {leads}")
         print(f"{sum(map(len, paths.values()))} different class sequences; {tied_paths} have tied halves, and the mirror image "
@@ -571,8 +625,14 @@ def main():
     parser.add_argument("--replay", type=Path, help="compiled replay.cpp, to compare two raw lists")
     parser.add_argument("--reference", action="store_true",
                         help="repeat one start mark of the first run with the slow search in this file (minutes)")
+    parser.add_argument("--write-chain", type=Path, metavar="FILE",
+                        help="write the published chain row as a table file for short_companions.c and stop")
     args = parser.parse_args()
+    if args.write_chain:
+        args.write_chain.write_text(" ".join(map(str, (0,) + CHAIN_HOLES)) + "\n")
+        return
     assert check_saved() == 0
+    check_chain_row()
     check_independent_sets()
     if args.reference:
         check_reference()

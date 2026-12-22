@@ -10,7 +10,7 @@ Seven open options of the [mixed family](README.md#the-mixed-family) have a comp
 | | | 80 : 431, three | same run | 98 | 5 | 0 |
 | 15 rows, 8 holes | 4 | 81 : 436, none | 34,670,472,887 | 1,149 | 4 | 0 |
 | | | 80 : 431, one | same runs | 199 | 3 | 0 |
-| 16 rows, 9 holes | 18 | 80 : 431, none | running | running | running | 0 |
+| 16 rows, 9 holes | 18 | 80 : 431, none | 38,662,725,639 | 475 | 2 | 0 |
 
 A **prefix** is a main path cut after any row. A **complete main path** has the rows and marks of its target and passes the bounds below. A complete support is **eligible** if it meets the main at most once and the companion at most once. Seven are needed. A **lead** would be a complete main path with seven eligible supports in a forest and enough pure loops for the classes still missing.
 
@@ -39,13 +39,13 @@ Point 4 saves about a factor of ten and may not be needed. With the published ch
 
 It does not look at complete supports at all. Each complete main path is printed and tested afterwards.
 
-The same path can be printed in more than one spelling: `a[213]b` and `(a+1)[132](b-1)` visit the same classes in the same order and differ in one mark. The 3,914 complete main paths in the table are 3,378 different class sequences.
+The same path can be printed in more than one spelling: `a[213]b` and `(a+1)[132](b-1)` visit the same classes in the same order and differ in one mark. The 4,389 complete main paths in the table are 3,694 different class sequences.
 
 ### The direction rule
 
 Reading an order backwards reverses the cyclic order of every rotation class and the order of the rows of the main. If the reversed class set of the companion is a relabelling of the class set of a companion that is searched as well, every order has a mirror image inside the search. It is then enough to list the main paths whose first $\lfloor r/2\rfloor$ rows hold **at least as many marks** as their last $\lfloor r/2\rfloor$ rows. Ties are kept in both directions.
 
-The 13-row companion is its own mirror image. Two of the 15-row readings are their own, the other two are each other's. The eighteen 16-row readings form nine mirror pairs. [The script](short_companions.py) checks this on class sets, over all 5,040 relabellings.
+The 13-row companion is its own mirror image. Two of the 15-row readings are their own, the other two are each other's. The eighteen 16-row readings are mirror images of each other in pairs, where readings 10 and 11 share the two mirror images 13 and 14. [The script](short_companions.py) checks this on class sets, over all 5,040 relabellings.
 
 ### The end test
 
@@ -60,11 +60,11 @@ For the 13-row companion the report's [six holes](README.md#six-holes-in-the-13-
 - **Against the all-complete replay.** With no companion and the block ceilings alone, the enumerator lists the main paths of two all-complete cases from the start mark `1234567`: 362 readings at $B=27$ and 14 at $B=30$. They equal the output of `replay --raw --list` word for word.
 - **A second search.** `short_companions.py --reference` repeats the start mark `1324567` of the first run with a search written separately in Python from the definitions. It visits exactly the same 5,367,240 prefixes as the compiled enumerator and finds the same complete main path. The tests compare that Python search with a plain enumeration of every three-row word.
 - **The direction rule on one start mark.** From `1324567` beside the 13-row companion there are two complete main paths without the rule and one with it. From `1753426` there are 90 and 75. In both cases the kept ones are exactly those whose first half is at least as full.
-- **Mirror images.** A main path whose halves tie is kept in both directions. Its mirror image starts from another mark and usually lies in another part or another run, so a different piece of the search finds it. 1,436 of the 3,378 class sequences tie, and the mirror image of every one is in the lists.
-- **Relabelled companions.** Readings 10 and 11 of the 16-row list occupy the same classes up to relabelling, as do 13 and 14. Their runs must agree in every count, and they do: running.
+- **Mirror images.** A main path whose halves tie is kept in both directions. Its mirror image starts from another mark and usually lies in another part or another run, so a different piece of the search finds it. 1,436 of the 3,694 class sequences tie, and the mirror image of every one is in the lists.
+- **Relabelled companions.** Readings 10 and 11 of the 16-row list occupy the same classes up to relabelling, as do 13 and 14. Their runs must agree in every count, and they do: 1,612,245,140 prefixes and 7 complete main paths for each of the first two, 1,593,058,065 and 11 for each of the others.
 - **An independent end test.** The script walks every saved main path again from the definitions in the report, checks its rows, marks, classes and bounds, and repeats the end test. It shares no code with the enumerator. Its count of eligible supports agrees with the enumerator's for every main path.
 - **A positive control.** The tests plant a class set made of everything outside the companion and outside seven disjoint complete supports. The end test accepts it, rejects it with one class removed, and needs exactly one pure loop when a whole insertion circle is removed.
-- **Size estimates.** Before each run its size was estimated by enumerating exactly to row 12 and expanding one prefix in 40 from there. The true sizes were running times the estimates.
+- **Size estimates.** Before each run its size was estimated by enumerating exactly to row 12 and expanding a sample of the prefixes from there. The true sizes were between 0.9 and 2.5 times the estimates.
 
 ## Still open among the short companions
 
@@ -80,7 +80,7 @@ For the 13-row companion the report's [six holes](README.md#six-holes-in-the-13-
 | Ordinary companions of 1 and 2 rows, and the lower-scoring main paths of the other types | 53 | out of reach for plain enumeration | |
 | 1, 10 and 12 rows with the four on the main | 7 | Stage 7: the enumerator has no join of shift four on the main | |
 
-The four-row case includes the third profile with only one way forward, $(92,10)$. The two five-row readings occupy the same classes up to relabelling, so one run covers both. For an ordinary companion the total excess is zero, so point 4 does not apply. The published chain row is never looser than the ceilings of point 3: it equals them at 48 of the lengths 1 to 96 and is tighter at the other 48.
+The four-row case includes the third profile with only one way forward, $(92,10)$. The two five-row readings occupy the same classes up to relabelling, so one run covers both. For an ordinary companion the total excess is zero, so point 4 does not apply. The published chain row is never looser than the ceilings of point 3: it equals them at 48 of the lengths 1 to 96 and is tighter at the other 48. The script checks this, and `short_companions.py --write-chain FILE` writes the row as a table file that the enumerator takes as its fifth argument.
 
 ## Independent sets of outside classes
 
@@ -104,7 +104,7 @@ Inside a depth-first search the inequality can act only late. A row lies on one 
 
 ## Replay
 
-Run from the repository root. The first command needs only Python 3.10 or newer and takes about running.
+Run from the repository root. The first command needs only Python 3.10 or newer and takes about ten seconds.
 
 ```sh
 python docs/n7_restrictions/short_companions.py
@@ -119,4 +119,4 @@ The second command runs the slow Python search from one start mark and takes abo
 FIXMAIN_U=1 FIXMAIN_HALF=1 ./short '6646664666466[4231]' 83:446,82:441 40 0 - 0
 ```
 
-`FIXMAIN_U=1` switches on point 4, `FIXMAIN_HALF=1` the direction rule, and the last `0` switches off the optional forest test inside the search. All runs together took about running core-hours. [short_companions.csv](short_companions.csv) has one row per run and target, and [short_companions_mains.txt](short_companions_mains.txt) every complete main path as run, target, start mark and row word.
+`FIXMAIN_U=1` switches on point 4, `FIXMAIN_HALF=1` the direction rule, and the last `0` switches off the optional forest test inside the search. All runs together took about 8 core-hours. [short_companions.csv](short_companions.csv) has one row per run and target, and [short_companions_mains.txt](short_companions_mains.txt) every complete main path as run, target, start mark and row word.

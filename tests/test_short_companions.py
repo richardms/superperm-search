@@ -44,6 +44,17 @@ def test_reversed_companions_stay_in_their_lists(sc):
     assert sc.reversal_partners(["66665[2431]", "56666[3241]"]) == [[0, 1], [0, 1]]
 
 
+def test_relabellings_are_found_like_the_plain_loop(sc):
+    import itertools
+    words = [THIRTEEN, "466646664666466[3421]", "664666466646664[3421]"]
+    sets = [frozenset(sc.classes_of(sc.walk(w, closed=True)[0])) for w in words]
+    for a, b in ((0, 0), (1, 2), (2, 1), (1, 1)):
+        mirror = frozenset(sc.reversed_class(c) for c in sets[a])
+        plain = sorted(p for p in itertools.permutations(range(1, 8)) if sc.relabelled(mirror, p) == sets[b])
+        assert sorted(sc.relabellings_onto(mirror, sets[b])) == plain
+        assert bool(plain) == ((a, b) != (1, 1))
+
+
 def planted(sc):
     """A class set that is NOT a path but has the shape the end test looks for: everything outside the
     companion and outside seven disjoint complete supports, plus one class of each support."""
@@ -78,6 +89,10 @@ def test_block_bounds(sc):
         [5, 25, 25, 25, 29, 29, 33, 33, 36, 36, 40, 40, 43, 43]
     assert [sc.score_cap(k) for k in (45, 46, 69, 70, 88, 89, 95, 96)] == [20, 14, 14, 13, 13, 14, 14, 20]
     assert sc.blocks_ok([6] * 5, False) and not sc.blocks_ok([6] * 6, False)
+    # the published chain row allows 34 marks on six rows where the ceilings allow 35
+    assert sc.blocks_ok([6, 6, 6, 6, 6, 5], False) and not sc.blocks_ok([6, 6, 6, 6, 6, 5], False, chain=True)
+    assert sc.blocks_ok([6, 6, 6, 6, 4, 6], False, chain=True)
+    assert sc.check_chain_row(verbose=False) == (48, 48)
 
 
 def test_saved_main_paths_have_no_lead(sc):
