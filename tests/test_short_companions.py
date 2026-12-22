@@ -99,6 +99,17 @@ def test_saved_main_paths_have_no_lead(sc):
     assert sc.check_saved(verbose=False) == 0
 
 
+def test_runs_are_options_of_the_report(sc):
+    """Every run is an option of mixed_options.csv with the right score, and the three profiles that the note
+    calls empty have every one of their options searched."""
+    profiles = sc.check_profiles(verbose=False)
+    for profile in ((83, 10), (82, 11), (82, 14)):
+        options, searched = profiles[profile]
+        assert options == searched > 0
+    assert sum(searched for _, searched in profiles.values()) == len(
+        {(row["t"], row["h"], row["y"], row["main_rows"]) for row in sc.read_runs()})
+
+
 def test_independent_sets_are_certificates(sc):
     assert sc.check_independent_sets(verbose=False) > 0
 

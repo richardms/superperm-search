@@ -591,6 +591,39 @@ def check_saved(verbose=True):
 
 # ---------------------------------------------------------------- independent sets (issue #22)
 
+def check_profiles(verbose=True):
+    """Which options of mixed_options.csv the runs cover, by profile (main rows, G).
+
+    An option is a companion type with its number of pure loops.  A run covers it when the table has a row for
+    that type and those main rows; check_saved has already made sure that every reading of the type is searched.
+    Returns {profile: (options, covered)} for the options with an ordinary main."""
+    with open(HERE / "mixed_options.csv", newline="") as f:
+        options = [o for o in csv.DictReader(f) if o["x"] == "0"]
+    covered = {}
+    for row in read_runs():
+        t, h, y, r, m, b = (int(row[k]) for k in ("t", "h", "y", "main_rows", "main_marks", "pure_loops"))
+        assert r + t + b == 97 - y and m == 518 - 5 * b - (6 * t - h), row["run"]
+        covered[t, h, y, r, b] = 3 * m - 16 * r
+    profiles, hit = defaultdict(lambda: [0, 0]), set()
+    for o in options:
+        key = tuple(int(o[k]) for k in ("companion_rows", "companion_holes", "companion_excess", "r", "pure_loops"))
+        count = profiles[int(o["r"]), int(o["G"])]
+        count[0] += 1
+        if key in covered:
+            assert covered[key] == int(o["G"]), key
+            count[1] += 1
+            hit.add(key)
+    assert hit == set(covered), "a run that is no option of mixed_options.csv"
+    touched = {k: tuple(v) for k, v in profiles.items() if v[1]}
+    emptied = sorted(k for k, (n, c) in touched.items() if n == c)
+    if verbose:
+        print(f"{len(covered)} of the {len(options)} options with an ordinary main in mixed_options.csv are searched, "
+              f"in {len(touched)} profiles; every option is searched for {emptied}")
+        print("options left in the other profiles touched: "
+              + ", ".join(f"{k}: {n - c}" for k, (n, c) in sorted(touched.items(), reverse=True) if n > c))
+    return {k: tuple(v) for k, v in profiles.items()}
+
+
 def check_independent_sets(verbose=True):
     """Every set in short_companions_sets.txt lies outside its companion and has at most one member in
     every eligible complete support and every eligible pure loop."""
@@ -806,6 +839,7 @@ def main():
         args.write_chain.write_text(" ".join(map(str, (0,) + CHAIN_HOLES)) + "\n")
         return
     assert check_saved() == 0
+    check_profiles()
     check_chain_row()
     check_independent_sets()
     if args.reference:
