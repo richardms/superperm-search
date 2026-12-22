@@ -222,7 +222,11 @@ For example, the final $X=3$, $B=0$–$2$ group at 5,904 reached 29,596,612 exac
 
 ### What was outside the queue
 
-The queue limits describe which cases reached the workers. Isolated main paths exist beyond them. At 5,904 an earlier `Bound.cpp` calculation in the range $6X+B\ge36$ found 48 readings and rejected them by weight. That left $6X+B\le35$. Combining this with $J\le43$ gives the scheduled maxima $31,27,23,17,11,5$ for $X=0,\ldots,5$. At 5,903 each ordinary run of $k$ rows satisfies $J\le k+20$ by the envelope above. Summing over at most $X+1$ runs gives $-33+11X+B=(J+33X-r)/4\le5(X+1)$, hence $6X+B\le38$. Combine this with $J\le43$ and, for $X>0$, the project bound $G=X+B-1\le20$. This gives the scheduled maxima $26,20,19,16,12,8,2$.
+The queue limits describe which cases reached the workers. Isolated main paths exist beyond them. At 5,904 an earlier `Bound.cpp` calculation in the range $6X+B\ge36$ found 48 readings and rejected them by weight. That left $6X+B\le35$.
+
+At 5,903 each ordinary run of $k$ rows satisfies $J\le k+20$ by the envelope above. Summing over at most $X+1$ runs gives $-33+11X+B=(J+33X-r)/4\le5(X+1)$, hence $6X+B\le38$.
+
+At both lengths, combine the corresponding limit on $6X+B$ with $J\le43$ and, **only for $X>0$**, the project bound $G=X+B-8+7d\le20$. For example, at 5,904 with $X=1,B=28$, we have $6X+B=34$ and $J=42$, but $G=21$. The last bound explains why this queue stops at 27. The scheduled maxima in increasing order of $X$ from zero are $31,27,23,17,11,5$ at 5,904 and $26,20,19,16,12,8,2$ at 5,903.
 
 The new `--frontier` replay checks **every** unscheduled pair at both lengths without using the earlier score or weight bounds. A main needs $m=488+29d-5B$ marks in $r=92+5d-X-B$ rows, hence $h=64+d-6X-B$ holes. Nonnegative holes give $X\le10$. Outside the schedules $h\le38$.
 

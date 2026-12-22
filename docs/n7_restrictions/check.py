@@ -100,9 +100,19 @@ def check_tables():
             assert row["completed_group"] and int(row["exact_endings"]) >= 0
             assert row["exclusion_basis"] in ("score", "completed search")
             groups.add(row["completed_group"])
-    limits = {5903: [26, 20, 19, 16, 12, 8, 2], 5904: [31, 27, 23, 17, 11, 5]}
-    assert seen == {(L, X, B) for L, bounds in limits.items()
-                    for X, top in enumerate(bounds) for B in range(top + 1)}
+    # Reconstruct the historical queue. The frontier replay separately
+    # checks cases outside it without assuming either score bound.
+    scheduled = set()
+    for d, budget in ((0, 35), (1, 38)):
+        for X in range(budget // 6 + 1):
+            for B in range(budget - 6 * X + 1):
+                r = 92 + 5 * d - X - B
+                m = 488 + 29 * d - 5 * B
+                J = 8 * m - 43 * r - 33 * X
+                G = 3 * m - 16 * r - 15 * X
+                if J <= 43 and (X == 0 or G <= 20):
+                    scheduled.add((5904 - d, X, B))
+    assert seen == scheduled
     assert opened == ({(5903, X, B) for X in (0, 1) for B in range(3)} |
                       {(5904, X, B) for X, n in enumerate((9, 10, 4)) for B in range(n)})
     assert len(groups) == 47
