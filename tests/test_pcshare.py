@@ -1,3 +1,4 @@
+import datetime as dt
 import os
 import subprocess
 import sys
@@ -41,6 +42,30 @@ def test_gpu_turns():
     # A running or claimed GPU job keeps the GPU. CPU jobs are not held up.
     assert sizes(12, [job(3, "claude", 2, gpu=True), *waiting, job(4, "codex", 12)]) == {3: 2, 1: 0, 2: 0, 4: 10}
     assert sizes(12, [job(3, "claude", 1, claimed=True, gpu=True), *waiting]) == {1: 0, 2: 0}
+
+
+def test_timed_changes():
+    monday = dt.datetime(2026, 12, 21, 8, 0)
+    data = {"limit": 12, "caps": {}, "schedule": [], "seen": monday.isoformat()}
+    pcshare.add_rule(data, "8:30", "weekdays", 6)
+    pcshare.add_rule(data, "22:00", "every day", 20)
+    pcshare.add_rule(data, "07:00", "every day", 4, "Codex")
+    pcshare.apply_schedule(data, monday.replace(minute=29))
+    assert (data["limit"], data["caps"]) == (12, {})
+    pcshare.apply_schedule(data, monday.replace(minute=30))
+    assert data["limit"] == 6
+    data["limit"] = 9  # a change by hand holds until the next timed one
+    pcshare.apply_schedule(data, monday.replace(hour=21))
+    assert data["limit"] == 9
+    # Nobody looked for a night: the changes are made in order.
+    pcshare.apply_schedule(data, dt.datetime(2026, 12, 22, 7, 30))
+    assert (data["limit"], data["caps"]) == (20, {"codex": 4})
+    # The weekday change does not come on Saturday.
+    pcshare.apply_schedule(data, dt.datetime(2026, 12, 26, 12, 0))
+    assert data["limit"] == 20
+    assert pcshare.next_due(data["schedule"][0], dt.datetime(2026, 12, 26, 12, 0)) == dt.datetime(2026, 12, 28, 8, 30)
+    with pytest.raises(ValueError):
+        pcshare.add_rule(data, "25:00", "every day", 4)
 
 
 @pytest.mark.skipif((os.cpu_count() or 1) < 2, reason="needs two processors")

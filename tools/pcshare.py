@@ -7,6 +7,8 @@
     python tools/pcshare.py limit 8          threads for all jobs together
     python tools/pcshare.py limit 4 --owner codex    threads for one owner's jobs together
     python tools/pcshare.py gpu off          start no more GPU jobs until `gpu on`
+    python tools/pcshare.py at 08:30 6 --days weekdays     change a limit at that time (--owner too)
+    python tools/pcshare.py forget 2         remove timed change 2
 
 All jobs together stay inside one limit (12 threads unless changed). `run` confines
 the command and its children to a set of processors, so a program cannot exceed its
@@ -16,7 +18,8 @@ within a few seconds. Nothing is killed to make room. `claim` only records a job
 was started without the wrapper, and its threads are taken off the limit.
 
 Limits can be changed at any time and reach running jobs within a few seconds. At a
-limit of 0 no new job starts, and running jobs drop to one processor each.
+limit of 0 no new job starts, and running jobs drop to one processor each. A limit set by
+hand holds until the next timed change. pcshare_window.py shows and changes all of this.
 
 The GPU is not divided. Give a job that uses it `--gpu` (for `run` or `claim`). One such
 job runs at a time, the others wait without using threads, and owners take turns. Jobs
@@ -27,6 +30,7 @@ State is one JSON file in PCSHARE_DIR (default: D:/Projects/.pcshare on Windows,
 """
 import argparse
 import contextlib
+import datetime as dt
 import json
 import os
 import signal
@@ -38,6 +42,8 @@ from pathlib import Path
 WINDOWS = os.name == "nt"
 HOME = Path(os.environ.get("PCSHARE_DIR") or ("D:/Projects/.pcshare" if WINDOWS else Path.home() / ".pcshare"))
 DEFAULT_LIMIT = 12
+DAYS = {"every day": range(7), "weekdays": range(5), "weekends": range(5, 7),
+        **{name: [i] for i, name in enumerate(("mon", "tue", "wed", "thu", "fri", "sat", "sun"))}}
 POLL = float(os.environ.get("PCSHARE_POLL", 3))
 
 if WINDOWS:
@@ -86,6 +92,48 @@ def started(pid):
     return None if fields[0] == "Z" else int(fields[19])
 
 
+def last_due(rule, now):
+    """The latest moment up to now when this timed change was due."""
+    hour, minute = map(int, rule["time"].split(":"))
+    for back in range(8):
+        due = (now - dt.timedelta(days=back)).replace(hour=hour, minute=minute, second=0, microsecond=0)
+        if due <= now and due.weekday() in DAYS[rule["days"]]:
+            return due
+
+
+def next_due(rule, now):
+    hour, minute = map(int, rule["time"].split(":"))
+    for ahead in range(8):
+        due = (now + dt.timedelta(days=ahead)).replace(hour=hour, minute=minute, second=0, microsecond=0)
+        if due > now and due.weekday() in DAYS[rule["days"]]:
+            return due
+
+
+def set_limit(data, threads, owner=None):
+    if owner:
+        data["caps"][owner] = threads
+    else:
+        data["limit"] = threads
+
+
+def apply_schedule(data, now):
+    """Make the timed changes that fell due since the last look, in order. Nothing needs to run in between."""
+    seen = dt.datetime.fromisoformat(data["seen"])
+    due = sorted((last_due(rule, now), rule["id"]) for rule in data["schedule"])
+    for moment, i in due:
+        if moment > seen:
+            rule = next(x for x in data["schedule"] if x["id"] == i)
+            set_limit(data, rule["threads"], rule["owner"])
+    data["seen"] = now.isoformat()
+
+
+def add_rule(data, time_text, days, threads, owner=None):
+    moment = dt.datetime.strptime(time_text.strip(), "%H:%M")  # ValueError if it is not a time
+    i = max((x["id"] for x in data["schedule"]), default=0) + 1
+    data["schedule"].append({"id": i, "time": f"{moment:%H:%M}", "days": days, "threads": threads,
+                             "owner": owner.lower() if owner else None})
+
+
 @contextlib.contextmanager
 def state():
     """The shared state, read and written under an exclusive lock."""
@@ -105,13 +153,23 @@ def state():
         try:
             path = HOME / "state.json"
             data = json.loads(path.read_text()) if path.exists() else {"limit": DEFAULT_LIMIT, "next": 1, "jobs": []}
-            for key, value in {"caps": {}, "gpu_on": True, "gpu_last": None}.items():
+            now = dt.datetime.now()
+            for key, value in {"caps": {}, "gpu_on": True, "gpu_last": None, "schedule": [],
+                               "seen": now.isoformat()}.items():
                 data.setdefault(key, value)
+            apply_schedule(data, now)
             data["jobs"] = [j for j in data["jobs"] if started(j["pid"]) == j["started"]]  # drop ended jobs
             yield data
             temporary = HOME / "state.tmp"
             temporary.write_text(json.dumps(data, indent=1))
-            os.replace(temporary, path)
+            for attempt in range(20):
+                try:
+                    os.replace(temporary, path)
+                    break
+                except PermissionError:  # Windows: a virus scanner may hold the file for a moment
+                    if attempt == 19:
+                        raise
+                    time.sleep(0.05)
         finally:
             if WINDOWS:
                 lock.seek(0)
@@ -274,6 +332,12 @@ def run(args):
             data["jobs"] = [j for j in data["jobs"] if j["id"] != me]
 
 
+def situation(job, shares):
+    if job["claimed"]:
+        return "outside the wrapper"
+    return f"has {len(shares[job['id']]) or 1}" if job["running"] else "waiting"
+
+
 def status():
     with state() as data:
         shares = allocate(data, os.cpu_count())
@@ -281,11 +345,11 @@ def status():
         print(f"limit {data['limit']} of {os.cpu_count()} threads{caps}, {len(data['jobs'])} jobs, "
               f"GPU jobs {'on' if data['gpu_on'] else 'off'}")
         for j in data["jobs"]:
-            got = "outside the wrapper" if j["claimed"] else \
-                f"has {len(shares[j['id']]) or 1}" if j["running"] else "waiting"
-            got += ", GPU" if j["gpu"] else ""
+            got = situation(j, shares) + (", GPU" if j["gpu"] else "")
             print(f"  {j['id']}: {j['owner']} {j['name']}, asked {j['threads']}, {got}, pid {j['pid']}, since {j['since']}"
                   + (", stopping" if j["stop"] else ""))
+        for x in data["schedule"]:
+            print(f"  timed change {x['id']}: {x['time']} {x['days']}, {x['owner'] or 'all jobs'} to {x['threads']}")
 
 
 def main(argv=None):
@@ -308,13 +372,19 @@ def main(argv=None):
     p = actions.add_parser("limit")
     p.add_argument("threads", type=int)
     p.add_argument("--owner")
+    p = actions.add_parser("at")
+    p.add_argument("time")
+    p.add_argument("threads", type=int)
+    p.add_argument("--days", choices=DAYS, default="every day")
+    p.add_argument("--owner")
+    actions.add_parser("forget").add_argument("id", type=int)
     actions.add_parser("gpu").add_argument("switch", choices=("on", "off"))
     command = []
     if argv[:1] == ["run"] and "--" in argv:
         cut = argv.index("--")
         argv, command = argv[:cut], argv[cut+1:]
     args = parser.parse_args(argv)
-    if args.action in ("run", "claim") and args.threads < 1 or args.action == "limit" and args.threads < 0:
+    if args.action in ("run", "claim") and args.threads < 1 or args.action in ("limit", "at") and args.threads < 0:
         parser.error("not a valid number of threads")
     if args.action == "run":
         args.command = command
@@ -332,10 +402,16 @@ def main(argv=None):
             job["stop"] = True
     elif args.action == "limit":
         with state() as data:
-            if args.owner:
-                data["caps"][args.owner.lower()] = args.threads
-            else:
-                data["limit"] = args.threads
+            set_limit(data, args.threads, args.owner and args.owner.lower())
+    elif args.action == "at":
+        try:
+            with state() as data:
+                add_rule(data, args.time, args.days, args.threads, args.owner)
+        except ValueError:
+            parser.error("give the time as HH:MM")
+    elif args.action == "forget":
+        with state() as data:
+            data["schedule"] = [x for x in data["schedule"] if x["id"] != args.id]
     elif args.action == "gpu":
         with state() as data:
             data["gpu_on"] = args.switch == "on"
