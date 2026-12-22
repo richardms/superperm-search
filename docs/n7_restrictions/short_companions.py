@@ -591,6 +591,39 @@ def check_saved(verbose=True):
 
 # ---------------------------------------------------------------- independent sets (issue #22)
 
+def check_profiles(verbose=True):
+    """Which options of mixed_options.csv the runs cover, by profile (main rows, G).
+
+    An option is a companion type with its number of pure loops.  A run covers it when the table has a row for
+    that type and those main rows; check_saved has already made sure that every reading of the type is searched.
+    Returns {profile: (options, covered)} for the options with an ordinary main."""
+    with open(HERE / "mixed_options.csv", newline="") as f:
+        options = [o for o in csv.DictReader(f) if o["x"] == "0"]
+    covered = {}
+    for row in read_runs():
+        t, h, y, r, m, b = (int(row[k]) for k in ("t", "h", "y", "main_rows", "main_marks", "pure_loops"))
+        assert r + t + b == 97 - y and m == 518 - 5 * b - (6 * t - h), row["run"]
+        covered[t, h, y, r, b] = 3 * m - 16 * r
+    profiles, hit = defaultdict(lambda: [0, 0]), set()
+    for o in options:
+        key = tuple(int(o[k]) for k in ("companion_rows", "companion_holes", "companion_excess", "r", "pure_loops"))
+        count = profiles[int(o["r"]), int(o["G"])]
+        count[0] += 1
+        if key in covered:
+            assert covered[key] == int(o["G"]), key
+            count[1] += 1
+            hit.add(key)
+    assert hit == set(covered), "a run that is no option of mixed_options.csv"
+    touched = {k: tuple(v) for k, v in profiles.items() if v[1]}
+    emptied = sorted(k for k, (n, c) in touched.items() if n == c)
+    if verbose:
+        print(f"{len(covered)} of the {len(options)} options with an ordinary main in mixed_options.csv are searched, "
+              f"in {len(touched)} profiles; every option is searched for {emptied}")
+        print("options left in the other profiles touched: "
+              + ", ".join(f"{k}: {n - c}" for k, (n, c) in sorted(touched.items(), reverse=True) if n > c))
+    return {k: tuple(v) for k, v in profiles.items()}
+
+
 def check_independent_sets(verbose=True):
     """Every set in short_companions_sets.txt lies outside its companion and has at most one member in
     every eligible complete support and every eligible pure loop."""
@@ -724,15 +757,44 @@ def check_search(exe, replay=None, verbose=True):
                     break
             assert hit, (run, "the mirror image of a saved main path was not found")
             mirrored += 1
+        # (d) a companion that a relabelling maps onto itself.  The image of a main path is then a main path
+        #     from the image of its start mark, with the same rows and joins, and FIXMAIN_RELABEL searches only
+        #     the first start mark of each orbit.
+        cset = frozenset(classes_of(walk(ORBIT_WORD, closed=True)[0]))
+        (s,) = [s for s in relabellings_onto(cset, cset) if s != START]
+        image_mark = tuple(s[v - 1] for v in ORBIT_START)
+        a, b = marks.index(ORBIT_START), marks.index(image_mark)
+        assert a < b
+        target = "%d:%d" % ORBIT_TARGET
+        from_a, visited_a = run_search(exe, ORBIT_WORD, target, -1, a, table, 0, env=half)
+        from_b, visited_b = run_search(exe, ORBIT_WORD, target, -1, b, table, 0, env=half)
+        sequence = lambda x, mark: tuple(classes_of(walk(x["word"], start=mark)[0]))
+        assert from_a and visited_a == visited_b
+        assert (sorted(tuple(relabelled_class(c, s) for c in sequence(x, ORBIT_START)) for x in from_a)
+                == sorted(sequence(x, image_mark) for x in from_b))
+        rule = dict(half, FIXMAIN_RELABEL="".join(map(str, s)))
+        kept, visited = run_search(exe, ORBIT_WORD, target, 5040, a, table, 0, env=rule)
+        dropped, nothing = run_search(exe, ORBIT_WORD, target, 5040, b, table, 0, env=rule)
+        assert sorted(map(key, kept)) == sorted(map(key, from_a)) and visited == visited_a
+        assert not dropped and nothing == 0
+        try:
+            run_search(exe, ORBIT_WORD, target, 5040, a, table, 0, env=dict(half, FIXMAIN_RELABEL="2134567"))
+            raise AssertionError("a relabelling that moves the companion was accepted")
+        except subprocess.CalledProcessError:
+            pass
     if verbose:
         print(f"chain row only: the prefix counts of the reference search beside the ordinary companion, and "
               f"{refound} saved main paths of run {REFIND_RUN} found again from three start marks")
         print(f"ordinary runs: {repeated} saved main paths found again from their start marks, no others; "
               f"the mirror images of {mirrored} of them found without the direction rule")
+        print(f"one start mark per orbit: beside {ORBIT_WORD} the {len(from_a)} main paths from one start mark and "
+              f"those from its image are images of each other, in {visited_a} prefixes each; with FIXMAIN_RELABEL "
+              f"the first is searched and the second is skipped")
 
 
 REPEAT_START, REPEAT_INDEX, REPEAT_MAINS = (1, 7, 5, 3, 4, 2, 6), 680, 75    # about a minute on one core
 REFIND_RUN = "16_9_1_r5"
+ORBIT_WORD, ORBIT_TARGET, ORBIT_START = "6666366663", (73, 394), (3, 7, 5, 2, 4, 1, 6)
 ORDINARY_REPEATS = 3
 REFERENCE_START = (1, 3, 2, 4, 5, 6, 7)      # mark number 120 in lexicographic order
 REFERENCE_PREFIXES = 5_367_240               # visited from that mark by short_companions.c in the first run
@@ -777,6 +839,7 @@ def main():
         args.write_chain.write_text(" ".join(map(str, (0,) + CHAIN_HOLES)) + "\n")
         return
     assert check_saved() == 0
+    check_profiles()
     check_chain_row()
     check_independent_sets()
     if args.reference:
