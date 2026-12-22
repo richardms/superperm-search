@@ -80,11 +80,11 @@ The total budget is $132-X$ rows and pure loops, including 35 rows in the seven 
 
 ### Why a dense ring can still fail
 
-The identities give $G=2+X+B-g$. They allow isolated rings with $g>2$. The starting list uses an additional **compatibility result for a shortest order** from the project's 15 December one-third calculation (`n7_one_third.md`, `density/strict.cpp`, `density/chk.cpp` and `pass1.cpp`). These earlier runs are inputs to this report.
+The identities give $G=2+X+B-g$. They allow isolated rings with $g>2$. The [companion replay](mixed_replays.md#dense-rings) tests whether each such ring can coexist with **seven complete pieces** in the incidence tree at length 5,904. It also tests the companion bound $J_c=5t-8h-33y\le-1$ for nonpositive scores.
 
-* Rotate a positive-score cycle after a last minimum of its partial scores, charging each exceptional join to the row it leaves. The resulting reading has strictly positive prefixes. Enumeration followed by integer price tests left four positive-score types up to relabelling and reflection. One is complete, two have $(t,h,y,g)=(10,6,0,2)$ and one has $(16,8,0,8)$.
-* The 16-row type allows at most six **other** non-pure closures at 5,904. The fixed-cycle test with at least seven others in the tree examined 74,052 qualifying main readings and retained none. This family needs seven others.
-* Thus the companion here either has the ten-row parameters above or satisfies $g\le0$ and the earlier bound $5t-8h-33y\le-1$. In particular $G\ge x$. The 16-, 27- and 33-row words in [#3](https://github.com/richardms/superperm-search/issues/3) really close and score 8, 6 and 12. They match the earlier fixed-cycle cases 13, 12 and 8 respectively. Cases 12 and 8 failed the single-cycle tests, while case 13 requires the extra count argument above.
+The three words in [#3](https://github.com/richardms/superperm-search/issues/3) really close. The 27- and 33-row rings score 6 and 12. With either fixed, no open path meets the required integer price threshold. For the 16-row ring scoring 8, 94 readings pass the price, mark-count and support-count tests. Their largest eligible union supplies **175 of the 203** required groups. These counts come from a dedicated mixed-family replay. The earlier 74,052-reading test allowed more general closures and used different filters.
+
+The replay generates 1,466 positive-score types and one further type with $J_c\ge0$. After removing one complete type, only two types survive, both $(t,h,y,g)=(10,6,0,2)$. Thus every candidate companion has $g\le2$, so $G\ge x$. This check addresses compatibility in the specified family. It makes no general bound of two on isolated rings.
 
 ### What was eliminated
 
@@ -121,9 +121,9 @@ All seven open profiles require an ordinary companion. The table pairs each perm
 | 86 | 1 | −19 | (10, 0) |
 | 95 | 4 | −14 | (1, 0) |
 
-At $G=4$ the two sides of the four must score 19 in total. Read each side outwards from the four. A **separate search for these Stage 7 mains** bounds both running scores by 14, including prefixes shorter than 46 rows. Consequently each side finishes between 5 and 14, and the larger peak lies between 10 and 14.
+At $G=4$ the two sides of the four must score 19 in total. In the three open cases $r=74,83,95$, a [separate search](mixed_replays.md#stage-7-peaks) bounds both running scores, read outwards from the four, by 14. Consequently each side finishes between 5 and 14, and the larger peak lies between 10 and 14. The ordinary ceilings alone allow the 20-row, score-16 chain in [#5](https://github.com/richardms/superperm-search/issues/5). The verifier explicitly finds it in the catalogue.
 
-To test a larger peak, take the shortest initial segment attaining it. Read back towards the four. Every nonempty prefix is strictly positive because no earlier partial sum reached the peak. Restoring omitted rows outwards can never add a positive cumulative score. The 21 December `High.cpp` run covered all 23 four-joins for each of 3,954 retained starts with peaks 15–20 across 19,068 jobs. It used the earlier one-four segment and end-row bounds. Of 3,422,694 endpoint readings, 2,019,970 had at least seven eligible complete supports. All of these failed the weight test. This is an input from a completed run, separate from the ordinary block ceilings.
+The original 21 December search tried all 23 four-joins for each of 3,954 retained starts with peaks 15–20 across 19,068 jobs. Using the earlier one-four segment and end-row bounds, it reached 3,422,694 endpoints across six lengths. Of these, 2,019,970 had at least seven eligible complete supports. All failed the weight test. The default C++ search targets the three open lengths, allows all end-row lengths and derives its ordinary score limit. Use its historical mode to compare with the original counts.
 
 For the seven profiles above, the [block ceilings](#score-bounds) alone require at least three rows on each side for $G=4,3$ and at least two for $G=2,1$. For a split after row $a$, test $H(a)+H(r-a)\ge G+15$.
 
@@ -275,7 +275,22 @@ Run from the repository root with Python 3.10 or newer, using only the standard 
 python docs/n7_restrictions/check.py
 ```
 
-The checker verifies the table arithmetic, tests the six splits of the 32-row companion, reproduces both forced companion words, constructs the 504 supports and 840 insertion circles, and independently enumerates the six local readings and their possible positions. The placement test takes the stated block ceilings as inputs. The earlier cycle classification, score bounds and large mixed traversals are computer-assisted project inputs. The small checker verifies consequences of these inputs without replaying those searches.
+The checker verifies the table arithmetic, tests the six splits of the 32-row companion, reproduces both forced companion words, constructs the 504 supports and 840 insertion circles, and independently enumerates the six local readings and their possible positions. The placement test takes the stated block ceilings as inputs. It also audits the [Stage 7 job ledger](peak_jobs.txt), checking the join partition, endpoint balances, sample and totals. This accounting check does not regenerate the search.
+
+### Replaying the mixed-family checks for #3 and #5
+
+Run these from the repository root with a C++17 compiler. The first command after compilation runs **all of #3** and **five jobs of #5**. The second runs the full independent #5 search, which can take hours. No GPU, solver, cached catalogue or network access is needed.
+
+~~~sh
+c++ -O3 -std=c++17 docs/n7_restrictions/replay_rings.cpp -o rings
+c++ -O3 -std=c++17 -pthread docs/n7_restrictions/peaks.cpp -o peaks
+python docs/n7_restrictions/check.py --rings ./rings --peaks ./peaks --sample
+./peaks
+~~~
+
+See [proofs, inputs and expected outputs](mixed_replays.md) for the focused 16-row check, historical replay and live thread control. Other mixed-family exclusions and the ceilings used for the two-row positions remain project inputs.
+
+### All-complete replay and table guide
 
 | File | How to read it |
 |---|---|

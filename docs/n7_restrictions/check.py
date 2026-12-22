@@ -1,7 +1,7 @@
 """Check the 21 December 2026 tables and reproduce the small local searches.
 
-Use Python 3.10+ with assertions enabled. This does not replay the large
-CPU/GPU traversals or establish the global minimum.
+Use Python 3.10+ with assertions enabled. Optional C++ replays are
+documented in README.md. These tests do not establish the global minimum.
 """
 import argparse
 import csv
@@ -9,6 +9,11 @@ from collections import Counter, defaultdict
 from functools import lru_cache
 from itertools import combinations, permutations
 from pathlib import Path
+
+if __package__:
+    from .check_peak_jobs import check_peak_jobs
+else:
+    from check_peak_jobs import check_peak_jobs
 
 HERE = Path(__file__).resolve().parent
 START = "1234567"
@@ -40,7 +45,7 @@ def check_tables():
         stage, r, x, J, G, T = p = key(row)
         assert stage in (6, 7, 8) and x == 8 - stage
         assert 8 * G == 3 * J + r - 21 * x and T == 99 - r - G
-        assert G >= x  # prior companion classification at u=8
+        assert G >= x  # derive g <= 2 with replay_rings.cpp
         assert int(row["open_options"]) == counts[p]
         lost = row["first_absent_at_profile_count"]
         if counts[p]:
@@ -86,6 +91,7 @@ def check_tables():
         if stage == 7:
             positions = [a for a in range(1, r) if ceiling(a) + ceiling(r - a) >= G + 15]
             assert min(positions) == (3 if G >= 3 else 2)
+    assert {r for stage, r, _, _, G, _ in counts if stage == 7 and G == 4} == {74, 83, 95}
     print("Mixed: 173 profiles, 755 options, 3 profiles requiring a four on the companion")
 
     rows = table("all_complete.csv")
@@ -286,6 +292,7 @@ def check_witnesses():
         ("4666466646664666", 8, True),
         ("266646664666466466646664666", 6, True),
         ("466466646664664666466646646664666", 12, True),
+        ("66664666466646646666", 16, False),  # issue #5
         ("66664666466646646664666466466626664664666466646666", 22, False),
     ]:
         p, seen = START, set()
@@ -298,6 +305,45 @@ def check_witnesses():
         assert 3 * len(seen) - 16 * len(word) == score
         if ring:
             assert p == START
+
+
+def check_stage7_peaks():
+    """Audit the historical jobs and apply their conclusion only to G=4."""
+    # The short chain in #5 is allowed by the ordinary ceilings alone.
+    target = 4 + 15
+    assert ceiling(20) == 16 and target - 16 <= ceiling(54)
+    for r in (74, 83, 95):
+        short = {a for a in range(1, r) if ceiling(a) > 14
+                 and ceiling(a) + ceiling(r - a) >= target}
+        assert short == set(range(20, 46)) - {22}
+    check_peak_jobs()
+    # The separate peak exclusion applies to *every* outward prefix,
+    # including each final score. Both sides together must score 19.
+    ends = {(a, target - a) for a in range(target - 14, 15)}
+    assert {a for a, _ in ends} == set(range(5, 15))
+    assert min(max(a, b) for a, b in ends) == 10
+    print("Stage 7 G=4: side scores 5..14, larger peak 10..14 (recorded search)")
+
+
+def check_mixed_replay(executable, *, peaks=False, sample=False):
+    """Require a complete verdict, never accepting a sample as a full run."""
+    import subprocess
+    command = [str(Path(executable).resolve())]
+    if not peaks:
+        command.append(str(HERE / "ring_prices.txt"))
+    elif sample:
+        command.append("--sample")
+    output = subprocess.check_output(command, text=True)
+    print(output, end="")
+    if peaks:
+        assert "seeds 3954 " in output
+        assert "survivors 0" in output
+        assert output.splitlines()[-1] == (
+            "SAMPLE ONLY: five jobs checked" if sample else "All peak jobs checked")
+    else:
+        assert "max_union 175 required_union 203" in output
+        assert "1466 positive types" in output
+        assert output.splitlines()[-1].startswith("PASS: excluding complete pieces")
 
 
 def check_splits():
@@ -402,10 +448,20 @@ def check_neighbours(C, gaps):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--replay", type=Path, help="path to the compiled replay executable")
+    parser.add_argument("--rings", type=Path, help="compiled replay_rings.cpp for issue #3")
+    parser.add_argument("--peaks", type=Path, help="compiled peaks.cpp for issue #5")
+    parser.add_argument("--sample", action="store_true", help="run only five jobs of --peaks")
     args = parser.parse_args()
+    if args.sample and not args.peaks:
+        parser.error("--sample requires --peaks")
     if args.replay:
         check_replay(args.replay)
+    if args.rings:
+        check_mixed_replay(args.rings)
+    if args.peaks:
+        check_mixed_replay(args.peaks, peaks=True, sample=args.sample)
     check_tables()
     check_witnesses()
+    check_stage7_peaks()
     check_splits()
     check_neighbours(*check_gaps())
