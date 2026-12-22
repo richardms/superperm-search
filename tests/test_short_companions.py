@@ -111,6 +111,16 @@ def test_runs_are_options_of_the_report(sc):
     assert sum(settled for _, settled in profiles.values()) == len(own) + len(sc.settled_by_nesting())
 
 
+def test_incomplete_target_cannot_settle_a_profile(sc, monkeypatch):
+    """Omit a mirror pair at 81:436 only. Other targets still have all ten readings."""
+    rows = [row for row in sc.read_runs() if row["run"].startswith("16_14_0_")]
+    partial = [row for row in rows if not (row["main_rows"] == "81" and row["reading"] in ("0", "5"))]
+    assert len(rows) - len(partial) == 2
+    monkeypatch.setattr(sc, "read_runs", lambda: partial)
+    with pytest.raises(AssertionError, match="missing target readings"):
+        sc.check_profiles(verbose=False)
+
+
 def test_options_settled_by_nesting(sc, monkeypatch):
     """Without the 14-row runs their six options are still settled, because every 14-row reading contains the
     ordinary 13-row companion.  Without the 16-row runs with a four that option is open: only six of the

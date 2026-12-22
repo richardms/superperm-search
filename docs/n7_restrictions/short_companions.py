@@ -452,6 +452,7 @@ def read_mains():
     return out
 
 
+@cache
 def listed_readings(t, h, y):
     """The closed companions with t rows, h holes and y fours as companion_coverage.py enumerates them,
     in its order, written as row words.  This is the only use of another file's code here."""
@@ -475,9 +476,41 @@ def relabelled_mark(mark, s):
     return tuple(s[v - 1] for v in mark)
 
 
+@cache
+def missing_readings(t, h, y, words):
+    """Readings with no representative among the words searched at one target."""
+    def classes(word):
+        return frozenset(classes_of(walk(word, closed=True)[0]))
+
+    listed = listed_readings(t, h, y)
+    if set(listed) <= words:
+        return ()
+    searched = [classes(w) for w in words]
+    missing = []
+    for i, word in enumerate(listed):
+        if word not in words:
+            required = classes(word)
+            if not any(relabellings_onto(required, other) for other in searched):
+                missing.append(i)
+    return tuple(missing)
+
+
+def check_target_coverage(runs):
+    """A reading searched for a different main length cannot complete this target."""
+    targets = defaultdict(set)
+    for row in runs:
+        t, h, y, r, m = (int(row[k]) for k in ("t", "h", "y", "main_rows", "main_marks"))
+        if (t, h, y) not in PARTIAL_TYPES:
+            targets[t, h, y, r, m].add(row["word"])
+    for (t, h, y, r, m), words in targets.items():
+        missing = missing_readings(t, h, y, frozenset(words))
+        assert not missing, (t, h, y, r, m, "missing target readings", missing)
+
+
 def check_saved(verbose=True):
     """Re-walk and re-test every saved main path and compare the totals with short_companions.csv."""
     runs, mains = read_runs(), read_mains()
+    check_target_coverage(runs)
     with open(HERE / "mixed_options.csv", newline="") as f:
         options = {(int(o["r"]), int(o["companion_rows"]), int(o["companion_holes"]), int(o["companion_excess"]),
                     int(o["pure_loops"])): o for o in csv.DictReader(f) if o["x"] == "0"}
@@ -679,14 +712,16 @@ def check_profiles(verbose=True):
     """Which options of mixed_options.csv the runs settle, by profile (main rows, G).
 
     An option is a companion type with its number of pure loops.  A run covers it when the table has a row for
-    that type and those main rows; check_saved has already made sure that every reading of the type is searched.
+    that type and those main rows for every reading up to relabelling.
     The runs of a partly searched type cover no option.  An option without runs of its own is also settled when
     every reading of its type contains a searched companion (settled_by_nesting).
     Returns {profile: (options, settled)} for the options with an ordinary main."""
     with open(HERE / "mixed_options.csv", newline="") as f:
         options = [o for o in csv.DictReader(f) if o["x"] == "0"]
+    runs = read_runs()
+    check_target_coverage(runs)
     covered = {}
-    for row in read_runs():
+    for row in runs:
         t, h, y, r, m, b = (int(row[k]) for k in ("t", "h", "y", "main_rows", "main_marks", "pure_loops"))
         assert r + t + b == 97 - y and m == 518 - 5 * b - (6 * t - h), row["run"]
         if (t, h, y) not in PARTIAL_TYPES:
