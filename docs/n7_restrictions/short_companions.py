@@ -506,7 +506,8 @@ def check_saved(verbose=True):
                   + (f", {len(searched)} searched and the others relabellings of them {covered}" if covered else "")
                   + f"; mirror images {[partners[i] for i in searched]}"
                   + (f"; the same classes up to relabelling, and the same counts: {twins}" if twins else ""))
-    leads = touching = candidates = closest = at_closest = shortened = 0
+    leads = touching = shortened = 0
+    near = {}                         # type -> (main paths with seven or more eligible supports, largest forest, how often)
     paths = defaultdict(dict)         # (type, reading, target) -> class sequence -> does a saved reading tie?
     for row in runs:
         t, h, y = (int(row[k]) for k in ("t", "h", "y"))
@@ -540,9 +541,9 @@ def check_saved(verbose=True):
             seen[tuple(main)] = seen.get(tuple(main), False) or tied
             eligible, nforest, lead = end_test(frozenset(main), companion, loops_allowed)
             if eligible >= 7:
-                candidates += 1
                 size = largest_forest(frozenset(main), companion)
-                closest, at_closest = (size, 1) if size > closest else (closest, at_closest + (size == closest))
+                count, closest, at_closest = near.get((t, h, y), (0, 0, 0))
+                near[t, h, y] = (count + 1,) + ((size, 1) if size > closest else (closest, at_closest + (size == closest)))
             stats["mains"] += 1
             stats["seven_eligible"] += eligible >= 7
             stats["with_forest"] += nforest > 0
@@ -580,9 +581,11 @@ def check_saved(verbose=True):
               f"where it is tighter than the report's ceilings")
         if shortened:
             print(f"{shortened} rows keep only their main paths with seven or more eligible supports")
-        if candidates:
-            print(f"{candidates} saved main paths have seven or more eligible supports; the largest forest of "
-                  f"eligible supports beside one of them has {closest}, reached by {at_closest}")
+        for (t, h, y), (count, closest, at_closest) in sorted(near.items()):
+            assert closest < 7
+            print(f"companions with {t} rows, {h} holes, {y} four(s): {count} saved main paths have seven or more "
+                  f"eligible supports; the largest forest of eligible supports beside one of them has {closest}, "
+                  f"reached by {at_closest}")
     return leads
 
 
