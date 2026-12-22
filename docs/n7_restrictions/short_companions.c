@@ -27,13 +27,19 @@
 //       backwards gives a main beside the reversed companion with the row lengths in reverse order, so it is
 //       enough to list the mains whose first floor(R/2) rows hold at least as many marks as their last
 //       floor(R/2) rows.
+//   (f) optional start marks by orbit (FIXMAIN_RELABEL=s1[,s2...]): each s is a relabelling, written as the
+//       images of 1..7, that maps the class set of the companion onto itself (the program checks this).  The
+//       image of a main beside the companion is then again a main beside it, with the same rows and joins, so
+//       only the start marks that are the first of their orbit are searched.  List every such relabelling
+//       except the identity.  The listed mains are then one per orbit, not all of them.
 // Output: one line per complete main that passes (a) to (e), then the number of prefixes per row.
 //
 // usage: short COMPANION "R:M[,R:M...]" [parts=1] [part=0] [hminfile|-] [KP=7] [nodecap=0]
 //        parts > 0: the start marks with index = part (mod parts), marks in lexicographic order;
 //        parts = -1: only the start mark number `part` (0 = 1234567).
-// env:   FIXMAIN_U=1, FIXMAIN_HALF=1, FIXMAIN_SAMPLE=D,mod (below row D expand one prefix in mod; size
-//        estimates only), FIXMAIN_FCAP=steps (default 200000), FIXMAIN_FDEPTH=d (forest test from row d on)
+// env:   FIXMAIN_U=1, FIXMAIN_HALF=1, FIXMAIN_RELABEL=s1[,s2...], FIXMAIN_SAMPLE=D,mod (below row D expand
+//        one prefix in mod; size estimates only), FIXMAIN_FCAP=steps (default 200000), FIXMAIN_FDEPTH=d
+//        (forest test from row d on)
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -227,6 +233,9 @@ static void rec(int p,int i,int n,int hits,unsigned tmask){
   }
   while(na) delc(added[--na]);
 }
+static int nrel=0, relp[8][7];
+static int relabelled(int k,int p){ int q[7]; for(int i=0;i<7;i++) q[i]=relp[k][perm[p][i]]; return idx7[enc(q)]; }
+static int first_in_orbit(int p){ for(int k=0;k<nrel;k++) if(relabelled(k,p)<p) return 0; return 1; }
 int main(int argc,char**argv){
   if(argc<3){fprintf(stderr,"usage: short COMPANION R:M[,R:M...] [parts] [part] [hminfile|-] [KP] [nodecap]\n");return 1;}
   build();
@@ -242,13 +251,20 @@ int main(int argc,char**argv){
   if(getenv("FIXMAIN_FDEPTH")) fdepth=atoi(getenv("FIXMAIN_FDEPTH"));
   if(getenv("FIXMAIN_SAMPLE")){ sscanf(getenv("FIXMAIN_SAMPLE"),"%d,%lld",&sampD,&sampmod); printf("SAMPLING: below row %d only one prefix in %lld is expanded\n",sampD,sampmod); }
   make_tables();
+  if(getenv("FIXMAIN_RELABEL")){ char buf[200]; strncpy(buf,getenv("FIXMAIN_RELABEL"),199); buf[199]=0;
+    for(char*tk=strtok(buf,",");tk;tk=strtok(NULL,",")){
+      if(nrel>=8||strlen(tk)!=7){fprintf(stderr,"bad relabelling\n");return 1;}
+      int seen=0; for(int i=0;i<7;i++){ int v=tk[i]-'1'; if(v<0||v>6||(seen>>v&1)){fprintf(stderr,"bad relabelling\n");return 1;} seen|=1<<v; relp[nrel][i]=v; }
+      for(int p=0;p<NP;p++) if(inK[cls[p]]&&!inK[cls[relabelled(nrel,p)]]){fprintf(stderr,"relabelling %s does not map the companion onto itself\n",tk);return 1;}
+      nrel++; }
+    printf("start marks: only the first of each orbit under %d relabelling(s) of the companion onto itself\n",nrel); }
   for(int s=0;s<504;s++){ supK[s]=0; for(int u=0;u<30;u++) supK[s]+=inK[supcls[s][u]]; }
   { int e=0; for(int s=0;s<504;s++) if(supK[s]<=1) e++; printf("complete supports meeting the companion at most once: %d\n",e); }
   printf("targets:"); for(int t=0;t<nt;t++) printf(" %d rows %d marks (holes %d, 3m-16r = %d)",TR[t],TM[t],6*TR[t]-TM[t],3*TM[t]-16*TR[t]);
   printf("\nbounds: report ceilings%s%s%s; forest test with %d complete supports%s from row %d; starts part %d of %d\n",usehmin?" + published chain row":"",useU?" + report score bounds for positive excess":"",useHalf?" + first half holds at least as many marks as the last half":"",KP,KP?"":" (off)",fdepth,part,parts);
   NM[0]=0; long long starts=0;
   if(parts<0){ startmark=part; dirty=1; rec(part,0,0,0,(1u<<nt)-1); starts=1; }
-  else for(int p=0;p<NP;p++){ if(p%parts!=part) continue; startmark=p; starts++; dirty=1; long long b=total,f=found; rec(p,0,0,0,(1u<<nt)-1);
+  else for(int p=0;p<NP;p++){ if(p%parts!=part) continue; if(!first_in_orbit(p)) continue; startmark=p; starts++; dirty=1; long long b=total,f=found; rec(p,0,0,0,(1u<<nt)-1);
     if(getenv("FIXMAIN_LOG")){ char nm[8]; pname(p,nm); fprintf(stderr,"start %d %s inK %d prefixes %lld mains %lld\n",p,nm,inK[cls[p]],total-b,found-f); } }
   printf("starts %lld, prefixes %lld, deepest row reached %d, complete mains %lld (per target:",starts,total,maxdepth,found);
   for(int t=0;t<nt;t++) printf(" %lld",foundt[t]); printf(")\n");

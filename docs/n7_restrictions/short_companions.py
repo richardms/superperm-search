@@ -724,15 +724,44 @@ def check_search(exe, replay=None, verbose=True):
                     break
             assert hit, (run, "the mirror image of a saved main path was not found")
             mirrored += 1
+        # (d) a companion that a relabelling maps onto itself.  The image of a main path is then a main path
+        #     from the image of its start mark, with the same rows and joins, and FIXMAIN_RELABEL searches only
+        #     the first start mark of each orbit.
+        cset = frozenset(classes_of(walk(ORBIT_WORD, closed=True)[0]))
+        (s,) = [s for s in relabellings_onto(cset, cset) if s != START]
+        image_mark = tuple(s[v - 1] for v in ORBIT_START)
+        a, b = marks.index(ORBIT_START), marks.index(image_mark)
+        assert a < b
+        target = "%d:%d" % ORBIT_TARGET
+        from_a, visited_a = run_search(exe, ORBIT_WORD, target, -1, a, table, 0, env=half)
+        from_b, visited_b = run_search(exe, ORBIT_WORD, target, -1, b, table, 0, env=half)
+        sequence = lambda x, mark: tuple(classes_of(walk(x["word"], start=mark)[0]))
+        assert from_a and visited_a == visited_b
+        assert (sorted(tuple(relabelled_class(c, s) for c in sequence(x, ORBIT_START)) for x in from_a)
+                == sorted(sequence(x, image_mark) for x in from_b))
+        rule = dict(half, FIXMAIN_RELABEL="".join(map(str, s)))
+        kept, visited = run_search(exe, ORBIT_WORD, target, 5040, a, table, 0, env=rule)
+        dropped, nothing = run_search(exe, ORBIT_WORD, target, 5040, b, table, 0, env=rule)
+        assert sorted(map(key, kept)) == sorted(map(key, from_a)) and visited == visited_a
+        assert not dropped and nothing == 0
+        try:
+            run_search(exe, ORBIT_WORD, target, 5040, a, table, 0, env=dict(half, FIXMAIN_RELABEL="2134567"))
+            raise AssertionError("a relabelling that moves the companion was accepted")
+        except subprocess.CalledProcessError:
+            pass
     if verbose:
         print(f"chain row only: the prefix counts of the reference search beside the ordinary companion, and "
               f"{refound} saved main paths of run {REFIND_RUN} found again from three start marks")
         print(f"ordinary runs: {repeated} saved main paths found again from their start marks, no others; "
               f"the mirror images of {mirrored} of them found without the direction rule")
+        print(f"one start mark per orbit: beside {ORBIT_WORD} the {len(from_a)} main paths from one start mark and "
+              f"those from its image are images of each other, in {visited_a} prefixes each; with FIXMAIN_RELABEL "
+              f"the first is searched and the second is skipped")
 
 
 REPEAT_START, REPEAT_INDEX, REPEAT_MAINS = (1, 7, 5, 3, 4, 2, 6), 680, 75    # about a minute on one core
 REFIND_RUN = "16_9_1_r5"
+ORBIT_WORD, ORBIT_TARGET, ORBIT_START = "6666366663", (73, 394), (3, 7, 5, 2, 4, 1, 6)
 ORDINARY_REPEATS = 3
 REFERENCE_START = (1, 3, 2, 4, 5, 6, 7)      # mark number 120 in lexicographic order
 REFERENCE_PREFIXES = 5_367_240               # visited from that mark by short_companions.c in the first run
