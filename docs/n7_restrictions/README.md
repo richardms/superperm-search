@@ -302,6 +302,8 @@ To inspect readings directly, run `./replay 5904 2 21 23 --list` and repeat with
 
 The most direct next test is to fix the 13-row companion once and search both the 82- and 83-row mains against it, enforcing the hole constraints above. Excluding both would remove two whole profiles. The 92-row case requires a separate test of the four-row companion. Even a complete exclusion of these three cases would leave the other mixed profiles and the all-complete family to resolve.
 
-## Follow-up note
+## Follow-up notes
 
 [Piece words, valid windows and the exchange rule](exchange.md) proves an exchange rule for the marks of a shortest order and lists what it implies for the open cases above. Its checks are in [exchange_check.py](exchange_check.py). They take about a minute, or a few seconds with `--quick`.
+
+[Which classes must the main path visit?](companion_coverage.md) gives bounds for all 126 options with at most 16 companion rows. In the 16-row, 13-hole case without pure loops, the main must visit at least ten of 22 classes. [Run the coverage check](companion_coverage.md#replay) to see the classes for each reading.
