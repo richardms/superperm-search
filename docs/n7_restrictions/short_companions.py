@@ -217,9 +217,9 @@ def relabelled(class_set, s):
     return frozenset(relabelled_class(c, s) for c in class_set)
 
 
-def relabellings_onto(source, target):
-    """Every relabelling that maps the class set `source` onto the class set `target`."""
-    if len(source) != len(target):
+def relabellings_into(source, target):
+    """Every relabelling that maps the class set `source` into the class set `target`."""
+    if len(source) > len(target):
         return []
     first, out = min(source), []
     for image in target:                     # where the first class goes, and how it is rotated
@@ -230,6 +230,11 @@ def relabellings_onto(source, target):
             if all(relabelled_class(c, s) in target for c in source):
                 out.append(tuple(s))
     return out
+
+
+def relabellings_onto(source, target):
+    """Every relabelling that maps the class set `source` onto the class set `target`."""
+    return relabellings_into(source, target) if len(source) == len(target) else []
 
 
 def reversal_maps(words):
@@ -624,6 +629,68 @@ def check_profiles(verbose=True):
     return {k: tuple(v) for k, v in profiles.items()}
 
 
+def check_nested(verbose=True):
+    """Runs whose companion contains the companion of another run.
+
+    A main path shares at most one class with its companion K.  So it is also a main path, for the same rows
+    and marks, beside every companion whose classes lie inside K, and a support that is eligible beside K is
+    eligible beside the smaller companion.  Two runs with the same bounds, a common target and nested class
+    sets (up to relabelling) must therefore agree: the main paths beside the larger companion are exactly
+    the main paths beside the smaller one that share at most one class with the larger.  Where both lists
+    are saved in full that is tested both ways.  Where a list is shortened, every saved main path of the
+    larger companion must be saved beside the smaller one if that list would keep it, and the larger
+    companion cannot have more main paths.  Returns the nested pairs as (smaller run, larger run, common
+    targets, main paths compared)."""
+    runs, mains = read_runs(), read_mains()
+    info, saved = {}, defaultdict(set)
+    for row in runs:
+        entry = info.setdefault(row["run"], dict(word=row["word"], bounds=row["bounds"], targets={}))
+        entry["targets"][int(row["main_rows"]), int(row["main_marks"])] = row
+    for run, entry in info.items():
+        entry["classes"] = frozenset(classes_of(walk(entry["word"], closed=True)[0]))
+        for r, m, start, word in mains[run]:
+            saved[run, r, m].add(tuple(classes_of(walk(word, start=start)[0])))
+    pieces = supports()
+    pairs = []
+    for small, a in info.items():
+        for large, b in info.items():
+            common = sorted(set(a["targets"]) & set(b["targets"]))
+            if a["bounds"] != b["bounds"] or len(a["classes"]) >= len(b["classes"]) or not common:
+                continue
+            compared = 0
+            for s in relabellings_into(a["classes"], b["classes"]):
+                inverse = [0] * 7
+                for i, v in enumerate(s):
+                    inverse[v - 1] = i + 1
+                for r, m in common:
+                    row_a, row_b = a["targets"][r, m], b["targets"][r, m]
+                    assert int(row_b["complete_mains"]) <= int(row_a["complete_mains"]), (small, large, r, m)
+                    for sequence in saved[large, r, m]:
+                        image = tuple(relabelled_class(c, inverse) for c in sequence)
+                        assert len(a["classes"].intersection(image)) <= 1
+                        kept = row_a["saved_main_paths"] == "all" or sum(
+                            1 for piece in pieces
+                            if len(piece.intersection(image)) <= 1 and len(piece & a["classes"]) <= 1) >= 7
+                        assert not kept or image in saved[small, r, m], (small, large, r, m, "missing beside the smaller")
+                        compared += kept
+                    if row_a["saved_main_paths"] == row_b["saved_main_paths"] == "all":
+                        fitting = {image for image in (tuple(relabelled_class(c, s) for c in sequence)
+                                                       for sequence in saved[small, r, m])
+                                   if len(b["classes"].intersection(image)) <= 1}
+                        assert fitting == saved[large, r, m], (small, large, r, m, "the two lists disagree")
+                pairs.append((small, large, len(common), compared))
+                break                                       # one relabelling is enough for the comparison
+    if verbose and pairs:
+        inside = defaultdict(list)
+        for small, large, _, _ in pairs:
+            inside[small].append(large)
+        print(f"{len(pairs)} pairs of runs have nested companions and a common target; the main paths beside the "
+              f"larger companion are those beside the smaller one that fit, {sum(p[3] for p in pairs)} compared:")
+        for small, larger in inside.items():
+            print(f"  {small} inside {', '.join(larger)}")
+    return pairs
+
+
 def check_independent_sets(verbose=True):
     """Every set in short_companions_sets.txt lies outside its companion and has at most one member in
     every eligible complete support and every eligible pure loop."""
@@ -840,6 +907,7 @@ def main():
         return
     assert check_saved() == 0
     check_profiles()
+    check_nested()
     check_chain_row()
     check_independent_sets()
     if args.reference:

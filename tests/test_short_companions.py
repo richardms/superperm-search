@@ -110,6 +110,23 @@ def test_runs_are_options_of_the_report(sc):
         {(row["t"], row["h"], row["y"], row["main_rows"]) for row in sc.read_runs()})
 
 
+def test_nested_companions_have_nested_lists(sc):
+    """A companion inside another one: the larger has exactly the main paths of the smaller that fit beside it.
+    Also the plain definition of 'inside' on one pair, and a pair that is not nested."""
+    small = frozenset(sc.classes_of(sc.walk("6664666466633", closed=True)[0]))
+    large = frozenset(sc.classes_of(sc.walk("666466646662[213]6[312]3", closed=True)[0]))
+    other = frozenset(sc.classes_of(sc.walk("664664664664", closed=True)[0]))
+    assert small < large and sc.relabellings_into(small, large) == [(1, 2, 3, 4, 5, 6, 7)]
+    assert sc.relabellings_into(other, large) == [] and sc.relabellings_into(large, small) == []
+    twisted = sc.relabelled(large, (2, 1, 3, 4, 5, 6, 7))
+    assert sc.relabellings_into(small, twisted) == [(2, 1, 3, 4, 5, 6, 7)]
+    pairs = sc.check_nested(verbose=False)
+    names = {(a, b) for a, b, _, _ in pairs}
+    assert ("13_10_0_r0", "14_11_0_r0") in names and ("13_10_0_r0", "14_11_0_r2") in names
+    assert sum(1 for a, b in names if a.startswith("13_6_1")) == 9
+    assert all(targets > 0 and compared > 0 for _, _, targets, compared in pairs)
+
+
 def test_independent_sets_are_certificates(sc):
     assert sc.check_independent_sets(verbose=False) > 0
 
