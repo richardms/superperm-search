@@ -301,3 +301,7 @@ To inspect readings directly, run `./replay 5904 2 21 23 --list` and repeat with
 **Evidence boundary.** The figures above use completed case tests and saved group results. The separate mixed CPU run stores only a sample of its leads. The interrupted 13-row main-extension calculation, the incomplete 62–65-row batch and the long-companion test with one of 217 jobs outstanding contribute no new exclusions. Different checks can visit the same reading. Their raw traversal counts must not be added.
 
 The most direct next test is to fix the 13-row companion once and search both the 82- and 83-row mains against it, enforcing the hole constraints above. Excluding both would remove two whole profiles. The 92-row case requires a separate test of the four-row companion. Even a complete exclusion of these three cases would leave the other mixed profiles and the all-complete family to resolve.
+
+## Follow-up note
+
+[Piece words, valid windows and the exchange rule](exchange.md) proves an exchange rule for the marks of a shortest order and lists what it implies for the open cases above. Its checks are in [exchange_check.py](exchange_check.py). They take about a minute, or a few seconds with `--quick`.
