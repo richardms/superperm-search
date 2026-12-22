@@ -19,6 +19,7 @@ repeats four start marks with the slow search in this file (about three minutes)
 
 import argparse
 import csv
+import hashlib
 import itertools
 import re
 import subprocess
@@ -317,6 +318,32 @@ def end_test(main, companion, loops_allowed, limit=200_000):
     return len(eligible), seen, False
 
 
+def largest_forest(main, companion):
+    """The largest number of eligible complete supports that form a forest with the main and the companion."""
+    eligible = [s for s in supports() if len(s & main) <= 1 and len(s & companion) <= 1]
+    best = 0
+
+    def rec(first, comps, k):
+        nonlocal best
+        best = max(best, k)
+        if k + len(eligible) - first <= best:
+            return
+        for a in range(first, len(eligible)):
+            new = attach(comps, eligible[a])
+            if new is not None:
+                rec(a + 1, new, k + 1)
+
+    rec(0, [main | companion] if main & companion else [main, companion], 0)
+    return best
+
+
+def checksum(lines):
+    """An order-free checksum of a list of main paths: the sum modulo 2^256 of the SHA-256 values of the
+    lines `rows:marks start word`, each ending in a newline, as 64 hexadecimal digits."""
+    total = sum(int(hashlib.sha256((line + "\n").encode()).hexdigest(), 16) for line in lines)
+    return "%064x" % (total % (1 << 256))
+
+
 # ---------------------------------------------------------------- a slow reference search
 
 def reference_search(word, targets, start, positive_excess=True, direction=True, chain=False):
@@ -479,7 +506,7 @@ def check_saved(verbose=True):
                   + (f", {len(searched)} searched and the others relabellings of them {covered}" if covered else "")
                   + f"; mirror images {[partners[i] for i in searched]}"
                   + (f"; the same classes up to relabelling, and the same counts: {twins}" if twins else ""))
-    leads = touching = 0
+    leads = touching = candidates = closest = at_closest = shortened = 0
     paths = defaultdict(dict)         # (type, reading, target) -> class sequence -> does a saved reading tie?
     for row in runs:
         t, h, y = (int(row[k]) for k in ("t", "h", "y"))
@@ -494,9 +521,11 @@ def check_saved(verbose=True):
         assert row["bounds"] in ("report", "chain")    # report: block ceilings and score caps; chain: published row
         assert row["bounds"] == "chain" or y == 1      # the score caps need positive total excess
         stats = dict(mains=0, seven_eligible=0, with_forest=0, leads=0, max_eligible=0)
+        lines = []
         for (r2, m2, start, word) in mains[row["run"]]:
             if (r2, m2) != (r, m):
                 continue
+            lines.append(f"{r}:{m} {''.join(map(str, start))} {word}")
             rows_m, joins = walk(word, start=start)
             lengths = [len(x) for x in rows_m]
             main = classes_of(rows_m)
@@ -510,13 +539,26 @@ def check_saved(verbose=True):
             seen = paths[(row["t"], row["h"], row["y"]), int(row["reading"]), (r, m)]
             seen[tuple(main)] = seen.get(tuple(main), False) or tied
             eligible, nforest, lead = end_test(frozenset(main), companion, loops_allowed)
+            if eligible >= 7:
+                candidates += 1
+                size = largest_forest(frozenset(main), companion)
+                closest, at_closest = (size, 1) if size > closest else (closest, at_closest + (size == closest))
             stats["mains"] += 1
             stats["seven_eligible"] += eligible >= 7
             stats["with_forest"] += nforest > 0
             stats["leads"] += lead
             stats["max_eligible"] = max(stats["max_eligible"], eligible)
-        assert stats["mains"] == int(row["complete_mains"]), (row, stats)
-        assert stats["max_eligible"] == int(row["max_eligible_supports"]), (row, stats)
+        if row["saved_main_paths"] == "all":
+            assert stats["mains"] == int(row["complete_mains"]), (row, stats)
+            assert checksum(lines) == row["main_paths_checksum"], row["run"]
+            assert stats["max_eligible"] == int(row["max_eligible_supports"]), (row, stats)
+        else:
+            # The full list is too long for the repository.  Only the main paths with seven or more eligible
+            # supports are saved: the others fail the end test by that count alone.
+            assert row["saved_main_paths"] == "seven_eligible" and len(row["main_paths_checksum"]) == 64
+            assert stats["mains"] == stats["seven_eligible"] <= int(row["complete_mains"]), (row, stats)
+            assert max(stats["max_eligible"], min(6, int(row["max_eligible_supports"]))) == int(row["max_eligible_supports"])
+            shortened += 1
         assert stats["seven_eligible"] == int(row["mains_with_seven_eligible"]), (row, stats)
         assert stats["with_forest"] == int(row["mains_with_forest"]), (row, stats)
         assert stats["leads"] == int(row["leads"]), (row, stats)
@@ -536,6 +578,11 @@ def check_saved(verbose=True):
               f"of each is saved too")
         print(f"every saved main path respects the published chain row, and {touching} sit exactly on it somewhere "
               f"where it is tighter than the report's ceilings")
+        if shortened:
+            print(f"{shortened} rows keep only their main paths with seven or more eligible supports")
+        if candidates:
+            print(f"{candidates} saved main paths have seven or more eligible supports; the largest forest of "
+                  f"eligible supports beside one of them has {closest}, reached by {at_closest}")
     return leads
 
 
