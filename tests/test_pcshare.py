@@ -8,12 +8,13 @@ import pytest
 from tools import pcshare
 
 
-def job(i, owner, threads, claimed=False):
-    return {"id": i, "owner": owner, "threads": threads, "claimed": claimed}
+def job(i, owner, threads, claimed=False, gpu=False, running=True):
+    return {"id": i, "owner": owner, "threads": threads, "claimed": claimed, "gpu": gpu, "running": running}
 
 
-def sizes(limit, jobs, processors=24):
-    shares = pcshare.allocate(limit, jobs, processors)
+def sizes(limit, jobs, processors=24, caps={}, gpu_on=True, gpu_last=None):
+    data = {"limit": limit, "jobs": jobs, "caps": caps, "gpu_on": gpu_on, "gpu_last": gpu_last}
+    shares = pcshare.allocate(data, processors)
     used = [c for cpus in shares.values() for c in cpus]
     assert len(used) == len(set(used))  # no processor is given twice
     return {i: len(c) for i, c in shares.items()}
@@ -28,6 +29,18 @@ def test_shares():
     # A job outside the wrapper keeps its threads.
     assert sizes(12, [job(1, "codex", 12, True), job(2, "claude", 12)]) == {2: 0}
     assert sizes(0, [job(1, "codex", 4)]) == {1: 0}
+    # A cap on one owner leaves the rest to the other.
+    assert sizes(12, [job(1, "codex", 12), job(2, "claude", 12)], caps={"codex": 4}) == {1: 4, 2: 8}
+
+
+def test_gpu_turns():
+    waiting = [job(1, "codex", 2, gpu=True, running=False), job(2, "claude", 2, gpu=True, running=False)]
+    assert sizes(12, waiting) == {1: 2, 2: 0}
+    assert sizes(12, waiting, gpu_last="codex") == {1: 0, 2: 2}
+    assert sizes(12, waiting, gpu_on=False) == {1: 0, 2: 0}
+    # A running or claimed GPU job keeps the GPU. CPU jobs are not held up.
+    assert sizes(12, [job(3, "claude", 2, gpu=True), *waiting, job(4, "codex", 12)]) == {3: 2, 1: 0, 2: 0, 4: 10}
+    assert sizes(12, [job(3, "claude", 1, claimed=True, gpu=True), *waiting]) == {1: 0, 2: 0}
 
 
 @pytest.mark.skipif((os.cpu_count() or 1) < 2, reason="needs two processors")
@@ -42,8 +55,8 @@ def test_live_sharing(tmp_path):
     script = "import time\nwhile True: time.sleep(1)"
     procs = []
 
-    def start(owner):
-        procs.append(subprocess.Popen([*tool, "run", "--owner", owner, "--threads", "2", "--name", "t", "--",
+    def start(owner, *more):
+        procs.append(subprocess.Popen([*tool, "run", "--owner", owner, "--threads", "2", "--name", "t", *more, "--",
                                        sys.executable, "-c", script], env=env, stdout=subprocess.PIPE, text=True))
         return procs[-1]
 
@@ -62,6 +75,19 @@ def test_live_sharing(tmp_path):
         call("stop", "2")
         assert second.wait(20) == 1
         assert "now has 2 threads" in first.stdout.readline()
+        call("limit", "1", "--owner", "codex")
+        assert "now has 1 threads" in first.stdout.readline()
+        call("limit", "2", "--owner", "codex")
+        assert "now has 2 threads" in first.stdout.readline()
+        third = start("codex", "--gpu")
+        assert "started" in third.stdout.readline()
+        fourth = start("claude", "--gpu")
+        assert "waiting for the GPU" in fourth.stdout.readline()
+        call("stop", "3")
+        assert third.wait(20) == 1
+        assert "started" in fourth.stdout.readline()
+        call("stop", "4")
+        assert fourth.wait(20) == 1
         first.kill()  # a killed wrapper must not block the others
         first.wait()
         expect("0 jobs")

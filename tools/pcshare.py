@@ -4,7 +4,9 @@
     python tools/pcshare.py run --owner codex --threads 12 --name peaks -- peaks.exe 12
     python tools/pcshare.py claim --owner codex --threads 12 --name peaks --pid 1234
     python tools/pcshare.py stop ID          ask the job's own wrapper to end it
-    python tools/pcshare.py limit 8          threads for all jobs together (0 pauses all)
+    python tools/pcshare.py limit 8          threads for all jobs together
+    python tools/pcshare.py limit 4 --owner codex    threads for one owner's jobs together
+    python tools/pcshare.py gpu off          start no more GPU jobs until `gpu on`
 
 All jobs together stay inside one limit (12 threads unless changed). `run` confines
 the command and its children to a set of processors, so a program cannot exceed its
@@ -12,6 +14,13 @@ share by starting more threads. When one owner is alone it can use the whole lim
 When both have jobs each owner gets half, and running jobs are squeezed or widened
 within a few seconds. Nothing is killed to make room. `claim` only records a job that
 was started without the wrapper, and its threads are taken off the limit.
+
+Limits can be changed at any time and reach running jobs within a few seconds. At a
+limit of 0 no new job starts, and running jobs drop to one processor each.
+
+The GPU is not divided. Give a job that uses it `--gpu` (for `run` or `claim`). One such
+job runs at a time, the others wait without using threads, and owners take turns. Jobs
+without `--gpu` do not see the GPU through CUDA.
 
 State is one JSON file in PCSHARE_DIR (default: D:/Projects/.pcshare on Windows,
 ~/.pcshare elsewhere). Python 3.10+, standard library only.
@@ -96,6 +105,8 @@ def state():
         try:
             path = HOME / "state.json"
             data = json.loads(path.read_text()) if path.exists() else {"limit": DEFAULT_LIMIT, "next": 1, "jobs": []}
+            for key, value in {"caps": {}, "gpu_on": True, "gpu_last": None}.items():
+                data.setdefault(key, value)
             data["jobs"] = [j for j in data["jobs"] if started(j["pid"]) == j["started"]]  # drop ended jobs
             yield data
             temporary = HOME / "state.tmp"
@@ -118,16 +129,35 @@ def split(total, wants):
     return shares
 
 
-def allocate(limit, jobs, processors):
+def next_on_gpu(data):
+    """The id of the waiting GPU job that may start now, or None."""
+    jobs = [j for j in data["jobs"] if j["gpu"]]
+    waiting = [j for j in jobs if not j["running"]]
+    if not data["gpu_on"] or len(waiting) < len(jobs) or not waiting:
+        return None
+    # The owner who had the last turn goes behind the other. Otherwise the oldest job is first.
+    return min(waiting, key=lambda j: (j["owner"] == data["gpu_last"], j["id"]))["id"]
+
+
+def allocate(data, processors):
     """Processors for each job id. Claimed jobs keep their threads, the rest share by owner."""
+    turn = next_on_gpu(data)
+    # Jobs that wait for the GPU take no threads from the others.
+    jobs = [j for j in data["jobs"] if not j["gpu"] or j["running"] or j["id"] == turn]
+    limit, caps = data["limit"], data["caps"]
     fixed = sum(j["threads"] for j in jobs if j["claimed"])
     managed = [j for j in jobs if not j["claimed"]]
     owners = sorted({j["owner"] for j in managed})
     left = max(0, min(limit, processors) - fixed)
-    byowner = split(left, [sum(j["threads"] for j in managed if j["owner"] == o) for o in owners])
+    wants = []
+    for o in owners:
+        outside = sum(j["threads"] for j in jobs if j["claimed"] and j["owner"] == o)
+        want = sum(j["threads"] for j in managed if j["owner"] == o)
+        wants.append(min(want, max(0, caps.get(o, limit) - outside)))
+    byowner = split(left, wants)
     # One thread per physical core first (siblings are numbered in pairs), from the last core down.
     free = list(range(0, processors, 2))[::-1] + list(range(1, processors, 2))[::-1]
-    result = {}
+    result = {j["id"]: [] for j in data["jobs"] if not j["claimed"]}
     for owner, share in zip(owners, byowner):
         mine = [j for j in managed if j["owner"] == owner]
         for job, n in zip(mine, split(share, [j["threads"] for j in mine])):
@@ -138,7 +168,8 @@ def allocate(limit, jobs, processors):
 class Confined:
     """A child process tree that can be moved to other processors while it runs."""
 
-    def __init__(self, command, cpus):
+    def __init__(self, command, cpus, gpu=False):
+        env = dict(os.environ) if gpu else {**os.environ, "CUDA_VISIBLE_DEVICES": "-1"}
         if WINDOWS:
             self.job = k32.CreateJobObjectW(None, None)
             if not self.job:
@@ -148,7 +179,7 @@ class Confined:
             # A venv's python.exe starts a second process, so use the real interpreter.
             python = getattr(sys, "_base_executable", None) or sys.executable
             launcher = [python, os.path.abspath(__file__), "_enter", *command]
-            self.process = subprocess.Popen(launcher, stdin=subprocess.PIPE)
+            self.process = subprocess.Popen(launcher, stdin=subprocess.PIPE, env=env)
             if not k32.AssignProcessToJobObject(self.job, int(self.process._handle)):
                 error = ctypes.WinError(ctypes.get_last_error())
                 self.process.kill()
@@ -162,7 +193,7 @@ class Confined:
                 os.sched_setaffinity(0, cpus)
                 import ctypes
                 ctypes.CDLL(None).prctl(1, signal.SIGKILL)  # end with the wrapper
-            self.process = subprocess.Popen(command, preexec_fn=prepare)
+            self.process = subprocess.Popen(command, preexec_fn=prepare, env=env)
 
     def place(self, cpus):
         if WINDOWS:
@@ -190,12 +221,12 @@ class Confined:
         self.process.wait()
 
 
-def add(data, owner, threads, name, pid, claimed):
+def add(data, owner, threads, name, pid, claimed, gpu):
     start = started(pid)
     if start is None:
         sys.exit(f"process {pid} is not running")
     job = {"id": data["next"], "owner": owner.lower(), "threads": threads, "name": name, "pid": pid,
-           "started": start, "claimed": claimed, "since": time.strftime("%Y-%m-%d %H:%M"), "stop": False}
+           "started": start, "claimed": claimed, "gpu": gpu, "running": claimed, "since": time.strftime("%Y-%m-%d %H:%M"), "stop": False}
     data["next"] += 1
     data["jobs"].append(job)
     return job["id"]
@@ -205,23 +236,26 @@ def run(args):
     if not args.command:
         sys.exit("no command")
     with state() as data:
-        me = add(data, args.owner, args.threads, args.name, os.getpid(), False)
+        me = add(data, args.owner, args.threads, args.name, os.getpid(), False, args.gpu)
     child, current, told = None, None, False
     try:
         while True:
             with state() as data:
                 job = next(j for j in data["jobs"] if j["id"] == me)
-                cpus = allocate(data["limit"], data["jobs"], os.cpu_count())[me]
-                stop = job["stop"]
+                cpus, stop = allocate(data, os.cpu_count())[me], job["stop"]
+                if cpus and not stop and not job["running"]:
+                    job["running"] = True
+                    if args.gpu:
+                        data["gpu_last"] = job["owner"]
             if stop:
                 print(f"pcshare: job {me} was asked to stop", flush=True)
                 return 1
             if child is None:
                 if cpus:
-                    child = Confined(args.command, cpus)
+                    child = Confined(args.command, cpus, args.gpu)
                     print(f"pcshare: job {me} started on {len(cpus)} of {args.threads} threads", flush=True)
                 elif not told:
-                    print(f"pcshare: job {me} is waiting for a free thread", flush=True)
+                    print(f"pcshare: job {me} is waiting for {'the GPU or ' if args.gpu else ''}a free thread", flush=True)
                     told = True
             elif cpus != current:
                 # A running job is never frozen: at a limit of zero it keeps one processor until stopped.
@@ -242,10 +276,14 @@ def run(args):
 
 def status():
     with state() as data:
-        shares = allocate(data["limit"], data["jobs"], os.cpu_count())
-        print(f"limit {data['limit']} of {os.cpu_count()} threads, {len(data['jobs'])} jobs")
+        shares = allocate(data, os.cpu_count())
+        caps = "".join(f", {o} at most {n}" for o, n in sorted(data["caps"].items()))
+        print(f"limit {data['limit']} of {os.cpu_count()} threads{caps}, {len(data['jobs'])} jobs, "
+              f"GPU jobs {'on' if data['gpu_on'] else 'off'}")
         for j in data["jobs"]:
-            got = "outside the wrapper" if j["claimed"] else f"has {len(shares[j['id']])}"
+            got = "outside the wrapper" if j["claimed"] else \
+                f"has {len(shares[j['id']]) or 1}" if j["running"] else "waiting"
+            got += ", GPU" if j["gpu"] else ""
             print(f"  {j['id']}: {j['owner']} {j['name']}, asked {j['threads']}, {got}, pid {j['pid']}, since {j['since']}"
                   + (", stopping" if j["stop"] else ""))
 
@@ -263,23 +301,27 @@ def main(argv=None):
         p.add_argument("--owner", required=True)
         p.add_argument("--threads", required=True, type=int)
         p.add_argument("--name", required=True)
+        p.add_argument("--gpu", action="store_true")
         if name == "claim":
             p.add_argument("--pid", required=True, type=int)
     actions.add_parser("stop").add_argument("id", type=int)
-    actions.add_parser("limit").add_argument("threads", type=int)
+    p = actions.add_parser("limit")
+    p.add_argument("threads", type=int)
+    p.add_argument("--owner")
+    actions.add_parser("gpu").add_argument("switch", choices=("on", "off"))
     command = []
     if argv[:1] == ["run"] and "--" in argv:
         cut = argv.index("--")
         argv, command = argv[:cut], argv[cut+1:]
     args = parser.parse_args(argv)
-    if getattr(args, "threads", 0) < (args.action != "limit" and hasattr(args, "threads")):
-        parser.error("threads must be positive")
+    if args.action in ("run", "claim") and args.threads < 1 or args.action == "limit" and args.threads < 0:
+        parser.error("not a valid number of threads")
     if args.action == "run":
         args.command = command
         return run(args)
     if args.action == "claim":
         with state() as data:
-            print("job", add(data, args.owner, args.threads, args.name, args.pid, True))
+            print("job", add(data, args.owner, args.threads, args.name, args.pid, True, args.gpu))
     elif args.action == "stop":
         with state() as data:
             job = next((j for j in data["jobs"] if j["id"] == args.id), None)
@@ -290,7 +332,13 @@ def main(argv=None):
             job["stop"] = True
     elif args.action == "limit":
         with state() as data:
-            data["limit"] = args.threads
+            if args.owner:
+                data["caps"][args.owner.lower()] = args.threads
+            else:
+                data["limit"] = args.threads
+    elif args.action == "gpu":
+        with state() as data:
+            data["gpu_on"] = args.switch == "on"
     if args.action != "claim":
         status()
     return 0
