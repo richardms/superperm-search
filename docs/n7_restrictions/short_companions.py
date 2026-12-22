@@ -1,0 +1,585 @@
+"""Checks for docs/n7_restrictions/short_companions.md (issues #14 and #22).
+
+Run from the repository root with Python 3.10+ and assertions enabled:
+
+    python docs/n7_restrictions/short_companions.py
+    python docs/n7_restrictions/short_companions.py --search ./short --replay ./replay
+
+The first form reads the saved results and re-tests every saved main path.  The second also runs the compiled
+enumerator (short_companions.c) on small cases and compares it with replay.cpp and with the saved results.
+
+Everything here is written from the definitions in README.md with the standard library only.  It shares no
+code with short_companions.c or check.py.  From companion_coverage.py it takes one thing: the list of
+companions of each type, to confirm that the runs covered exactly that list.
+
+    python docs/n7_restrictions/short_companions.py --reference
+
+repeats one start mark of the first run with the slow search in this file (about two minutes).
+"""
+
+import argparse
+import csv
+import itertools
+import re
+import subprocess
+from collections import defaultdict
+from functools import cache
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+START = (1, 2, 3, 4, 5, 6, 7)
+THIRTEEN = "6646664666466[4231]"             # the forced 13-row companion of the report
+
+
+# ---------------------------------------------------------------- definitions
+
+def rowstep(p):
+    """abcdefg -> acdefgb"""
+    return (p[0],) + p[2:] + (p[1],)
+
+
+def join(p, code):
+    """Next mark after a join: drop the first w letters, append the dropped letters number c1..cw,
+    then move the last letter to the front."""
+    w = len(code)
+    q = p[w:] + tuple(p[int(c) - 1] for c in code)
+    return (q[-1],) + q[:-1]
+
+
+def cls(p):
+    """Rotation class, written from the letter 1."""
+    i = p.index(1)
+    return p[i:] + p[:i]
+
+
+def parse(word):
+    """'664[312]5' -> rows [6, 6, 4, 5], joins ['321', '321', '312', '321'] (the join leaving each row)."""
+    tokens = re.findall(r"\d|\[\d+\]", word)
+    assert "".join(tokens) == word, word
+    rows, joins = [], []
+    for tok in tokens:
+        if tok.startswith("["):
+            joins[-1] = tok[1:-1]
+        else:
+            rows.append(int(tok))
+            joins.append("321")
+    return rows, joins
+
+
+def walk(word, start=START, closed=False):
+    """Marks row by row.  For a closed piece the last join must lead back to the first mark."""
+    rows, joins = parse(word)
+    p, out = start, []
+    for i, k in enumerate(rows):
+        assert 1 <= k <= 6
+        row = [p]
+        for _ in range(k - 1):
+            p = rowstep(p)
+            row.append(p)
+        out.append(row)
+        if i + 1 < len(rows) or closed:
+            code = joins[i]
+            assert sorted(code) == list("1234"[:len(code)]) and code != "1234"[:len(code)], code
+            p = join(p, code)
+    if closed:
+        assert p == start, "the piece does not close"
+    return out, joins
+
+
+def classes_of(rows):
+    return [cls(m) for row in rows for m in row]
+
+
+@cache
+def supports():
+    """The 504 complete supports: the 30 classes inducing one circular order on five fixed letters."""
+    out = defaultdict(set)
+    for rest in itertools.permutations(range(2, 8)):
+        c = (1,) + rest
+        for five in itertools.combinations(range(1, 8), 5):
+            r = tuple(a for a in c if a in five)
+            i = r.index(min(r))
+            out[five, r[i:] + r[:i]].add(c)
+    assert len(out) == 504 and all(len(v) == 30 for v in out.values())
+    return [frozenset(v) for v in out.values()]
+
+
+@cache
+def circles():
+    """The 840 insertion circles: the six classes of a mark and its row steps."""
+    seen, out = set(), []
+    for p in itertools.permutations(range(1, 8)):
+        if p in seen:
+            continue
+        orbit = [p]
+        for _ in range(5):
+            orbit.append(rowstep(orbit[-1]))
+        assert rowstep(orbit[-1]) == p
+        seen.update(orbit)
+        out.append(frozenset(cls(x) for x in orbit))
+    assert len(out) == 840 and all(len(c) == 6 for c in out)
+    return out
+
+
+ALL_CLASSES = frozenset((1,) + rest for rest in itertools.permutations(range(2, 8)))
+
+
+# ---------------------------------------------------------------- bounds used by the search
+
+def ceiling(k):
+    """The report's ceiling on 8n - 43k for a block of k ordinary rows with n marks."""
+    return 5 * k if k < 6 else 25 if k < 9 else 29 if k < 13 else 33 if k < 20 else 36 if k < 24 else 40 if k < 31 else 43
+
+
+def score_cap(k):
+    """The report's ceiling on 3n - 16k when the total jump excess of the order is positive."""
+    return 13 if 70 <= k <= 88 else 14 if 46 <= k <= 95 else 20
+
+
+def blocks_ok(lengths, positive_excess):
+    """Every block of consecutive rows respects the ceilings (and the score caps for positive excess)."""
+    prefix = [0]
+    for k in lengths:
+        prefix.append(prefix[-1] + k)
+    for i in range(len(lengths)):
+        for j in range(i + 1, len(lengths) + 1):
+            k, n = j - i, prefix[j] - prefix[i]
+            if 8 * n - 43 * k > ceiling(k):
+                return False
+            if positive_excess and 3 * n - 16 * k > score_cap(k):
+                return False
+    return True
+
+
+def first_half_at_least_last(lengths):
+    half = len(lengths) // 2
+    return sum(lengths[:half]) >= sum(lengths[len(lengths) - half:])
+
+
+# ---------------------------------------------------------------- reversal of companions
+
+def reversed_class(c):
+    """Reading an order backwards reverses the cyclic order of every rotation class."""
+    return (c[0],) + c[:0:-1]
+
+
+def relabelled_class(c, s):
+    d = tuple(s[v - 1] for v in c)
+    i = d.index(1)
+    return d[i:] + d[:i]
+
+
+def relabelled(class_set, s):
+    return frozenset(relabelled_class(c, s) for c in class_set)
+
+
+def reversal_maps(words):
+    """For each companion word: the pairs (index, relabelling) such that the relabelled mirror image of its
+    class set is the class set of words[index]."""
+    sets = [frozenset(classes_of(walk(w, closed=True)[0])) for w in words]
+    index = defaultdict(list)
+    for i, s in enumerate(sets):
+        index[s].append(i)
+    out = []
+    for s in sets:
+        r = frozenset(reversed_class(c) for c in s)
+        found = []
+        for perm in itertools.permutations(range(1, 8)):
+            found.extend((i, perm) for i in index.get(relabelled(r, perm), ()))
+        out.append(found)
+    return out
+
+
+def reversal_partners(words):
+    """For each companion word: the indices of the words whose class set is a relabelling of its reversed
+    class set.  The direction rule may be used on a list where every word has a partner in the list."""
+    return [sorted({i for i, _ in maps}) for maps in reversal_maps(words)]
+
+
+def mirror_image(sequence, perm):
+    """The classes of a main path read backwards and relabelled."""
+    return tuple(relabelled_class(reversed_class(c), perm) for c in reversed(sequence))
+
+
+# ---------------------------------------------------------------- the end test
+
+def attach(components, piece):
+    """Add a piece to a forest given by the class sets of its components.  None if a cycle closes."""
+    touched, rest = [], []
+    for comp in components:
+        k = len(comp & piece)
+        if k >= 2:
+            return None
+        (touched if k else rest).append(comp)
+    return rest + [frozenset(piece).union(*touched)]
+
+
+def forests(eligible, base, count):
+    """Every set of `count` eligible supports that forms a forest with the base components."""
+    def rec(k, first, comps, chosen):
+        if k == count:
+            yield list(chosen), comps
+            return
+        for a in range(first, len(eligible) - (count - k) + 1):
+            new = attach(comps, eligible[a])
+            if new is not None:
+                chosen.append(eligible[a])
+                yield from rec(k + 1, a + 1, new, chosen)
+                chosen.pop()
+    yield from rec(0, 0, base, [])
+
+
+def cover_with_loops(missing, comps, loops, budget):
+    """Can at most `budget` pure loops cover `missing` while the incidence graph stays a forest?"""
+    if not missing:
+        return True
+    if budget == 0:
+        return False
+    c = min(missing)
+    for loop in loops:
+        if c in loop:
+            new = attach(comps, loop)
+            if new is not None and cover_with_loops(missing - loop, new, loops, budget - 1):
+                return True
+    return False
+
+
+def end_test(main, companion, loops_allowed, limit=200_000):
+    """Seven complete supports, each meeting the main at most once and the companion at most once, in a
+    forest with the main and the companion, and at most `loops_allowed` pure loops covering every class
+    that is still missing.  Returns (eligible supports, forests of seven found, lead or not)."""
+    shared = len(main & companion)
+    assert shared <= 1
+    eligible = [s for s in supports() if len(s & main) <= 1 and len(s & companion) <= 1]
+    if len(eligible) < 7:
+        return len(eligible), 0, False
+    base = [main | companion] if shared else [main, companion]
+    outside = ALL_CLASSES - main - companion
+    loops = [c for c in circles() if len(c & main) <= 1 and len(c & companion) <= 1]
+    seen = 0
+    for chosen, comps in forests(eligible, base, 7):
+        seen += 1
+        assert seen <= limit, "too many forests of seven supports: raise the limit"
+        if cover_with_loops(outside - frozenset().union(*chosen), comps, loops, loops_allowed):
+            return len(eligible), seen, True
+    return len(eligible), seen, False
+
+
+# ---------------------------------------------------------------- a slow reference search
+
+def reference_search(word, targets, start, positive_excess=True, direction=True):
+    """Every complete main path from ONE start mark beside the companion `word`, by a plain depth-first
+    search.  Same rules as short_companions.c, written again from the note: rows of one to six marks, five
+    ordinary joins, no class twice, at most one class shared with the companion, the block bounds on every
+    block of consecutive rows and on the rows still to come, and the direction rule.
+    Returns (list of (rows, marks, row word), number of prefixes visited)."""
+    marks = list(itertools.permutations(range(1, 8)))
+    number = {m: i for i, m in enumerate(marks)}
+    class_of = [cls(m) for m in marks]
+    step = [number[rowstep(m)] for m in marks]
+    codes = ["321", "312", "231", "213", "132"]
+    jump = [[number[join(m, c)] for m in marks] for c in codes]
+    companion = frozenset(classes_of(walk(word, closed=True)[0]))
+    longest = max(r for r, _ in targets)
+
+    def cap(k):
+        b = min((ceiling(k) + 43 * k) // 8, 6 * k)
+        return min(b, (score_cap(k) + 16 * k) // 3) if positive_excess else b
+    caps = [cap(k) for k in range(longest + 1)]
+
+    def alive(target, i, n, first):
+        """Can this target still be reached after i rows with n marks?  `first` = marks of its first half."""
+        r, m = target
+        rem, need = r - i, m - n
+        if rem < 0 or need < rem or need > caps[rem]:
+            return False
+        if direction:
+            half, middle = r // 2, r % 2
+            if i <= half and 2 * (n + caps[half - i]) + 6 * middle < m:
+                return False                    # the first half can no longer hold its share
+            if i == r - half and first + n < m:
+                return False                    # the last half would hold more than the first
+        return True
+
+    found, visited = [], 0
+    seen, lengths, joins_used, total = set(), [], [], [0]
+
+    def extend(p, shared, live):
+        nonlocal visited
+        i = len(lengths)
+        q, added = p, []
+        for k in range(1, 7):
+            c = class_of[q]
+            if c in seen:
+                break
+            if c in companion:
+                if shared:
+                    break
+                shared = True
+            seen.add(c)
+            added.append(c)
+            n = total[-1] + k
+            if any(n - total[j] > caps[i + 1 - j] for j in range(i + 1)):
+                break                           # a block ending here is too full, and longer rows are fuller
+            still = [t for t in live if alive(t, i + 1, n, total[t[0] // 2] if i + 1 > t[0] // 2 else n)]
+            if still:
+                visited += 1
+                lengths.append(k)
+                total.append(n)
+                for t in still:
+                    if (i + 1, n) == t:
+                        text = "".join(str(a) + ("" if b == "321" else f"[{b}]")
+                                       for a, b in zip(lengths, joins_used + ["321"]))
+                        found.append((t[0], t[1], text))
+                onward = [t for t in still if t[0] > i + 1]
+                if onward:
+                    for code, table in zip(codes, jump):
+                        nxt = table[q]
+                        if class_of[nxt] not in seen:
+                            joins_used.append(code)
+                            extend(nxt, shared, onward)
+                            joins_used.pop()
+                lengths.pop()
+                total.pop()
+            q = step[q]
+        seen.difference_update(added)
+
+    extend(number[tuple(start)], False, list(targets))
+    return found, visited
+
+
+# ---------------------------------------------------------------- saved results
+
+def read_runs():
+    with open(HERE / "short_companions.csv", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def read_mains():
+    """run name -> list of (rows, marks, start mark, word)"""
+    out = defaultdict(list)
+    for line in (HERE / "short_companions_mains.txt").read_text().splitlines():
+        run, target, start, word = line.split()
+        r, m = map(int, target.split(":"))
+        out[run].append((r, m, tuple(int(ch) for ch in start), word))
+    return out
+
+
+def listed_readings(t, h, y):
+    """The closed companions with t rows, h holes and y fours as companion_coverage.py enumerates them,
+    in its order, written as row words.  This is the only use of another file's code here."""
+    import importlib
+    import sys
+    sys.path.insert(0, str(HERE))
+    try:
+        module = importlib.import_module("companion_coverage")
+    finally:
+        sys.path.remove(str(HERE))
+    return ["".join(str(k) + ("" if code == "321" else f"[{code}]") for k, code in word)
+            for word, _ in module.readings(t, h, y)]
+
+
+def check_saved(verbose=True):
+    """Re-walk and re-test every saved main path and compare the totals with short_companions.csv."""
+    runs, mains = read_runs(), read_mains()
+    with open(HERE / "mixed_options.csv", newline="") as f:
+        options = {(int(o["r"]), int(o["companion_rows"]), int(o["companion_holes"]), int(o["companion_excess"]),
+                    int(o["pure_loops"])): o for o in csv.DictReader(f) if o["x"] == "0"}
+    by_type, mirrors = defaultdict(dict), {}
+    for row in runs:
+        by_type[row["t"], row["h"], row["y"]][int(row["reading"])] = row["word"]
+    for (t, h, y), readings in by_type.items():
+        words = [readings[i] for i in sorted(readings)]
+        assert sorted(readings) == list(range(len(words)))
+        assert words == listed_readings(int(t), int(h), int(y)), (t, h, y, "not the list of companion_coverage.py")
+        mirrors[t, h, y] = reversal_maps(words)
+        partners = [sorted({i for i, _ in maps}) for maps in mirrors[t, h, y]]
+        assert all(partners), (t, h, y, "a reversed companion is missing from the list")
+        # Two readings with a common mirror image occupy the same classes up to relabelling.  A search sees
+        # only the classes, so their runs must agree in every count.
+        twins = [(i, j) for i in range(len(words)) for j in range(i + 1, len(words)) if partners[i] == partners[j]]
+        counts = defaultdict(dict)
+        for row in runs:
+            if (row["t"], row["h"], row["y"]) == (t, h, y):
+                counts[int(row["reading"])][row["main_rows"], row["main_marks"]] = tuple(
+                    row[k] for k in ("parts", "prefixes_in_run", "complete_mains", "max_eligible_supports",
+                                     "mains_with_seven_eligible", "mains_with_forest", "leads"))
+        for i, j in twins:
+            assert counts[i] == counts[j], (t, h, y, i, j, "relabelled companions with different counts")
+        if verbose:
+            print(f"companions with {t} rows, {h} holes, {y} four(s): {len(words)} reading(s), reversal partners {partners}"
+                  + (f"; the same classes up to relabelling, and the same counts: {twins}" if twins else ""))
+    leads = 0
+    paths = defaultdict(dict)         # (type, reading, target) -> class sequence -> does a saved reading tie?
+    for row in runs:
+        t, h, y = (int(row[k]) for k in ("t", "h", "y"))
+        rows_k, _ = walk(row["word"], closed=True)
+        companion = frozenset(classes_of(rows_k))
+        fours = sum(len(j) == 4 for j in parse(row["word"])[1])
+        assert (len(rows_k), 6 * len(rows_k) - len(companion), fours) == (t, h, y), row
+        r, m, loops_allowed = int(row["main_rows"]), int(row["main_marks"]), int(row["pure_loops"])
+        assert r + t + loops_allowed == 97 - y                                   # the mixed-family budget
+        assert m + len(companion) + 6 * loops_allowed + 210 == 719 + 9 + loops_allowed    # edges of the tree
+        assert 3 * m - 16 * r == int(options[r, t, h, y, loops_allowed]["G"]), row       # an open option
+        assert y == 1                                  # positive total excess: the score caps apply
+        stats = dict(mains=0, seven_eligible=0, with_forest=0, leads=0, max_eligible=0)
+        for (r2, m2, start, word) in mains[row["run"]]:
+            if (r2, m2) != (r, m):
+                continue
+            rows_m, joins = walk(word, start=start)
+            lengths = [len(x) for x in rows_m]
+            main = classes_of(rows_m)
+            assert len(lengths) == r and len(main) == m and len(set(main)) == m
+            assert all(len(j) == 3 for j in joins)
+            assert blocks_ok(lengths, True)
+            assert first_half_at_least_last(lengths)
+            half = r // 2
+            tied = sum(lengths[:half]) == sum(lengths[r - half:])
+            seen = paths[(row["t"], row["h"], row["y"]), int(row["reading"]), (r, m)]
+            seen[tuple(main)] = seen.get(tuple(main), False) or tied
+            eligible, nforest, lead = end_test(frozenset(main), companion, loops_allowed)
+            stats["mains"] += 1
+            stats["seven_eligible"] += eligible >= 7
+            stats["with_forest"] += nforest > 0
+            stats["leads"] += lead
+            stats["max_eligible"] = max(stats["max_eligible"], eligible)
+        assert stats["mains"] == int(row["complete_mains"]), (row, stats)
+        assert stats["max_eligible"] == int(row["max_eligible_supports"]), (row, stats)
+        assert stats["seven_eligible"] == int(row["mains_with_seven_eligible"]), (row, stats)
+        assert stats["with_forest"] == int(row["mains_with_forest"]), (row, stats)
+        assert stats["leads"] == int(row["leads"]), (row, stats)
+        leads += stats["leads"]
+    # The direction rule keeps a main path whose halves tie in both directions.  So the mirror image of every
+    # tied path must have been found as well, from another start mark and usually in another part or run.
+    tied_paths = 0
+    for (kind, reading, target), seen in paths.items():
+        for sequence, tied in seen.items():
+            if tied:
+                tied_paths += 1
+                for partner, perm in mirrors[kind][reading]:
+                    assert mirror_image(sequence, perm) in paths[kind, partner, target], (kind, reading, target)
+    if verbose:
+        print(f"{len(runs)} rows of short_companions.csv agree with {sum(map(len, mains.values()))} saved main paths; leads: {leads}")
+        print(f"{sum(map(len, paths.values()))} different class sequences; {tied_paths} have tied halves, and the mirror image "
+              f"of each is saved too")
+    return leads
+
+
+# ---------------------------------------------------------------- independent sets (issue #22)
+
+def check_independent_sets(verbose=True):
+    """Every set in short_companions_sets.txt lies outside its companion and has at most one member in
+    every eligible complete support and every eligible pure loop."""
+    n = 0
+    for line in (HERE / "short_companions_sets.txt").read_text().splitlines():
+        if not line or line.startswith("#"):
+            continue
+        word, size, status, members = line.split(maxsplit=3)
+        assert status in ("optimal", "best-found")
+        companion = frozenset(classes_of(walk(word, closed=True)[0]))
+        chosen = frozenset(tuple(int(ch) for ch in name) for name in members.split())
+        assert len(chosen) == int(size) and chosen <= ALL_CLASSES and not chosen & companion
+        for piece in supports() + circles():
+            if len(piece & companion) <= 1:
+                assert len(piece & chosen) <= 1, (word, sorted(piece & chosen))
+        n += 1
+    if verbose:
+        print(f"{n} independent sets are valid certificates")
+    return n
+
+
+# ---------------------------------------------------------------- the compiled enumerator
+
+def run_search(exe, *args, env=None):
+    import os
+    full = dict(os.environ)
+    full.update(env or {})
+    out = subprocess.run([str(exe), *map(str, args)], capture_output=True, text=True, env=full, check=True).stdout
+    mains = [dict(f.split("=") for f in line.split()[1:]) for line in out.splitlines() if line.startswith("MAIN")]
+    summary = next(line for line in out.splitlines() if line.startswith("starts"))
+    return mains, int(re.search(r"prefixes (\d+)", summary).group(1))
+
+
+def check_search(exe, replay=None, verbose=True):
+    """Small runs of the compiled enumerator."""
+    # 1. No companion, start mark 1234567, block ceilings only: the main paths of two all-complete cases.
+    #    They must equal the raw list of replay.cpp (expected 362 and 14 readings).
+    mains, _ = run_search(exe, "-", "65:353,62:338", -1, 0, "-", 0)
+    got = {65: sorted(m["word"] for m in mains if m["target"] == "65:353"),
+           62: sorted(m["word"] for m in mains if m["target"] == "62:338")}
+    assert (len(got[65]), len(got[62])) == (362, 14), (len(got[65]), len(got[62]))
+    for word in got[65] + got[62]:
+        rows_m, joins = walk(word)
+        lengths = [len(x) for x in rows_m]
+        assert len(set(classes_of(rows_m))) == sum(lengths) and blocks_ok(lengths, False)
+    if replay:
+        for loops, r in ((27, 65), (30, 62)):
+            out = subprocess.run([str(replay), "5904", "0", str(loops), str(loops), "--raw", "--list"],
+                                 capture_output=True, text=True, check=True).stdout
+            listed = sorted(re.findall(r"^B=\d+ ([1-6\[\]]+)$", out, flags=re.M))
+            assert listed == got[r], (loops, len(listed), len(got[r]))
+        if verbose:
+            print("no companion: 362 and 14 main paths, identical to replay.cpp --raw --list")
+    elif verbose:
+        print("no companion: 362 and 14 main paths (pass --replay to compare the lists with replay.cpp)")
+    # 2. One start mark beside the 13-row companion, with and without the direction rule.
+    word = THIRTEEN
+    kept, visited = run_search(exe, word, "83:446,82:441", -1, 120, "-", 0, env={"FIXMAIN_U": "1", "FIXMAIN_HALF": "1"})
+    every, _ = run_search(exe, word, "83:446,82:441", -1, 120, "-", 0, env={"FIXMAIN_U": "1"})
+    key = lambda m: (m["target"], m["word"])
+    expected = sorted(key(m) for m in every if first_half_at_least_last(parse(m["word"])[0]))
+    assert sorted(map(key, kept)) == expected and expected
+    assert all(m["start"] == "".join(map(str, REFERENCE_START)) for m in every)
+    assert visited == REFERENCE_PREFIXES, visited
+    if verbose:
+        print(f"direction rule on one start mark: {len(every)} main paths without it, {len(kept)} with it, "
+              f"as expected; {visited} prefixes, the count of the reference search")
+    # 3. One start mark of the first run against the saved list: the same complete main paths, no more, no fewer.
+    start = "".join(map(str, REPEAT_START))
+    saved = {(f"{r}:{m}", w) for r, m, s, w in read_mains()["13_6_1_r0_a"] if s == REPEAT_START}
+    again, visited = run_search(exe, word, "83:446,82:441", -1, REPEAT_INDEX, "-", 0,
+                                env={"FIXMAIN_U": "1", "FIXMAIN_HALF": "1"})
+    assert all(m["start"] == start for m in again)
+    assert {key(m) for m in again} == saved and len(saved) == REPEAT_MAINS, (len(again), len(saved))
+    if verbose:
+        print(f"start mark {start} of the first run again: {visited} prefixes, {len(again)} complete main paths, "
+              f"exactly the saved ones")
+
+
+REPEAT_START, REPEAT_INDEX, REPEAT_MAINS = (1, 7, 5, 3, 4, 2, 6), 680, 75    # about a minute on one core
+REFERENCE_START = (1, 3, 2, 4, 5, 6, 7)      # mark number 120 in lexicographic order
+REFERENCE_PREFIXES = 5_367_240               # visited from that mark by short_companions.c in the first run
+
+
+def check_reference(verbose=True):
+    """The slow search in this file, from one start mark of the first run: same complete main paths as the
+    saved list and the same number of prefixes as the compiled enumerator."""
+    import sys
+    sys.setrecursionlimit(10_000)
+    found, visited = reference_search(THIRTEEN, [(83, 446), (82, 441)], REFERENCE_START)
+    saved = sorted((r, m, w) for r, m, start, w in read_mains()["13_6_1_r0_a"] if start == REFERENCE_START)
+    assert sorted(found) == saved and saved, (found, saved)
+    assert visited == REFERENCE_PREFIXES, visited
+    if verbose:
+        print(f"reference search from {''.join(map(str, REFERENCE_START))}: {visited} prefixes, "
+              f"{len(found)} complete main path(s), as saved")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument("--search", type=Path, help="compiled short_companions.c")
+    parser.add_argument("--replay", type=Path, help="compiled replay.cpp, to compare two raw lists")
+    parser.add_argument("--reference", action="store_true",
+                        help="repeat one start mark of the first run with the slow search in this file (minutes)")
+    args = parser.parse_args()
+    assert check_saved() == 0
+    check_independent_sets()
+    if args.reference:
+        check_reference()
+    if args.search:
+        check_search(args.search, args.replay)
+    print("all checks passed")
+
+
+if __name__ == "__main__":
+    main()

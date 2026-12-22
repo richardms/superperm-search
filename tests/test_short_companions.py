@@ -1,0 +1,111 @@
+"""Quick checks for docs/n7_restrictions/short_companions.md.  Run the script itself for the same checks
+with printed counts, and with --search to exercise the compiled enumerator."""
+import importlib.util
+from pathlib import Path
+
+import pytest
+
+SCRIPT = Path(__file__).resolve().parent.parent / "docs" / "n7_restrictions" / "short_companions.py"
+THIRTEEN = "6646664666466[4231]"
+
+
+@pytest.fixture(scope="module")
+def sc():
+    spec = importlib.util.spec_from_file_location("short_companions", SCRIPT)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_the_forced_companion_as_in_the_report(sc):
+    rows, joins = sc.walk(THIRTEEN, closed=True)
+    companion = frozenset(sc.classes_of(rows))
+    assert (len(rows), len(companion), joins[-1]) == (13, 72, "4231")
+    assert sum(len(s & companion) <= 1 for s in sc.supports()) == 250
+    holes = set()
+    for row in rows:                       # the classes of each row's insertion circle that the row leaves out
+        p, circle = row[0], set()
+        for _ in range(6):
+            circle.add(sc.cls(p))
+            p = sc.rowstep(p)
+        assert circle in sc.circles()
+        holes |= circle - {sc.cls(m) for m in row}
+    assert {"".join(map(str, c)) for c in holes} == {"1263745", "1526374", "1347526", "1374562", "1475263", "1745623"}
+    assert not holes & companion
+
+
+def test_reversed_companions_stay_in_their_lists(sc):
+    assert sc.reversal_partners([THIRTEEN]) == [[0]]
+    # two of the four 15-row readings are reversals of each other
+    pair = ["466646664666466[3421]", "664666466646664[3421]"]
+    assert sc.reversal_partners(pair) == [[1], [0]]
+    assert sc.reversal_partners(pair[:1]) == [[]]
+    # the two five-row readings occupy the same classes up to relabelling
+    assert sc.reversal_partners(["66665[2431]", "56666[3241]"]) == [[0, 1], [0, 1]]
+
+
+def planted(sc):
+    """A class set that is NOT a path but has the shape the end test looks for: everything outside the
+    companion and outside seven disjoint complete supports, plus one class of each support."""
+    companion = frozenset(sc.classes_of(sc.walk(THIRTEEN, closed=True)[0]))
+    chosen = []
+    for s in sc.supports():
+        if not s & companion and all(not s & other for other in chosen):
+            chosen.append(s)
+            if len(chosen) == 7:
+                break
+    assert len(chosen) == 7
+    parents = frozenset(min(s) for s in chosen)
+    main = sc.ALL_CLASSES - companion - frozenset().union(*chosen) | parents
+    return main, companion, parents
+
+
+def test_end_test_accepts_a_planted_tree_and_nothing_less(sc):
+    main, companion, parents = planted(sc)
+    eligible, forests, lead = sc.end_test(main, companion, 0)
+    assert eligible >= 7 and forests >= 1 and lead
+    circle = next(c for c in sc.circles() if c <= main and not c & parents)
+    keep = min(circle)
+    # one class fewer on the main: it has no supplier, so no seven supports complete the tree
+    assert not sc.end_test(main - {max(circle)}, companion, 0)[2]
+    # a whole insertion circle fewer, except one class: exactly one pure loop repairs it
+    assert not sc.end_test(main - circle | {keep}, companion, 0)[2]
+    assert sc.end_test(main - circle | {keep}, companion, 1)[2]
+
+
+def test_block_bounds(sc):
+    assert [sc.ceiling(k) for k in (1, 5, 6, 8, 9, 12, 13, 19, 20, 23, 24, 30, 31, 90)] == \
+        [5, 25, 25, 25, 29, 29, 33, 33, 36, 36, 40, 40, 43, 43]
+    assert [sc.score_cap(k) for k in (45, 46, 69, 70, 88, 89, 95, 96)] == [20, 14, 14, 13, 13, 14, 14, 20]
+    assert sc.blocks_ok([6] * 5, False) and not sc.blocks_ok([6] * 6, False)
+
+
+def test_saved_main_paths_have_no_lead(sc):
+    assert sc.check_saved(verbose=False) == 0
+
+
+def test_independent_sets_are_certificates(sc):
+    assert sc.check_independent_sets(verbose=False) > 0
+
+
+def test_reference_search_against_brute_force(sc):
+    """Three rows beside the 13-row companion: every row word tried one by one."""
+    import itertools
+    start = (1, 3, 2, 4, 5, 6, 7)
+    companion = frozenset(sc.classes_of(sc.walk(THIRTEEN, closed=True)[0]))
+    codes = ["321", "312", "231", "213", "132"]
+    for direction in (False, True):
+        for marks in (14, 16, 17):
+            expected = []
+            for lengths in itertools.product(range(1, 7), repeat=3):
+                if sum(lengths) != marks or not sc.blocks_ok(lengths, True):
+                    continue
+                if direction and not sc.first_half_at_least_last(lengths):
+                    continue
+                for a, b in itertools.product(codes, repeat=2):
+                    word = f"{lengths[0]}[{a}]{lengths[1]}[{b}]{lengths[2]}".replace("[321]", "")
+                    main = sc.classes_of(sc.walk(word, start=start)[0])
+                    if len(set(main)) == marks and len(set(main) & companion) <= 1:
+                        expected.append((3, marks, word))
+            found, _ = sc.reference_search(THIRTEEN, [(3, marks)], start, direction=direction)
+            assert sorted(found) == sorted(expected) and (expected or marks == 17)
