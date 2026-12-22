@@ -78,13 +78,21 @@ $$
 
 The total budget is $132-X$ rows and pure loops, including 35 rows in the seven complete pieces. A **profile** fixes the main parameters. An **option** additionally fixes $t,y,B,g,h$. In the CSV files, `required_t_plus_g` is the right side of the second identity.
 
+### Why a dense ring can still fail
+
+The identities give $G=2+X+B-g$. They allow isolated rings with $g>2$. The starting list uses an additional **compatibility result for a shortest order** from the project's 15 December one-third calculation (`n7_one_third.md`, `density/strict.cpp`, `density/chk.cpp` and `pass1.cpp`). These earlier runs are inputs to this report.
+
+* Rotate a positive-score cycle after a last minimum of its partial scores, charging each exceptional join to the row it leaves. The resulting reading has strictly positive prefixes. Enumeration followed by integer price tests left four positive-score types up to relabelling and reflection. One is complete, two have $(t,h,y,g)=(10,6,0,2)$ and one has $(16,8,0,8)$.
+* The 16-row type allows at most six **other** non-pure closures at 5,904. The fixed-cycle test with at least seven others in the tree examined 74,052 qualifying main readings and retained none. This family needs seven others.
+* Thus the companion here either has the ten-row parameters above or satisfies $g\le0$ and the earlier bound $5t-8h-33y\le-1$. In particular $G\ge x$. The 16-, 27- and 33-row words in [#3](https://github.com/richardms/superperm-search/issues/3) really close and score 8, 6 and 12. They match the earlier fixed-cycle cases 13, 12 and 8 respectively. Cases 12 and 8 failed the single-cycle tests, while case 13 requires the extra count argument above.
+
 ### What was eliminated
 
-Earlier work excluded nine or more non-pure closures at 5,904. For exactly eight, the last six-complete search accounted for all 8,896,401 Stage 4 readings, including the difficult subset of 131. That closed the six-complete family. The following table begins later, with 601 profiles in the seven-complete family. The stage numbers below refer to the mixed search.
+Earlier work excluded nine or more non-pure closures at 5,904. For exactly eight, the last six-complete search accounted for all 8,896,401 Stage 4 readings, including the difficult subset of 131. That closed the six-complete family. The following table begins later. The 18 December mixed checks reduced 871 profiles to 601 by removing 178 on main score, 57 on the companion bound and 35 on exact segment tests. The stage numbers below refer to the mixed search.
 
 | Checkpoint | Stage 6, $x=2$ | Stage 7, $x=1$ | Stage 8, $x=0$ | Total |
 |---|---:|---:|---:|---:|
-| Main score capped at 16 | 141 | 192 | 268 | 601 |
+| Main score capped at 16, companion and segment checks applied | 141 | 192 | 268 | 601 |
 | Stage 6 closed and other profile tests applied | 0 | 122 | 241 | 363 |
 | Short companions and main-path tests | 0 | 61 | 166 | 227 |
 | High $J$ and $G=11$ tests | 0 | 51 | 166 | 217 |
@@ -113,13 +121,17 @@ All seven open profiles require an ordinary companion. The table pairs each perm
 | 86 | 1 | −19 | (10, 0) |
 | 95 | 4 | −14 | (1, 0) |
 
-At $G=4$ the main must score 19 before charging the four. Read outwards from the four on each side. Neither running score can exceed 14, so each side finishes between 5 and 14. The larger peak is between 10 and 14. The jump must be at least three rows from either end. At $G=3$ or $2$ it must be at least two rows from either end.
+At $G=4$ the two sides of the four must score 19 in total. Read each side outwards from the four. A **separate search for these Stage 7 mains** bounds both running scores by 14, including prefixes shorter than 46 rows. Consequently each side finishes between 5 and 14, and the larger peak lies between 10 and 14.
+
+To test a larger peak, take the shortest initial segment attaining it. Read back towards the four. Every nonempty prefix is strictly positive because no earlier partial sum reached the peak. Restoring omitted rows outwards can never add a positive cumulative score. The 21 December `High.cpp` run covered all 23 four-joins for each of 3,954 retained starts with peaks 15–20 across 19,068 jobs. It used the earlier one-four segment and end-row bounds. Of 3,422,694 endpoint readings, 2,019,970 had at least seven eligible complete supports. All of these failed the weight test. This is an input from a completed run, separate from the ordinary block ceilings.
+
+For the seven profiles above, the [block ceilings](#score-bounds) alone require at least three rows on each side for $G=4,3$ and at least two for $G=2,1$. For a split after row $a$, test $H(a)+H(r-a)\ge G+15$.
 
 **The three $G=10$ cases failed in different ways.** At 89 rows each ending had at most one eligible complete support. At 80 rows the best union reached 192 of the required 203 classes. At 77 rows twelve readings passed that test, but none survived companion placement.
 
-**The 61-row case illustrates the difference between stages.** At $G=8$ in Stage 7 the main has 333 marks. After its 61 rows and 35 rows for the complete pieces, only $131-61-35=35$ units remain. Of 17,548 arrangements that reached seven supports, 13,789 failed the direct capacity test. Each of the remaining 3,759 left 36 uncovered classes with no two on one insertion circle. They need at least 36 units. This excludes all 13 companion options for that profile.
+**The 61-row case illustrates the difference between stages.** At $G=8$ in Stage 7 the main has 333 marks. After its 61 rows and 35 rows for the complete pieces, only $131-61-35=35$ units remain. Of 17,548 arrangements that reached seven supports, 13,789 failed the direct capacity test. Each of the remaining 3,759 left at least $720-333-7\cdot30=177$ classes uncovered. Among them the search found 36 with no two on one insertion circle. Those 36 alone need at least 36 units. This excludes all 13 companion options for that profile.
 
-In **Stage 8**, the 61-row $G=8$ main has $x=0$ and $J=1$. It still permits seven ordinary companions, with $t=30,\ldots,36$. All nine Stage 8 profiles at $G=8$ remain open and require ordinary companions.
+In **Stage 8**, the 61-row $G=8$ main has $x=0$ and $J=1$. It still permits seven ordinary companions, with $t=30,\ldots,36$. Nine of the twelve Stage 8 profiles at $G=8$ remain open, with 40 ordinary options in total. The profiles with $r=85,88,94$ were already absent at the 227-profile checkpoint.
 
 
 ### Stage 8 · Ordinary main
@@ -128,7 +140,7 @@ The main has no shift above three between rows. Of its 166 profiles, **129** all
 
 The largest main scores force long companions. At $G=16$ the only main lengths are 20, 23 and 26. At $G=15$ they are 24 and 27. Every one of these five profiles needs a companion of at least 65 rows.
 
-**How the exceptional joins disappeared.** The earlier mixed bound $X\le3$ left several ways to spend the companion excess. The three-unit possibilities were eliminated. At two units a single five failed, then all 44 remaining two-four options failed. The last three shared a 32-row companion with $g=-2$. Its two ordinary intervals had to score 28 in total. Of the candidate splits $9+23$, $12+20$, $13+19$ and $16+16$, only $12+20$ closed. Its two readings are reversals. Neither orientation could coexist with the required main and seven complete pieces.
+**How the exceptional joins disappeared.** The earlier mixed bound $X\le3$ left several ways to spend the companion excess. The three-unit possibilities were eliminated. At two units a single five failed, then all 44 remaining two-four options failed. The last three shared a 32-row companion with $g=-2$. Its two ordinary intervals had to score 28 in total. The score permits six splits, $5+27$, $8+24$, $9+23$, $12+20$, $13+19$ and $16+16$. Only $12+20$ closed. The checker derives the maximum ordinary score for each shorter length and tries all 23 codes at each four-join. Its two readings are reversals. Neither orientation could coexist with the required main and seven complete pieces.
 
 **One four on the companion.** Fix the occupied classes of each closed companion up to relabelling and reflection. Several readings can use the same set, so a single main-path test can cover them all. In an ordinary main of positive score, cut after the last minimum of the partial sums. The suffix has strictly positive nonempty prefix scores. Restoring the omitted part backwards can never add a positive cumulative score. This gives a way to enumerate the promising end first without losing a feasible path.
 
@@ -188,6 +200,7 @@ $$
 
 The row indices start at one. A surviving position passes only this inequality. The main may instead distribute its required hits over more than two rows.
 
+<a id="score-bounds"></a>
 <details>
 <summary>Score bounds used to calculate the indices</summary>
 
@@ -197,7 +210,11 @@ For an ordinary block, maximise $3m-16k$ over integer $k\le m\le6k$ subject to t
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Ceiling | $5k$ | 25 | 29 | 33 | 36 | 40 | 43 |
 
-The ordinary score ceiling is 20. In the mixed family with **positive** total jump excess it falls to 14 for 46–95 rows and 13 for 70–88. At lengths 70, 73, 76, 79, 82, 85 and 88 that last bound becomes 11 because $U\equiv-k\pmod3$. The stronger ceilings use at most 131 units of capacity and cannot be transferred directly to $X=0$.
+For unrestricted ordinary chains the bound 20 holds through 49 rows. The all-`321` chain `66664666466646646664666466466626664664666466646666` has 50 rows and 274 marks, hence score 22. Row 0 of [Table D](https://github.com/jhalfar/superpermutations/blob/507371d10375cd0906c3b0c0033f22a81136dd7b/proofs/n7_5901/table/capD.txt) gives an upper bound of 24 through 95 rows. For $h$ holes, compare $k$ to the entry at $h$ and use $U=2k-3h$. See [the table's assumptions, §1.2](https://github.com/jhalfar/superpermutations/blob/507371d10375cd0906c3b0c0033f22a81136dd7b/proofs/n7_5901/PROOF_5901.md#12-table-d).
+
+For a feasible mixed order with **positive** total jump excess the project uses 20 even for long ordinary segments. Cutting after the last minimum of the running score would leave a strictly positive-prefix suffix scoring at least 21 if this failed. In the 18 December `Prefix16.cpp` catalogue, every one of the 377 such ordinary readings of length $k$ needed at least $132-k$ other units by the weight test. Only $132-X-k$ are available. A separate 18 December mixed-family test also covered $X=0$. Of 32,654 positive-prefix suffixes scoring at least 17, 1,384 passed the space test. The stronger weight test removed 573, including every survivor scoring above 20.
+
+For **positive** total excess, further mixed-family checks lower the ceiling to 14 for 46–95 rows and 13 for 70–88. At lengths 70, 73, 76, 79, 82, 85 and 88 that last bound becomes 11 because $U\equiv-k\pmod3$. The bounds of 14 and 13 use at most 131 units of capacity and cannot be transferred directly to $X=0$.
 
 For the 70–88 result, take the shortest pieces from each end attaining at least 14. Read from the interior outwards, both have positive prefixes. The candidates have scores 14 or 15. Endpoint filters leave 5,139 records. Containment reaches at most 49 rows and strict overlap at most 64. Of 1,116,052 disjoint placements, 807,319 pass coverage and 195,613 pass pricing. The two-sided extension visits 9,714,385 states with zero successful joins. A repeat of the more expensive partition with different pricing also gives zero.
 
@@ -228,7 +245,7 @@ Run from the repository root with Python 3.10 or newer, using only the standard 
 python docs/n7_restrictions/check.py
 ```
 
-The checker verifies the table arithmetic, reproduces both forced companion words, constructs the 504 supports and 840 insertion circles, and independently enumerates the six local readings and their possible positions. The placement test takes the stated block ceilings as inputs. The large traversals and the earlier score bounds are computer-assisted project results. The small checker does not replay them.
+The checker verifies the table arithmetic, tests the six splits of the 32-row companion, reproduces both forced companion words, constructs the 504 supports and 840 insertion circles, and independently enumerates the six local readings and their possible positions. The placement test takes the stated block ceilings as inputs. The earlier cycle classification, score bounds and large mixed traversals are computer-assisted project inputs. The small checker verifies consequences of these inputs without replaying those searches.
 
 | File | How to read it |
 |---|---|
