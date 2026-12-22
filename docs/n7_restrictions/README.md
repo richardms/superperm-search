@@ -322,3 +322,5 @@ The most direct next test is to fix the 13-row companion once and search both th
 [Piece words, valid windows and the exchange rule](exchange.md) proves an exchange rule for the marks of a shortest order and lists what it implies for the open cases above. Its checks are in [exchange_check.py](exchange_check.py). They take about a minute, or a few seconds with `--quick`.
 
 [Which classes must the main path visit?](companion_coverage.md) gives bounds for all 126 options with at most 16 companion rows. In the 16-row, 13-hole case without pure loops, the main must visit at least ten of 22 classes. [Run the coverage check](companion_coverage.md#replay) to see the classes for each reading.
+
+[The published capacity tables](published_tables.md) compares the limits above with Halfar's tables, line by line, and uses them to search main paths beside a fixed long companion. The search finds no main path for 34 of the 755 options, which include every option of two profiles. The CSV tables and counts above are unchanged.
