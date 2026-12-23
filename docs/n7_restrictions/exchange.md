@@ -337,9 +337,9 @@ The ring in the first line scores $g=8$. It is the 16-row ring of issue 3, which
 
 ### 8.8 All-complete cases
 
-With eight complete pieces, spare windows exist only on the main path, and pure-loop marks are bridges by 8.2. The open cases are $B\le8$ without excess, $B\le9$ with one four, $B\le3$ with two fours and $B\le1$ with one five. Let $e$ be a spare window of the main path.
+With eight complete pieces, spare windows exist only on the main path, and pure-loop marks are bridges by 8.2. The open cases are $B\le8$ without excess, $B\le9$ with one four ($B\le5$ once [group 37](https://github.com/richardms/superperm-search/pull/34) is counted), $B\le3$ with two fours and $B\le1$ with one five. Let $e$ be a spare window of the main path.
 
-* If its class is marked by the main path, moving that mark gives an all-complete configuration with the same $B$ and possibly another excess, which must be open. So a pattern that adds a four is possible for $X=0$ with any open $B$, for $X=1$ only when $B\le3$, and never for $X=2$. A move that leaves a five is possible only when $B\le1$.
+* If its class is marked by the main path, moving that mark gives an all-complete configuration with the same $B$ and possibly another excess, which must be open. So a pattern that adds a four is possible for $X=0$ only when the same $B$ is open with one four (all nine values before group 37, only $B\le5$ afterwards), for $X=1$ only when $B\le3$, and never for $X=2$. A move that leaves a five is possible only when $B\le1$.
 * Otherwise the path from its class to the main path runs through complete pieces. Unselecting the first mark on it gives a mixed configuration in which the main path has one mark more and the companion is a complete piece with one mark missing. That must be one of the seven options of 8.6. In all seven the main path has no excess. So the window must take away all the excess the main path had.
 
 | Excess of the main path | Window whose class a complete piece may mark | Open for |
