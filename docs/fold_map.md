@@ -146,7 +146,7 @@ Asked for by Richard on 23 December: does the map get anywhere near a good n=8 s
 | n=6+7 map, 4 passes | 0.7 s | 35 s | 364 | no |
 | n=6+7 map, 16 passes | 3.0 s | 37 s | 362 | no |
 
-- **No string was produced.** Every run stops with fewer than half the loops in place, and the map is within a few percent of the random order. This matches the n=7 result outside the known family, and the note in `docs/n8_plans.md` that `settle` stalls at n=8.
+- **No string was produced.** Every run stops with fewer than half the loops in place, and the map is within a few percent of the random order. This matches the n=7 result outside the known family, and the finding of #54 (branch `claude/n8-plan-search`) that `settle` stalls at n=8.
 - Even a finished run would give 46,205 letters, 32 above the record, because the record is not of this kind.
 - One kernel, one seed. Longer kernels were not tried: the route notation here does not lay out multi-row n=8 kernels properly (rows of 7 are not accepted).
 
