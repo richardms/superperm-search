@@ -50,7 +50,11 @@ Each part counts the same 4,192,682 retained prefixes before row 12. To combine 
 
 Sampling in two stages, one start in 2,000 of row 12 and then one in 1,000 of row 24, 14 samples each run to the end, gives **about $2.2\cdot10^{13}$ prefixes for the whole case** (bootstrap range $1.1$ to $3.4\cdot10^{13}$; the quantity is skewed, so the truth may lie above). There are 5,224,551 starts of row 12 and about $1.8\cdot10^{9}$ starts of row 24.
 
-For comparison, the last two steps between three-loop groups each grow by a factor of about nine ($3.8\cdot10^{7}$, $3.5\cdot10^{9}$, $3.6\cdot10^{10}$, $3.2\cdot10^{11}$, $2.8\cdot10^{12}$ from $B=24$–$31$ down to $B=9$–$11$). Continued to $B=0$–$2$ that gives roughly $2\cdot10^{15}$ without the test, an extrapolation and not a count. That extrapolation covers three values of $B$, whereas the two-stage estimate covers only $B=0$. Their ratio does not measure the saving for a single case. At 0.32 million prefixes a second per core with the counters, the case needs about 19,000 core-hours. In prefixes it is three times the group $X=1$, $B=6$–$9$.
+For comparison, the last two steps between three-loop groups each grow by a factor of about nine ($3.8\cdot10^{7}$, $3.5\cdot10^{9}$, $3.6\cdot10^{10}$, $3.2\cdot10^{11}$, $2.8\cdot10^{12}$ from $B=24$–$31$ down to $B=9$–$11$). Continued to $B=0$–$2$ that gives roughly $2\cdot10^{15}$ without the test, an extrapolation and not a count. That extrapolation covers three values of $B$, whereas the two-stage estimate covers only $B=0$. Their ratio does not measure the saving for a single case. The 14-sample estimate is about three times the prefix count of the group $X=1$, $B=6$–$9$.
+
+[The timing correction in #56](https://github.com/richardms/superperm-search/issues/56#issuecomment-8010841133) distinguishes three programs. The 0.32 million prefixes per second came from a scratch program that also tracked pure loops. At that rate the 14-sample estimate would take about 19,000 core-hours. At the reported rate of about 1 million per second for `replay --cover` in #61, the same estimate gives about 6,100 core-hours.
+
+The later 60 samples for $X=B=0$ suggest about $2.0\cdot10^{13}$ prefixes. Across all 19 open cases the rounded estimates sum to about $2.26\cdot10^{14}$ prefixes, or roughly 42,000 core-hours at the separate flat-table prototype’s reported 1.5 million per second. A few heavy samples dominate these estimates.
 
 No sample reached an ending. The full case remains open.
 
