@@ -9,6 +9,7 @@ For a given kernel, a network predicts which 2-cycles are pure loops and which 1
 - **At n=6 the map does not pay.** On held-out working kernels it cuts the solver's steps by about a third, but the network takes longer than the whole solve: 5.6 ms against 3.2 ms.
 - **At n=7 the map cuts steps a great deal inside the known 5,905 family.** A map trained only at n=6 cut the median from 10,707 steps to 326 with four passes. A map that also saw the 5,905 training kernels cut it to 95 with one pass and was 2.4 times faster in total time.
 - **Outside that family it did nothing.** Egan's 5,906 kernels and the 5,907 kernel stayed undecided with every order. On 243 n=7 retries, all orders gave the same 121 dead and 122 undecided results. None yielded a working kernel.
+- **For kernels with rows cut out (part 2) a one-pass map is no better than the habit table**, and at the same beam it loses clearly to the step-by-step network. In equal time a wide beam with either cheap score beats that network at n=6.
 - **The map has to be nearly perfect to help.** Given the true loops alone, the n=6 solver took a median 14.5 steps per loop. Given their attachment classes too, it took one step per loop in the test. With a quarter of that set hidden it already takes 5 times the steps needed at n=6, and with half hidden 21 times.
 
 ## The solver as it is
@@ -95,7 +96,43 @@ Every order, with or without a map, stops undecided at 403,003 steps on all 8 ke
 
 Tried again with at most 2,103,003 steps and four orders (random, the n=6+7 map with 1 and 2 passes, the n=6 map with 4 passes). Every order gives the same verdicts: 121 proved dead, 122 still undecided, none working. The map found no loop set that the random order missed.
 
-## What this says about the lesson
+## Part 2: the same idea for a kernel with rows cut out
+
+Here the map has more to decide: for a route with a gap, one pass predicts which 1-cycles the missing rows visit and which 2-cycles hold a missing row. A beam search then fills the gap by looking those numbers up, with no network call per row. The gaps, legal moves and referee are those of [route_net.md](route_net.md), so the step-by-step network of that note (`n6_s0.pt`) is the direct comparison. The gap map has 216,898 weights and was trained on the 37,305 n=6 training gaps for 19 minutes on four CPU cores, one run.
+
+Share of gaps where one of the first ten fills works, and search time per gap on one CPU core (referee not counted). The gaps have 4 to 15 rows, in the last column 4 to 31.
+
+**Both sides fixed**
+
+| Method | Beam | n=6 held-out (158) | n=7 5,905 family (48) | n=7 5,906 and 5,907 family (72) |
+|---|---:|---:|---:|---:|
+| random | 32 | 9%, 3 ms | 35%, 3 ms | 22%, 5 ms |
+| habit table | 32 | 30%, 4 ms | 69%, 4 ms | 47%, 8 ms |
+| gap map, one pass | 32 | 22%, 9 ms | 62%, 16 ms | 38%, 22 ms |
+| step-by-step network | 32 | 54%, 100 ms | 92%, 1.2 s | 61%, 3.2 s |
+| random | 1,024 | 61%, 80 ms | 71%, 78 ms | 50%, 0.2 s |
+| habit table | 1,024 | 75%, 104 ms | 88%, 147 ms | 67%, 0.4 s |
+| gap map, one pass | 1,024 | 77%, 94 ms | 85%, 98 ms | 54%, 0.3 s |
+| gap map plus habit | 1,024 | 79%, 124 ms | 94%, 131 ms | 57%, 0.5 s |
+
+**Open end**
+
+| Method | Beam | n=6 held-out (240) | n=7 5,905 family (25) | n=7 5,906 and 5,907 family (57) |
+|---|---:|---:|---:|---:|
+| habit table | 32 | 98%, 5 ms | 36%, 5 ms | 42%, 8 ms |
+| gap map, one pass | 32 | 97%, 10 ms | 40%, 17 ms | 30%, 23 ms |
+| step-by-step network | 32 | 98%, 141 ms | 84%, 1.8 s | 60%, 3.1 s |
+| habit table | 1,024 | 98%, 158 ms | 36%, 226 ms | 53%, 0.5 s |
+| gap map, one pass | 1,024 | 98%, 134 ms | 64%, 217 ms | 47%, 0.4 s |
+
+- **At the same beam the one-pass map loses clearly to the step-by-step network**, and it is no better than the habit table. A gap usually has several working fills, and one pass can only give their average. The step-by-step network sees each row already chosen, which is exactly what the map lacks.
+- **In equal time the picture turns, but not because of the map.** A beam of 1,024 with any cheap score costs about what the step-by-step network costs at n=6 and a tenth of it at n=7. At n=6 it then finds a working fill for 75% to 79% of the fixed gaps against 54%. The habit table does this as well as the map: the map alone wins 11 gaps that habit loses and loses 9 that habit wins.
+- **The map helps inside the 5,905 family and hurts outside it.** With the habit table it reaches 94% there, level with the step-by-step network at a ninth of the time, and 64% against 36% on open ends. On the 5,906 and 5,907 family it is below the habit table in every line.
+- In the last column many fills stay undecided at 300,000 solver steps (up to 350 for one method). They count as failures.
+
+So the lesson "predict the whole shape in one pass" fails twice here, for the same reason: there are many right answers and a near miss is worth little. What carried over from AlphaFold is smaller: refining passes helped the loop map at n=7, and a map trained at n=6 says something useful about n=7 kernels of the family we know.
+
+## What this says about the lesson (part 1)
 
 1. **The picture of a fold fits less well than hoped.** A protein has one fold, and near misses are still useful. A kernel has from one to tens of thousands of loop sets, and a map that is 75% right is of little use to an exact solver. Choosing loops is a puzzle of exact fit, closer to a jigsaw than to a shape.
 2. **One pass over the whole kernel does carry information across n.** That is new here: the earlier rankers and walkers did not transfer from n=6 to n=7 as search guides.
@@ -106,11 +143,12 @@ Tried again with at most 2,103,003 steps and four orders (random, the n=6+7 map 
 
 - One training run per network. The n=7 tables rest on 36 kernels of one family and 8 of another.
 - The network is small and trained for 22 minutes. A larger one may do better. Training kernels score no better than held-out ones, which points at the method more than at the amount of data.
-- The map was not tried inside a search for new kernels, and not for kernels with rows cut out.
+- The map was not tried inside a search for new kernels.
+- Part 2 has one training run, and its n=7 columns rest on 25 to 72 gaps drawn from few routes, so differences of a few points there are not established.
 
 ## Files
 
-`experiments/fold_map/`: `common.py` (kernel as arrays, `solve` with a chosen order, `hangs`), `net.py` (`MapNet`, `loop_map`), `make_solutions.py`, `train.py`, `evaluate.py`, `table.py`, `diagnose.py` (map accuracy and the oracle orders), `undecided.py`. Weights: `data/fold_map/loop_map_n6.pt` and `loop_map_n67.pt`. Needs torch and numba.
+`experiments/fold_map/`: `common.py` (kernel as arrays, `solve` with a chosen order, `hangs`), `net.py` (`MapNet`, `loop_map`), `make_solutions.py`, `train.py`, `evaluate.py`, `table.py`, `diagnose.py` (map accuracy and the oracle orders), `undecided.py`; for part 2 `gapmap.py` (`GapNet`, the lookup score), `train_gap.py`, `eval_gap.py`, `table_gap.py`. Weights: `data/fold_map/loop_map_n6.pt`, `loop_map_n67.pt` and `gap_map_n6.pt`. Needs torch and numba.
 
 ```sh
 cd experiments/fold_map
@@ -121,4 +159,7 @@ python table.py OUT.jsonl
 # The default SOLS.jsonl contains only train and val. Export held-out sets separately.
 python make_solutions.py TEST.jsonl 8 300 4 test
 python diagnose.py TEST.jsonl 6 test 300 ../../data/fold_map/loop_map_n6.pt
+python train_gap.py OUT.pt 8 0 4
+BEAM=1024 python eval_gap.py OUT.jsonl 6 test 120 3,4 ../../data/route_net/n6_s0.pt ../../data/fold_map/gap_map_n6.pt
+python table_gap.py OUT.jsonl
 ```
