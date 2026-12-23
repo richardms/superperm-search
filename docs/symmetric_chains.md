@@ -4,8 +4,8 @@ Work for [issue #48](https://github.com/richardms/superperm-search/issues/48), 2
 
 In short:
 
-- The method builds strings with exact symmetry, among them a four-fold 5,907, nine strings of 5,908 and a five-fold 5,909. They are in `data/sym_chains/symmetric_strings.jsonl`.
-- Of the symmetric closed chains that could give a string of 5,904, 5,905 or 5,906, none has a symmetric finish, and all but 7 are proved to have no finish at all (7 hard ones are not decided). The list is every such chain with units of up to 24 rows and any joins of three or four letters (five-fold chains that only a finish without symmetry could complete: units of up to 20 rows). At six symbols none of the 45,116 shortest strings has a rotational symmetry, so the smaller case gives no reason to expect one at the record length.
+- The method builds strings with exact symmetry: 56 so far from 45 main paths, among them three of 5,907 (two four-fold, one three-fold), 32 of 5,908 and four five-fold strings of 5,909. They are in `data/sym_chains/symmetric_strings.jsonl`.
+- Of the symmetric closed chains that could give a string of 5,904, 5,905 or 5,906, none has a symmetric finish, and all but 4 are proved to have no finish at all (4 hard ones are not decided). The list is every such chain with units of up to 24 rows and any joins of three or four letters (five-fold chains that only a finish without symmetry could complete: units of up to 20 rows). At six symbols none of the 45,116 shortest strings has a rotational symmetry, so the smaller case gives no reason to expect one at the record length.
 
 Words as in `docs/route_training_set.md`: a row is 1 to 6 consecutive 1-cycles of one 2-cycle, rows are joined by steps of three or more letters, and a join is written as in `superperm/routes.py` (321 is the ordinary one). The tools need `superperm/routes.py` and `superperm/forest.py`.
 
@@ -55,24 +55,23 @@ Each closed chain is taken once: one turn of its unit and one of its two reading
 
 ### Strings with exact symmetry
 
-Units of up to 6 rows with ordinary joins (1,363 closed chains), and the unit `66666[4321]`:
+Three scans of short units, each chain finished with 2-cycles in orbits: units of up to 6 rows with ordinary joins, units of up to 8 rows and value 0 with all 28 joins, and units of up to 5 rows and value -10 or more with all 28 joins (`small_units.py`).
 
-| Length | Symmetry | Units, each repeated k times |
-|---|---|---|
-| 5,907 | four-fold | `66666[4321]` |
-| 5,908 | two-fold | `5` |
-| 5,908 | three-fold | `46`, `4466`, `444666` |
-| 5,908 | four-fold | `366`, `34666`, `36466`, `36646`, `36664` |
-| 5,909 | five-fold | `4` |
-| 5,911 | three-fold | `13646` |
-| 5,912 | four-fold | `126646` |
-| 5,916 to 5,926 | four-, five- and six-fold | 15 more |
+| Length | Symmetry | Main paths | Strings | Units, each repeated k times |
+|---|---|---:|---:|---|
+| 5,907 | three-fold | 1 | 1 | `46665[4213]666` |
+| 5,907 | four-fold | 2 | 2 | `66666[4312]`, `66666[4321]` |
+| 5,908 | two-fold | 1 | 1 | `5` |
+| 5,908 | three-fold | 16 | 19 | `46`, `4[312]6[312]`, `4466`, `3[213]6[312]466`, `4[132]5[312]466`, `3[213]65[213]466`, `444666`, `4[312]55[312]466`, `266[312]3666`, `2[312]663666`, `3[213]6[312]44666`, `4[132]5[312]44666`, `2665[213]3666`, `2[213]6466646[132]`, `3[213]64[312]6[312]3666`, `3[312]6[312]45[213]4666` |
+| 5,908 | four-fold | 9 | 12 | `366`, `34666`, `36466`, `3[312]4666`, `35[213]4666`, `3[213]63666`, `16636666`, `26446666`, `34636666` |
+| 5,909 | five-fold | 4 | 4 | `4`, `3[312]6`, `2[213]66`, `3[132]56` |
+| 5,911 to 5,926 | three- to six-fold | 12 | 17 | see the file |
 
-28 strings, none with a repeated permutation. `verify_sym.py` checks each one without the repository's code: every permutation exactly once, and one relabelling of order k maps the closed sequence of permutations to itself, moved on by a k-th of its length.
+56 strings from 45 closed chains. `verify_sym.py` checks each one without the repository's code: every permutation is there, and one relabelling of order k maps the closed string to itself, moved on by a k-th of its length. A chain usually has many symmetric finishes; one string is kept per finish that was found, so some chains have two or three. 13 strings have a join written 132 or 213. Such a join passes through a permutation that is visited elsewhere, so these strings repeat a few permutations; the other 43 visit every permutation once.
 
-The four-fold 5,907 has the main path of `data/known/5907-jupiter.txt`, four runs of five 6-rows, read as a closed chain. That string has no symmetry; this one has, and it is a different string. A symmetric 5,907 needs a join of four letters (table above), so it could not come from units with ordinary joins.
+The four-fold `66666[4321]` has the main path of `data/known/5907-jupiter.txt`, four runs of five 6-rows, read as a closed chain. That string has no symmetry; this one has, and it is a different string. A symmetric 5,907 needs a join of four letters (table above), so it could not come from units with ordinary joins. `66666[4312]` is its sister with the other common four-letter join, and `46665[4213]666` three times is a three-fold 5,907 on a main path that is not made of whole 3-cycles.
 
-Short units with the other joins have not been scanned systematically yet; `small_units.py` does that.
+The scans are not complete. The search for the 2-cycles is heavy-tailed, so each chain got six random orders of 300,000 nodes. That left 67 chains of value 0 open (11 two-fold, 55 three-fold, 1 four-fold), one five-fold chain of value -5, and all 76 two-fold chains of value -10 (5,910, or 5,909 with a join of four letters). Two-fold chains are the hardest for this solver, since the problem is only halved.
 
 ### Nothing at 5,904 to 5,906
 
@@ -82,15 +81,15 @@ A chain of order k is k copies of a unit of value v, so V = k v, and v is the nu
 
 | Order | Value | Would give | Units up to | Chains | With a join other than 321, 4321 | Rows | Dead at the first test | Dead in `settle` | Dead in CP-SAT | Not decided |
 |---:|---:|---|---:|---:|---:|---|---:|---:|---:|---:|
-| 2 | 10 | 5,906, or 5,905 cut at a join of four letters | 24 rows | 6,276 | 5,725 | 32 to 48 | 3,422 | 2,785 | 63 | 6 |
+| 2 | 10 | 5,906, or 5,905 cut at a join of four letters | 24 rows | 6,276 | 5,725 | 32 to 48 | 3,422 | 2,785 | 66 | 3 |
 | 3 | 15 | 5,905, or 5,904 cut at a join of four letters | 24 rows | 94 | 66 | 33 to 72 | 87 | 6 | 0 | 1 |
 | 4 | 20 | 5,904 | 24 rows | 36 | 24 | 76 to 96 | 36 | 0 | 0 | 0 |
 | 5 | 20 | 5,904 | 24 rows | 20 | 5 | 70 to 110 | 17 | 3 | 0 | 0 |
 | 5 | 10 | 5,906, without symmetry only | 20 rows | 284 | 192 | 40 to 100 | 278 | 6 | 0 | 0 |
 | 5 | 15 | 5,905, without symmetry only | 20 rows | 93 | 57 | 35 to 100 | 90 | 2 | 1 | 0 |
-| all | | | | 6,803 | 6,069 | | 3,930 | 2,802 | 64 | 7 |
+| all | | | | 6,803 | 6,069 | | 3,930 | 2,802 | 67 | 4 |
 
-**6,796 of the 6,803 are dead**: no set of whole 2-cycles finishes them, symmetric or not. The other 7 are not decided: CP-SAT did not end on them in the time given (`4[312]6[312]446646646666[4321]66664666` x 2, `4[312]6[312]446646646664666` x 2, `364666466646666[4321]6666` x 2, `4446664666446664666` x 2, `44646664666466466` x 2, `3466646664666466` x 2, `46646664666` x 3). None of the 7 has a symmetric finish (`symforest.py`). The ones with only the joins 321 and 4321 were found infeasible by `complete_tree` in the first run of this test, which proves it only for trees of up to 40 levels. `data/sym_chains/` has the verdict for every chain (`chains_*.jsonl.gz`) and the ones decided by CP-SAT (`*_cp.jsonl`).
+**6,799 of the 6,803 are dead**: no set of whole 2-cycles finishes them, symmetric or not. The other 4 are not decided: CP-SAT did not end on them in the time given (`364666466646666[4321]6666` x 2, `4446664666446664666` x 2, `44646664666466466` x 2, `46646664666` x 3). None of the 4 has a symmetric finish (`symforest.py`). The ones with only the joins 321 and 4321 were found infeasible by `complete_tree` in the first run of this test, which proves it only for trees of up to 40 levels. `data/sym_chains/` has the verdict for every chain (`chains_*.jsonl.gz`) and the ones decided by CP-SAT (`*_cp.jsonl`).
 
 So no chain in the table has a symmetric finish: this part is complete for units of up to 24 rows.
 
@@ -128,5 +127,5 @@ python verify_sym.py ../../data/sym_chains/symmetric_strings.jsonl
 
 - Only closed chains of whole rows finished with whole 2-cycles. The published strings of 5,905 are of this kind; strings that enter a 1-cycle twice are not.
 - Units of up to 24 rows; 20 rows for the five-fold chains of value 10 and 15, and 15 rows for ten-fold chains. Longer units, and joins of five letters, are not covered.
-- A symmetric string cannot have order 7 in this form, and the symmetric strings found so far stop at 5,907.
+- A symmetric string cannot have order 7 in this form, and the symmetric strings found so far stop at 5,907. The scans of short units are not complete (see above).
 - The whole-string annealer with a symmetry built in is separate work: `experiments/tour_anneal` on branch `claude/n8-plan-search`, [issue #54](https://github.com/richardms/superperm-search/issues/54).

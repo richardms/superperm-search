@@ -100,9 +100,12 @@ def test_stored_strings():
     seen = set()
     for line in open(STRINGS):
         rec = json.loads(line)
-        length, sym, steps = verify_sym.check(rec)
+        length, closed, steps, repeats = verify_sym.check(rec)
         assert is_superpermutation(rec["string"], 7)
         assert length == 5908 - rec["V"] // 5 - (max(steps) - 3), rec["unit"]
-        assert sym == (5040 // rec["k"], rec["relabel"])
+        # the closed string has 5904 - V / 5 letters, and the unit's own relabelling moves it on by one unit
+        assert closed == (5904 - rec["V"] // 5, max(steps), rec["relabel"]), rec["unit"]
+        if repeats == 0:
+            assert verify_sym.symmetry(rec["string"], rec["k"], 7) == (5040 // rec["k"], rec["relabel"])
         seen.add(rec["string"])
-    assert len(seen) >= 28
+    assert len(seen) >= 56
