@@ -122,6 +122,34 @@ def test_runs_are_options_of_the_report(sc):
     assert sum(settled for _, settled in profiles.values()) == len(own) + len(sc.settled_by_nesting())
 
 
+def test_every_reading_is_needed_at_every_target(sc, monkeypatch):
+    """An option is one main target, so readings searched only for another main length do not complete it.
+    Two cases: readings 0 and 5 of the 16-row companion with 14 holes dropped at 81 rows only (a mirror pair,
+    so no mirror image goes missing), and the first ten-row reading dropped at 78 rows only."""
+    real = sc.read_runs()
+    assert not any(gap for (t, h, y, r, m), gap in sc.target_gaps(real).items() if (t, h, y) not in sc.PARTIAL_TYPES)
+    cases = [(lambda row: row["run"].startswith("16_14_0_") and row["main_rows"] == "81" and row["reading"] in ("0", "5"),
+              (16, 14, 0, 81, 436), (0, 5)),
+             (lambda row: row["run"] == "10_6_0_r0_b" and row["main_rows"] == "78", (10, 6, 0, 78, 419), (0,))]
+    for drop, target, readings in cases:
+        partial = [row for row in real if not drop(row)]
+        assert len(real) - len(partial) == len(readings)
+        gaps = {key: gap for key, gap in sc.target_gaps(partial).items() if gap and key[:3] not in sc.PARTIAL_TYPES}
+        assert gaps == {target: readings}
+        monkeypatch.setattr(sc, "read_runs", lambda partial=partial: partial)
+        with pytest.raises(AssertionError, match="not searched at this target"):
+            sc.check_profiles(verbose=False)
+        with pytest.raises(AssertionError, match="not searched at this target"):
+            sc.check_saved(verbose=False)
+    # A saved main path must belong to a row of the table at its own target.  The run beside the 15-row
+    # companion with 12 holes has 23 main paths of 82 rows, and its type is only partly searched.
+    partial = [row for row in real if not (row["run"] == "15_12_0_r2" and row["main_rows"] == "82")]
+    assert len(real) - len(partial) == 1
+    monkeypatch.setattr(sc, "read_runs", lambda: partial)
+    with pytest.raises(AssertionError, match="does not list"):
+        sc.check_saved(verbose=False)
+
+
 def test_options_settled_by_nesting(sc, monkeypatch):
     """The six options of the 16-row companion with 13 holes are settled by the run beside a 15-row companion
     that all four readings contain; that 15-row type itself stays open.  Without the 14-row runs their six
