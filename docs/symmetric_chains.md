@@ -5,7 +5,7 @@ Work for [issue #48](https://github.com/richardms/superperm-search/issues/48), 2
 In short:
 
 - The method builds strings with exact symmetry: 56 so far from 45 main paths, among them three of 5,907 (two four-fold, one three-fold), 32 of 5,908 and four five-fold strings of 5,909. They are in `data/sym_chains/symmetric_strings.jsonl`.
-- Of the symmetric closed chains that could give a string of 5,904, 5,905 or 5,906, none has a symmetric finish, and all but 4 are proved to have no finish at all (4 hard ones are not decided). The list is every such chain with units of up to 24 rows and any joins of three or four letters (five-fold chains that only a finish without symmetry could complete: units of up to 20 rows). At six symbols none of the 45,116 shortest strings has a rotational symmetry, so the smaller case gives no reason to expect one at the record length.
+- Of the symmetric closed chains that could give a string of 5,904, 5,905 or 5,906, none has a symmetric finish, and all but 2 are proved to have no finish at all (2 hard ones are not decided). The list is every such chain with units of up to 24 rows and any joins of three or four letters (five-fold chains that only a finish without symmetry could complete: units of up to 20 rows). At six symbols none of the 45,116 shortest strings has a rotational symmetry, so the smaller case gives no reason to expect one at the record length.
 
 Words as in `docs/route_training_set.md`: a row is 1 to 6 consecutive 1-cycles of one 2-cycle, rows are joined by steps of three or more letters, and a join is written as in `superperm/routes.py` (321 is the ordinary one). The tools need `superperm/routes.py` and `superperm/forest.py`.
 
@@ -81,15 +81,15 @@ A chain of order k is k copies of a unit of value v, so V = k v, and v is the nu
 
 | Order | Value | Would give | Units up to | Chains | With a join other than 321, 4321 | Rows | Dead at the first test | Dead in `settle` | Dead in CP-SAT | Not decided |
 |---:|---:|---|---:|---:|---:|---|---:|---:|---:|---:|
-| 2 | 10 | 5,906, or 5,905 cut at a join of four letters | 24 rows | 6,276 | 5,725 | 32 to 48 | 3,422 | 2,785 | 66 | 3 |
-| 3 | 15 | 5,905, or 5,904 cut at a join of four letters | 24 rows | 94 | 66 | 33 to 72 | 87 | 6 | 0 | 1 |
+| 2 | 10 | 5,906, or 5,905 cut at a join of four letters | 24 rows | 6,276 | 5,725 | 32 to 48 | 3,422 | 2,785 | 67 | 2 |
+| 3 | 15 | 5,905, or 5,904 cut at a join of four letters | 24 rows | 94 | 66 | 33 to 72 | 87 | 6 | 1 | 0 |
 | 4 | 20 | 5,904 | 24 rows | 36 | 24 | 76 to 96 | 36 | 0 | 0 | 0 |
 | 5 | 20 | 5,904 | 24 rows | 20 | 5 | 70 to 110 | 17 | 3 | 0 | 0 |
 | 5 | 10 | 5,906, without symmetry only | 20 rows | 284 | 192 | 40 to 100 | 278 | 6 | 0 | 0 |
 | 5 | 15 | 5,905, without symmetry only | 20 rows | 93 | 57 | 35 to 100 | 90 | 2 | 1 | 0 |
-| all | | | | 6,803 | 6,069 | | 3,930 | 2,802 | 67 | 4 |
+| all | | | | 6,803 | 6,069 | | 3,930 | 2,802 | 69 | 2 |
 
-**6,799 of the 6,803 are dead**: no set of whole 2-cycles finishes them, symmetric or not. The other 4 are not decided: CP-SAT did not end on them in the time given (`364666466646666[4321]6666` x 2, `4446664666446664666` x 2, `44646664666466466` x 2, `46646664666` x 3). None of the 4 has a symmetric finish (`symforest.py`). The ones with only the joins 321 and 4321 were found infeasible by `complete_tree` in the first run of this test, which proves it only for trees of up to 40 levels. `data/sym_chains/` has the verdict for every chain (`chains_*.jsonl.gz`) and the ones decided by CP-SAT (`*_cp.jsonl`).
+**6,801 of the 6,803 are dead**: no set of whole 2-cycles finishes them, symmetric or not. The other 2 are not decided: CP-SAT did not end on them in the time given (`364666466646666[4321]6666` x 2, `4446664666446664666` x 2). None of the 2 has a symmetric finish (`symforest.py`). The ones with only the joins 321 and 4321 were found infeasible by `complete_tree` in the first run of this test, which proves it only for trees of up to 40 levels. `data/sym_chains/` has the verdict for every chain (`chains_*.jsonl.gz`) and the ones decided by CP-SAT (`*_cp.jsonl`).
 
 So no chain in the table has a symmetric finish: this part is complete for units of up to 24 rows.
 
