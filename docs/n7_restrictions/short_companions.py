@@ -652,6 +652,7 @@ def check_saved(verbose=True):
     #          eligible supports beside one of them that share at most one class in pairs)
     near = {}
     cycles = defaultdict(Counter)     # type -> fewest cycles that seven supports close, if under NEAR_CYCLES -> how often
+    six = defaultdict(Counter)        # type -> the same number without a threshold -> main paths with a largest forest of six
     paths = defaultdict(dict)         # (type, reading, target) -> class sequence -> does a saved reading tie?
     closure = defaultdict(set)        # the same sequences, and for a run by orbits also their relabelled images
     for row in runs:
@@ -700,6 +701,8 @@ def check_saved(verbose=True):
                 size = largest_forest(frozenset(main), companion)
                 in_pairs = largest_compatible(frozenset(main), companion)
                 assert in_pairs >= size
+                if size == 6:
+                    six[t, h, y][fewest_cycles(frozenset(main), companion)[0]] += 1
                 count, closest, at_closest, most_in_pairs = near.get((t, h, y), (0, 0, 0, 0))
                 near[t, h, y] = ((count + 1,) + ((size, 1) if size > closest else (closest, at_closest + (size == closest)))
                                  + (max(most_in_pairs, in_pairs),))
@@ -750,6 +753,10 @@ def check_saved(verbose=True):
                   f"eligible supports; the largest forest of eligible supports beside one of them has {closest}, "
                   f"reached by {at_closest}; beside none of them do more than {most_in_pairs} eligible supports "
                   f"share at most one class in pairs")
+            if closest == 6:
+                assert sum(six[t, h, y].values()) == at_closest
+                print(f"  beside those {at_closest} with six in a forest, the fewest cycles that seven of the 504 supports close, "
+                      f"without a threshold: " + ", ".join(f"{k} beside {n}" for k, n in sorted(six[t, h, y].items())))
         for (t, h, y), counts in sorted(cycles.items()):
             print(f"companions with {t} rows, {h} holes, {y} four(s): beside {sum(counts.values())} saved main paths some "
                   f"seven of the 504 supports close fewer than {NEAR_CYCLES} cycles with the main and the companion: "
