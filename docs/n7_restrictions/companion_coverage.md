@@ -38,6 +38,14 @@ For this companion the CSV gives $(r,G)=(81-B,9+B)$ for $B=0,\ldots,5$. The corr
 - For `6646664666466` with closing join `4231`, the six classes in [the report](README.md#six-holes-in-the-13-row-companion) are exactly $Z$. The bounds are four hits for $B=0$ and three for $B=1$.
 - For `664664664664` with all joins `321`, both $Z_0$ and $Z_1$ are empty. The eight members of $Z_2$ have 16 different suppliers. No eligible complete support can cover two, so seven pieces leave at least one for the main when $B=0$. This applies to both Stage 7 at $(r,G)=(84,3)$ and Stage 8 at $(85,2)$.
 
+## Independent sets and partial rows
+
+For [#22](https://github.com/richardms/superperm-search/issues/22), take a set $W$ outside the companion with at most one member in each eligible complete support and each eligible pure loop. The main must visit at least $|W|-7-B$ members. **This does not limit a main row to one hit.** A short row can use part of a circle that meets the companion twice.
+
+For the 13-row companion above, the [test](../../tests/test_companion_coverage.py) checks a 26-class set, so the main needs at least $19-B$ hits. The five marks starting at `3174562` visit three targets (`1745623`, `1374562`, `1743562`) and just one companion class (`1734562`). The sixth mark would visit a second companion class. This is a local example only.
+
+For this set, checking all 5,040 starts gives maxima **1, 2, 2, 3, 3, 1** for row lengths one through six with at most one companion class. At a row boundary with $k$ rows left, at most $3k$ more hits are possible. For a tighter bound, maximise the sum of the row maxima over lengths with the required remaining mark total. Ignoring joins and repeated classes can only increase this upper bound. Recompute the maxima for each companion and target set.
+
 ## All short options
 
 $t$ counts rows, $h$ counts unused row positions and $y$ counts joins of shift four. **Readings** counts row words with their joins modulo cyclic shifts. **Eligible** counts complete supports. Ranges are over readings. The last column gives the minimum number of main hits across readings, in order from $B=0$ to the largest recorded $B$. A zero means only that this test gives no uniform positive bound.
