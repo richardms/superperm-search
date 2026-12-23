@@ -15,12 +15,20 @@ def orders(w: str, n: int) -> list[int]:
     """Orders k for which one relabelling maps the closed sequence of permutations to itself, moved on by a k-th."""
     P = [w[i:i + n] for i in range(len(w) - n + 1) if len(set(w[i:i + n])) == n]
     N, out = len(P), []
+    if not N:
+        return out
     for k in range(2, 13):
         if N % k:
             continue
         t = N // k
         m = dict(zip(P[0], P[t]))
-        if len(set(m.values())) == n and all("".join(m[c] for c in P[i]) == P[(i + t) % N] for i in range(N)):
+        # A shift can have greater order than its relabelling when windows repeat.
+        image = P[0]
+        for order in range(1, k + 1):
+            image = "".join(m[c] for c in image)
+            if image == P[0]:
+                break
+        if image == P[0] and order == k and all("".join(m[c] for c in P[i]) == P[(i + t) % N] for i in range(N)):
             out.append(k)
     return out
 
