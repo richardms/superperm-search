@@ -84,6 +84,17 @@ def test_end_test_accepts_a_planted_tree_and_nothing_less(sc):
     assert sc.end_test(main - circle | {keep}, companion, 1)[2]
 
 
+def test_supports_with_two_common_classes_do_not_fit_together(sc):
+    main, companion, parents = planted(sc)
+    assert sc.largest_forest(main, companion) == sc.largest_compatible(main, companion) == 7
+    # two supports with a whole insertion circle in common: both eligible, but only one can be used
+    a = next(s for s in sc.supports() if not s & companion)
+    b = next(s for s in sc.supports() if len(s & a) == 6 and not s & companion)
+    rest = sc.ALL_CLASSES - companion - a - b | {min(a)}
+    assert sc.end_test(rest, companion, 0)[0] == 2
+    assert sc.largest_compatible(rest, companion) == sc.largest_forest(rest, companion) == 1
+
+
 def test_block_bounds(sc):
     assert [sc.ceiling(k) for k in (1, 5, 6, 8, 9, 12, 13, 19, 20, 23, 24, 30, 31, 90)] == \
         [5, 25, 25, 25, 29, 29, 33, 33, 36, 36, 40, 40, 43, 43]
@@ -140,6 +151,27 @@ def test_options_settled_by_nesting(sc, monkeypatch):
                for row in real if not row["run"].startswith("14_11_0")]
     monkeypatch.setattr(sc, "read_runs", lambda: spoiled)
     assert sorted(key[3] for key in sc.settled_by_nesting() if key[:3] == (14, 11, 0)) == [76, 78, 79, 80, 81]
+
+
+def test_open_types_that_would_follow_by_nesting(sc):
+    """The note's table of open cases: every reading of the companion of 7 rows and 8 holes contains a reading
+    of the companion of 6 rows and 7 holes, both 5-row readings with a four contain the 4-row companion, and
+    in both cases the larger type asks for main rows and marks that the smaller type asks for as well."""
+    def class_sets(t, h, y):
+        return [frozenset(sc.classes_of(sc.walk(word, closed=True)[0])) for word in sc.listed_readings(t, h, y)]
+
+    def targets(t, h, y):
+        with open(sc.HERE / "mixed_options.csv", newline="") as f:
+            return {(int(o["r"]), 518 - 5 * int(o["pure_loops"]) - (6 * t - h)) for o in sc.csv.DictReader(f)
+                    if o["x"] == "0" and (o["companion_rows"], o["companion_holes"], o["companion_excess"]) == (str(t), str(h), str(y))}
+
+    for small, large, readings in (((6, 7, 0), (7, 8, 0), (4, 16)), ((4, 0, 1), (5, 1, 1), (1, 2))):
+        inner, outer = class_sets(*small), class_sets(*large)
+        assert (len(inner), len(outer)) == readings
+        assert all(any(sc.relabellings_into(a, b) for a in inner) for b in outer)
+        assert len(targets(*large)) == 3 and targets(*large) <= targets(*small)
+    # and it is not true of every pair: no 7-row reading contains a reading of 6 rows and 6 holes
+    assert not any(sc.relabellings_into(a, b) for a in class_sets(6, 6, 0) for b in class_sets(7, 8, 0))
 
 
 def test_nested_companions_have_nested_lists(sc):

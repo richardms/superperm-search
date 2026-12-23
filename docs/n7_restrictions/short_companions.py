@@ -342,6 +342,26 @@ def largest_forest(main, companion):
     return best
 
 
+def largest_compatible(main, companion):
+    """The largest number of eligible complete supports of which no two share more than one class.  A forest
+    asks that of every two of its supports, so this number is never below largest_forest."""
+    eligible = [s for s in supports() if len(s & main) <= 1 and len(s & companion) <= 1]
+    clash = [[len(a & b) > 1 for b in eligible] for a in eligible]
+    best = 0
+
+    def rec(first, chosen):
+        nonlocal best
+        best = max(best, len(chosen))
+        if len(chosen) + len(eligible) - first <= best:
+            return
+        for a in range(first, len(eligible)):
+            if not any(clash[a][c] for c in chosen):
+                rec(a + 1, chosen + [a])
+
+    rec(0, [])
+    return best
+
+
 def checksum(lines):
     """An order-free checksum of a list of main paths: the sum modulo 2^256 of the SHA-256 values of the
     lines `rows:marks start word`, each ending in a newline, as 64 hexadecimal digits."""
@@ -525,7 +545,9 @@ def check_saved(verbose=True):
                   + (f"; the same classes up to relabelling, and the same counts: {twins}" if twins else "")
                   + (f"; NOT a complete type: readings {missing} are not searched" if missing else ""))
     leads = touching = shortened = 0
-    near = {}                         # type -> (main paths with seven or more eligible supports, largest forest, how often)
+    # type -> (main paths with seven or more eligible supports, largest forest, how often, largest set of
+    #          eligible supports beside one of them that share at most one class in pairs)
+    near = {}
     paths = defaultdict(dict)         # (type, reading, target) -> class sequence -> does a saved reading tie?
     closure = defaultdict(set)        # the same sequences, and for a run by orbits also their relabelled images
     for row in runs:
@@ -572,8 +594,11 @@ def check_saved(verbose=True):
             eligible, nforest, lead = end_test(frozenset(main), companion, loops_allowed)
             if eligible >= 7:
                 size = largest_forest(frozenset(main), companion)
-                count, closest, at_closest = near.get((t, h, y), (0, 0, 0))
-                near[t, h, y] = (count + 1,) + ((size, 1) if size > closest else (closest, at_closest + (size == closest)))
+                in_pairs = largest_compatible(frozenset(main), companion)
+                assert in_pairs >= size
+                count, closest, at_closest, most_in_pairs = near.get((t, h, y), (0, 0, 0, 0))
+                near[t, h, y] = ((count + 1,) + ((size, 1) if size > closest else (closest, at_closest + (size == closest)))
+                                 + (max(most_in_pairs, in_pairs),))
             stats["mains"] += 1
             stats["seven_eligible"] += eligible >= 7
             stats["with_forest"] += nforest > 0
@@ -611,11 +636,12 @@ def check_saved(verbose=True):
               f"where it is tighter than the report's ceilings")
         if shortened:
             print(f"{shortened} rows keep only their main paths with seven or more eligible supports")
-        for (t, h, y), (count, closest, at_closest) in sorted(near.items()):
+        for (t, h, y), (count, closest, at_closest, most_in_pairs) in sorted(near.items()):
             assert closest < 7
             print(f"companions with {t} rows, {h} holes, {y} four(s): {count} saved main paths have seven or more "
                   f"eligible supports; the largest forest of eligible supports beside one of them has {closest}, "
-                  f"reached by {at_closest}")
+                  f"reached by {at_closest}; beside none of them do more than {most_in_pairs} eligible supports "
+                  f"share at most one class in pairs")
     return leads
 
 
