@@ -27,7 +27,11 @@ def complete_tree(kernel: Kernel, seconds: float = 60.0, max_depth: int | None =
 
     status is "solved", "infeasible", "timeout" or "route-failed".
 
-    max_depth: the default 40 restricts the search. None uses the number of\n    loops needed, an upper bound on the length of every root-to-leaf path.\n    A timeout remains inconclusive at either setting.\n\n    exclude: earlier answers (each a collection of 2-cycle numbers). The new answer must leave out
+    max_depth: the default 40 restricts the search. None uses the number of
+    loops needed, an upper bound on the length of every root-to-leaf path.
+    A timeout remains inconclusive at either setting.
+
+    exclude: earlier answers (each a collection of 2-cycle numbers). The new answer must leave out
     at least min_diff of the 2-cycles of every one of them, so it is a different tree. With
     exclude given, "infeasible" only means there is no further answer that different.
 
