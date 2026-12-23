@@ -94,4 +94,71 @@ The certified bounds range from 18 to 23 and the achieved ranks from 21 to 33. W
 
 The first [5,905-letter corpus string](../../data/corpus/strings_5905.txt) gives a loop-only control with 390 marks, 70 rows, excess 5 and 66 loops. Its actual loops attain rank zero. The greedy builder scores **14** on the very same main. Uniform outside weights with $D=1,L=0$ give a raw bound of $-66$, or zero after clipping. This control exposes the risk of rejecting a good kernel on a heuristic score.
 
-Before training, try several deterministic tie orders and single-loop replacements on held-out live and failed kernels, grouping equivalent readings together. Measure recovery of known trees and exact-referee calls per live result at matched compute. Reward the builder for low achieved rank and the certifier for high verified lower bounds on the same path. A gap alone rewards neither objective reliably. The original game logs and score-20 passers were unavailable for this pilot.
+Before training, try several deterministic tie orders and single-loop replacements on held-out live and failed kernels, grouping equivalent readings together. Measure recovery of known trees and exact-referee calls per live result at matched compute. Reward the builder for low achieved rank and the certifier for high verified lower bounds on the same path. A gap alone rewards neither objective reliably. The first pilot predated the publication of the score-20 sample.
+
+## What the 30 near misses have in common
+
+Codex follow-up to the [review](https://github.com/richardms/superperm-search/pull/38#pullrequestreview-6482286011)
+using the [published routes](https://github.com/richardms/superperm-search/blob/e1c9f96567082214d2eec8e029e91659445ad306/data/route_training_set/routes.jsonl.gz).
+These are selected loop-only kernels. The companion and support searches are separate.
+
+**Necessary partition.** Root a hypothetical incidence tree at the main.
+Each loop has one parent class and five child classes. A loop meeting the
+main twice would close a cycle. With one hit, that hit must be the parent.
+With no hits, try each of the six parents. The five-child sets must partition
+the outside classes, since each has exactly one parent loop. Thus an outside
+class with just one available child set forces that set. Remove its five
+classes and all choices overlapping them, then repeat. For the remaining
+classes, branch on every supplier of a class with fewest choices. A class
+without a supplier fails the branch. Two orientations of one loop cannot
+both occur because they share four children.
+
+Failure of **every** branch rules out a tree. Success alone does not prove
+one. For example two loops meeting each other twice and disjoint from the
+main can point to each other, each taking a different shared class as parent.
+The child sets partition their union but the loops form a separate component.
+The test ignores further restrictions on exits, which only enlarges the
+set of choices.
+
+| Sample | Records | Main class sets | Distinct remaining partition problems |
+| --- | ---: | ---: | ---: |
+| Live score 15 | 91 | 24 | 3 |
+| Score 20, leaves five | 30 | 8 | 1 |
+| Other score-20 fast passers | 313 | 228 | 214 |
+
+All 30 near misses and **70 of the other 313** reduce to the very same
+260 named classes and 598 possible child sets. Equality here compares
+the actual sets, ignoring loop names and parent identities. This preserves
+partition feasibility only. The shared case has no partition. The full
+check also exhausts all other score-20 cases, 214 distinct problems in
+total. This independently confirms existing negative labels. No partial
+search is used. The live rows serve as controls for the reduction and
+cover check. The script does not search them for solutions.
+
+**Bounds on the near misses.** Greedy set cover by eligible loops fits
+within budget on all 30 and on all 91 live controls. Thus the best clipped
+weighted lower bound is exactly zero on both sets. The partition obstruction
+raises the lower bound to one on all 100 records sharing the obstruction.
+Adding the listed 52 loops to the forced loops attains rank three on each,
+checked separately on the original incidence graphs. Hence the minimum
+incidence rank is between **one and three**. This is a bound on the graph
+objective, not a string or a proof of the minimum. The witness came from
+allowing missed children in an integer assignment, then replacing single
+loops to reduce rank, allowing ties. Only the checked witness matters.
+
+For a ranking benchmark, group identical remaining problems before splitting
+the data. All three live problems occur on both sides of the train versus
+`val_ends` split. That split tests changes to the ends. For a test of
+generalisation, hold out whole problems and compare live recovery at a
+fixed number of calls to the exact solver. The 30 near misses supply just one
+such negative problem.
+
+Run with Python 3.10+ and assertions enabled in a clone containing the data
+commit. The replay checks the Git blob ID and needs no training code.
+
+```sh
+sample=$(mktemp)
+git show e1c9f96567082214d2eec8e029e91659445ad306:data/route_training_set/routes.jsonl.gz > "$sample"
+python docs/n7_restrictions/loop_partition.py "$sample"
+python -m unittest discover -s tests -p 'test_loop_partition.py'
+```
