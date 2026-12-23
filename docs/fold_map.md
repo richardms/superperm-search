@@ -8,8 +8,8 @@ For a given kernel, a network predicts which 2-cycles are pure loops and which 1
 
 - **At n=6 the map does not pay.** On held-out working kernels it cuts the solver's steps by about a third, but the network takes longer than the whole solve: 5.6 ms against 3.2 ms.
 - **At n=7 the map cuts steps a great deal inside the known 5,905 family.** A map trained only at n=6 cut the median from 10,707 steps to 326 with four passes. A map that also saw the 5,905 training kernels cut it to 95 with one pass and was 2.4 times faster in total time.
-- **Outside that family it did nothing.** Egan's 5,906 kernels and the 5,907 kernel stayed undecided with every order. Of 243 n=7 kernels that earlier searches left undecided, the map solved none.
-- **The map has to be nearly perfect to help.** With a true loop set as the order the solver never takes a wrong turn. With a quarter of that set hidden it already takes 5 times the steps needed at n=6, and with half hidden 21 times.
+- **Outside that family it did nothing.** Egan's 5,906 kernels and the 5,907 kernel stayed undecided with every order. On 243 n=7 retries, all orders gave the same 121 dead and 122 undecided results. None yielded a working kernel.
+- **The map has to be nearly perfect to help.** Given the true loops alone, the n=6 solver took a median 14.5 steps per loop. Given their attachment classes too, it took one step per loop in the test. With a quarter of that set hidden it already takes 5 times the steps needed at n=6, and with half hidden 21 times.
 
 ## The solver as it is
 
@@ -83,8 +83,8 @@ On 300 held-out dead n=6 kernels every order takes the same 385 steps on average
 | n=6+7 map, 1 pass | 95 | 2,449 | 5.4 | 12.9 | 18.4 |
 | n=6+7 map, 4 passes | 3,501 | 6,757 | 11.5 | 46.1 | 57.6 |
 
-- **The n=6 map carries over to n=7.** It never saw an n=7 kernel. With four passes it needed fewer steps than the random order on all 36 kernels, and the solver's own time fell 18 times. The network's 47 ms uses up the gain.
-- **Refining matters there, but it is not steady.** One pass leaves the mean unchanged, four passes are best, eight are worse again. Four was the best of four settings tried, not chosen beforehand.
+- **The n=6 map carries over to n=7.** It never saw an n=7 kernel. With four passes it needed fewer steps than the random order on all 36 kernels, and the solver's own time fell 18 times. The network's 47 ms uses up the gain at four passes. Two passes gave the lowest mean total for the n=6 map, 35.5 ms against 43.8 ms for random order.
+- **Refining matters there, but it is not steady.** One pass leaves the mean unchanged, four passes minimise solver steps, and eight are worse again. The comparison covers four settings tried on the same sample.
 - **The n=6+7 map with one pass is 2.4 times faster in total.** 28% of its runs took no wrong turn. These kernels share their middle with its training kernels, so this shows a learned family, not a new one. More passes make it worse.
 
 **n=7, the 8 kernels of another family (`test`: Egan's seven 5,906 kernels and the 5,907 kernel, 116 to 124 loops)**
@@ -118,5 +118,7 @@ python make_solutions.py SOLS.jsonl 8 300 4
 python train.py OUT.pt SOLS.jsonl 12 0 2 6            # last argument 67 adds the n=7 training kernels
 python evaluate.py OUT.jsonl 6 test works 300 300000 ../../data/fold_map/loop_map_n6.pt
 python table.py OUT.jsonl
-python diagnose.py SOLS.jsonl 6 test 300 ../../data/fold_map/loop_map_n6.pt
+# The default SOLS.jsonl contains only train and val. Export held-out sets separately.
+python make_solutions.py TEST.jsonl 8 300 4 test
+python diagnose.py TEST.jsonl 6 test 300 ../../data/fold_map/loop_map_n6.pt
 ```
