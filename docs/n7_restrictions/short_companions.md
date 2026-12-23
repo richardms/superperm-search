@@ -165,7 +165,7 @@ Pairs such as (16,13) give rows and holes of an ordinary companion. The four-row
 
 For the 13-row companion the main must visit at least $19-B$ of the 26 classes. Applied to the 2,566 complete main paths of the two 13-row runs, this single inequality rejects 2,557. The nine others fail the direct count of eligible supports.
 
-Inside a depth-first search the inequality can act only late. A row lies on one insertion circle. If that circle is an eligible pure loop it holds at most one member of $W$, so the row adds at most one hit. The search can cut only when fewer rows remain than hits are missing, which is within about the last $|W|-7-B$ rows. So in this form the sets are a strong end test and a short certificate for a finished list. They do not make the search smaller, and the enumerator does not use them.
+Inside a depth-first search the inequality can act only late. A row lies on one insertion circle. If that circle is an eligible pure loop it holds at most one member of $W$, so the row adds at most one hit. A row on a circle that meets the companion twice or more can add more, as [#24](https://github.com/richardms/superperm-search/pull/24) points out with an example: for the 26-class set above, a row of one to six marks that meets the companion at most once holds at most 1, 2, 2, 3, 3 and 1 members. So a cut is sound only when the rows still to come cannot supply the missing hits at those rates. That is never earlier than the point where fewer rows remain than hits are missing, which is within about the last $|W|-7-B$ rows. So in this form the sets are a strong end test and a short certificate for a finished list. They do not make the search smaller, and the enumerator does not use them.
 
 ## Replay
 
