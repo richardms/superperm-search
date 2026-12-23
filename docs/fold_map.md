@@ -132,6 +132,24 @@ Share of gaps where one of the first ten fills works, and search time per gap on
 
 So the lesson "predict the whole shape in one pass" fails twice here, for the same reason: there are many right answers and a near miss is worth little. What carried over from AlphaFold is smaller: refining passes helped the loop map at n=7, and a map trained at n=6 says something useful about n=7 kernels of the family we know.
 
+## A short trial at n=8
+
+Asked for by Richard on 23 December: does the map get anywhere near a good n=8 string? The n=8 record is 46,173 and is not built from a kernel and loops; the best string of the kernel kind has 46,204 letters. The loop maps run at n=8 unchanged, so the trial is the same as above: one kernel (a single row of six 1-cycles, 839 loops needed, a finished string would have 46,205 letters), the exact solver with 3 million steps, and the map as its order. `n8_trial.py` also records the most loops the solver ever had in place.
+
+| Order | Map time | Solver time | Most loops in place, of 839 | Finished |
+|---|---:|---:|---:|---|
+| random | | 40 s | 363 | no |
+| n=6 map, 1 pass | 0.3 s | 36 s | 384 | no |
+| n=6 map, 4 passes | 0.8 s | 37 s | 372 | no |
+| n=6 map, 16 passes | 2.7 s | 35 s | 396 | no |
+| n=6+7 map, 1 pass | 0.2 s | 38 s | 362 | no |
+| n=6+7 map, 4 passes | 0.7 s | 35 s | 364 | no |
+| n=6+7 map, 16 passes | 3.0 s | 37 s | 362 | no |
+
+- **No string was produced.** Every run stops with fewer than half the loops in place, and the map is within a few percent of the random order. This matches the n=7 result outside the known family, and the note in `docs/n8_plans.md` that `settle` stalls at n=8.
+- Even a finished run would give 46,205 letters, 32 above the record, because the record is not of this kind.
+- One kernel, one seed. Longer kernels were not tried: the route notation here does not lay out multi-row n=8 kernels properly (rows of 7 are not accepted).
+
 ## What this says about the lesson (part 1)
 
 1. **The picture of a fold fits less well than hoped.** A protein has one fold, and near misses are still useful. A kernel has from one to tens of thousands of loop sets, and a map that is 75% right is of little use to an exact solver. Choosing loops is a puzzle of exact fit, closer to a jigsaw than to a shape.
@@ -148,7 +166,7 @@ So the lesson "predict the whole shape in one pass" fails twice here, for the sa
 
 ## Files
 
-`experiments/fold_map/`: `common.py` (kernel as arrays, `solve` with a chosen order, `hangs`), `net.py` (`MapNet`, `loop_map`), `make_solutions.py`, `train.py`, `evaluate.py`, `table.py`, `diagnose.py` (map accuracy and the oracle orders), `undecided.py`; for part 2 `gapmap.py` (`GapNet`, the lookup score), `train_gap.py`, `eval_gap.py`, `table_gap.py`. Weights: `data/fold_map/loop_map_n6.pt`, `loop_map_n67.pt` and `gap_map_n6.pt`. Needs torch and numba.
+`experiments/fold_map/`: `common.py` (kernel as arrays, `solve` with a chosen order, `hangs`), `net.py` (`MapNet`, `loop_map`), `make_solutions.py`, `train.py`, `evaluate.py`, `table.py`, `diagnose.py` (map accuracy and the oracle orders), `undecided.py`; for part 2 `gapmap.py` (`GapNet`, the lookup score), `train_gap.py`, `eval_gap.py`, `table_gap.py`; `n8_trial.py`. Weights: `data/fold_map/loop_map_n6.pt`, `loop_map_n67.pt` and `gap_map_n6.pt`. Needs torch and numba.
 
 ```sh
 cd experiments/fold_map
