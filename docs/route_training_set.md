@@ -9,7 +9,7 @@ The files are in `data/route_training_set/`, one JSON object per line, gzipped. 
 | `routes.jsonl.gz` | a route, whether it can be finished, and what proves it | 203,725 |
 | `solutions.jsonl.gz` | the loops that finish a working route | 62,276 |
 | `route_gaps.jsonl.gz` | a working route with some rows cut out, and every fill known to work | 66,331 |
-| `loop_gaps.jsonl.gz` | a solution with a connected bunch of loops taken away | 68,353 |
+| `loop_gaps.jsonl.gz` | a solution with some loops taken away | 68,353 |
 
 ## What the labels prove
 
@@ -36,6 +36,8 @@ The files are in `data/route_training_set/`, one JSON object per line, gzipped. 
 "Every one" means every kernel with the joins 321, 4321, 312, 4312, 132 and 213, up to reading direction. The kernels of all 45,116 best n=6 strings are among the 40, and those strings are in `solutions`.
 
 The main paths are drawn from 5,042,526 on file at 16:00 UTC on 23 December, with equal shares for each companion and size. The ones that earlier measures called nearest are included and marked in `source`. The dead n=7 kernels are those of earlier searches that pass the fast test, plus 15,000 at each score that fail it. 31 of score 15 stayed undecided at ten million steps and are left out.
+
+In `loop_gaps`, start with a random loop. When possible, remove a loop that shares a 1-cycle with one already removed. If none remains adjacent, restart at another random loop. The missing loops can form several connected components.
 
 ## Cut routes
 
