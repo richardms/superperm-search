@@ -8,9 +8,24 @@ from docs.n7_restrictions import weighted_rank as wr
 class WeightedRankTests(unittest.TestCase):
     def test_certificates(self):
         results = wr.check_certificates()
-        self.assertEqual(Counter(results.values()), {18: 16, 20: 7, 21: 3, 22: 1, 23: 1})
-        short = {p: bound for (p, word), bound in results.items()
-                 if p in {"1273546", "1276453", "1764523"} and wr.walk(p, word)[1] == 73}
+        self.assertEqual(Counter(results.values()), {18: 21, 20: 12, 21: 3, 22: 2, 23: 1})
+        companion, _ = wr.walk(wr.START, "6666466662", closed=True)
+        supports = [s for s in wr.supports(5).values() if len(s & companion) <= 1]
+        saved, extra = set(), set()
+        short, further = {}, Counter()
+        for (start, word), bound in results.items():
+            main, rows = wr.walk(start, word)
+            eligible = sum(len(s & main) <= 1 for s in supports)
+            if eligible < 7:
+                extra.add(frozenset(main))
+                further[rows, start, eligible, bound] += 1
+            else:
+                saved.add(frozenset(main))
+                if rows == 73 and start in {"1273546", "1276453", "1764523"}:
+                    short[start] = bound
+        self.assertEqual((len(saved), len(extra), len(saved | extra)), (16, 3, 19))
+        self.assertEqual(further, {(73, "1276453", 6, 18): 5, (75, "1276453", 6, 20): 5,
+                                   (75, "1634527", 5, 22): 1})
         self.assertEqual(short, {"1273546": 18, "1276453": 20, "1764523": 18})
 
     def test_meeting_two_components(self):

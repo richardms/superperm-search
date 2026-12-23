@@ -80,7 +80,7 @@ def check_certificates():
 
 if __name__ == "__main__":
     results = check_certificates()
-    assert len(results) == 28
+    assert len(results) == 39
     print("Cycle-rank lower bound, number of readings")
     for bound, count in sorted(Counter(results.values()).items()):
         print(bound, count)

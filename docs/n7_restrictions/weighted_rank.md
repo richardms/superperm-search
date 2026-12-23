@@ -49,9 +49,20 @@ python docs/n7_restrictions/weighted_rank.py
 python -m unittest discover -s tests -p test_weighted_rank.py
 ```
 
-The inputs are the 28 [saved readings](https://github.com/richardms/superperm-search/blob/595615e6e30e1be93f97936b1db2a2b695d73664/docs/n7_restrictions/short_companions_mains.txt)
+The first 28 inputs are the [saved readings](https://github.com/richardms/superperm-search/blob/595615e6e30e1be93f97936b1db2a2b695d73664/docs/n7_restrictions/short_companions_mains.txt)
 with a support-only minimum below ten in [the end test of #25](https://github.com/richardms/superperm-search/blob/595615e6e30e1be93f97936b1db2a2b695d73664/docs/n7_restrictions/short_companions.md#the-end-test).
-They give 16 distinct main class sets. The checker verifies the bound for each
+These give 16 distinct main class sets. The last 11 inputs are the
+[additional readings supplied in #14](https://github.com/richardms/superperm-search/issues/14#issuecomment-7987020381).
+They fell below the saving threshold of seven eligible supports. They add three
+distinct main class sets, bringing the total to 19 across 39 readings.
+
+| Additional readings | Rows | Start | Eligible supports | Binary bound | Weighted bound |
+| ---: | ---: | --- | ---: | ---: | ---: |
+| 5 | 73 | `1276453` | 6 | 16 | 18 |
+| 5 | 75 | `1276453` | 6 | 17 | 20 |
+| 1 | 75 | `1634527` | 5 | 19 | 22 |
+
+The checker verifies the weighted bound for each
 listed reading independently of the selection test. It uses the closed companion
 `6666466662` from `1234567`, $u=7$ and $B=87-r$ for a main of $r$ rows.
 
@@ -64,10 +75,10 @@ $a=216$ and $b=60$, giving $\lceil(3044-7\cdot216-14\cdot60)/36\rceil=20$.
 
 | Certified lower bound | Readings |
 | ---: | ---: |
-| 18 | 16 |
-| 20 | 7 |
+| 18 | 21 |
+| 20 | 12 |
 | 21 | 3 |
-| 22 | 1 |
+| 22 | 2 |
 | 23 | 1 |
 
 To find weights, solve a linear programme with $D+L=1$, maximising
@@ -80,6 +91,7 @@ and keep the first scale giving the largest rounded-up lower bound. A different
 solver may suggest different weights. Only the integer checks enter the proof.
 
 These bounds need not be attained. They measure cycles at fixed paths and say
-nothing about how many edits could produce a lead. The 11 further readings
-reported below ten outside the saved file remain untested here. None of these
-calculations removes another option or profile.
+nothing about how many edits could produce a lead. All 39 readings reported
+below ten support cycles now have a full-rank lower bound of at least 18.
+This check does not establish completeness of the original traversals or
+remove another option or profile.
