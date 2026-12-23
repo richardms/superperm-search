@@ -1,0 +1,122 @@
+# A loop map predicted in one pass, with the exact solver as assembler
+
+A test of one lesson from AlphaFold ([issue #55](https://github.com/richardms/superperm-search/issues/55)): predict the whole shape in one pass and let a separate exact stage build it, instead of choosing one step at a time. Run on 23 December 2026 in the cloud container, CPU only.
+
+For a given kernel, a network predicts which 2-cycles are pure loops and which 1-cycle each hangs from. The exact solver (`superperm.forest`) then tries loops in the map's order. The solver stays exact, so a wrong map costs time and never a wrong answer.
+
+## Result in short
+
+- **At n=6 the map does not pay.** On held-out working kernels it cuts the solver's steps by about a third, but the network takes longer than the whole solve: 5.6 ms against 3.2 ms.
+- **At n=7 the map cuts steps a great deal inside the known 5,905 family.** A map trained only at n=6 cut the median from 10,707 steps to 326 with four passes. A map that also saw the 5,905 training kernels cut it to 95 with one pass and was 2.4 times faster in total time.
+- **Outside that family it did nothing.** Egan's 5,906 kernels and the 5,907 kernel stayed undecided with every order. Of 243 n=7 kernels that earlier searches left undecided, the map solved none.
+- **The map has to be nearly perfect to help.** With a true loop set as the order the solver never takes a wrong turn. With a quarter of that set hidden it already takes 5 times the steps needed at n=6, and with half hidden 21 times.
+
+## The solver as it is
+
+`settle` with its random order, three seeds per kernel, at most 403,003 steps:
+
+| Kernels | Number | Loops needed (median) | Steps (median) | Time (median) |
+|---|---:|---:|---:|---:|
+| n=6 `test`, working | 300 | 20 | 961 | 3.7 ms |
+| n=6 `test`, dead | 300 | | 0 | 0.6 ms |
+| n=7 5,905 family (`train`), working | 56 | 64 | 21,488 | 50 ms |
+| n=7 5,905 family (`val_ends`), working | 36 | 65 | 32,667 | 80 ms |
+| n=7 Egan 5,906 and the 5,907 kernel (`test`) | 8 | 120 | undecided | 1.5 s |
+
+One step places one loop. A perfect order needs as many steps as loops, so the solver takes about 50 times too many steps at n=6 and several hundred times too many at n=7. The proof that a kernel is dead does not depend on the order.
+
+## What a perfect map must say
+
+A kernel often has several loop sets. Of 25 working n=6 kernels, 12 gave one set in 300 solver runs with different orders, and the others 2 to 56 sets with few loops in common.
+
+Steps per loop needed on 300 held-out working n=6 kernels, when the order is taken from a true set (1 is perfect):
+
+| Order | Median | Mean |
+|---|---:|---:|
+| random | 50 | 121 |
+| the true loops, without the 1-cycle they hang from | 14.5 | 68 |
+| the true loops, each with the 1-cycle it hangs from | 1.0 | 1.0 |
+| the same with 10% of the loops hidden | 1.0 | 17 |
+| the same with 25% hidden | 5.1 | 41 |
+| the same with 50% hidden | 21 | 71 |
+
+- **Which 2-cycles are loops is not enough.** The solver also chooses the 1-cycle a loop hangs from, and a wrong choice fails only much later. The first network predicted loops alone; its ceiling was this factor of 3, so it was replaced.
+- The same holds at n=7 (`val_ends`): 1.0 with the full set, median 3.6 and mean 101 with 25% hidden.
+
+## The network
+
+212,737 weights. It passes messages between 1-cycles and the 2-cycles that hold them, five rounds, so relabelled kernels are the same input and nothing depends on n. Its output is a score for every pair of a 2-cycle and one of its 1-cycles: "this is a loop hanging here".
+
+- **Training.** 10,439 working n=6 training kernels with 50,646 loop sets (several per kernel, from the solver with different orders, plus stored sets). Half the examples give part of one set as input and ask for the rest. The other half give nothing and offer up to four known sets; the loss counts the nearest, so a kernel with several answers does not teach their average. 12 passes over the data, 22 minutes on two CPU cores.
+- **Two networks, one seed each.** `loop_map_n6.pt` saw n=6 only. `loop_map_n67.pt` also saw the 56 n=7 training kernels (the 5,905 family and the 5,908 kernel).
+- **Refining.** With several passes, the most confident loops are fixed after each pass and the rest is predicted again.
+- **Held out.** The `test` families of [route_training_set.md](route_training_set.md), which share no long stretch with a training kernel.
+
+Against known loop sets of held-out n=6 kernels the one-pass map reaches AUC 0.77, and a third of its top choices are right. On training kernels it is no better (AUC 0.79), so the network is not memorising; it cannot work out the answer.
+
+## Solver steps and time
+
+Three seeds per kernel and order. Times are on one CPU core. "Total" adds the network's time to the solver's. "Attached" is a simple order: loops that touch the kernel first.
+
+**n=6, 300 held-out working kernels (median 21 loops)**
+
+| Order | Steps, median | Steps, mean | Solver ms | Map ms | Total ms |
+|---|---:|---:|---:|---:|---:|
+| random | 962 | 2,528 | 3.15 | | 3.15 |
+| attached | 921 | 2,062 | 2.62 | 0.01 | 2.63 |
+| n=6 map, 1 pass | 722 | 1,668 | 2.25 | 3.31 | 5.56 |
+| n=6 map, 4 passes | 568 | 1,548 | 2.07 | 10.92 | 12.99 |
+| n=6+7 map, 1 pass | 695 | 1,633 | 2.22 | 2.90 | 5.12 |
+
+On 300 held-out dead n=6 kernels every order takes the same 385 steps on average, and the map adds its 3 ms to a 0.7 ms proof.
+
+**n=7, 36 held-out working kernels of the 5,905 family (`val_ends`, median 65 loops)**
+
+| Order | Steps, median | Steps, mean | Solver ms | Map ms | Total ms |
+|---|---:|---:|---:|---:|---:|
+| random | 10,707 | 28,524 | 43.8 | | 43.8 |
+| attached | 10,708 | 28,526 | 43.4 | 0.02 | 43.4 |
+| n=6 map, 1 pass | 2,100 | 28,834 | 43.0 | 14.6 | 57.6 |
+| n=6 map, 2 passes | 350 | 5,959 | 10.4 | 25.1 | 35.5 |
+| n=6 map, 4 passes | 326 | 415 | 2.4 | 47.0 | 49.5 |
+| n=6 map, 8 passes | 372 | 11,369 | 16.9 | 90.5 | 107.4 |
+| n=6+7 map, 1 pass | 95 | 2,449 | 5.4 | 12.9 | 18.4 |
+| n=6+7 map, 4 passes | 3,501 | 6,757 | 11.5 | 46.1 | 57.6 |
+
+- **The n=6 map carries over to n=7.** It never saw an n=7 kernel. With four passes it needed fewer steps than the random order on all 36 kernels, and the solver's own time fell 18 times. The network's 47 ms uses up the gain.
+- **Refining matters there, but it is not steady.** One pass leaves the mean unchanged, four passes are best, eight are worse again. Four was the best of four settings tried, not chosen beforehand.
+- **The n=6+7 map with one pass is 2.4 times faster in total.** 28% of its runs took no wrong turn. These kernels share their middle with its training kernels, so this shows a learned family, not a new one. More passes make it worse.
+
+**n=7, the 8 kernels of another family (`test`: Egan's seven 5,906 kernels and the 5,907 kernel, 116 to 124 loops)**
+
+Every order, with or without a map, stops undecided at 403,003 steps on all 8 kernels and all seeds.
+
+**n=7, the 243 score-15 kernels that the steering searches of [route_net.md](route_net.md) left undecided at 403,003 steps**
+
+Tried again with at most 2,103,003 steps and four orders (random, the n=6+7 map with 1 and 2 passes, the n=6 map with 4 passes). Every order gives the same verdicts: 121 proved dead, 122 still undecided, none working. The map found no loop set that the random order missed.
+
+## What this says about the lesson
+
+1. **The picture of a fold fits less well than hoped.** A protein has one fold, and near misses are still useful. A kernel has from one to tens of thousands of loop sets, and a map that is 75% right is of little use to an exact solver. Choosing loops is a puzzle of exact fit, closer to a jigsaw than to a shape.
+2. **One pass over the whole kernel does carry information across n.** That is new here: the earlier rankers and walkers did not transfer from n=6 to n=7 as search guides.
+3. **It only speeds up kernels that work**, and so far only inside the family we already have. Searches spend nearly all their time on dead kernels, where the order cannot help.
+4. **Counting the network's time changes the verdict**, as it did for the route network. On a GPU with many kernels in one batch the map's cost per kernel would fall a great deal. That was not measured.
+
+## Limits
+
+- One training run per network. The n=7 tables rest on 36 kernels of one family and 8 of another.
+- The network is small and trained for 22 minutes. A larger one may do better. Training kernels score no better than held-out ones, which points at the method more than at the amount of data.
+- The map was not tried inside a search for new kernels, and not for kernels with rows cut out.
+
+## Files
+
+`experiments/fold_map/`: `common.py` (kernel as arrays, `solve` with a chosen order, `hangs`), `net.py` (`MapNet`, `loop_map`), `make_solutions.py`, `train.py`, `evaluate.py`, `table.py`, `diagnose.py` (map accuracy and the oracle orders), `undecided.py`. Weights: `data/fold_map/loop_map_n6.pt` and `loop_map_n67.pt`. Needs torch and numba.
+
+```sh
+cd experiments/fold_map
+python make_solutions.py SOLS.jsonl 8 300 4
+python train.py OUT.pt SOLS.jsonl 12 0 2 6            # last argument 67 adds the n=7 training kernels
+python evaluate.py OUT.jsonl 6 test works 300 300000 ../../data/fold_map/loop_map_n6.pt
+python table.py OUT.jsonl
+python diagnose.py SOLS.jsonl 6 test 300 ../../data/fold_map/loop_map_n6.pt
+```
