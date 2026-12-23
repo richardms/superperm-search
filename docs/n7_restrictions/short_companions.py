@@ -342,6 +342,26 @@ def largest_forest(main, companion):
     return best
 
 
+def largest_compatible(main, companion):
+    """The largest number of eligible complete supports of which no two share more than one class.  A forest
+    asks that of every two of its supports, so this number is never below largest_forest."""
+    eligible = [s for s in supports() if len(s & main) <= 1 and len(s & companion) <= 1]
+    clash = [[len(a & b) > 1 for b in eligible] for a in eligible]
+    best = 0
+
+    def rec(first, chosen):
+        nonlocal best
+        best = max(best, len(chosen))
+        if len(chosen) + len(eligible) - first <= best:
+            return
+        for a in range(first, len(eligible)):
+            if not any(clash[a][c] for c in chosen):
+                rec(a + 1, chosen + [a])
+
+    rec(0, [])
+    return best
+
+
 def checksum(lines):
     """An order-free checksum of a list of main paths: the sum modulo 2^256 of the SHA-256 values of the
     lines `rows:marks start word`, each ending in a newline, as 64 hexadecimal digits."""
@@ -463,8 +483,8 @@ def listed_readings(t, h, y):
         module = importlib.import_module("companion_coverage")
     finally:
         sys.path.remove(str(HERE))
-    return ["".join(str(k) + ("" if code == "321" else f"[{code}]") for k, code in word)
-            for word, _ in module.readings(t, h, y)]
+    return tuple("".join(str(k) + ("" if code == "321" else f"[{code}]") for k, code in word)
+                 for word, _ in module.readings(t, h, y))
 
 
 # Companion types of which only some readings are searched.  Their runs are in the table as searches in their
@@ -477,64 +497,70 @@ def relabelled_mark(mark, s):
 
 
 @cache
-def missing_readings(t, h, y, words):
-    """Readings with no representative among the words searched at one target."""
-    def classes(word):
-        return frozenset(classes_of(walk(word, closed=True)[0]))
+def uncovered_readings(t, h, y, searched):
+    """What a set of searched readings (a frozenset of their numbers in the list) leaves of a companion type.
 
+    A search sees only the classes of its companion.  So a reading of the list is covered when it is searched
+    itself or occupies the classes of a searched reading up to relabelling.
+    Returns ({reading covered that way: the searched reading}, (the readings left open))."""
     listed = listed_readings(t, h, y)
-    if set(listed) <= words:
-        return ()
-    searched = [classes(w) for w in words]
-    missing = []
-    for i, word in enumerate(listed):
-        if word not in words:
-            required = classes(word)
-            if not any(relabellings_onto(required, other) for other in searched):
-                missing.append(i)
-    return tuple(missing)
+    sets = {i: frozenset(classes_of(walk(listed[i], closed=True)[0])) for i in sorted(searched)}
+    covered, missing = {}, []
+    for j, word in enumerate(listed):
+        if j not in sets:
+            classes = frozenset(classes_of(walk(word, closed=True)[0]))
+            same = [i for i, other in sets.items() if relabellings_onto(classes, other)]
+            if same:
+                covered[j] = same[0]
+            else:
+                missing.append(j)
+    return covered, tuple(missing)
 
 
-def check_target_coverage(runs):
-    """A reading searched for a different main length cannot complete this target."""
-    targets = defaultdict(set)
+def target_gaps(runs):
+    """For every companion type and main target of the table: the listed readings that no run covers there.
+
+    An option is one main target.  A reading that was searched only for main paths of another length says
+    nothing about it, so the readings are counted at each target on its own.
+    Returns {(t, h, y, main rows, main marks): (readings left open)}."""
+    there = defaultdict(set)
     for row in runs:
-        t, h, y, r, m = (int(row[k]) for k in ("t", "h", "y", "main_rows", "main_marks"))
-        if (t, h, y) not in PARTIAL_TYPES:
-            targets[t, h, y, r, m].add(row["word"])
-    for (t, h, y, r, m), words in targets.items():
-        missing = missing_readings(t, h, y, frozenset(words))
-        assert not missing, (t, h, y, r, m, "missing target readings", missing)
+        key = tuple(int(row[k]) for k in ("t", "h", "y", "main_rows", "main_marks"))
+        # Check the word before a later target can overwrite it in the per-type list.
+        reading = int(row["reading"])
+        listed = listed_readings(*key[:3])
+        assert 0 <= reading < len(listed) and row["word"] == listed[reading], (
+            row["run"], key, reading, "word does not match the listed reading")
+        assert reading not in there[key], (row["run"], "a second run of the same reading at one target")
+        there[key].add(reading)
+    return {key: uncovered_readings(*key[:3], frozenset(readings))[1] for key, readings in there.items()}
 
 
 def check_saved(verbose=True):
     """Re-walk and re-test every saved main path and compare the totals with short_companions.csv."""
     runs, mains = read_runs(), read_mains()
-    check_target_coverage(runs)
     with open(HERE / "mixed_options.csv", newline="") as f:
         options = {(int(o["r"]), int(o["companion_rows"]), int(o["companion_holes"]), int(o["companion_excess"]),
                     int(o["pure_loops"])): o for o in csv.DictReader(f) if o["x"] == "0"}
     assert set(mains) <= {row["run"] for row in runs}, "a saved main path belongs to no run of the table"
+    # Every reading of a companion type must be searched at every target of the table, not only at some.
+    for (t, h, y, r, m), absent in target_gaps(runs).items():
+        assert bool(absent) == ((t, h, y) in PARTIAL_TYPES), (t, h, y, r, m, absent,
+                                                              "a companion of the list was not searched at this target")
+    listed_targets = {(row["run"], int(row["main_rows"]), int(row["main_marks"])) for row in runs}
+    assert all((run, r, m) in listed_targets for run, paths in mains.items() for (r, m, _, _) in paths), \
+        "a saved main path at a target that its run does not list"
     by_type, mirrors = defaultdict(dict), {}
     for row in runs:
         by_type[row["t"], row["h"], row["y"]][int(row["reading"])] = row["word"]
     for (t, h, y), readings in by_type.items():
         listed = listed_readings(int(t), int(h), int(y))
         searched = sorted(readings)
-        assert all(i < len(listed) and readings[i] == listed[i] for i in searched), (t, h, y, "not the list of companion_coverage.py")
         words = [readings[i] for i in searched]
-        sets = [frozenset(classes_of(walk(w, closed=True)[0])) for w in words]
         # A search sees only the classes of the companion.  So every reading of the list must be searched
         # itself or occupy the classes of a searched reading up to relabelling.
-        covered, missing = {}, []
-        for j, w in enumerate(listed):
-            if j not in readings:
-                classes = frozenset(classes_of(walk(w, closed=True)[0]))
-                same = [i for i, other in zip(searched, sets) if relabellings_onto(classes, other)]
-                if same:
-                    covered[j] = same[0]
-                else:
-                    missing.append(j)
+        covered, missing = uncovered_readings(int(t), int(h), int(y), frozenset(searched))
+        missing = list(missing)
         assert bool(missing) == ((int(t), int(h), int(y)) in PARTIAL_TYPES), (t, h, y, missing, "a companion of the list was not searched")
         mirrors[t, h, y] = {i: [(searched[k], perm) for k, perm in maps]
                             for i, maps in zip(searched, reversal_maps(words))}
@@ -558,7 +584,9 @@ def check_saved(verbose=True):
                   + (f"; the same classes up to relabelling, and the same counts: {twins}" if twins else "")
                   + (f"; NOT a complete type: readings {missing} are not searched" if missing else ""))
     leads = touching = shortened = 0
-    near = {}                         # type -> (main paths with seven or more eligible supports, largest forest, how often)
+    # type -> (main paths with seven or more eligible supports, largest forest, how often, largest set of
+    #          eligible supports beside one of them that share at most one class in pairs)
+    near = {}
     paths = defaultdict(dict)         # (type, reading, target) -> class sequence -> does a saved reading tie?
     closure = defaultdict(set)        # the same sequences, and for a run by orbits also their relabelled images
     for row in runs:
@@ -605,8 +633,11 @@ def check_saved(verbose=True):
             eligible, nforest, lead = end_test(frozenset(main), companion, loops_allowed)
             if eligible >= 7:
                 size = largest_forest(frozenset(main), companion)
-                count, closest, at_closest = near.get((t, h, y), (0, 0, 0))
-                near[t, h, y] = (count + 1,) + ((size, 1) if size > closest else (closest, at_closest + (size == closest)))
+                in_pairs = largest_compatible(frozenset(main), companion)
+                assert in_pairs >= size
+                count, closest, at_closest, most_in_pairs = near.get((t, h, y), (0, 0, 0, 0))
+                near[t, h, y] = ((count + 1,) + ((size, 1) if size > closest else (closest, at_closest + (size == closest)))
+                                 + (max(most_in_pairs, in_pairs),))
             stats["mains"] += 1
             stats["seven_eligible"] += eligible >= 7
             stats["with_forest"] += nforest > 0
@@ -644,17 +675,18 @@ def check_saved(verbose=True):
               f"where it is tighter than the report's ceilings")
         if shortened:
             print(f"{shortened} rows keep only their main paths with seven or more eligible supports")
-        for (t, h, y), (count, closest, at_closest) in sorted(near.items()):
+        for (t, h, y), (count, closest, at_closest, most_in_pairs) in sorted(near.items()):
             assert closest < 7
             print(f"companions with {t} rows, {h} holes, {y} four(s): {count} saved main paths have seven or more "
                   f"eligible supports; the largest forest of eligible supports beside one of them has {closest}, "
-                  f"reached by {at_closest}")
+                  f"reached by {at_closest}; beside none of them do more than {most_in_pairs} eligible supports "
+                  f"share at most one class in pairs")
     return leads
 
 
 # ---------------------------------------------------------------- independent sets (issue #22)
 
-def settled_by_nesting():
+def settled_by_nesting(partly=None):
     """Options that need no search of their own type: {(t, h, y, main rows, pure loops): {reading: run}}.
 
     A main path shares at most one class with its companion, so it is also a main path beside every smaller
@@ -662,7 +694,8 @@ def settled_by_nesting():
     target when every reading of its companion type contains, up to relabelling, the companion of a run with
     the same bounds that lists the target and found no main path with seven eligible supports in a forest.
     The direction rule drops one direction of a main path, so the run of that companion's mirror image must
-    list the target without such a main path as well."""
+    list the target without such a main path as well.  An option of which only some readings contain such a
+    companion stays open; if `partly` is a dict it receives those options, with the readings that are settled."""
     info = {}
     for row in read_runs():
         entry = info.setdefault(row["run"], dict(word=row["word"], bounds=row["bounds"], targets={},
@@ -701,32 +734,35 @@ def settled_by_nesting():
                 if inside[name, t, h, y, k]:
                     via[k] = name
                     break
-            else:
-                break
-        else:
+        if len(via) == len(readings[t, h, y]):
             out[t, h, y, r, b] = via
+        elif via and partly is not None:
+            partly[t, h, y, r, b] = via
     return out
 
 
 def check_profiles(verbose=True):
     """Which options of mixed_options.csv the runs settle, by profile (main rows, G).
 
-    An option is a companion type with its number of pure loops.  A run covers it when the table has a row for
-    that type and those main rows for every reading up to relabelling.
+    An option is a companion type with its number of pure loops.  The runs cover it when the table has rows for
+    that type and those main rows beside every reading of the type, up to relabelling (target_gaps).
     The runs of a partly searched type cover no option.  An option without runs of its own is also settled when
     every reading of its type contains a searched companion (settled_by_nesting).
     Returns {profile: (options, settled)} for the options with an ordinary main."""
     with open(HERE / "mixed_options.csv", newline="") as f:
         options = [o for o in csv.DictReader(f) if o["x"] == "0"]
-    runs = read_runs()
-    check_target_coverage(runs)
     covered = {}
+    runs = read_runs()
+    gaps = target_gaps(runs)
     for row in runs:
         t, h, y, r, m, b = (int(row[k]) for k in ("t", "h", "y", "main_rows", "main_marks", "pure_loops"))
         assert r + t + b == 97 - y and m == 518 - 5 * b - (6 * t - h), row["run"]
         if (t, h, y) not in PARTIAL_TYPES:
+            assert not gaps[t, h, y, r, m], (t, h, y, r, m, gaps[t, h, y, r, m],
+                                             "a companion of the list was not searched at this target")
             covered[t, h, y, r, b] = 3 * m - 16 * r
-    nested = settled_by_nesting()
+    partly = {}
+    nested = settled_by_nesting(partly)
     assert not set(nested) & set(covered)
     profiles, hit = defaultdict(lambda: [0, 0]), set()
     for o in options:
@@ -750,6 +786,12 @@ def check_profiles(verbose=True):
             group = list(group)
             print(f"  by nesting: companions with {t} rows, {h} holes, {y} four(s), main paths of "
                   f"{sorted(k[3] for k in group)} rows, from {sorted(set(nested[group[0]].values()))}")
+        some = defaultdict(list)
+        for (t, h, y, r, b), via in sorted(partly.items()):
+            some[t, h, y, tuple(sorted(via))].append(r)
+        for (t, h, y, readings), rows in some.items():
+            print(f"  still open: companions with {t} rows, {h} holes, {y} four(s), main paths of {rows} rows: only readings "
+                  f"{list(readings)} of {len(listed_readings(t, h, y))} are searched or contain a searched companion")
         print("options left in the other profiles touched: "
               + ", ".join(f"{k}: {n - c}" for k, (n, c) in sorted(touched.items(), reverse=True) if n > c))
     return {k: tuple(v) for k, v in profiles.items()}

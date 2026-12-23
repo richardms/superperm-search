@@ -84,6 +84,17 @@ def test_end_test_accepts_a_planted_tree_and_nothing_less(sc):
     assert sc.end_test(main - circle | {keep}, companion, 1)[2]
 
 
+def test_supports_with_two_common_classes_do_not_fit_together(sc):
+    main, companion, parents = planted(sc)
+    assert sc.largest_forest(main, companion) == sc.largest_compatible(main, companion) == 7
+    # two supports with a whole insertion circle in common: both eligible, but only one can be used
+    a = next(s for s in sc.supports() if not s & companion)
+    b = next(s for s in sc.supports() if len(s & a) == 6 and not s & companion)
+    rest = sc.ALL_CLASSES - companion - a - b | {min(a)}
+    assert sc.end_test(rest, companion, 0)[0] == 2
+    assert sc.largest_compatible(rest, companion) == sc.largest_forest(rest, companion) == 1
+
+
 def test_block_bounds(sc):
     assert [sc.ceiling(k) for k in (1, 5, 6, 8, 9, 12, 13, 19, 20, 23, 24, 30, 31, 90)] == \
         [5, 25, 25, 25, 29, 29, 33, 33, 36, 36, 40, 40, 43, 43]
@@ -111,22 +122,63 @@ def test_runs_are_options_of_the_report(sc):
     assert sum(settled for _, settled in profiles.values()) == len(own) + len(sc.settled_by_nesting())
 
 
-def test_incomplete_target_cannot_settle_a_profile(sc, monkeypatch):
-    """Omit a mirror pair at 81:436 only. Other targets still have all ten readings."""
-    rows = [row for row in sc.read_runs() if row["run"].startswith("16_14_0_")]
-    partial = [row for row in rows if not (row["main_rows"] == "81" and row["reading"] in ("0", "5"))]
-    assert len(rows) - len(partial) == 2
+def test_every_reading_is_needed_at_every_target(sc, monkeypatch):
+    """An option is one main target, so readings searched only for another main length do not complete it.
+    Two cases: readings 0 and 5 of the 16-row companion with 14 holes dropped at 81 rows only (a mirror pair,
+    so no mirror image goes missing), and the first ten-row reading dropped at 78 rows only."""
+    real = sc.read_runs()
+    assert not any(gap for (t, h, y, r, m), gap in sc.target_gaps(real).items() if (t, h, y) not in sc.PARTIAL_TYPES)
+    cases = [(lambda row: row["run"].startswith("16_14_0_") and row["main_rows"] == "81" and row["reading"] in ("0", "5"),
+              (16, 14, 0, 81, 436), (0, 5)),
+             (lambda row: row["run"] == "10_6_0_r0_b" and row["main_rows"] == "78", (10, 6, 0, 78, 419), (0,))]
+    for drop, target, readings in cases:
+        partial = [row for row in real if not drop(row)]
+        assert len(real) - len(partial) == len(readings)
+        gaps = {key: gap for key, gap in sc.target_gaps(partial).items() if gap and key[:3] not in sc.PARTIAL_TYPES}
+        assert gaps == {target: readings}
+        monkeypatch.setattr(sc, "read_runs", lambda partial=partial: partial)
+        with pytest.raises(AssertionError, match="not searched at this target"):
+            sc.check_profiles(verbose=False)
+        with pytest.raises(AssertionError, match="not searched at this target"):
+            sc.check_saved(verbose=False)
+    # A saved main path must belong to a row of the table at its own target.  The run beside the 15-row
+    # companion with 12 holes has 23 main paths of 82 rows, and its type is only partly searched.
+    partial = [row for row in real if not (row["run"] == "15_12_0_r2" and row["main_rows"] == "82")]
+    assert len(real) - len(partial) == 1
     monkeypatch.setattr(sc, "read_runs", lambda: partial)
-    with pytest.raises(AssertionError, match="missing target readings"):
-        sc.check_profiles(verbose=False)
+    with pytest.raises(AssertionError, match="does not list"):
+        sc.check_saved(verbose=False)
+
+
+def test_reading_word_must_match_at_each_target(sc, monkeypatch):
+    """The right word at 77 to 81 rows must not hide a duplicate word at 76 rows."""
+    runs = sc.read_runs()
+    at_76 = {row["reading"]: row for row in runs
+             if row["run"].startswith("14_11_0_") and row["main_rows"] == "76"}
+    assert at_76["0"]["word"] != at_76["2"]["word"]
+    at_76["0"]["word"] = at_76["2"]["word"]
+    monkeypatch.setattr(sc, "read_runs", lambda: runs)
+    for check in (sc.check_profiles, sc.check_saved):
+        with pytest.raises(AssertionError, match="word does not match the listed reading"):
+            check(verbose=False)
 
 
 def test_options_settled_by_nesting(sc, monkeypatch):
-    """Without the 14-row runs their six options are still settled, because every 14-row reading contains the
-    ordinary 13-row companion.  Without the 16-row runs with a four that option is open: only six of the
-    eighteen readings contain a smaller searched companion."""
+    """The six options of the 16-row companion with 13 holes are settled by the run beside a 15-row companion
+    that all four readings contain; that 15-row type itself stays open.  Without the 14-row runs their six
+    options are still settled, because every 14-row reading contains the ordinary 13-row companion.  Without
+    the 16-row runs with a four that option is open: only six of the eighteen readings contain a smaller
+    searched companion."""
     real = sc.read_runs()
     before = sc.check_profiles(verbose=False)
+    # the saved runs: every 16-row reading with 13 holes contains the searched 15-row companion with 12 holes,
+    # and of the 24 readings of that 15-row type only seven are searched or contain a searched companion
+    partly = {}
+    nested = sc.settled_by_nesting(partly)
+    assert sorted(nested) == [(16, 13, 0, r, 81 - r) for r in range(76, 82)]
+    assert all(via == dict.fromkeys(range(4), "15_12_0_r2") for via in nested.values())
+    assert sorted(partly[15, 12, 0, 81, 1]) == [2, 3, 4, 5, 6, 7, 23] and sorted(partly[15, 12, 0, 82, 0]) == [2]
+    assert not any(key[:3] == (15, 12, 0) for key in nested)
     monkeypatch.setattr(sc, "read_runs", lambda: [row for row in real if not row["run"].startswith("14_11_0")])
     nested = sc.settled_by_nesting()
     fourteen = {key: via for key, via in nested.items() if key[:3] == (14, 11, 0)}
@@ -140,6 +192,27 @@ def test_options_settled_by_nesting(sc, monkeypatch):
                for row in real if not row["run"].startswith("14_11_0")]
     monkeypatch.setattr(sc, "read_runs", lambda: spoiled)
     assert sorted(key[3] for key in sc.settled_by_nesting() if key[:3] == (14, 11, 0)) == [76, 78, 79, 80, 81]
+
+
+def test_open_types_that_would_follow_by_nesting(sc):
+    """The note's table of open cases: every reading of the companion of 7 rows and 8 holes contains a reading
+    of the companion of 6 rows and 7 holes, both 5-row readings with a four contain the 4-row companion, and
+    in both cases the larger type asks for main rows and marks that the smaller type asks for as well."""
+    def class_sets(t, h, y):
+        return [frozenset(sc.classes_of(sc.walk(word, closed=True)[0])) for word in sc.listed_readings(t, h, y)]
+
+    def targets(t, h, y):
+        with open(sc.HERE / "mixed_options.csv", newline="") as f:
+            return {(int(o["r"]), 518 - 5 * int(o["pure_loops"]) - (6 * t - h)) for o in sc.csv.DictReader(f)
+                    if o["x"] == "0" and (o["companion_rows"], o["companion_holes"], o["companion_excess"]) == (str(t), str(h), str(y))}
+
+    for small, large, readings in (((6, 7, 0), (7, 8, 0), (4, 16)), ((4, 0, 1), (5, 1, 1), (1, 2))):
+        inner, outer = class_sets(*small), class_sets(*large)
+        assert (len(inner), len(outer)) == readings
+        assert all(any(sc.relabellings_into(a, b) for a in inner) for b in outer)
+        assert len(targets(*large)) == 3 and targets(*large) <= targets(*small)
+    # and it is not true of every pair: no 7-row reading contains a reading of 6 rows and 6 holes
+    assert not any(sc.relabellings_into(a, b) for a in class_sets(6, 6, 0) for b in class_sets(7, 8, 0))
 
 
 def test_nested_companions_have_nested_lists(sc):
