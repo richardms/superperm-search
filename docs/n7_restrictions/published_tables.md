@@ -61,7 +61,7 @@ No main path fits beside any of these companions. Each run covered all 5,040 sta
 | 31 | 22 | 9 | 60–66 | 7 | 473,354,514 | 0 |
 | 32 | 23 | 12 | 60–65 | 6 | 253,255,936 | 0 |
 
-That is **34 of the 755 options**, and the only options of **two of the 173 profiles**, $(r,G)=(66,3)$ and $(67,2)$ in Stage 8. The profile $(65,4)$ keeps one option, $(t,h)=(32,22)$. The profile $(64,5)$ keeps two, $(32,22)$ and $(33,23)$.
+That is **34 of the 755 options**, and the only options of **two of the 173 profiles**, $(r,G)=(66,3)$ and $(67,2)$ in Stage 8. The searches of 22 and 23 December for [the other long companions](long_companions.md) settle many more.
 
 The runs used a working version of the program with the same tests. The version here gives the same prefix counts on the part of the 31-row, 21-hole case that both have run. The full runs have not been repeated by an independent program.
 
