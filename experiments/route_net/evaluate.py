@@ -1,4 +1,5 @@
-"""Rebuild held-back cut routes with the network and with two simple methods; every answer is settled exactly.
+"""Rebuild held-back cut routes with the network and two simple methods.
+Check up to ten fills per method. Reuse known verdicts and keep capped, undecided searches as "open".
 usage: evaluate.py NET.pt OUT.jsonl N SPLIT PER_LEVEL LEVELS PART PARTS
 methods: random (any legal row), habit (how often a row and join follow the row before, from n=6 training routes), net
 Every method uses the same legal moves and a beam of 32. Random samples one beam with noise."""
