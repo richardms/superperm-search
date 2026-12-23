@@ -10,7 +10,7 @@ must attach there; one containing two is never usable.
 
 A solution is a tree, so the kernel plus the chosen 2-cycles build a string.
 "infeasible" is a proof that the kernel has no completion with trees up to
-max_depth deep.
+max_depth deep. Pass max_depth=None to admit all possible depths.
 """
 from __future__ import annotations
 
@@ -21,13 +21,13 @@ from ortools.sat.python import cp_model
 from .kernel import Kernel, build_route, tables
 
 
-def complete_tree(kernel: Kernel, seconds: float = 60.0, max_depth: int = 40, workers: int = 4, seed: int = 0,
+def complete_tree(kernel: Kernel, seconds: float = 60.0, max_depth: int | None = 40, workers: int = 4, seed: int = 0,
                   log: bool = False, exclude=(), min_diff: int = 1, hint=None, keep=()):
     """Returns (status, route or None, chosen 2-cycle numbers or None, seconds used).
 
     status is "solved", "infeasible", "timeout" or "route-failed".
 
-    exclude: earlier answers (each a collection of 2-cycle numbers). The new answer must leave out
+    max_depth: the default 40 restricts the search. None uses the number of\n    loops needed, an upper bound on the length of every root-to-leaf path.\n    A timeout remains inconclusive at either setting.\n\n    exclude: earlier answers (each a collection of 2-cycle numbers). The new answer must leave out
     at least min_diff of the 2-cycles of every one of them, so it is a different tree. With
     exclude given, "infeasible" only means there is no further answer that different.
 
@@ -39,6 +39,10 @@ def complete_tree(kernel: Kernel, seconds: float = 60.0, max_depth: int = 40, wo
     in_kernel = set(kernel.cycles.tolist())
     if (t.n_cycles - len(in_kernel)) % (n - 2):
         return "infeasible", None, None, 0.0
+    if max_depth is None:
+        # Each selected loop brings n-2 distinct new cycles. A path cannot
+        # use more loops than the whole tree.
+        max_depth = (t.n_cycles - len(in_kernel)) // (n - 2)
     forbidden = set(kernel.forbidden.tolist())
     model = cp_model.CpModel()
     depth = {c: model.NewIntVar(1, max_depth, f"d{c}") for c in range(t.n_cycles) if c not in in_kernel}
