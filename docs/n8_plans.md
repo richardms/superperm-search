@@ -1,0 +1,40 @@
+# First tests at n=8 (23 December 2026)
+
+Question: does the route work carry over to n=8, and does n=8 teach us anything for n=7?
+
+A *plan* is the skeleton of a string of the record's kind (46,173 letters): see `experiments/n8_plans/README.md`.
+Length = 46,085 + Q + J, where Q is the cost of the rows and J the letters spent joining the closed trails.
+The record has Q 64 and J 24. A string of 46,172 needs Q + J = 87.
+
+## Cutting and repairing the best plans
+- I cut one stretch from the first walk of each plan: 4 to 12 rows at every third start, 18 rows at a few, and 25 of the
+  record walk's 27. Each cut left exactly one
+  refill with the same number of rows and the same cost: the original. In the cuts where I also allowed up to two rows
+  more or fewer and some change of cost, nothing else appeared.
+- So exact search repairs a cut in well under a second and a network is not needed. The n=6 network and the habit table
+  gave the same counts on every setting that finished (`net_on_cuts.py`; both rebuild all 4 to 12 row cuts, and 10 of 14
+  cuts of 16 rows with one guess). The run was stopped before the longest cuts of the second plan.
+- The exact loop solver (`superperm/forest.py`), which settles n=7 routes in milliseconds, did not finish the simplest
+  n=8 route (one row) in 400,000 steps. The kernel method at n=8 would need a new finisher first.
+
+## A fast search for plans
+- One move: undo one row's link, repair at the loose ends until the plan is closed again. About 25,000 to 40,000 complete
+  plans a second on one core. The December search priced about 8 a minute, though each was fully priced.
+- Searching only plans that a relabeling group leaves unchanged makes it much stronger. The record's plan has such a
+  group, of order 4, and with it the search finds that plan from an empty start within 8 seconds. Without any
+  group it did not find it in a minute.
+- New kinds of plan (Q, number of trails, shortest string built from them so far): (78, 10) 46,184; (84, 7) 46,186;
+  (56, 27) 46,190; (48, 30) 46,198. None beats 46,173.
+- Joining costs roughly 2 letters for each short trail (6 slices) and 1 for each long one. This is a rough fit on about 14
+  plans. The long run uses it to choose plans.
+
+## The same move on whole strings, for n=7
+`experiments/tour_anneal/tour.py` gives every permutation one successor (steps of 1 to 4 letters) and repairs in the same
+way, with no kernels, rows or loops assumed.
+- n=5: 153, the shortest possible, in about a second.
+- n=6: 873 from nothing. With a symmetry of order 3 the six best of 14 runs all gave 873, about 3 seconds a run; without symmetry
+  2 of 4 runs gave it with a constant weight and none of 4 with a rising weight. It has not found 872.
+- n=7: not finished. One-minute runs end with 9 or more separate tours, so there is no string yet.
+- Counting: a closed tour unchanged by a group of order k that moves every permutation has total cost divisible by k. A
+  5,904 string made by cutting such a tour at a 3-letter step needs k to divide 860 (2, 4, 5, 10, 20), at a 4-letter
+  step 861 (3, 7, 21). A string need not come from a symmetric tour, so this only says where such a search can look.
