@@ -1,6 +1,6 @@
 """Several different sets of loops for every working kernel of a split, found by the exact solver with different
 random orders. Kernels with many known solutions keep up to `keep` of the stored ones as well.
-usage: make_solutions.py OUT.jsonl SEEDS KEEP PROCESSES"""
+usage: make_solutions.py OUT.jsonl SEEDS KEEP PROCESSES [SPLIT ...]"""
 import collections
 import json
 import multiprocessing as mp
@@ -21,7 +21,10 @@ def work(r):
 
 if __name__ == "__main__":
     out, SEEDS, keep, procs = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4])
-    routes = [r for r in R.read(DATA / "routes.jsonl.gz") if r["kind"] == "kernel" and r["label"] == "works" and r["split"] in ("train", "val")]
+    splits = sys.argv[5:] or ("train", "val")
+    routes = [r for r in R.read(DATA / "routes.jsonl.gz") if r["kind"] == "kernel" and r["label"] == "works" and r["split"] in splits]
+    if not routes:
+        raise SystemExit(f"No working kernels for splits {splits}")
     stored = collections.defaultdict(list)
     for s in R.read(DATA / "solutions.jsonl.gz"):
         stored[s["route"]].append(tuple(s["loops"]))
