@@ -47,7 +47,7 @@ def greedy(fixed, pools):
     return chosen
 
 
-def loop_control(loops):
+def known_tree(loops):
     corpus = Path(__file__).resolve().parents[2] / "data/corpus/strings_5905.txt"
     word = corpus.read_text().split()[0]
     order = ex.Order(ex.order_from_string(word, 7))
@@ -63,6 +63,12 @@ def loop_control(loops):
     pieces = [{ex.canon(p) for p in pc["marks"]} for pc in order.pieces]
     assert all(s in loops.values() for s in pieces[1:])
     assert incidence_rank(pieces) == 0
+    return pieces
+
+
+def loop_control(loops):
+    pieces = known_tree(loops)
+    B = len(pieces) - 1
     outside = set.union(*loops.values()) - pieces[0]
     lower = wr.rank_bound([], loops.values(), pieces[:1], dict.fromkeys(outside, 1), 1, 0, 0, B)
     upper = incidence_rank(greedy(pieces[:1], [(loops, B)]))

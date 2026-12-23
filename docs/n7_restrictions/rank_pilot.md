@@ -21,6 +21,51 @@ R\ge\max\left(0,\left\lceil\frac{\sum_i y_i-Bb}{D+L}\right\rceil\right).$$
 
 A known tree forces every valid certificate to give zero after clipping at zero. The converse fails for a weak certificate, for example all weights zero. Rank zero for an **actual choice** with the tree budget proves connectivity and coverage. Check the pieces and reconstruct and verify the string separately.
 
+## When can the loop-only certificate be positive?
+
+For a **finished main with only pure loops left**, there is an exact sign test.
+Call a loop eligible if it meets the main at most once. Give each eligible loop
+a nonnegative coefficient and require the coefficients on loops containing
+each outside class to sum to at least one. This is a fractional cover. It
+ignores interactions between loops.
+
+**A positive weighted bound exists exactly when no fractional cover costs
+at most $B$**, where cost is the sum of the coefficients. Assume $B>0$ and
+the tree budget above. With $B=0$ the main already covers all classes.
+
+* If such a cover exists, every eligible loop has weight at most $b$ because
+  its cycle penalty is zero. Summing with the cover coefficients gives
+  $\sum_i y_i\le Bb$ for every weight proposal.
+* If some outside class has no eligible supplier, give just that class weight
+  one. Otherwise the minimum cover cost is finite. When it exceeds $B$,
+  linear programming duality gives nonnegative class weights totalling more
+  than $B$ with at most one unit on each eligible loop. Every class then
+  has weight at most one because it has a supplier.
+* In both cases take $D=1$ and $L=3$. An ineligible loop has at most four
+  outside classes and incurs at least one cycle. Its adjusted score is at
+  most $4-3=1$. Thus $b\le1$. In the no-supplier case $b\le0$, since
+  only ineligible loops can carry the unit weight. In either case the
+  numerator is positive. Rational weights can be scaled to integers along
+  with $D$ and $L$.
+
+Consequently the $L=0.75$ trial with $D+L=1$ in the
+[review of #38](https://github.com/richardms/superperm-search/pull/38#pullrequestreview-6482286011)
+already suffices to detect positivity **if optimised exactly**. Other ratios
+can change the size of a positive bound. To check a numerical zero, save a
+rational cover and verify its cost and all class totals. A cover alone
+does not demonstrate a forest.
+
+The [live control test](../../tests/test_rank_pilot.py) checks an example
+without a solver. On the first 5,905 string, greedy set cover supplies all
+330 outside classes with 58 eligible loops. A set of 58 classes, found by
+maximising its size subject to at most one per eligible loop, proves even
+a fractional cover must cost at least 58. The cover has cycle rank six
+with the main. The actual solution uses 66 loops and has rank zero.
+Giving the 58 classes unit weight and all others zero gives $b=1$ at
+$D=1,L=8$. The raw bound is $\lceil-8/9\rceil=0$, the best possible
+integer bound on this live input. At $L=7$ it is $-1$. The function
+`rank_bound` returns this raw ceiling. Use `max(0, result)` for rank.
+
 ## A prefix with a fixed target
 
 Let $k$ bound the number of main marks still to be placed. Compute the scores against the prefix and any fixed companion. Deduct the sum of the $k$ largest outside weights (or all of them if fewer) from the numerator **before** dividing and rounding up. This is the most weight the remaining main marks can cover. Extending the main can only add contacts or merge components, so the cycles charged to each other piece at the prefix remain a lower bound. The final tree budget is essential.

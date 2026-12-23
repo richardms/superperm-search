@@ -40,7 +40,9 @@ def adjusted_max(pieces, components, weights, penalty):
 
 
 def rank_bound(full, loops, components, weights, D, L, u, B, remaining=0):
-    """Caller checks the final tree budget and weights only classes outside fixed pieces.
+    """Return the raw integer bound, which can be negative. Use max(0, result) for rank.
+
+    The caller checks the final tree budget and weights only classes outside fixed pieces.
 
     remaining bounds the number of further marks on the main path.
     """
