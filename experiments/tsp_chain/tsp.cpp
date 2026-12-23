@@ -196,7 +196,6 @@ int main(int argc, char** argv) {
     for (;;) {
         if ((props & 0xFFFF) == 0) {
             double el = elapsed();
-            if (cost < best) { best = cost; best_tour = tour; }
             if (el >= seconds) break;
             double frac = el / seconds;
             T = T0 * pow(T1 / T0, frac);
@@ -255,6 +254,7 @@ int main(int argc, char** argv) {
         else if (lY + lZ <= lZ + lX) swap_blocks(sY, lY, lZ);
         else swap_blocks(sZ, lZ, lX);
         cost += delta; accepted++; win_acc++;
+        if (cost < best) { best = cost; best_tour = tour; }
     }
     if (cost != tour_cost(tour)) { fprintf(stderr, "cost drift\n"); return 1; }
     bool ok = save_best();
