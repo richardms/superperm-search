@@ -222,7 +222,7 @@ Read from right to left, the last two lines say that the nine fours of the form 
 
 Each of these is read here as a statement about **every** minimal order. By part 3 of the theorem it then holds for every spanning tree of the window graph of a minimal order. If one of them was proved only for a particular representative, the steps below that cite it do not follow.
 
-R5 is not in the report at the commit this note was written against. [Pull request 15](https://github.com/richardms/superperm-search/pull/15) adds it in answer to issue 3, from an earlier calculation of the project. Only the steps marked R5 use it.
+The [report’s discussion of dense rings](README.md#why-a-dense-ring-can-still-fail) records R5, added in [pull request 15](https://github.com/richardms/superperm-search/pull/15) in answer to issue 3. It relies on the project’s 15 December fixed-cycle calculation. Only the steps marked R5 use it.
 
 ### 8.2 Bridges
 
@@ -376,7 +376,7 @@ Two things were run outside this repository.
 ## 10. What this does not show
 
 * These are necessary conditions on a minimal order. They do not decide whether length 5,904 is possible.
-* Section 8 inherits the report's results as inputs R1 to R5. R5 is the ceiling on companion scores questioned in issue 3. It is taken from pull request 15, which was open and not merged when this was written. The last part of 8.3 and the conclusion of 8.7 rest on it.
+* Section 8 inherits the report's results as inputs R1 to R5. R5 is the ceiling on companion scores questioned in issue 3. The checks here do not replay the earlier fixed-cycle calculation behind R5. The last part of 8.3 and the conclusion of 8.7 depend on R5.
 * The theorem describes the orders that share a set of piece words. Rearrangements that change the words are not classified. Lemma 5 is one of them, and there may be more.
 * Closed chains of complete pieces (8.6) and cycles of three or more insertion circles (8.5) are not analysed further.
 * Counts of options are counts of parameter labels. An option that goes may hold few configurations, and a restricted option may lose most of its configurations.
