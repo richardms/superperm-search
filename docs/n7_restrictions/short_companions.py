@@ -526,8 +526,13 @@ def target_gaps(runs):
     there = defaultdict(set)
     for row in runs:
         key = tuple(int(row[k]) for k in ("t", "h", "y", "main_rows", "main_marks"))
-        assert int(row["reading"]) not in there[key], (row["run"], "a second run of the same reading at one target")
-        there[key].add(int(row["reading"]))
+        # Check the word before a later target can overwrite it in the per-type list.
+        reading = int(row["reading"])
+        listed = listed_readings(*key[:3])
+        assert 0 <= reading < len(listed) and row["word"] == listed[reading], (
+            row["run"], key, reading, "word does not match the listed reading")
+        assert reading not in there[key], (row["run"], "a second run of the same reading at one target")
+        there[key].add(reading)
     return {key: uncovered_readings(*key[:3], frozenset(readings))[1] for key, readings in there.items()}
 
 
@@ -551,7 +556,6 @@ def check_saved(verbose=True):
     for (t, h, y), readings in by_type.items():
         listed = listed_readings(int(t), int(h), int(y))
         searched = sorted(readings)
-        assert all(i < len(listed) and readings[i] == listed[i] for i in searched), (t, h, y, "not the list of companion_coverage.py")
         words = [readings[i] for i in searched]
         # A search sees only the classes of the companion.  So every reading of the list must be searched
         # itself or occupy the classes of a searched reading up to relabelling.

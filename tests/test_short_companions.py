@@ -150,6 +150,19 @@ def test_every_reading_is_needed_at_every_target(sc, monkeypatch):
         sc.check_saved(verbose=False)
 
 
+def test_reading_word_must_match_at_each_target(sc, monkeypatch):
+    """The right word at 77 to 81 rows must not hide a duplicate word at 76 rows."""
+    runs = sc.read_runs()
+    at_76 = {row["reading"]: row for row in runs
+             if row["run"].startswith("14_11_0_") and row["main_rows"] == "76"}
+    assert at_76["0"]["word"] != at_76["2"]["word"]
+    at_76["0"]["word"] = at_76["2"]["word"]
+    monkeypatch.setattr(sc, "read_runs", lambda: runs)
+    for check in (sc.check_profiles, sc.check_saved):
+        with pytest.raises(AssertionError, match="word does not match the listed reading"):
+            check(verbose=False)
+
+
 def test_options_settled_by_nesting(sc, monkeypatch):
     """The six options of the 16-row companion with 13 holes are settled by the run beside a 15-row companion
     that all four readings contain; that 15-row type itself stays open.  Without the 14-row runs their six
