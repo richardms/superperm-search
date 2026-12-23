@@ -242,6 +242,7 @@ void extend(Classes u, int p, int r, int holes, int hits, int longest, unsigned 
 }
 
 void run(int T, int H, const string& rows, int part, int parts, int mainHoles) {
+    check(1 <= parts && parts <= 5040 && 0 <= part && part < parts, "PART must be in 0..PARTS-1 and PARTS in 1..5040");
     sets = mainHoles >= 0;
     istringstream in(rows);
     for (int r; in >> r; ) {

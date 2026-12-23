@@ -68,7 +68,7 @@
 | 38 | 28 | 57–59 | 3 | 4,279 | 733 | 3,546 | 382,392,172,745 | 4,883 | 3 |
 | **All** | | | **323** | **21,073** | **8,732** | **12,436** | **20,731,938,442,757** | **1,040,393** | **6** |
 
-There are 95 more searches than companions left to search, because some early runs searched the same classes twice. [long_companions.csv](long_companions.csv) holds the table.
+There are 95 more searches than companions left to search, because some early runs searched the same classes twice. [long_companions.csv](long_companions.csv) holds the table, and [long_companions_searches.txt](long_companions_searches.txt) has one line for each search.
 
 The count of supports alone settles every case. The closest are the companions of 28 rows and 20 holes and the companions of 32 rows and 22 holes, with six eligible supports beside a main path. That is not one step from an order of length 5,904: the six need not fit together, and [the count of cycles](short_companions.md#the-end-test) is the better measure.
 
@@ -88,7 +88,7 @@ The result rests on the inputs of the [short-companion note](short_companions.md
 
 ## Checks
 
-- **Every companion is accounted for.** `long_companions.py --binary` lists all 56 sizes again, applies the nesting rule again and compares the numbers with the table. It was written after the runs and agrees with the job lists: what nesting leaves over is what was searched. The script checks closure under reversal as well.
+- **Every companion is accounted for.** `long_companions.py --binary` lists all 56 sizes again, applies the nesting rule again and compares the result with the searches that were run, companion by companion. Every companion that nesting leaves over was searched. The script was written after the runs. The script checks closure under reversal as well.
 - **Every part finished.** The searches were cut into parts by start mark. Every output names its companion, targets and part, ends with its prefix counts and lists as many main paths as it counts. All of them passed this test, and no part is missing.
 - **Options and profiles.** The script checks that the main lengths of each size are exactly those of its open options.
 - **Not checked.** The searches are not repeated by a second program. The full lists of main paths are not in this repository, so the largest numbers of supports are those the enumerator printed.

@@ -1,5 +1,8 @@
 """Check how the long companions of long_companions.csv are settled (issue #12).
 
+long_companions_searches.txt has one line per search: size, companion, parts, prefixes, complete
+main paths and most eligible supports.
+
 Run from the repository root with Python 3.10+, numpy and assertions enabled:
     python docs/n7_restrictions/long_companions.py                                 options and profiles
     python docs/n7_restrictions/long_companions.py --binary ./fixed_companion      and every companion, about two minutes
@@ -45,6 +48,16 @@ def read_sizes():
     return sizes
 
 
+def read_searches():
+    """{(t, h): [(word, parts, prefixes, complete mains, most supports)]}, one entry per searched companion."""
+    searches = defaultdict(list)
+    for line in (HERE / "long_companions_searches.txt").read_text().splitlines():
+        name, word, *numbers = line.split()
+        t, h = map(int, name.split("/"))
+        searches[t, h].append((word, *map(int, numbers)))
+    return searches
+
+
 def ordinary_options():
     """{(t, h): main lengths} for the options with an ordinary main and an ordinary companion."""
     rows = defaultdict(set)
@@ -58,8 +71,13 @@ def ordinary_options():
 
 def check_options(verbose=True):
     """Count the settled options and the profiles without an open one."""
-    sizes, rows = read_sizes(), ordinary_options()
+    sizes, rows, searches = read_sizes(), ordinary_options(), read_searches()
+    assert set(searches) <= set(sizes)
     for (t, h), size in sizes.items():
+        runs = searches[t, h]
+        assert len({run[0] for run in runs}) == len(runs) == size["searches"], (t, h)
+        assert (sum(run[2] for run in runs), sum(run[3] for run in runs), max((run[4] for run in runs), default=0)) \
+            == (size["prefixes"], size["complete_mains"], size["most_supports"]), (t, h)
         assert t >= 17 and size["options"] == len(rows[t, h]), (t, h)
         assert set(range(size["shortest_main"], size["longest_main"] + 1)) == rows[t, h], (t, h)
         assert size["most_supports"] < 7 and (size["searches"] > 0 or not size["prefixes"])
@@ -199,35 +217,36 @@ class Companions:
         return self.known[t, h]
 
     def unsettled(self, t, h):
-        """The words of this size that no searched companion inside them settles at every main length."""
-        need, words = self.rows[t, h], []
+        """{key: word} for the companions that no searched companion inside them settles at every main length."""
+        need, words = self.rows[t, h], {}
         inner = defaultdict(list)                  # main lengths that a companion settles -> such companions
         for source in self.sizes[t, h]["sources"]:
             inner[frozenset(self.rows[source] & need)] += [classes for _, classes in self.of(*source).values()]
         for classes, rows in self.short[t - h] if self.sizes[t, h]["uses_short"] else ():
             inner[frozenset(rows & need)].append(classes)
         inner = [(rows, ordered(sequences)) for rows, sequences in inner.items() if rows]
-        for word, classes in self.of(t, h).values():
+        for key, (word, classes) in self.of(t, h).items():
             member, left = np.zeros(720, dtype=bool), set(need)
             member[classes] = True
             for rows, sequences in inner:
                 if left & rows and self.sets.one_inside(sequences, member):
                     left -= rows
             if left:
-                words.append(word)
+                words[key] = word
         return words
 
 
 def check_companions(executable, only=None, verbose=True):
-    """List every size again. Its searches must be at least the class sets that nesting leaves over."""
-    companions = Companions(executable)
+    """List every size again. Every companion that nesting leaves over must be among the searched ones."""
+    companions, searches = Companions(executable), read_searches()
     for (t, h), size in companions.sizes.items():
         if only and (t, h) not in only:
             continue
         sets, words = companions.of(t, h), companions.unsettled(t, h)
         assert (companions.readings[t, h], len(sets)) == (size["readings"], size["class_sets"]), (t, h)
         assert len(words) == size["class_sets"] - size["nested"], (t, h, len(words))
-        assert size["searches"] >= len(words), (t, h, len(words))
+        searched = {companions.sets.key(numbers_of(run[0])) for run in searches[t, h]}
+        assert set(words) <= searched <= set(sets), (t, h, "a companion that needs a search was not searched")
         if verbose:
             print(f"{t} rows, {h} holes: {size['readings']} readings, {len(sets)} class sets, {size['nested']} settled "
                   f"by nesting, {size['searches']} searches for the other {len(words)}", flush=True)
@@ -237,7 +256,7 @@ def jobs(executable, t, h):
     """Lines "WORD TARGETS" for short_companions.c: every companion of this size that needs a search."""
     companions = Companions(executable)
     targets = ",".join(f"{r}:{518 - 5 * (97 - r - t) - (6 * t - h)}" for r in sorted(companions.rows[t, h]))
-    return [f"{word} {targets}" for word in companions.unsettled(t, h)]
+    return [f"{word} {targets}" for word in companions.unsettled(t, h).values()]
 
 
 def size(text):

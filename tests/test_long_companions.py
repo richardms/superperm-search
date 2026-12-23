@@ -45,6 +45,14 @@ def test_companions_of_some_sizes(binary):
     lc.check_companions(binary, only={(17, 14), (18, 15), (18, 16), (20, 17), (26, 21), (34, 25)}, verbose=False)
 
 
+def test_a_missing_search_is_noticed(binary, monkeypatch):
+    searches = lc.read_searches()
+    searches[17, 14][0] = searches[17, 14][1]             # the number of searches stays the same
+    monkeypatch.setattr(lc, "read_searches", lambda: searches)
+    with pytest.raises(AssertionError, match="not searched"):
+        lc.check_companions(binary, only={(17, 14)}, verbose=False)
+
+
 def test_one_size_searched_again(binary, tmp_path):
     compiler = shutil.which("cc")
     if compiler is None:

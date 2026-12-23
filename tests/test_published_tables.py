@@ -30,6 +30,10 @@ def test_programs(tmp_path):
     exe = tmp_path / "fixed_companion"
     subprocess.run([compiler, "-O2", "-std=c++17", str(pt.HERE / "fixed_companion.cpp"), "-o", str(exe)], check=True)
     pt.check_binary(exe)
+    for part, parts in (("0", "0"), ("0", "-1"), ("-1", "1"), ("1", "1"), ("5040", "5041")):
+        run = subprocess.run([str(exe), str(pt.TABLE), "mains", "30", "20", "67", part, parts],
+                             input="", capture_output=True, text=True, timeout=20)
+        assert run.returncode and "PART" in run.stderr and not run.stdout
 
 
 def test_replay_with_capacity(tmp_path):
