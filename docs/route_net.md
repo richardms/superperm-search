@@ -4,7 +4,7 @@ The first network on the [route training set](route_training_set.md). It has 124
 
 ## Rebuilding cut routes
 
-All methods use the same legal moves, a beam of 32 and the same exact solver as referee. **Random** picks any legal row. **Habit** uses how often a join and row length follow the row before in n=6 training routes. The table gives the share of gaps where one of the first ten fills works. The gaps have 4 to 15 rows, except in the last line, where they have 4 to 31.
+All methods use the same legal moves and a beam of 32. **Random** picks any legal row. **Habit** uses how often a join and row length follow the row before in n=6 training routes. The table gives the share of gaps with at least one confirmed working fill among the first ten. The evaluator reuses the gap’s listed answers and dead fills. For other fills it calls the exact solver, which can return `open` if it reaches the search limit. The gaps have 4 to 15 rows, except in the last line, where they have 4 to 31.
 
 | Held-out gaps | Number | Random | Habit | Network, seeds 0 / 1 |
 |---|---:|---:|---:|---:|
@@ -15,7 +15,7 @@ All methods use the same legal moves, a beam of 32 and the same exact solver as 
 
 - Shorter gaps are nearly all solved by every method at n=7, because few fills are legal.
 - On the 5,906 and 5,907 family the second run is no better than habit (48 against 46 gaps). The gain there is **not established**.
-- Many fills in that family stay undecided at 300,000 steps. They count as failures here.
+- Many fills in that family stay undecided. The final attempt has a 300,000-node limit after shorter attempts at 3,000 and 100,000 nodes. An open fill earns no credit. A zero for a gap does not prove that its fills are dead or that the gap cannot be repaired.
 - The gaps come from few routes, so they are not independent.
 
 ## Works or dead
