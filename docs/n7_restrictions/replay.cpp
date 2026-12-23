@@ -5,7 +5,9 @@
 // --raw removes the orientation cuts and G cap. Both modes assume the J
 // envelope and shifts <= 5. --list prints every ending before the union test.
 // --cover applies the union test to every prefix (see prefix_space.md).
-// --part I N keeps every Nth prefix of twelve rows, starting with number I.
+// --part I N keeps every Nth start of the twelfth row (eleven rows and the
+// join into row twelve), beginning with number I. All lengths of that row
+// stay in one part.
 #include <algorithm>
 #include <array>
 #include <cstdint>

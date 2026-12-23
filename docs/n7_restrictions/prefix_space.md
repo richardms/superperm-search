@@ -16,7 +16,7 @@ The mixed family has the same lemma with seven complete pieces, 203 classes, or 
 
 ## In the replay
 
-`replay L X first_B last_B --cover` applies the test after every mark. It keeps the number of path classes in each support and the number of eligible supports through each class, so a mark touches 21 supports. `--part I N` keeps every $N$th prefix of twelve rows, so a long case can run in pieces. Prefixes shorter than twelve rows are counted in every part.
+`replay L X first_B last_B --cover` applies the test after every mark. It keeps the number of path classes in each support and the number of eligible supports through each class, so a mark touches 21 supports. `--part I N` keeps every $N$th start of the twelfth row, that is, eleven finished rows and the join into row twelve, so a long case can run in pieces. All lengths of row twelve stay in one part. Prefixes of at most eleven rows are counted in every part.
 
 ```sh
 c++ -O2 -std=c++17 docs/n7_restrictions/replay.cpp -o replay
@@ -37,7 +37,7 @@ Without `--cover` the output is unchanged. With it, the endings that pass the un
 
 **With no pure loop, about a hundredfold.** At $X=0$, $B=0$ the main has 92 rows and the eight pieces need all 232 classes outside it. Counting failures without cutting, in a random part of the tree: 0.3% of the prefixes at row 48 fail, 54% at row 57, 92% at row 60, all from row 63. The rows after 64, where a search without the test spends nearly all its time, are never entered.
 
-Four samples of one prefix in 20,000 at row 12, each run to the end with the test:
+Four samples of one start in 20,000 of row 12, each run to the end with the test:
 
 | Part | Prefixes | Cuts | Endings | Seconds |
 |---|---:|---:|---:|---:|
@@ -46,9 +46,9 @@ Four samples of one prefix in 20,000 at row 12, each run to the end with the tes
 | 10,009 | 54,820,967 | 10,404,868 | 0 | 121 |
 | 15,010 | 30,212,792 | 4,963,340 | 0 | 91 |
 
-The three finished parts alone would give about $8\cdot10^{11}$ prefixes, but they miss a heavy tail: about one prefix in 700 at row 12 is far heavier than the rest (number 4,885,008 of 5,224,551 holds about $9\cdot10^{9}$ prefixes, a typical one $10^{5}$).
+The three finished parts alone would give about $8\cdot10^{11}$ prefixes, but they miss a heavy tail: about one start in 700 of row 12 is far heavier than the rest (number 4,885,008 of 5,224,551 holds about $9\cdot10^{9}$ prefixes, a typical one $10^{5}$).
 
-Sampling in two stages, one prefix in 2,000 at row 12 and then one in 1,000 at row 24, 14 samples each run to the end, gives **about $2.2\cdot10^{13}$ prefixes for the whole case** (bootstrap range $1.1$ to $3.4\cdot10^{13}$; the quantity is skewed, so the truth may lie above). There are about $1.8\cdot10^{9}$ prefixes of 24 rows.
+Sampling in two stages, one start in 2,000 of row 12 and then one in 1,000 of row 24, 14 samples each run to the end, gives **about $2.2\cdot10^{13}$ prefixes for the whole case** (bootstrap range $1.1$ to $3.4\cdot10^{13}$; the quantity is skewed, so the truth may lie above). There are 5,224,551 starts of row 12 and about $1.8\cdot10^{9}$ starts of row 24.
 
 For comparison, the finished groups grow by a factor of about 8.6 for every three loops fewer ($3.8\cdot10^{7}$, $3.5\cdot10^{9}$, $3.6\cdot10^{10}$, $3.2\cdot10^{11}$, $2.8\cdot10^{12}$ from $B=24$–$31$ down to $B=9$–$11$). Continued to $B=0$–$2$ that gives roughly $2\cdot10^{15}$ without the test, an extrapolation and not a count. So the saving is about a hundredfold. At 0.32 million prefixes a second per core with the counters, the case needs about 19,000 core-hours. In prefixes it is three times the group $X=1$, $B=6$–$9$.
 
