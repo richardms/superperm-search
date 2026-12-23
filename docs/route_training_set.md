@@ -8,7 +8,7 @@ The files are in `data/route_training_set/`, one JSON object per line, gzipped. 
 |---|---|---:|
 | `routes.jsonl.gz` | a route, whether it can be finished, and what proves it | 203,725 |
 | `solutions.jsonl.gz` | the loops that finish a working route | 62,276 |
-| `route_gaps.jsonl.gz` | a working route with some rows cut out, and every fill known to work | 66,331 |
+| `route_gaps.jsonl.gz` | a working route with some rows cut out and a list of known working fills | 66,331 |
 | `loop_gaps.jsonl.gz` | a solution with some loops taken away | 68,353 |
 
 ## What the labels prove
@@ -43,7 +43,7 @@ In `loop_gaps`, start with a random loop. When possible, remove a loop that shar
 
 In `route_gaps`, rows `from` to `to`-1 of `text` are missing, with the joins on both sides. The rows after the gap stay where they were. If `to` is the number of rows, the end is open. `level` rises with the gap: 1 row, 2 to 3, 4 to 7, 8 to 15, 16 to 31, 32 or more. Gaps at the start are the same as gaps at the end of the reversed route, so they are not listed.
 
-`answers` lists whole routes that fit and work, the original first. `dead_fills` lists routes that fit, have the same number of rows and the same score, and are proved dead. At most 50 and 20 are listed; `answer_count` and `dead_count` are the full counts. If `answers_complete` is true, there are no other working fills with that number of rows and that score. **Otherwise a fill that is not listed may still be right: check it with `settle` before marking it wrong.** In training gaps, fills that belong to a held-out route are left out of the lists but kept in the counts.
+`answers` lists whole routes that fit and work, the original first. `dead_fills` lists routes that fit, have the same number of rows and the same score, and are proved dead. At most 50 and 20 are listed; `answer_count` and `dead_count` are the full counts. If `answers_complete` is true, `answer_count` counts all working fills with that number of rows and score. **Only treat `answers` as exhaustive if `answers_complete` is true and `len(answers) == answer_count`.** Otherwise check unlisted fills with `settle` and leave open results undecided. In training gaps, fills that belong to a held-out route are left out of the lists but kept in the counts.
 
 At n=7 the complete gaps have nearly always one answer (3,948 of 4,060). At n=6 about half have more than one.
 
