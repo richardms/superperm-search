@@ -10,12 +10,18 @@ class SymmetryValidation(unittest.TestCase):
         self.assertEqual(optima_symmetry.orders("121121", 2), [])
         self.assertEqual(optima_symmetry.orders("121", 2), [2])
 
+    def test_periodic_letters_require_exact_order(self):
+        for k in (2, 4):
+            with self.assertRaisesRegex(AssertionError, "no symmetry"):
+                verify_sym.check(dict(string="12121", length=5, k=k))
+        self.assertEqual(verify_sym.closed_symmetry("1212121", 2, 2), (6, 1, "21"))
+
     def test_cyclic_letters(self):
         # Same permutation order, but the first cost is odd and the second has uneven spacing.
         for word in ("1231221321", "12312121321"):
             with self.subTest(word=word):
-                self.assertIsNone(verify_sym.symmetry(word, 2, 3))
-        self.assertIsNotNone(verify_sym.symmetry("121", 2, 2))
+                self.assertIsNone(verify_sym.closed_symmetry(word, 2, 3))
+        self.assertIsNotNone(verify_sym.closed_symmetry("121", 2, 2))
 
     @unittest.skipUnless(importlib.util.find_spec("ortools"), "requires OR-Tools")
     def test_shallow_model_cannot_prove_infeasibility(self):
