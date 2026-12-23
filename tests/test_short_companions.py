@@ -180,12 +180,13 @@ def test_saved_main_paths_have_no_lead(sc):
 
 
 def test_runs_are_options_of_the_report(sc):
-    """Every run is an option of mixed_options.csv with the right score, and the four profiles that the note
-    calls empty have every one of their options searched."""
+    """Every run is an option of mixed_options.csv with the right score, and the six profiles that the note
+    calls empty have every one of their options searched or settled by nesting."""
     profiles = sc.check_profiles(verbose=False)
-    for profile in ((83, 10), (82, 11), (82, 14), (81, 12)):
+    for profile in ((84, 6), (83, 7), (83, 10), (82, 11), (82, 14), (81, 12)):
         options, searched = profiles[profile]
         assert options == searched > 0
+    assert profiles[82, 8] == (3, 2)          # the 15-row companion with 12 holes is still open there
     own = {(row["t"], row["h"], row["y"], row["main_rows"]) for row in sc.read_runs()
            if (int(row["t"]), int(row["h"]), int(row["y"])) not in sc.PARTIAL_TYPES}
     assert sum(settled for _, settled in profiles.values()) == len(own) + len(sc.settled_by_nesting())
@@ -234,25 +235,26 @@ def test_reading_word_must_match_at_each_target(sc, monkeypatch):
 
 def test_options_settled_by_nesting(sc, monkeypatch):
     """The six options of the 16-row companion with 13 holes are settled by the run beside a 15-row companion
-    that all four readings contain; that 15-row type itself stays open.  Without the 14-row runs their six
-    options are still settled, because every 14-row reading contains the ordinary 13-row companion.  Without
-    the 16-row runs with a four that option is open: only six of the eighteen readings contain a smaller
-    searched companion."""
+    that all four readings contain; that 15-row type itself stays open.  The two options of the 14-row
+    companion with main paths of 82 and 83 rows have no run of their own and are settled by the second run
+    beside the ordinary 13-row companion, which every 14-row reading contains.  Without the 14-row runs their
+    six other options are settled in the same way, by the first 13-row run.  Without the 16-row runs with a
+    four that option is open: only six of the eighteen readings contain a smaller searched companion."""
     real = sc.read_runs()
     before = sc.check_profiles(verbose=False)
     # the saved runs: every 16-row reading with 13 holes contains the searched 15-row companion with 12 holes,
     # and of the 24 readings of that 15-row type only seven are searched or contain a searched companion
     partly = {}
     nested = sc.settled_by_nesting(partly)
-    assert sorted(nested) == [(16, 13, 0, r, 81 - r) for r in range(76, 82)]
-    assert all(via == dict.fromkeys(range(4), "15_12_0_r2") for via in nested.values())
-    assert sorted(partly[15, 12, 0, 81, 1]) == [2, 3, 4, 5, 6, 7, 23] and sorted(partly[15, 12, 0, 82, 0]) == [2]
+    assert sorted(nested) == [(14, 11, 0, 82, 1), (14, 11, 0, 83, 0)] + [(16, 13, 0, r, 81 - r) for r in range(76, 82)]
+    assert all(via == dict.fromkeys(range(4), "15_12_0_r2" if key[0] == 16 else "13_10_0_r0_b") for key, via in nested.items())
+    assert all(sorted(partly[15, 12, 0, r, 82 - r]) == [2, 3, 4, 5, 6, 7, 23] for r in range(76, 83))
     assert not any(key[:3] == (15, 12, 0) for key in nested)
     monkeypatch.setattr(sc, "read_runs", lambda: [row for row in real if not row["run"].startswith("14_11_0")])
     nested = sc.settled_by_nesting()
     fourteen = {key: via for key, via in nested.items() if key[:3] == (14, 11, 0)}
-    assert sorted(key[3] for key in fourteen) == [76, 77, 78, 79, 80, 81]
-    assert all(via == {0: "13_10_0_r0", 1: "13_10_0_r0", 2: "13_10_0_r0", 3: "13_10_0_r0"} for via in fourteen.values())
+    assert sorted(key[3] for key in fourteen) == [76, 77, 78, 79, 80, 81, 82, 83]
+    assert all(via == dict.fromkeys(range(4), "13_10_0_r0" if key[3] <= 81 else "13_10_0_r0_b") for key, via in fourteen.items())
     assert sc.check_profiles(verbose=False) == before
     monkeypatch.setattr(sc, "read_runs", lambda: [row for row in real if not row["run"].startswith("16_9_1")])
     assert not any(key[:3] == (16, 9, 1) for key in sc.settled_by_nesting())
@@ -260,7 +262,7 @@ def test_options_settled_by_nesting(sc, monkeypatch):
     spoiled = [dict(row, mains_with_forest="1") if row["run"] == "13_10_0_r0" and row["main_rows"] == "77" else row
                for row in real if not row["run"].startswith("14_11_0")]
     monkeypatch.setattr(sc, "read_runs", lambda: spoiled)
-    assert sorted(key[3] for key in sc.settled_by_nesting() if key[:3] == (14, 11, 0)) == [76, 78, 79, 80, 81]
+    assert sorted(key[3] for key in sc.settled_by_nesting() if key[:3] == (14, 11, 0)) == [76, 78, 79, 80, 81, 82, 83]
 
 
 def test_open_types_that_would_follow_by_nesting(sc):
