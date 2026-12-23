@@ -35,10 +35,41 @@ The last line matters most: earlier learned rankers did not transfer to n=7 as s
 
 ## Files
 
-`experiments/route_net/`: `engine.py` (moves and beam), `net.py`, `train.py`, `evaluate.py` and `table.py` (gaps), `judge.py`, `judge7.py` and `simple.py` (works or dead). Weights: `data/route_net/n6_s0.pt` and `n6_s1.pt`. Needs torch and numba.
+`experiments/route_net/`: `steer.py` (search), `engine.py` (moves and beam), `net.py`, `train.py`, `evaluate.py` and `table.py` (gaps), `judge.py`, `judge7.py` and `simple.py` (works or dead). Weights: `data/route_net/n6_s0.pt` and `n6_s1.pt`. Needs torch and numba.
 
 ```sh
 python experiments/route_net/train.py OUT.pt 12 0 4
 python experiments/route_net/evaluate.py data/route_net/n6_s0.pt OUT.jsonl 7 val_ends 24 1,2,3,4 0 1
 python experiments/route_net/table.py OUT.jsonl
 ```
+
+## Steering a search
+
+`steer.py` takes a known kernel, cuts a stretch out, refills it at the wanted score and settles every new kernel. All four kinds ran for the same time on one core each. Settings were fixed after short trials with other seeds.
+
+- **none**: random legal fills, any kernel found so far is changed next
+- **simple**: fills from the habit table, kernels that pass the fast test preferred
+- **mixed**: fills from the habit table, kernels the network scores higher preferred
+- **net**: fills from the network, kernels it scores higher preferred
+
+"Checked" is the number of new kernels settled, added over the runs. "Working" counts different ones.
+
+| Search | | none | simple | mixed | net |
+|---|---|---:|---:|---:|---:|
+| Control n=6, goal 872, dead starts, 2 runs of 40 s | checked | 6,332 | 9,625 | 8,125 | 825 |
+| | working, of the 40 known | 40 | 39 | 40 | 40 |
+| Control n=7, goal 5,905, dead starts near the known family, 2 runs of 4 min | checked | 41,229 | 47,314 | 22,867 | 1,468 |
+| | working, all known before | 5 | 8 | 4 | 6 |
+| n=7, goal 5,905, starts outside the known family, 1 run of 5 min | checked | 20,926 | 13,119 | 5,775 | 557 |
+| | working | 0 | 0 | 0 | 0 |
+| **n=7, goal 5,904, 3 runs of 6 min** | checked | 80,302 | 32,872 | 62,978 | 1,262 |
+| | pass the fast test (different ones) | 373 | 518 | 402 | 166 |
+| | **working** | **0** | **0** | **0** | **0** |
+
+The 5,904 searches settled 120,142 different score-20 kernels, all dead, with none left undecided.
+
+- **In equal time the network adds nothing measurable.** It needs far fewer checks: at n=6 about an eighth of what the unsteered search used, and at n=7 6 working routes in 1,468 checks against 5 in 41,229. But it is slow and the exact solver takes milliseconds, so the plain searches check 26 to 64 times as many at n=7.
+- The n=7 control is noisy: the network found all 6 in one run and none in the other. The network had seen most of the 40 working n=6 routes in training.
+- **The four searches keep meeting the same few kernels.** Together they found only 520 different score-20 kernels that pass the fast test, and the simple one alone found 518. Starting near known kernels looks used up at this step size.
+- These are searches near known kernels, not a proof that no 5,904 kernel exists.
+- 243 score-15 kernels were undecided at 300,000 steps. At 20 million steps about 200 are dead, none works and about 40 stay undecided.
