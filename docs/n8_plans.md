@@ -34,7 +34,11 @@ way, with no kernels, rows or loops assumed.
 - n=5: 153, the shortest possible, in about a second.
 - n=6: 873 from nothing. With a symmetry of order 3 the six best of 14 runs all gave 873, about 3 seconds a run; without symmetry
   2 of 4 runs gave it with a constant weight and none of 4 with a rising weight. It has not found 872.
-- n=7: not finished. One-minute runs end with 9 or more separate tours, so there is no string yet.
-- Counting: a closed tour unchanged by a group of order k that moves every permutation has total cost divisible by k. A
-  5,904 string made by cutting such a tour at a 3-letter step needs k to divide 860 (2, 4, 5, 10, 20), at a 4-letter
-  step 861 (3, 7, 21). A string need not come from a symmetric tour, so this only says where such a search can look.
+- n=7: complete strings from nothing, no kernels involved. In 7 minutes on four cores (37 runs of 12 million moves): 5,908 three
+  times with a relabeling that cycles six symbols (order 6), and 5,909 once with cycle type 3.2.2. Tours left separate at the end are
+  opened and joined exactly. Every string is checked. The 5,908 strings use 2-letter steps only, like Egan's; the 5,909 string repeats
+  two permutations. Runs: `experiments/tour_anneal/results/first_runs.jsonl`.
+- Other symmetries were weaker at this run length: order 3 reached 5,914; orders 10 and 12 stayed at 5,936 or more.
+- Counting (issue 48 has the full table): only cyclic groups can leave one closed tour unchanged. Cut at a 3-letter step, 5,904 needs
+  order 2, 4, 5 or 10; cut at a 4-letter step, order 3 or 7. Order 6 cannot give 5,904 or 5,905 this way.
+- `run_tours.py` is the long run over all cyclic symmetries.
