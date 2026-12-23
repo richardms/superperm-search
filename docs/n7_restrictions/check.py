@@ -1,4 +1,4 @@
-"""Check the 21 December 2026 tables and reproduce the small local searches.
+"""Check the tables, including the 23 December 2026 group-37 completion, and reproduce the small local searches.
 
 Use Python 3.10+ with assertions enabled. Optional C++ replays are
 documented in README.md. These tests do not establish the global minimum.
@@ -130,10 +130,10 @@ def check_tables():
                     scheduled.add((5904 - d, X, B))
     assert seen == scheduled
     assert opened == ({(5903, X, B) for X in (0, 1) for B in range(3)} |
-                      {(5904, X, B) for X, n in enumerate((9, 10, 4)) for B in range(n)})
-    assert len(groups) == 47
+                      {(5904, X, B) for X, n in enumerate((9, 6, 4)) for B in range(n)})
+    assert len(groups) == 48
     receipts = table("group_results.csv")
-    assert len(receipts) == 47 and {s["completed_group"] for s in receipts} == groups
+    assert len(receipts) == 48 and {s["completed_group"] for s in receipts} == groups
     passing = Counter()
     for s in receipts:
         cases = [a for a in rows if a["completed_group"] == s["completed_group"]]
@@ -158,7 +158,7 @@ def check_tables():
         assert {b for L, y, b in seen | boundary if L == 5904 and y == x} == set(range(top + 1))
     assert all(int(a["paths"]) > 0 and 0 <= int(a["max_union"]) < 232 for a in extra)
     assert sum(int(a["paths"]) for a in extra) == 48
-    print("All complete: 201 excluded in the queue, 7 outside it, 29 open across both lengths")
+    print("All complete: 205 excluded in the queue, 7 outside it, 25 open across both lengths")
 
 
 def check_replay(executable):

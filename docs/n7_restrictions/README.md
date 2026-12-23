@@ -1,6 +1,6 @@
 # Seven-symbol superpermutations at length 5,904
 
-**Research report · 21 December 2026 · Computer-assisted necessary conditions**
+**Research report · 21 December 2026; all-complete results updated 23 December · Computer-assisted necessary conditions**
 
 The [project corpus](../../data/corpus/strings_5905.txt) contains two words of length 5,905. Each contains all 5,040 permutations. Can we save one more character?
 
@@ -9,9 +9,11 @@ The [project corpus](../../data/corpus/strings_5905.txt) contains two words of l
 | Family at 5,904 | What remains | Strongest restriction on the jumps |
 |---|---|---|
 | Seven complete pieces and one companion | **173 main profiles** with **755 companion options** | At most one shift of four in the entire decomposition. All remaining joins between rows have shift three. |
-| Eight complete pieces | **23 combinations** of jump excess and pure-loop count | At most two units of jump excess. A shift of five is possible only with zero or one pure loop. |
+| Eight complete pieces | **19 combinations** of jump excess and pure-loop count | At most two units of jump excess. A shift of five is possible only with zero or one pure loop. |
 
 The minimum remains open. Cases with fewer closed pieces, including zero non-pure closures, fall outside this two-family count. An open case has survived the recorded tests. We have no construction at 5,904 from any of them.
+
+[23 December completions and proposed next stages](results_2026-12-23.md). The mixed-family profile and option counts below retain the main-branch catalogue; pending [PR #25](https://github.com/richardms/superperm-search/pull/25) has additional results and must be reconciled through its checker before combining counts.
 
 [Mixed profile history](mixed_profiles.csv) · [All open companion options](mixed_options.csv) · [All-complete cases](all_complete.csv) · [Run the checks](#verification)
 
@@ -229,11 +231,13 @@ At 5,903 this section covers only the family with seven non-pure closures, all c
 | 5,903 | 7 | 0 | 0–2 | None | 3 |
 | 5,903 | 7 | 1 | 0–2 | One four | 3 |
 | 5,904 | 8 | 0 | 0–8 | None | 9 |
-| 5,904 | 8 | 1 | 0–9 | One four | 10 |
+| 5,904 | 8 | 1 | 0–5 | One four | 6 |
 | 5,904 | 8 | 2 | 0–1 | One five or two fours | 2 |
 | 5,904 | 8 | 2 | 2–3 | Two fours only | 2 |
 
-The positive-excess queue has 36 of 41 groups complete and the zero-excess queue has 11 of 15. The 47 completed groups cover **201 of 230 scheduled triples**. The [seven additional cases](boundary_cases.csv) outside that queue were excluded separately. Together this accounts for **208 of 237 listed triples**. Six remain open at 5,903 and 23 at 5,904. At 5,904, all $X\ge3$ cases at this ceiling are excluded subject to the inputs below. No partial group is counted.
+The positive-excess queue has 37 of 41 groups complete and the zero-excess queue has 11 of 15. The 48 completed groups cover **205 of 230 scheduled triples**. The [seven additional cases](boundary_cases.csv) outside that queue were excluded separately. Together this accounts for **212 of 237 listed triples**. Six remain open at 5,903 and 19 at 5,904. At 5,904, all $X\ge3$ cases at this ceiling are excluded subject to the inputs below. No partial group is counted.
+
+On 23 December, group 37 completed $X=1$, $B=6$–$9$ with 6,953,464,815,551 prefixes, 284,603,372 exact endings, no union passes and no leads. The maximum union was 222, below the 232 required for eight complete pieces. Its empty saved frontier and offline check were verified. [The completion record](results_2026-12-23/gpu37.json) identifies the checkpoint and receipt digests. Group 38 remains incomplete and is not counted.
 
 For example, the final $X=3$, $B=0$–$2$ group at 5,904 reached 29,596,612 exact endings. The best union covered 186 classes, short of 232. The $X=2$, $B=4$–$6$ group reached 67,647,361 endings and a maximum of 216. A separate single-five search rules out that join at $B=2,3$.
 
@@ -263,7 +267,7 @@ For [#2](https://github.com/richardms/superperm-search/issues/2), at $(X,B)=(2,2
 
 ### How the last coverage test works
 
-The [group table](group_results.csv) gives one row per completed group, reconciled with its completion log, empty pending queue and per-$B$ counts. At 5,903 no ending in the 24 groups passed union. At 5,904, 11 of 23 groups had no union passes. In the other 12 groups (54 triples), **6,254 retained endings** passed union. All failed the following supplier test.
+The [group table](group_results.csv) gives one row per completed group, reconciled with its completion log, empty pending queue and per-$B$ counts. At 5,903 no ending in the 24 groups passed union. At 5,904, 12 of 24 groups had no union passes. In the other 12 groups (54 triples), **6,254 retained endings** passed union. All failed the following supplier test.
 
 Keep the union of **all** complete supports that meet the main at most once. If $B>0$, add **every** insertion circle meeting the main at most once. Every class outside the main must now be covered, since those are all its possible suppliers. This relaxation even allows mutually incompatible choices. A single uncovered class rules out that ending. These groups needed no pricing certificate.
 

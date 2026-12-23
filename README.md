@@ -5,7 +5,7 @@ Stage 1 of the plan is a trusted evaluator, the baseline string, the overlap
 graph, and route/string conversion. Stage 2 is the analysis of Egan's string in
 `superperm/analysis.py`, with findings in `docs/stage2_findings.md`.
 
-[Seven-symbol restrictions at length 5,904](docs/n7_restrictions/README.md) summarises the 21 December 2026 results, lists the remaining cases and links to the verification script.
+[Seven-symbol restrictions at length 5,904](docs/n7_restrictions/README.md) summarises the results through 23 December 2026, lists the remaining cases and links to the verification script. The [latest completions and proposed next stages](docs/n7_restrictions/results_2026-12-23.md) record GPU group 37, CPU Stage 7 and the unfinished continuations.
 
 ## Use
 

@@ -1,0 +1,7 @@
+2026-12-23 04:04:07  Complete  |  Stage 7 / 8  seven-one
+Length 5904  |  Non-pure cycles 8  |  Seven complete + one companion  |  Main x 1..1
+Stage blocks 4096 / 4096 (100.00%)  |  roots in saved blocks 4110130 / 4110130
+Prefixes saved 16608069753915  |  exact endings 592776925  |  leads 518774171  |  largest union 666
+In-progress workers 0  |  activity counter 2064615 (million-prefix intervals this session)
+Only saved blocks and initial prefixes count. Block costs vary. A lead is an input for further checks.
+Stage complete. Review sampled leads. Counts include all passing readings.
