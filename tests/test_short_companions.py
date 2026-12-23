@@ -1,6 +1,8 @@
 """Quick checks for docs/n7_restrictions/short_companions.md.  Run the script itself for the same checks
 with printed counts, and with --search to exercise the compiled enumerator."""
 import importlib.util
+import itertools
+import random
 from pathlib import Path
 
 import pytest
@@ -93,6 +95,73 @@ def test_supports_with_two_common_classes_do_not_fit_together(sc):
     rest = sc.ALL_CLASSES - companion - a - b | {min(a)}
     assert sc.end_test(rest, companion, 0)[0] == 2
     assert sc.largest_compatible(rest, companion) == sc.largest_forest(rest, companion) == 1
+
+
+def cycle_rank(pieces):
+    """Edges - vertices + components of the graph that joins every piece to the classes it visits."""
+    parent = {}
+
+    def find(x):
+        while parent.setdefault(x, x) != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    edges = 0
+    for number, piece in enumerate(pieces):
+        for c in piece:
+            edges += 1
+            parent[find(("piece", number))] = find(c)
+    return edges - len(parent) + len({find(x) for x in parent})
+
+
+def test_fewest_cycles_against_every_choice(sc):
+    """The branch and bound finds the same minimum as trying every choice, with the cycles counted from the
+    definition, and the supports it returns reach that minimum."""
+    rnd = random.Random(7)
+    classes = sorted(sc.ALL_CLASSES)
+    for trial in range(12):
+        main = frozenset(rnd.sample(classes, (60, 150, 300, 420)[trial % 4]))
+        companion = frozenset(rnd.sample(sorted(sc.ALL_CLASSES - main), 54))
+        if trial % 3 == 0:
+            companion |= {min(main)}                       # main and companion may share one class
+        assert cycle_rank([main, companion]) == 0
+        pool = rnd.sample(sc.supports(), 10)
+        for count in (1, 3, 7):
+            want = min(cycle_rank([main, companion, *choice]) for choice in itertools.combinations(pool, count))
+            got, chosen = sc.fewest_cycles(main, companion, count=count, pool=pool)
+            assert got == want and len(set(chosen)) == count and set(chosen) <= set(pool)
+            assert cycle_rank([main, companion, *chosen]) == want
+            assert sc.fewest_cycles(main, companion, count=count, below=want, pool=pool) == (want, None)
+            assert sc.fewest_cycles(main, companion, count=count, below=want + 1, pool=pool)[0] == want
+        if trial < 3:                                      # one support out of all 504
+            want = min(cycle_rank([main, companion, s]) for s in sc.supports())
+            assert sc.fewest_cycles(main, companion, count=1)[0] == want
+
+
+def test_fewest_cycles_beside_the_nearest_main_paths(sc):
+    """A planted tree closes no cycle.  Beside the saved ten-row main paths that come nearest, the best seven
+    of the 504 supports close five cycles and more, and six supports in a forest do not mean fewer cycles."""
+    main, companion, parents = planted(sc)
+    cycles, chosen = sc.fewest_cycles(main, companion)
+    assert cycles == 0 and len(set(chosen)) == 7 and cycle_rank([main, companion, *chosen]) == 0
+    runs = {row["run"]: row for row in sc.read_runs()}
+    expected = {("10_6_0_r1", 73, (1, 2, 7, 3, 5, 4, 6)): {(6, 5): 1},
+                ("10_6_0_r1", 74, (1, 2, 7, 6, 4, 5, 3)): {(5, 6): 4, (5, 9): 1, (5, 13): 1, (5, 18): 1},
+                ("10_6_0_r1", 74, (1, 7, 6, 4, 5, 2, 3)): {(5, 9): 1, (6, 7): 4},
+                ("10_6_0_r1_b", 78, (1, 7, 4, 5, 2, 3, 6)): {(6, 16): 1}}
+    found = {key: {} for key in expected}
+    for run in ("10_6_0_r1", "10_6_0_r1_b"):
+        ten = frozenset(sc.classes_of(sc.walk(runs[run]["word"], closed=True)[0]))
+        for r, m, start, word in sc.read_mains()[run]:
+            if (run, r, tuple(start)) in expected:
+                path = frozenset(sc.classes_of(sc.walk(word, start=start)[0]))
+                cycles, chosen = sc.fewest_cycles(path, ten)
+                assert cycle_rank([path, ten, *chosen]) == cycles
+                assert sc.fewest_cycles(path, ten, below=sc.NEAR_CYCLES)[0] == min(cycles, sc.NEAR_CYCLES)
+                pair = (sc.largest_forest(path, ten), cycles)
+                found[run, r, tuple(start)][pair] = found[run, r, tuple(start)].get(pair, 0) + 1
+    assert found == expected
 
 
 def test_block_bounds(sc):

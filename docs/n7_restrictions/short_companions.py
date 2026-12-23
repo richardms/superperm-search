@@ -23,7 +23,7 @@ import hashlib
 import itertools
 import re
 import subprocess
-from collections import defaultdict
+from collections import Counter, defaultdict
 from functools import cache
 from pathlib import Path
 
@@ -362,6 +362,69 @@ def largest_compatible(main, companion):
     return best
 
 
+@cache
+def class_bits():
+    """One bit for every class: fewest_cycles does its set arithmetic on whole numbers."""
+    return {c: 1 << i for i, c in enumerate(sorted(ALL_CLASSES))}
+
+
+@cache
+def support_bits():
+    """The 504 supports in those bits, in the order of supports()."""
+    return [sum(class_bits()[c] for c in s) for s in supports()]
+
+
+def fewest_cycles(main, companion, count=7, below=None, pool=None):
+    """The fewest cycles that `count` complete supports close with the main and the companion.  A lead needs 0.
+
+    Join every piece to the classes that it visits.  In a shortest order that graph is a tree.  A support
+    that shares k classes with one component of the pieces already placed closes k - 1 cycles there, and the
+    total does not depend on the order of placing.  Returns (cycles, supports): the exact minimum over all
+    choices of `count` supports from the 504, eligible or not, and one choice that reaches it.  The search
+    is a branch and bound, which may stop early because the price of a support never falls when other pieces
+    are placed first.  With `below`, only choices that close fewer cycles are looked for, and (below, None)
+    says that there is none.  `pool` replaces the 504 supports by a list of class sets."""
+    table = class_bits()
+    pieces = support_bits() if pool is None else [sum(table[c] for c in s) for s in pool]
+    assert len(pieces) >= count
+    best, best_choice, placed = 30 * count if below is None else below, None, []      # a support closes at most 29
+
+    def price(piece, comps):
+        return sum(max(0, (comp & piece).bit_count() - 1) for comp in comps)
+
+    def place(piece, comps):
+        merged, apart = piece, []
+        for comp in comps:
+            if comp & piece:
+                merged |= comp
+            else:
+                apart.append(comp)
+        return apart + [merged]
+
+    def rec(comps, closed, candidates, need):
+        nonlocal best, best_choice
+        if need == 0:
+            best, best_choice = closed, list(placed)
+            return
+        priced = sorted((price(pieces[i], comps), i) for i in candidates)
+        for j in range(len(priced) - need + 1):
+            if closed + sum(c for c, _ in priced[j:j + need]) >= best:
+                break                              # the cheapest `need` from here on already close too many
+            c, i = priced[j]
+            others = closed + c + sum(c2 for c2, _ in priced[j + 1:j + need - 1])
+            placed.append(i)
+            rec(place(pieces[i], comps), closed + c, [i2 for c2, i2 in priced[j + 1:] if others + c2 < best], need - 1)
+            placed.pop()
+
+    whole = sum(table[c] for c in main | companion)
+    main_bits = sum(table[c] for c in main)
+    rec([whole] if main & companion else [main_bits, whole ^ main_bits], 0, range(len(pieces)), count)
+    if best_choice is None:
+        return best, None
+    family = supports() if pool is None else pool
+    return best, [family[i] for i in best_choice]
+
+
 def checksum(lines):
     """An order-free checksum of a list of main paths: the sum modulo 2^256 of the SHA-256 values of the
     lines `rows:marks start word`, each ending in a newline, as 64 hexadecimal digits."""
@@ -490,6 +553,7 @@ def listed_readings(t, h, y):
 # Companion types of which only some readings are searched.  Their runs are in the table as searches in their
 # own right, and as the smaller companion of the nesting rule; they settle no option of their own type.
 PARTIAL_TYPES = {(15, 12, 0)}
+NEAR_CYCLES = 10          # check_saved counts the saved main paths beside which seven supports close fewer cycles
 
 
 def relabelled_mark(mark, s):
@@ -587,6 +651,7 @@ def check_saved(verbose=True):
     # type -> (main paths with seven or more eligible supports, largest forest, how often, largest set of
     #          eligible supports beside one of them that share at most one class in pairs)
     near = {}
+    cycles = defaultdict(Counter)     # type -> fewest cycles that seven supports close, if under NEAR_CYCLES -> how often
     paths = defaultdict(dict)         # (type, reading, target) -> class sequence -> does a saved reading tie?
     closure = defaultdict(set)        # the same sequences, and for a run by orbits also their relabelled images
     for row in runs:
@@ -638,6 +703,10 @@ def check_saved(verbose=True):
                 count, closest, at_closest, most_in_pairs = near.get((t, h, y), (0, 0, 0, 0))
                 near[t, h, y] = ((count + 1,) + ((size, 1) if size > closest else (closest, at_closest + (size == closest)))
                                  + (max(most_in_pairs, in_pairs),))
+            fewest = fewest_cycles(frozenset(main), companion, below=NEAR_CYCLES)[0]
+            assert (fewest == 0) == (nforest > 0), (row["run"], start, word)
+            if fewest < NEAR_CYCLES:
+                cycles[t, h, y][fewest] += 1
             stats["mains"] += 1
             stats["seven_eligible"] += eligible >= 7
             stats["with_forest"] += nforest > 0
@@ -681,6 +750,12 @@ def check_saved(verbose=True):
                   f"eligible supports; the largest forest of eligible supports beside one of them has {closest}, "
                   f"reached by {at_closest}; beside none of them do more than {most_in_pairs} eligible supports "
                   f"share at most one class in pairs")
+        for (t, h, y), counts in sorted(cycles.items()):
+            print(f"companions with {t} rows, {h} holes, {y} four(s): beside {sum(counts.values())} saved main paths some "
+                  f"seven of the 504 supports close fewer than {NEAR_CYCLES} cycles with the main and the companion: "
+                  + ", ".join(f"{k} beside {n}" for k, n in sorted(counts.items())))
+        if not cycles:
+            print(f"beside no saved main path do seven of the 504 supports close fewer than {NEAR_CYCLES} cycles")
     return leads
 
 
