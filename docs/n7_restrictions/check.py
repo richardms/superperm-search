@@ -92,7 +92,7 @@ def check_tables():
             positions = [a for a in range(1, r) if ceiling(a) + ceiling(r - a) >= G + 15]
             assert min(positions) == (3 if G >= 3 else 2)
     assert {r for stage, r, _, _, G, _ in counts if stage == 7 and G == 4} == {74, 83, 95}
-    print("Mixed: 173 profiles, 755 options, 3 profiles requiring a four on the companion")
+    print("Mixed (21 December): 173 profiles, 755 options, 3 profiles requiring a four on the companion")
 
     rows = table("all_complete.csv")
     opened, groups, seen = set(), set(), set()
@@ -322,7 +322,7 @@ def check_stage7_peaks():
     ends = {(a, target - a) for a in range(target - 14, 15)}
     assert {a for a, _ in ends} == set(range(5, 15))
     assert min(max(a, b) for a, b in ends) == 10
-    print("Stage 7 G=4: side scores 5..14, larger peak 10..14 (recorded search)")
+    print("Stage 7 G=4 (21 December): side scores 5..14, larger peak 10..14 (recorded search)")
 
 
 def check_mixed_replay(executable, *, peaks=False, sample=False):

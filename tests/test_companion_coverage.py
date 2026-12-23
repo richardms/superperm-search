@@ -1,7 +1,7 @@
 """Checks for the local bounds in docs/n7_restrictions/companion_coverage.md."""
 
 from collections import Counter
-from itertools import combinations
+from itertools import combinations, permutations
 
 from docs.n7_restrictions import companion_coverage as coverage
 
@@ -60,6 +60,38 @@ def test_six_holes_with_a_four():
     for b in range(4):
         assert coverage.required_hits(companion, full, loops, targets, b) == 4 - b
         assert exhaustive_hits(companion, full, loops, targets, b) == 4 - b
+
+
+def test_independent_set_hits_on_partial_rows():
+    # The 26-class certificate for issue #22. Optimality is unnecessary.
+    (_, companion), = coverage.readings(13, 6, 1)
+    targets = set("""
+        1254376 1263745 1264735 1274653 1327564 1347526 1367452
+        1374562 1432657 1452736 1462375 1475263 1526374 1546732
+        1562347 1572463 1625734 1634725 1635427 1645372 1675243
+        1723654 1743562 1745623 1753426 1763245
+    """.split())
+    full, loops, outside = coverage.eligible(companion)
+    assert len(targets) == 26 and targets <= outside.keys()
+    for pool in (full, loops):
+        assert all(len(s & targets) <= 1 for s in pool.values())
+
+    circle = [c for _, c in coverage.row_from("3174562")]
+    row = set(circle[:5])
+    assert row & targets == {"1745623", "1374562", "1743562"}
+    assert row & companion == {"1734562"}
+    assert circle[5] in companion
+
+    maxima = [0] * 6
+    for start in permutations(coverage.START):
+        shared = hits = 0
+        for i, (_, c) in enumerate(coverage.row_from("".join(start))):
+            shared += c in companion
+            if shared > 1:
+                break
+            hits += c in targets
+            maxima[i] = max(maxima[i], hits)
+    assert maxima == [1, 2, 2, 3, 3, 1]
 
 
 def test_two_suppliers_can_still_force_a_hit():

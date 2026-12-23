@@ -1,0 +1,101 @@
+--- a/worker.cpp
++++ b/worker.cpp
+@@ -2 +2 @@
+-// Stage 7, G=4, exact larger peak 13. Based on peaks.cpp at
++// Stage 7, G=4, exact larger peak 12. Based on peaks.cpp at
+@@ -110 +110 @@
+-constexpr int peak = 13, target = 19, stop = 95;
++constexpr int peak = 12, target = 19, stop = 95;
+@@ -152,2 +152 @@
+-  int w[720];
+-};
++  };
+@@ -172 +171 @@
+-  need(x.t==20 && x.a==peak && count(x.used,x.used+720,1)==111);
++  need(x.t==20 && x.a==13 && count(x.used,x.used+720,1)==111);
+@@ -174 +173,2 @@
+-  need(mixed_price_detail::required(x.used,131-x.t,x.w)<=131-x.t);
++  int w[720]{};
++  need(mixed_price_detail::required(x.used,131-x.t,w)<=131-x.t);
+@@ -177,0 +178 @@
++bool found13 = false;
+@@ -181 +182 @@
+-U nodes = 0, over20 = 0, above13 = 0;
++U nodes = 0, over20 = 0, abovePeak = 0;
+@@ -230 +231,5 @@
+-          if (score > peak) ++above13;
++          if (score > peak) ++abovePeak;
++          if (score == 13 && n == 20) {
++            static const auto known = knownStart();
++            if (p==known.p && equal(known.used,known.used+720,used)) found13=true;
++          }
+@@ -232 +237 @@
+-            Seed seed{p, n, score, {}, {}};
++            Seed seed{p, n, score, {}};
+@@ -234 +238,0 @@
+-            copy_n(w, 720, seed.w);
+@@ -254,0 +259 @@
++  if (depthLimit==stop) seeds.reserve(19864);
+@@ -271 +276 @@
+-  need(seeds.size() == 11069 && above13 == 9035 && tree.size() == 512191 &&
++  need(seeds.size() == 19864 && abovePeak == 20104 && tree.size() == 512191 &&
+@@ -274,4 +279 @@
+-  auto known=knownStart();
+-  need(any_of(seeds.begin(),seeds.end(),[&](const Seed& z){
+-    return z.t==known.t && z.p==known.p && equal(known.used,known.used+720,z.used);
+-  }), "missing known 20-row start");
++  need(found13, "missing known 20-row start");
+@@ -280 +282,2 @@
+-    need(seed.a == peak && seed.t >= 20 && seed.t <= 47 && (seed.t-20)%3 == 0);
++    need(seed.a == peak && seed.t > 0 && seed.t <= stop && (seed.t+peak)%3 == 0);
++    need(3*count(seed.used,seed.used+720,1)==16*seed.t+peak);
+@@ -283,3 +286,3 @@
+-  constexpr int expected[] = {9,27,104,245,481,892,1993,3771,3401,146};
+-  for (int i=0;i<10;++i)
+-    need(histogram[20+3*i] == expected[i], "unexpected peak-13 length count");
++  constexpr int expected[96] = {0,0,0,0,0,0,0,0,0,1,0,0,3,0,0,6,0,0,10,0,0,26,0,0,64,0,0,200,0,0,498,0,0,1217,0,0,2569,0,0,5030,0,0,7398,0,0,2795,0,0,47,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0};
++  for (int i=0;i<96;++i)
++    need(histogram[i] == expected[i], "unexpected peak-12 length count");
+@@ -338,0 +342 @@
++  int startPrice[720]{};
+@@ -381 +385 @@
+-    // Both running scores are at most 13 in the case under test.
++    // Both running scores are at most peak in the case under test.
+@@ -449 +453 @@
+-    const int* w = dir == 0 ? seed.w : cost;
++    const int* w = dir == 0 ? startPrice : cost;
+@@ -472 +476 @@
+-    const int* w = dir == 0 ? seed.w : cost;
++    const int* w = dir == 0 ? startPrice : cost;
+@@ -527,0 +532,4 @@
++    // At least one row must follow the unique shift-four join.
++    if (seed.t >= stop) return;
++    // Keep the catalogue fixed. Compute a private price vector on demand.
++    if (mixed_price_detail::required(used,131-seed.t,startPrice) > 131-seed.t) return;
+@@ -529 +537 @@
+-    for (int i : seed.w) b -= i;
++    for (int i : startPrice) b -= i;
+@@ -532 +540 @@
+-    b -= reserveCost(seed.w, used);
++    b -= reserveCost(startPrice, used);
+@@ -612 +620 @@
+-  cout << "PEAK13 SELF-TEST PASS" << endl;
++  cout << "PEAK12 SELF-TEST PASS" << endl;
+@@ -627 +635 @@
+-  constexpr int jobsExpected=11861;
++  constexpr int jobsExpected=22284;
+@@ -642 +650 @@
+-    } else throw invalid_argument("usage: peak13 [--self-test | --plan | "
++    } else throw invalid_argument("usage: peak12 [--self-test | --plan | "
+@@ -676,3 +684,3 @@
+-  need(pairs==254587);
+-  cout<<"peak13 jobs "<<jobs.size()<<" pairs "<<pairs<<endl;
+-  if (planOnly) { cout<<"PEAK13 PLAN ONLY"<<endl; return 0; }
++  need(pairs==456872);
++  cout<<"peak12 jobs "<<jobs.size()<<" pairs "<<pairs<<endl;
++  if (planOnly) { cout<<"PEAK12 PLAN ONLY"<<endl; return 0; }
+@@ -725,2 +733,2 @@
+-  if (shard) cout<<"PEAK13 SHARD "<<part<<"/"<<parts;
+-  else cout<<"PEAK13 COMPLETE";
++  if (shard) cout<<"PEAK12 SHARD "<<part<<"/"<<parts;
++  else cout<<"PEAK12 COMPLETE";
