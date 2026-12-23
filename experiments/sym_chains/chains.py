@@ -6,8 +6,10 @@ unit repeated k times is a closed chain that s maps to itself.  Its value is V =
 letters of joins beyond three), and finished with whole 2-cycles it gives a closed tour of
 5904 - V / 5 letters.  A chain is kept if the 1-cycles it leaves are a multiple of 5, since otherwise
 nothing finishes it.  A finish that s also maps to itself needs more: the number of 2-cycles,
-(720 - 1-cycles) / 5, must be a multiple of k.  Chains that fail only that are kept, because a finish
-without the symmetry could still exist (five-fold chains of value 25 are the one case in reach).
+(720 - 1-cycles) / 5, must be a multiple of k.  That always holds for k = 2, 3, 4, 6 and 12.  For k = 5
+it holds only if the unit's value leaves 4 on division by 5, for k = 10 only if it leaves 2.  Chains
+that fail only that are kept, because a finish without the symmetry could still exist: five-fold chains
+of value 10, 15 or 25 and ten-fold chains of value 10.  To list them, give VMIN_UNIT 2 or 1.
 
 Joins are written as in superperm/routes.py: 321 is the ordinary join, 4321 the ordinary four-letter one.
 "all3" is the five joins of three letters, "all4" these and the 23 joins of four letters.
