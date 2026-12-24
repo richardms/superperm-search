@@ -202,6 +202,9 @@ def reconcile():
         assert not second & reported.keys()
         remaining -= second
         assert size(remaining) == (703, 164)
+        assert exchange(remaining) == (612, 607, 530, 525, 86)
+        assert size(remaining - moved) == (701, 163)
+        assert size(remaining - reported.keys() - moved) == (349, 119)
         assert size(remaining - reported.keys()) == (351, 120)
     return records, fixed, peaks, remaining, reported
 

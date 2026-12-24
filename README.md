@@ -5,7 +5,7 @@ Stage 1 of the plan is a trusted evaluator, the baseline string, the overlap
 graph, and route/string conversion. Stage 2 is the analysis of Egan's string in
 `superperm/analysis.py`, with findings in `docs/stage2_findings.md`.
 
-[Seven-symbol restrictions at length 5,904](docs/n7_restrictions/README.md) summarises the results through 23 December 2026. With eight non-pure closures, **166 mixed profiles with 708 companion options** and **19 all-complete cases** remain under the recorded tests. See the [mixed-family restrictions and replay](docs/n7_restrictions/mixed_current.md) and the [search completions and next stages](docs/n7_restrictions/results_2026-12-23.md). The minimum remains open.
+[Seven-symbol restrictions at length 5,904](docs/n7_restrictions/README.md) summarises the results through 24 December 2026. With eight non-pure closures, **164 mixed profiles with 703 companion options** and **19 all-complete cases** remain under the recorded tests. See the [mixed-family restrictions and replay](docs/n7_restrictions/mixed_current.md) and the [search completions and next stages](docs/n7_restrictions/results_2026-12-23.md). The minimum remains open.
 
 ## Use
 

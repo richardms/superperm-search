@@ -1,6 +1,6 @@
 # The mixed family after the December replays
 
-23 December 2026 · [Overview](README.md) · [Check the arithmetic](check_current.py) · [Original 755 options](mixed_options.csv)
+24 December 2026 · [Overview](README.md) · [Check the arithmetic](check_current.py) · [Original 755 options](mixed_options.csv)
 
 In a shortest 5,904 order with the most unit shifts, suppose seven closed pieces are complete and the eighth is a non-pure companion. Under the search assumptions, a main with a four now has **75, 84, 85 or 86 rows**. With an ordinary main and a four on the companion, the main has **at most 34 or at least 89 rows**. The two statements concern different locations of the exceptional join.
 
@@ -15,9 +15,9 @@ A profile fixes the main. It closes only when every companion option for it clos
 | Larger outward peaks, all three $G=4$ mains | 5 | 703 | **708** | **166** |
 | Also assuming the 17:15 UTC [issue 12 reports](https://github.com/richardms/superperm-search/issues/12#issuecomment-8001716266) | 5 | 351 | **356** | **122** |
 
-The table above uses the short results in [#25](https://github.com/richardms/superperm-search/pull/25). With the second 13-row run in [#57](https://github.com/richardms/superperm-search/pull/57), the checker and CSV also count three direct options and two by nesting. This empties $(84,6)$ and $(83,7)$, leaving **703 options in 164 profiles** after the peaks, or **351 in 120** conditional on the same 17:15 issue 12 reports. Later long-companion results are outside this snapshot.
+The table above uses the short results in [#25](https://github.com/richardms/superperm-search/pull/25). With the second 13-row run in [#57](https://github.com/richardms/superperm-search/pull/57), the checker and CSV also count three direct options and two by nesting. This empties $(84,6)$ and $(83,7)$, leaving **703 options in 164 profiles** after the peaks, or **351 in 120** conditional on the same 17:15 issue 12 reports. The [full long-companion table](long_companions.md) supersedes the 17:15 reports. Counting its 363 distinct ordinary-main options once gives **340 options in 116 profiles** after the peaks. This is conditional on those reported searches. See [the separate arithmetic](queue_projection.md).
 
-The short searches require an ordinary main. They remove the four Stage 8 profiles $(r,G)=(83,10),(82,11),(82,14),(81,12)$. The peak runs require a four on the main. They remove three different profiles, $(74,4),(83,4),(95,4)$. For instance, the two 83-row results concern different scores, and neither decides the open 84-row case.
+The first short searches in #25 require an ordinary main. They remove four Stage 8 profiles $(r,G)=(83,10),(82,11),(82,14),(81,12)$. The peak runs require a four on the main. They remove three different profiles, $(74,4),(83,4),(95,4)$. For instance, the two 83-row results concern different scores, and neither decides the 84-row case with a four on the main.
 
 The last line is conditional on 58 ordinary companion types reported separately in [issue 12](https://github.com/richardms/superperm-search/issues/12). The checker matches those types to 352 remaining ordinary-main options, applying only the completed part of each report. It does not rerun the reported searches. The [independent arithmetic check](https://github.com/richardms/superperm-search/issues/12#issuecomment-8002025828) gave 360 options in 125 profiles before the peak result. The four peak options are disjoint. Partial searches receive no credit.
 
@@ -78,13 +78,13 @@ Thus every ordinary main of score **at least three** avoids all three patterns b
 - A one-mark row preceded by `213`.
 - A `231` whose skipped class is marked elsewhere on the main at the first or last mark of a row of at least two marks.
 
-For a companion with a four already, a further four on the main would violate the total excess limit. Among the 617 options with both pieces ordinary, 612 have no main partner. The companion exchange $(t,h,y)\mapsto(t-1,h-6,1)$ leaves 535 without a companion partner. The two sets of **possible** exchanges are disjoint. In 530 options neither piece can contain a pattern adding a four. A partner label alone does not establish a valid exchange or a solution.
+For a companion with a four already, a further four on the main would violate the total excess limit. With #57, among the 612 options with both pieces ordinary, 607 have no main partner. The companion exchange $(t,h,y)\mapsto(t-1,h-6,1)$ leaves 530 without a companion partner. The two sets of **possible** exchanges are disjoint. In 525 options neither piece can contain a pattern adding a four. A partner label alone does not establish a valid exchange or a solution.
 
 Of the 86 remaining four-on-companion options, 82 have an ordinary partner. The other four have $t=4$. A companion with a four now has $t=4,5$ or $t\ge62$. In the two short cases the catalogue has $r\ge89$, and otherwise $r+t+B=96$ gives $r\le34$.
 
 ## Optional tie-break
 
-If among the shortest orders with the most unit shifts we also minimise the number of non-pure closed pieces, [the one-row argument](exchange.md#85-one-row-companions) requires at least two pure loops for a one-row companion. The 95-row Stage 7 option in that argument is now excluded by the peak search. Only $(r,G,B)=(96,3,0)$ and $(95,4,1)$ in Stage 8 move out of the table. The 95-row profile keeps a two-row companion. This leaves **706 options in 165 profiles**, or **354 in 121** conditional on the reports in issue 12. The two moves may lead to orders with seven non-pure closures, so we keep both options in the headline totals.
+If among the shortest orders with the most unit shifts we also minimise the number of non-pure closed pieces, [the one-row argument](exchange.md#85-one-row-companions) requires at least two pure loops for a one-row companion. The 95-row Stage 7 option in that argument is now excluded by the peak search. Only $(r,G,B)=(96,3,0)$ and $(95,4,1)$ in Stage 8 move out of the table. The 95-row profile keeps a two-row companion. Before #57 this left **706 options in 165 profiles**, or **354 in 121** conditional on the 17:15 reports in issue 12. Including #57, the corresponding counts are **701 in 163** and **349 in 119**. The two moves may lead to orders with seven non-pure closures, so we keep both options in the headline totals.
 
 ## Replay
 
