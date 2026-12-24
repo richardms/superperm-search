@@ -1,0 +1,60 @@
+# Main paths as walks on six symbols, and the single 3-cycle (issue 83)
+
+24 December 2026. Tool: `experiments/lift_from_six/blocks.py`. Data: `data/lift_from_six/summary.json`.
+Tests: `tests/test_lift_from_six.py`.
+
+## Summary
+
+- **A main path is a walk on six symbols.** In every row of a main path with ordinary and `[4321]` joins the
+  same symbol hops. Its 120 2-cycles cut the 720 1-cycles into 120 **blocks** of six; a block is a 1-cycle on
+  six symbols, and a row of 6 is a whole block. The corpus's main path
+  `66666[4321]66666[4321]66666[4321]66666` (20 blocks) is exactly the main path `5555` of 42,288 of the 45,116
+  known strings of 872 on six symbols, lifted. So the 5,907 strings are the seven-symbol relatives of the 872
+  strings.
+- **Loops in this picture** are of two kinds. A loop of the rows' symbol is a whole block. A loop of another
+  symbol has two members in one block and one member in each of four others (all 720 such loops; checked), and
+  its five blocks are a 2-cycle on six symbols.
+- **Counting.** For a main path of whole blocks, with T whole-block loops, L other loops and B blocks off the
+  path: L = B/5 + (B - T). At least B/4 other loops are needed to reach all blocks, and each has its double in
+  a block without a whole-block loop, where at most five doubles fit.
+- **No search-free lift.** For the corpus path (B = 100) the fewest other loops is L = 25, T = 95; then the 25
+  loops project onto a finish of `5555` on six symbols in which five 1-cycles lie in five loops each. In all
+  42,288 known trees on `5555` no 1-cycle lies in more than three loops. So none of the known strings of 872
+  lifts to a string of 5,907 in this plain way; the corpus's strings of 5,907 have 17 to 49 whole-block loops,
+  always one more than a multiple of four.
+- **The single 3-cycle is an open question.** `66666` (5 rows, 5 blocks, value 5) would give a string of
+  5,907 with 138 loops, the twin of the 4-row main path of the 872 strings. We have no such string and no
+  proof that there is none. See below.
+
+## The single 3-cycle `66666`
+
+On six symbols the known strings of 872 have main paths of one, two or three whole 3-cycles (42,288, 1,544 and
+144 strings). On seven symbols we have strings for four 3-cycles (the corpus) and two (16 strings, issue 70),
+none for three or one.
+
+| test on `66666` | result |
+|---|---|
+| mirror pairs, no bar | open at 100 million steps |
+| mirror pairs, two symbols barred (five pairs) | open at 2 million steps each |
+| plain search (`settle`), three random orders | open at 20 million steps each |
+| carry the 16 known finishes of `66666[4321]66666`, free 0, 10, 25, 45 more loops | complete, no finish |
+| the same with 60 freed | no finish; 18 of 32 searches complete |
+| the same with 80 freed | no search ends within 10 million steps |
+| CP-SAT with a known finish of `66666[4321]66666` as a hint, 15 minutes, 3 workers | no finish (time ran out) |
+
+For comparison the same carry test on six symbols, from `5555[4321]5555` to `5555` (60 known finishes): it
+succeeds for 1, 2, 4, 12, 22 and 49 of the 60 when 0, 2, 4, 6, 8 and 10 of the 20 loops are freed. So on six
+symbols about a third to a half of the loops must be freed; on seven symbols 45 of 132 freed (a third) is
+proved not enough for any of the 16.
+
+The plain search finds no finish of the corpus's own main path in 20 million steps either, although thousands
+exist: the corpus was made by CP-SAT from a known tree as a hint, never from nothing. So "open" says little
+here. In the block picture a finish of `66666` needs at least 29 loops of other symbols and at least 6 blocks
+without a whole-block loop.
+
+## Files
+
+| file | content |
+|---|---|
+| `experiments/lift_from_six/blocks.py` | `blocks`, `rows_hop`, `loop_shapes`, `counts`, `six_symbol_degrees` |
+| `data/lift_from_six/summary.json` | the checks: loop shapes, the corpus's whole-block loops, the largest number of loops at a 1-cycle in the trees of 872 |
