@@ -45,14 +45,16 @@ python experiments/route_net/table.py OUT.jsonl
 
 ## Steering a search
 
-`steer.py` takes a known kernel, cuts a stretch out, refills it at the wanted score and settles every new kernel. All four kinds ran for the same time on one core each. Settings were fixed after short trials with other seeds.
+`steer.py` takes a known kernel, cuts a stretch out, refills it at the wanted score and checks each new kernel once per run, up to reversal. All four kinds ran for the same time on one core each. Settings were fixed after short trials with other seeds.
 
 - **none**: random legal fills, any kernel found so far is changed next
 - **simple**: fills from the habit table, kernels that pass the fast test preferred
 - **mixed**: fills from the habit table, kernels the network scores higher preferred
 - **net**: fills from the network, kernels it scores higher preferred
 
-"Checked" is the number of new kernels settled, added over the runs. "Working" counts different ones.
+At n=7 the fast test runs first. A rejection is logged as `dead` with the pass flag and solver node count both zero. Only passers reach the exact forest solver. At n=6 every candidate reaches it. If the solver reaches its limit, the result stays `open` and gives no exclusion.
+
+"Checked" gives the reported number of settled kernels summed across runs. "Working" counts distinct kernels. When recounting the logs, count only `works` and `dead` as settled. The n=7 fast test uses `gprop` from the shared project folder. Neither that dependency nor the per-run logs are included here.
 
 | Search | | none | simple | mixed | net |
 |---|---|---:|---:|---:|---:|
@@ -66,7 +68,7 @@ python experiments/route_net/table.py OUT.jsonl
 | | pass the fast test (different ones) | 373 | 518 | 402 | 166 |
 | | **working** | **0** | **0** | **0** | **0** |
 
-The 5,904 searches settled 120,142 different score-20 kernels, all dead, with none left undecided.
+The 5,904 runs reported 120,142 distinct score-20 kernels as dead and none as open. Only 520 distinct kernels passed the fast test and reached the forest solver.
 
 - **In equal time the network adds nothing measurable.** It needs far fewer checks: at n=6 about an eighth of what the unsteered search used, and at n=7 6 working routes in 1,468 checks against 5 in 41,229. But it is slow and the exact solver takes milliseconds, so the plain searches check 26 to 64 times as many at n=7.
 - The n=7 control is noisy: the network found all 6 in one run and none in the other. The network had seen most of the 40 working n=6 routes in training.
