@@ -238,16 +238,17 @@ rows that allows the bound, every set of cuts that keeps it, every walk
 bound is one below the cost on file (for the other 24 the bound is the cost on file, so a walk of value 15 that
 cuts a fewest-row partition is excluded already).
 
-The run was stopped at 21:48 UTC on 24 December with results logged for 13 of the 48 sets. Only 9 lists
-finished (6 record sets and 3 sets of value 10). Four lists hit the limits (20 minutes per list, 5 minutes per
-solver run, four sets at a time on four cores). Of the remaining 35 sets, two were under way with incomplete
-lists of 162 and 213 partitions. A set can have many such partitions, 168 or
-more in one case, and that is what takes the time.
+It ran in passes on 24 December, the later ones with the list beginning from the rows of the main paths on file
+(`known=` of `ring_partitions`), three or four sets at a time on four cores, and was stopped at 22:25 UTC. 10 of
+the 48 sets are answered in full: 7 record sets and 3 sets of value 10. For 5 more the list of partitions was
+ended by its time limit (20 to 40 minutes a set); what was found up to then is in the table. 33 sets were not
+done. The published JSONL at this stage contains the 10 completed lists. The five partial counts below are
+progress reports only. None of the 38 unfinished sets counts as a completed list.
 
 | kind of set | 1-cycles | cost on file | fewest rows | partitions at the bound | sets of cuts that keep the bound, with 1 / 2 / 3 more rows | walks of the bound's cost | of them on file + mirror images of walks on file | answer |
 |---|---|---|---|---|---|---|---|---|
 | record | 350 | 67 | 62 | 9 | 12 / 4 / 0 | 1 | 1 + 0 | **only the walks on file** |
-| record | 355 | 68 | 63 | 1 or more | 0 / 0 / 0 | 1 | 1 + 0 | list not complete |
+| record | 355 | 68 | 63 | 51 | 55 / 14 / 0 | 2 | 2 + 0 | **only the walks on file** |
 | record | 360 | 69 | 64 | 168 or more | 182 / 49 / 0 | 4 | 3 + 1 | list not complete |
 | record | 370 | 71 | 66 | 3 | 2 / 0 / 0 | 1 | 1 + 0 | **only the walks on file** |
 | record | 375 | 72 | 67 | 15 | 16 / 4 / 0 | 2 | 2 + 0 | **only the walks on file** |
@@ -255,13 +256,15 @@ more in one case, and that is what takes the time.
 | record | 375 | 72 | 67 | 6 | 4 / 0 / 0 | 2 | 2 + 0 | **only the walks on file** |
 | record | 380 | 73 | 67 | 48 or more | 32 / 0 / 0 | 0 | 0 + 0 | list not complete |
 | record | 380 | 73 | 68 | 145 or more | 65 / 14 / 0 | 4 | 4 + 0 | list not complete |
+| record | 380 | 73 | 68 | 8 or more | 3 / 0 / 0 | 1 | 1 + 0 | list not complete |
+| record | 385 | 74 | 68 | 9 or more | 4 / 0 / 0 | 0 | 0 + 0 | list not complete |
 | record | 390 | 75 | 70 | 1 | 0 / 0 / 0 | 1 | 1 + 0 | **only the walks on file** |
 | value 10 | 375 | 73 | 67 | 3 | 2 / 0 / 0 | 0 | 0 + 0 | **no walk of value 15** |
 | value 10 | 380 | 74 | 68 | 6 | 4 / 0 / 0 | 0 | 0 + 0 | **no walk of value 15** |
 | value 10 | 380 | 74 | 68 | 15 | 16 / 4 / 0 | 0 | 0 + 0 | **no walk of value 15** |
 
-In 6 record sets answered in full the walks of the record's cost that cut a fewest-row partition are exactly the
-walks on file (9 in all). In the 3 sets of value 10 answered in full no walk reaches the bound, so no walk of
+In 7 record sets answered in full the walks of the record's cost that cut a fewest-row partition are exactly the
+walks on file (11 in all). In the 3 sets of value 10 answered in full no walk reaches the bound, so no walk of
 value 15 cuts a fewest-row partition there. In the lists that were ended early the partitions found up to then
 gave only walks on file and, in the set of 360, the mirror image of one of them (it goes through the same
 1-cycles, and its strings are known strings read backwards). **No new main path came out of any list.**
@@ -269,11 +272,10 @@ gave only walks on file and, in the set of 360, the mirror image of one of them 
 Among the cuts checked, some keep the bound (up to two more rows), but none of those yielded a single path.
 An incomplete list leaves the unexamined partitions open.
 
-To go on: delete the lines with the verdict "open" from the data file and start `run_cuts.py` again with larger
-limits (`SET_WALK_SECONDS`, `SET_WALK_BUDGET`). Sets already answered are skipped. The list of a set now begins
-with the rows of the main paths on file (`known=` of `ring_partitions`), which the run above did not have yet: in
-the set of 355 it found the partition of one of the two walks on file and then ran out of time looking for the
-other.
+To go on: start `run_cuts.py` again (sets already in the data file are skipped; delete a line with the verdict
+"open" to try that set again with larger limits `SET_WALK_SECONDS`, `SET_WALK_BUDGET`). Beginning the list with
+the rows of the main paths on file matters: without it the set of 355 gave the partition of one of its two walks
+on file and then ran out of time looking for the other, with it all 51 partitions were listed in four minutes.
 
 ## 7. Cross-checks
 
@@ -306,9 +308,9 @@ way of section 5 with the shared rows fixed. The same lists on 13 small and medi
 16 partitions, shared rows fixed after the first partition and after the third), and a test keeps it so.
 
 <!-- overlap -->
-The two lists of section 6 overlap: a main path on file whose rows are a fewest-row partition is in both. In the 9
-sets that 6.4 answers in full that holds for 9 of the 12 main paths. The other 3 (value 10) each cut one row
-of a fewest-row partition. Both checks find the same 9 record walks and no walk at the bound for those 3.
+The 10 sets completed in section 6.4 contain 14 main paths on file. The 11 record paths already have the
+fewest rows. Each of the other 3 (value 10) cuts one row of a fewest-row partition. On these sets both checks
+find the same 11 record walks and no walk at the bound for the other 3.
 
 Codex pointed out in a comment on issue 99 that three pairs of the 24 record sets are images of each other (read
 backwards and renamed: lines 11 and 14, 15 and 18, 59 and 65 of `data/cross_finish/every_finish_5905.jsonl`), so
@@ -354,6 +356,34 @@ question with k = 2 as well. So the general solver is too slow even next to a kn
 a program of its own: change the hopping symbols of the 1-cycles of two or three rows of a known partition in
 every way, and count the links with a matching instead of a model.
 
+Five more probes of the open family, none of which got through (24 December, late):
+
+* **How far apart are the partitions at the bound?** In a record set of 375 1-cycles with 15 of them, two differ
+  in 2 to 17 rows (8 in the middle). With steps of at most 4 rows they fall into 6 groups, with steps of 6 rows
+  they are one group. The step is a block read with its other hopping symbol: the 30 1-cycles of a 3-cycle are
+  five whole 2-cycles for either of its two symbols, and four of the five (24 1-cycles, `6666`) are four rows of 6
+  for one symbol and four rows of 5 and one of 4 for the other (those 24 1-cycles have one partition into 4 rows
+  and 232 reduced partitions into 5). So changing a row or two at a time leads nowhere.
+* **A plain list of the partitions with one row more.** `experiments/set_walk/cover_enum.py` goes depth first
+  over the exact covers by rows (numba, 16 to 21 million steps a second) and lists every reduced partition. It
+  is right on small sets (4 partitions of two whole 3-cycles into 10 rows, 9 of a set of 100 into 18 rows, the 6
+  of them that the solver lists among them). But two whole 3-cycles have **3,256** reduced partitions into 11
+  rows where they have 4 into 10, and on the record set of 390 the search did not reach one complete partition
+  in 2 * 10^9 steps even with exactly 70 rows. The number explodes with the first row more.
+* **A quick count of the links** (a matching in which a whole 2-cycle may take its link in and its link out at
+  different 1-cycles) is far too weak to sort such a list: on a set of 100 it gives 0, 0, 0 and 1 missing links
+  for four partitions whose exact numbers are 1, 3, 3 and at least 5. The exact count has to keep the 1-cycle at
+  which every whole 2-cycle is entered (a chain of whole 2-cycles in one 3-cycle has a phase), and that is what
+  makes the problem hard.
+* **No cut argument.** If a set fell into parts between which no row step and no three-letter join leads,
+  whatever the hopping symbols, every walk would need a longer join between the parts. It does not: each of the
+  156 sets is one part (`cover_enum.reach`), the 72 large ones even by row steps alone.
+* HiGHS as a finder: with exactly 71 rows on the set of 390 and the number of missing links as the objective it
+  found no partition at all in 360 seconds, though every cut of the 70-row partition is one.
+
+What would be needed is an exact count of the links that is fast (the phases of the whole 2-cycles kept), inside
+a search of its own over the readings of the blocks.
+
 For the 84 small sets nothing is open.
 
 ## 9. The idea turned round: make the set larger
@@ -378,8 +408,9 @@ experiments/set_walk/run_sets.py     all sets on file            -> data/set_wal
 experiments/set_walk/run_cuts.py     the large sets at the bound -> data/set_walk/walks_at_the_bound.jsonl
 experiments/set_walk/same_states.py  each main path on file on its own states -> data/set_walk/same_states.jsonl
 experiments/set_walk/new_strings.py  strings of the main paths found, compared with everything stored
+experiments/set_walk/cover_enum.py   every reduced partition with a quick bound; reach (section 8)
 experiments/set_walk/loops_as_rows.py  section 9
-tests/test_set_walk.py               17 tests
+tests/test_set_walk.py               20 tests
 
 python experiments/set_walk/rewalk.py ROUTE                 # the three tools on the set of one main path
 python experiments/set_walk/cuts.py ROUTE COST              # every walk of COST that cuts a fewest-row partition
@@ -387,6 +418,7 @@ python experiments/set_walk/run_sets.py OUT.jsonl 4
 python experiments/set_walk/run_cuts.py OUT.jsonl 4 record,room    # restartable; kinds: room, record, rest
 python experiments/set_walk/same_states.py OUT.jsonl 4      # restartable; four minutes for the 161 main paths
 python experiments/set_walk/new_strings.py OUT_DIR RESULTS.jsonl ...
+python experiments/set_walk/cover_enum.py ROUTE ROWS_FROM ROWS_TO TARGET     # every reduced partition
 ```
 
 OR-tools (CP-SAT, GLOP, HiGHS) and numba only, as elsewhere in the repository.

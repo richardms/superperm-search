@@ -260,3 +260,25 @@ def test_a_mirror_image_of_a_walk_on_file_is_not_a_new_walk():
     res["each"][0]["cuts_complete"] = False
     assert summary(line, res, [known])["verdict"] == "open"
 
+
+def test_every_reduced_partition_is_listed_and_the_quick_bound_is_a_lower_bound():
+    from cover_enum import enumerate_partitions, kept_partitions, reach
+
+    def blocks(rows):
+        return frozenset(frozenset(int(q) for q in run) for run in rows)
+
+    S = cycles(TWO)                                # two whole 3-cycles: 4 partitions into 10 rows, 3,256 into 11
+    res = enumerate_partitions(S, 10, 11, 0)
+    assert res["nodes"] > 0 and [int(res["hist"][k].sum()) for k in (10, 11)] == [4, 3256]
+    assert [len(p) for p in reach(S)] == [60]      # and no part of it is cut off for three-letter joins
+    egan = "666646664466646666"                    # 100 1-cycles, 18 rows
+    S = cycles(egan)
+    res = enumerate_partitions(S, 18, 18, 99)
+    listed = {blocks(run for run, _ in part): int(line[-1]) for part, line in zip(kept_partitions(res), res["keep"])}
+    assert len(listed) == int(res["hist"][18].sum()) == 9
+    exact, whole = ring_partitions(S, 18, 2, seconds=60, threads=1)      # those with at most two links missing
+    assert whole and len(exact) == 6
+    for part in exact:                             # each is listed, and its quick number is not above the exact one
+        assert listed[blocks(run for _, run in part)] <= 2
+    assert blocks(run for _, run in partition_of(egan)) in listed
+
