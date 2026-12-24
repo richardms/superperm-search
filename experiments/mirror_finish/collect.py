@@ -3,7 +3,7 @@
 usage: collect.py OUT.jsonl RESULTS.jsonl [MORE.jsonl ...]
 Every string is checked with the evaluator, tested for being its own mirror image, and looked up (in canonical
 form: the smaller of the string and its reverse, renamed to start 1234567) in data/corpus, data/known,
-data/tsp_chain and the string files of the other experiments.
+data/tsp_chain and the string files of the other experiments (everything under data/ but data/mirror_finish).
 """
 from __future__ import annotations
 
@@ -31,7 +31,8 @@ def stored(skip=()) -> set:
             known.add(canonical(token))
 
     data = ROOT / "data"
-    files = [f for f in glob.glob(str(data / "**" / "*"), recursive=True) if Path(f).is_file() and Path(f) not in skip]
+    files = [f for f in glob.glob(str(data / "**" / "*"), recursive=True)
+             if Path(f).is_file() and Path(f) not in skip and Path(f).parent.name != "mirror_finish"]
     for f in files:
         op = gzip.open if f.endswith(".gz") else open
         try:
@@ -74,7 +75,8 @@ if __name__ == "__main__":
             still = r.get("still") or []
             still = [still] if isinstance(still, int) else sorted(still)
             rows.append(dict(length=len(w), route=r["route"], rows=len(L.rows), value=L.score, never_hop=still,
-                             mirror=renamed(w) == renamed(w[::-1]), known_before=c in known, steps=r["nodes"], string=w))
+                             mirror=renamed(w) == renamed(w[::-1]), known_before=c in known, steps=r["nodes"],
+                             loops=sorted(r["loops"]), string=w))
     rows.sort(key=lambda r: (r["length"], r["rows"], r["route"], r["never_hop"]))
     with open(out, "w") as f:
         for r in rows:

@@ -2,7 +2,7 @@
 
 The mirror pairs alone leave the search too hard on short main paths (not one of Egan's 5,906 main paths is
 finished in 100 million steps).  Barring one symbol from hopping as well, a symbol that the mirror renaming
-keeps in place, makes it workable: four of Egan's seven main paths finish in 4 to 35 million steps.
+keeps in place, makes it workable: four of Egan's seven main paths finish in 4 to 39 million steps.
 Every loop is a 2-cycle "one symbol hops through the cyclic order of the other six"; barring symbol z leaves
 out the 120 loops in which z hops.
 
