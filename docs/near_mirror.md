@@ -127,7 +127,15 @@ for unrestricted finishes and are already counted among the 18 open paths in iss
 - 32 rows, `6666466646646666[4321]6666466466646666`
 - 35 rows, `6666466646666[4321]666646666[4321]6666466646666`
 
-Thus the two passes together rule out 15,923 of 15,925 matching value-15 paths. The 70-row
+Thus the two passes together rule out 15,923 of 15,925 matching value-15 paths.
+
+For issue 102, require every row, including the centre, to have length 6, 4 or 3. All 842 central twos
+are in the new value-15 list. Removing them leaves 14,378 new paths. All 705 earlier entries still qualify,
+so **15,081 of 15,083** are ruled out and the two above remain open. All 10 new value-20 paths qualify.
+These figures require at least one `[4321]` join. A search that also allows paths with only 321 joins must
+account for those separately.
+
+The 70-row
 palindrome on the first line of `known_5905_smallest_defect.jsonl` lies beyond the length limit.
 It has five `[4321]` joins. The other twelve palindromic texts among the known paths use at least
 one other join code. The earlier estimate of about 2.5 times as many paths for each additional

@@ -87,6 +87,7 @@ def test_new_lists_with_four_letter_joins():
         assert sum(int(d) - 5 for d in lengths) - 5 * word.count("X") == p["value"]
         if "2" in lengths:
             assert lengths.count("2") == 1 and len(lengths) % 2 and lengths[len(lengths) // 2] == "2"
+            assert p["value"] == 15  # issue 102 excludes these from the 6/4/3 baseline
             central_twos += 1
     assert (central_twos, central_joins) == (842, 9301)
     for p in paths[::997]:
@@ -105,6 +106,10 @@ def test_earlier_value15_paths_with_four_letter_joins():
                     prior.append(r)
     earlier = {r["route"] for r in prior}
     assert len(earlier) == len(prior) == 705
+    assert all("2" not in t.replace("[4321]", "") for t in earlier)
+    strict = {p["route"] for p in lines("paths_four_letter_joins_to_55_rows.jsonl.gz")
+              if p["value"] == 15 and "2" not in p["route"].replace("[4321]", "")}
+    assert len(strict) == 14378 and len(strict | earlier) == 15083
     assert earlier.isdisjoint(p["route"] for p in lines("paths_four_letter_joins_to_55_rows.jsonl.gz"))
     assert collections.Counter(r["result"] for r in prior) == {"dead": 703, "open": 2}
     assert sorted(r["rows"] for r in prior if r["result"] == "open") == [32, 35]
