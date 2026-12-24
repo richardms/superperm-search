@@ -34,12 +34,17 @@
 //       except the identity.  The listed mains are then one per orbit, not all of them.
 // Output: one line per complete main that passes (a) to (e), then the number of prefixes per row.
 //
+// Without the forest test (KP = 0, the setting of every run of short_companions.md) the tree is walked by `recf`,
+// which visits the same prefixes in the same order as the plain `rec` and prints the same lines, in about
+// 0.4 of the time.  FIXMAIN_PLAIN=1 walks it with `rec` instead: tests/test_short_companions_fast.py compares
+// the two outputs byte for byte.
+//
 // usage: short COMPANION "R:M[,R:M...]" [parts=1] [part=0] [hminfile|-] [KP=7] [nodecap=0]
 //        parts > 0: the start marks with index = part (mod parts), marks in lexicographic order;
 //        parts = -1: only the start mark number `part` (0 = 1234567).
 // env:   FIXMAIN_U=1, FIXMAIN_HALF=1, FIXMAIN_RELABEL=s1[,s2...], FIXMAIN_SAMPLE=D,mod (below row D expand
 //        one prefix in mod; size estimates only), FIXMAIN_FCAP=steps (default 200000), FIXMAIN_FDEPTH=d
-//        (forest test from row d on)
+//        (forest test from row d on), FIXMAIN_PLAIN=1 (with KP = 0: the plain walk, for comparison)
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -233,6 +238,79 @@ static void rec(int p,int i,int n,int hits,unsigned tmask){
   }
   while(na) delc(added[--na]);
 }
+// ---- the same walk without the forest test (KP = 0): the same prefixes in the same order, with less work per prefix.
+// What differs from rec:
+//   - the classes along a row and the five rows that can follow a last mark are read from tables;
+//   - before a row is entered, the number of free classes at its head is taken without a branch, and the row is
+//     entered only if that allows a length that leaves some live target within reach (rec enters it, walks it and
+//     finds no prefix; nothing is counted or printed in between);
+//   - the classes of a row are marked only when a prefix needs them;
+//   - the block bounds (c) are taken once per prefix, for the next row, instead of once per row entered.
+typedef struct{ uint16_t rc[6], rq[6]; uint8_t kfirst, pad[7]; } rowrec;        // the row from a start mark: its classes, its marks, the place of its first companion class (6 = none)
+typedef struct{ uint16_t nx[5]; uint8_t kb[5][2]; uint16_t rc[5][6]; } joinrec; // after a last mark: the five next start marks, the classes of their rows, and the places
+static rowrec ROW[NP]; static joinrec JROW[NP];                                 //   the companion closes while the main has not met it [0] / has met it [1]
+static unsigned char*L6; static int l6all=0;                                    // bit l of L6ROW(mask,i)[n]: after n marks in i-1 rows, a row of l marks leaves a target of the mask
+#define L6ROW(mask,i) (L6+((size_t)(l6all?0:(mask))*(Rmax+2)+(i))*MAXN)
+static unsigned EM[MAXR+2], MM[MAXR+2], HALFT[MAXR+2];                          // the targets that end at row i, that go on after it, that the direction rule tests at it
+#define BIG16 20000
+static int16_t NM16[MAXR+48], PB16[2*MAXR+96];                                  // NM as 16-bit numbers; PB16[MAXR+32-k] = blockmax[k] for 1 <= k <= MAXR, large elsewhere
+static unsigned kmask_of(int p){ unsigned m=0; int q=p; for(int l=0;l<6;l++){ if(inK[cls[q]]) m|=1u<<l; q=rs[q]; } return m; }
+static void make_fast_tables(void){
+  for(int p=0;p<NP;p++){ int q=p; for(int l=0;l<6;l++){ ROW[p].rc[l]=cls[q]; ROW[p].rq[l]=q; q=rs[q]; }
+    unsigned km=kmask_of(p); ROW[p].kfirst= km ? __builtin_ctz(km) : 6; }
+  for(int p=0;p<NP;p++) for(int k=0;k<5;k++){ int nx=j3[k][p]; unsigned km=kmask_of(nx);
+    JROW[p].nx[k]=nx; for(int l=0;l<6;l++) JROW[p].rc[k][l]=ROW[nx].rc[l];
+    JROW[p].kb[k][0]=km&(km-1);                         // one companion class may be met: its second and later classes in the row are closed
+    JROW[p].kb[k][1]=km; }                              // it has been met: all its classes are closed
+  for(int i=0;i<=MAXR+1;i++) for(int t=0;t<nt;t++){ if(TR[t]==i) EM[i]|=1u<<t; if(TR[t]>i) MM[i]|=1u<<t; if(TR[t]-HA[t]==i) HALFT[i]|=1u<<t; }
+  l6all= nt>6; unsigned nm= l6all ? 1 : 1u<<nt;         // with more than six targets one table for "any target": rows are then entered a little more often
+  L6=calloc((size_t)nm*(Rmax+2)*MAXN,1); if(!L6){fprintf(stderr,"no memory\n");exit(1);}
+  for(unsigned m=0;m<nm;m++){ unsigned mm= l6all ? ~0u : m; unsigned char*a=L6ROW(m,0);
+    for(int i=0;i<=Rmax;i++) for(int n=0;n+6<MAXN;n++) for(int l=1;l<=6;l++) if(OKT[i][n+l]&mm) a[(size_t)i*MAXN+n]|=1u<<l; }
+  for(int x=0;x<2*MAXR+96;x++){ int k=MAXR+32-x, b= (k>=1&&k<=MAXR) ? blockmax[k] : BIG16; PB16[x]= b<-BIG16 ? -BIG16 : b; }
+}
+static inline int room16(int i2,int n){                 // the most marks that the block bounds leave to row number i2 after NM[0..i2-1], at most 6:
+  const int16_t*B=PB16+(MAXR+32-i2); int16_t m=BIG16; int e=(i2+15)&~15;        //   min over j < i2 of NM[j] + blockmax[i2-j], less n, as at the head of rec
+  for(int j=0;j<e;j++){ int16_t v=(int16_t)(NM16[j]+B[j]); if(v<m) m=v; }       //   (B[j] is large for j >= i2, so whole blocks of 16 can be taken)
+  int lmax=m-n; return lmax>6?6:lmax;
+}
+static void recf(int p,int i,int n,int hits,unsigned tmask,unsigned lmask){     // lmask: the lengths to try, all of them within the free classes of the row
+  const int i2=i+1; const rowrec*R=&ROW[p]; const unsigned*okt=OKT[i2]+n; int marked=0;
+  do{
+    int l=__builtin_ctz(lmask); lmask&=lmask-1;
+    unsigned tm=tmask&okt[l]; if(!tm) continue;
+    int n2=n+l;
+    if(useHalf && (tm&HALFT[i2])){ for(int t=0;t<nt;t++) if((tm>>t&1) && i2==TR[t]-HA[t]){ int first= HA[t]==i2 ? n2 : NM[HA[t]]; if(first+n2<TM[t]) tm&=~(1u<<t); }
+      if(!tm) continue; }
+    while(marked<l) vis[R->rc[marked++]]=1;
+    int hh=hits|(R->kfirst<l);                          // a row with free classes holds a companion class only if the main has not met the companion
+    nodes[i2]++; total++; if(i2>maxdepth) maxdepth=i2;
+    if(capn&&total>capn){ printf("NODE CAP\n"); for(int d=1;d<=Rmax;d++) if(nodes[d]) printf("depth %d: %lld\n",d,nodes[d]); exit(2); }
+    wl[i]=l;
+    if(tm&EM[i2]){ memset(&visb,0,sizeof visb); for(int c=0;c<720;c++) if(vis[c]) visb.w[c>>6]|=1ULL<<(c&63); emit(i2,tm&EM[i2],hh); }
+    unsigned tmo=tm&MM[i2];
+    if(tmo){
+      int go=1;
+      if(i2==sampD){ uint64_t h=(uint64_t)(sampctr++)*0x9E3779B97F4A7C15ULL; if((h>>20)%sampmod!=0) go=0; else sampkept++; }
+      if(go){ NM[i2]=n2; NM16[i2]=(int16_t)n2;
+        int lm=room16(i2+1,n2);
+        if(lm>=1){ unsigned allowed=L6ROW(tmo,i2+1)[n2]&((2u<<lm)-1);
+          if(allowed){ const joinrec*J=&JROW[R->rq[l-1]];
+            for(int k=0;k<5;k++){ const uint16_t*r=J->rc[k];
+              unsigned v=vis[r[0]]|vis[r[1]]<<1|vis[r[2]]<<2|vis[r[3]]<<3|vis[r[4]]<<4|vis[r[5]]<<5;
+              unsigned f=__builtin_ctz(v|J->kb[k][hh]|64u);                     // free classes at the head of the row
+              unsigned lmk=allowed&((2u<<f)-1);
+              if(lmk){ wj[i]=k; recf(J->nx[k],i2,n2,hh,tmo,lmk); } } } }
+      }
+    }
+  }while(lmask);
+  while(marked) vis[R->rc[--marked]]=0;
+}
+static void start_fast(int p){
+  int lm=room16(1,0); if(lm<1) return;
+  unsigned km=kmask_of(p), f=__builtin_ctz((km&(km-1))|64u), lmk=L6ROW((1u<<nt)-1,1)[0]&((2u<<lm)-1)&((2u<<f)-1);
+  if(lmk) recf(p,0,0,0,(1u<<nt)-1,lmk);
+}
 static int nrel=0, relp[8][7];
 static int relabelled(int k,int p){ int q[7]; for(int i=0;i<7;i++) q[i]=relp[k][perm[p][i]]; return idx7[enc(q)]; }
 static int first_in_orbit(int p){ for(int k=0;k<nrel;k++) if(relabelled(k,p)<p) return 0; return 1; }
@@ -240,7 +318,7 @@ int main(int argc,char**argv){
   if(argc<3){fprintf(stderr,"usage: short COMPANION R:M[,R:M...] [parts] [part] [hminfile|-] [KP] [nodecap]\n");return 1;}
   build();
   if(strcmp(argv[1],"-")) walk_companion(argv[1]); else printf("no companion\n");
-  { char buf[400]; strncpy(buf,argv[2],399); buf[399]=0; for(char*tk=strtok(buf,",");tk;tk=strtok(NULL,",")){ if(sscanf(tk,"%d:%d",&TR[nt],&TM[nt])!=2||nt>=31){fprintf(stderr,"bad target\n");return 1;} if(TR[nt]>Rmax)Rmax=TR[nt]; if(TR[nt]>MAXR||TM[nt]>=MAXN){fprintf(stderr,"target too large\n");return 1;} nt++; } }
+  { char buf[400]; strncpy(buf,argv[2],399); buf[399]=0; for(char*tk=strtok(buf,",");tk;tk=strtok(NULL,",")){ if(sscanf(tk,"%d:%d",&TR[nt],&TM[nt])!=2||nt>=31){fprintf(stderr,"bad target\n");return 1;} if(TR[nt]>Rmax)Rmax=TR[nt]; if(TR[nt]>MAXR||TM[nt]>MAXN-8){fprintf(stderr,"target too large\n");return 1;} nt++; } }
   int parts=argc>3?atoi(argv[3]):1, part=argc>4?atoi(argv[4]):0;
   if(argc>5&&strcmp(argv[5],"-")){ FILE*f=fopen(argv[5],"r"); if(!f){fprintf(stderr,"no table file\n");return 1;} int k=0; while(k<512&&fscanf(f,"%d",&hmin[k])==1)k++; fclose(f); for(;k<512;k++)hmin[k]=100000; usehmin=1; }
   if(argc>6) KP=atoi(argv[6]); if(KP>8){fprintf(stderr,"KP too large\n");return 1;}
@@ -251,6 +329,7 @@ int main(int argc,char**argv){
   if(getenv("FIXMAIN_FDEPTH")) fdepth=atoi(getenv("FIXMAIN_FDEPTH"));
   if(getenv("FIXMAIN_SAMPLE")){ sscanf(getenv("FIXMAIN_SAMPLE"),"%d,%lld",&sampD,&sampmod); printf("SAMPLING: below row %d only one prefix in %lld is expanded\n",sampD,sampmod); }
   make_tables();
+  int fast= KP==0 && !getenv("FIXMAIN_PLAIN"); if(fast) make_fast_tables();
   if(getenv("FIXMAIN_RELABEL")){ char buf[200]; strncpy(buf,getenv("FIXMAIN_RELABEL"),199); buf[199]=0;
     for(char*tk=strtok(buf,",");tk;tk=strtok(NULL,",")){
       if(nrel>=8||strlen(tk)!=7){fprintf(stderr,"bad relabelling\n");return 1;}
@@ -263,8 +342,8 @@ int main(int argc,char**argv){
   printf("targets:"); for(int t=0;t<nt;t++) printf(" %d rows %d marks (holes %d, 3m-16r = %d)",TR[t],TM[t],6*TR[t]-TM[t],3*TM[t]-16*TR[t]);
   printf("\nbounds: report ceilings%s%s%s; forest test with %d complete supports%s from row %d; starts part %d of %d\n",usehmin?" + published chain row":"",useU?" + report score bounds for positive excess":"",useHalf?" + first half holds at least as many marks as the last half":"",KP,KP?"":" (off)",fdepth,part,parts);
   NM[0]=0; long long starts=0;
-  if(parts<0){ startmark=part; dirty=1; rec(part,0,0,0,(1u<<nt)-1); starts=1; }
-  else for(int p=0;p<NP;p++){ if(p%parts!=part) continue; if(!first_in_orbit(p)) continue; startmark=p; starts++; dirty=1; long long b=total,f=found; rec(p,0,0,0,(1u<<nt)-1);
+  if(parts<0){ startmark=part; dirty=1; if(fast) start_fast(part); else rec(part,0,0,0,(1u<<nt)-1); starts=1; }
+  else for(int p=0;p<NP;p++){ if(p%parts!=part) continue; if(!first_in_orbit(p)) continue; startmark=p; starts++; dirty=1; long long b=total,f=found; if(fast) start_fast(p); else rec(p,0,0,0,(1u<<nt)-1);
     if(getenv("FIXMAIN_LOG")){ char nm[8]; pname(p,nm); fprintf(stderr,"start %d %s inK %d prefixes %lld mains %lld\n",p,nm,inK[cls[p]],total-b,found-f); } }
   printf("starts %lld, prefixes %lld, deepest row reached %d, complete mains %lld (per target:",starts,total,maxdepth,found);
   for(int t=0;t<nt;t++) printf(" %lld",foundt[t]); printf(")\n");
