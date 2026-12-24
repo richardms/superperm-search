@@ -15,5 +15,5 @@ python3 experiments/carry_finish/run.py [FOLDER]  # rebuild data/carry_finish (5
 | `pool.py` | `known_finishes()`: stored finishes of the main paths with at most 40 rows |
 | `run.py` | the runs of the write-up |
 
-Result in one line: on the short main paths of 5,906 and 5,907 a changed end never takes a known finish along,
-except for re-readings (a loop walked as a last row of 5, or back).
+The short-path trials at 5,906 and 5,907 found only re-readings, including three loops replacing the
+final rows `366`. A limited search can miss other finishes.
