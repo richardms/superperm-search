@@ -54,6 +54,7 @@ def anneal(Cs,nodes,start,ov,extra,iters=20000,T0=1.0,seed=0,order=None):
     back=np.zeros((T,maxw),np.int64)
     order=np.array(order if order is not None else rnd.sample(range(T),T),np.int64)
     cur,_=dp(order,start,ov,extra,back); best=cur; bo=order.copy()
+    if T<2: return best,bo                     # a single trail: nothing to order, only where to open it
     for it in range(iters):
         temp=T0*(1-it/iters)+1e-3
         o=order.copy(); i,j=sorted(rnd.sample(range(T),2))

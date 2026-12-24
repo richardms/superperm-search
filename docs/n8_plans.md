@@ -42,3 +42,13 @@ way, with no kernels, rows or loops assumed.
 - Counting (issue 48 has the full table): only cyclic groups can leave one closed tour unchanged. Cut at a 3-letter step, 5,904 needs
   order 2, 4, 5 or 10; cut at a 4-letter step, order 3 or 7. Order 6 cannot give 5,904 or 5,905 this way.
 - `run_tours.py` is the long run over all cyclic symmetries.
+
+## Overnight run, 23 to 24 December (PC, 3 to 4 threads each; `experiments/tour_anneal/results/overnight/`)
+- n=8: 8,891 runs, 11.5 thousand million moves, 76 plans joined into strings. Shortest 46,174: the known plan again, which the
+  thorough joining takes to 46,173. The search reached that plan 52 times, twice with no symmetry imposed. Next: (80, 9) 46,178, new in
+  our searches; (88, 6) 46,180; (92, 4) 46,181. No plan leaves room for 46,172.
+- One gap: a worker crashed at 02:34 on a plan that falls into a single trail, with Q at most 96, and the plan was not saved.
+  It would have beaten the record only with Q of 87 or less. About 800 shorter runs aimed at such plans did
+  not find it again. Two-trail plans with Q 96 (46,182) are common. The crash is fixed and plans are now saved before joining.
+- n=7: 415 runs. 35 strings of 5,908, 6 of 5,909 and 6 of 5,910, all checked; none shorter. 5,908 came from relabelings of types 3,
+  3.3, 4, 4.2, 6 and 3.2.2. Orders 5, 7, 10 and 12 did not get below 5,911. Most use 2-letter steps only (862 of them).

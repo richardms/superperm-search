@@ -22,7 +22,7 @@ def worker(i,stop,out):
     log=open(os.path.join(out,f"w{i}.jsonl"),"a")
     while time.time()<stop and not os.path.exists(os.path.join(out,"STOP")):
         g=rnd.choices(ids,[W[len(C[g])] for g in ids])[0];orb,lp,gg,nl=Z[g];h=len(C[g])
-        A=rnd.choice((0.9,1.0,1.2,1.5));steps=int({1:6e6,2:2e6,3:1e6}.get(h,3e5));hot,cold=rnd.choice(((2.0,.3),(1.5,.4),(1.2,.3)))
+        A=rnd.choice((1.0,1.2,1.5,2.5));steps=int({1:6e6,2:2e6,3:1e6}.get(h,3e5));hot,cold=rnd.choice(((2.0,.3),(1.5,.4),(1.2,.3)))
         at=np.full(nl,-1,np.int32);val=np.zeros(nl,np.int32);pre=np.full(len(gg),-1,np.int32);t0=time.time();seed=rnd.randrange(1<<31)
         # E estimates the letters needed to join the trails; plans with Q + E <= 96 come back
         q,t,o=sanneal(at,val,pre,lp,gg,orb,LP,SL,HEAD,NP,A,hot,cold,steps,seed,960)
@@ -32,7 +32,9 @@ def worker(i,stop,out):
             k=canon_plan(z[2:122],z[122:])
             if k in seen: continue
             seen.add(k)
-            new+=1;s=sel_of(z[2:122],z[122:]);r,w=price3(s,2500,1,seed=seed%9999)
+            new+=1
+            log.write(json.dumps(dict(kind='kept',group=g,Q=int(z[0]),E=int(z[1]),at=z[2:122].tolist(),val=z[122:].tolist()))+"\n");log.flush()   # before joining, so that a crash cannot lose it
+            s=sel_of(z[2:122],z[122:]);r,w=price3(s,2500,1,seed=seed%9999)
             if r['len']<=46178: r,w=min((price3(s,12000,3,seed=seed%9999),(r,w)),key=lambda a:a[0]['len'])
             ok=is_superperm(w)
             log.write(json.dumps(dict(kind='plan',group=g,Q=r['Q'],T=r['T'],len=r['len'],ok=bool(ok),at=z[2:122].tolist(),val=z[122:].tolist()))+"\n");log.flush()
