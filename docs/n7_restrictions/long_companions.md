@@ -74,9 +74,9 @@ There are 95 more searches than companions left to search, because some early ru
 
 The count of supports alone settles every case. The closest are the companions of 28 rows and 20 holes and the companions of 32 rows and 22 holes, with six eligible supports beside a main path. That is not one step from an order of length 5,904: the six need not fit together, and [the count of cycles](short_companions.md#the-end-test) is the better measure.
 
-**All options together.** With the 4 sizes searched [earlier](published_tables.md#companions-first), 363 options with a companion of 17 rows or more are settled. The short companions settle 48. So **344 of the 755 options are left**. 54 of the 173 profiles have no option left. 48 of them needed a long companion, alone or together with a short one:
+**All options together.** With the 4 sizes searched [earlier](published_tables.md#companions-first), 363 options with a companion of 17 rows or more are settled. The short companions settle 67. So **325 of the 755 options are left**. 63 of the 173 profiles have no option left. 53 of them needed a long companion, alone or together with a short one:
 
-$(59,10)$, $(60,9)$, $(61,8)$, $(61,11)$, $(62,7)$, $(62,10)$, $(63,6)$, $(63,9)$, $(64,5)$, $(64,8)$, $(65,4)$, $(65,7)$, $(65,10)$, $(66,3)$, $(66,6)$, $(66,9)$, $(67,2)$, $(67,5)$, $(67,8)$, $(68,4)$, $(68,7)$, $(69,3)$, $(69,6)$, $(69,12)$, $(70,2)$, $(70,5)$, $(70,11)$, $(71,4)$, $(71,10)$, $(71,13)$, $(72,3)$, $(72,9)$, $(72,12)$, $(73,2)$, $(73,8)$, $(73,11)$, $(74,7)$, $(74,10)$, $(74,13)$, $(75,6)$, $(75,9)$, $(75,12)$, $(76,8)$, $(76,11)$, $(77,10)$, $(78,9)$, $(79,14)$, $(80,13)$.
+$(59,10)$, $(60,9)$, $(61,8)$, $(61,11)$, $(62,7)$, $(62,10)$, $(63,6)$, $(63,9)$, $(64,5)$, $(64,8)$, $(65,4)$, $(65,7)$, $(65,10)$, $(66,3)$, $(66,6)$, $(66,9)$, $(67,2)$, $(67,5)$, $(67,8)$, $(68,4)$, $(68,7)$, $(69,3)$, $(69,6)$, $(69,12)$, $(70,2)$, $(70,5)$, $(70,11)$, $(71,4)$, $(71,10)$, $(71,13)$, $(72,3)$, $(72,9)$, $(72,12)$, $(73,2)$, $(73,8)$, $(73,11)$, $(74,7)$, $(74,10)$, $(74,13)$, $(75,6)$, $(75,9)$, $(75,12)$, $(76,8)$, $(76,11)$, $(77,10)$, $(77,13)$, $(78,9)$, $(78,12)$, $(79,8)$, $(79,11)$, $(79,14)$, $(80,10)$, $(80,13)$.
 
 ## How it was done
 

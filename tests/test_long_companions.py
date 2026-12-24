@@ -23,6 +23,26 @@ def test_options_and_profiles():
     assert {(66, 3), (67, 2), (83, 10), (82, 14)} <= set(result["emptied"])
 
 
+def test_the_notes_state_the_computed_counts():
+    """The report and the note say how many options and profiles are left.  Those sentences are written by hand,
+    and two tables of runs feed them, so they are held against the count of check_options here."""
+    result = lc.check_options(verbose=False)
+    emptied = result["emptied"]
+    short_alone = {p for p, (options, settled) in lc.short.check_profiles(verbose=False).items() if options == settled}
+    assert short_alone <= set(emptied)
+    with_long = [p for p in emptied if p not in short_alone]
+    readme = (lc.HERE / "README.md").read_text()
+    left, profiles = result["left"], 173 - len(emptied)
+    assert f"they leave {left} options in {profiles} profiles before the Stage 7 peaks" in readme
+    # the peak searches remove four more options with a four on the main, which are three whole profiles
+    assert f"**{left - 4} options in {profiles - 3} profiles** remain" in readme
+    assert f"gives **{left - 4} options in {profiles - 3} profiles** after the peaks" in (lc.HERE / "mixed_current.md").read_text()
+    note = (lc.HERE / "long_companions.md").read_text()
+    assert (f"The short companions settle {result['short']}. So **{result['left']} of the 755 options are left**. "
+            f"{len(emptied)} of the 173 profiles have no option left. {len(with_long)} of them needed a long companion, "
+            "alone or together with a short one:\n\n" + ", ".join("$(%d,%d)$" % p for p in with_long) + ".\n") in note
+
+
 def test_nesting_agrees_with_the_plain_test(binary):
     companions = lc.Companions(binary)
     small = [c for _, c in companions.of(17, 14).values()]

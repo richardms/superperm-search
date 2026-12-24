@@ -664,7 +664,11 @@ def check_saved(verbose=True):
         r, m, loops_allowed = int(row["main_rows"]), int(row["main_marks"]), int(row["pure_loops"])
         assert r + t + loops_allowed == 97 - y                                   # the mixed-family budget
         assert m + len(companion) + 6 * loops_allowed + 210 == 719 + 9 + loops_allowed    # edges of the tree
-        assert 3 * m - 16 * r == int(options[r, t, h, y, loops_allowed]["G"]), row       # an open option
+        # An open option, or a run that is only the smaller companion of the nesting rule: beside a companion
+        # with these rows the report has no option at this main length, and check_profiles makes sure that
+        # an option of a larger companion follows from the run.
+        option = options.get((r, t, h, y, loops_allowed))
+        assert option is None or 3 * m - 16 * r == int(option["G"]), row
         assert row["bounds"] in ("report", "chain")    # report: block ceilings and score caps; chain: published row
         assert row["bounds"] == "chain" or y == 1      # the score caps need positive total excess
         # A run by orbits searched only the first start mark of each orbit under the relabellings that map
@@ -773,11 +777,13 @@ def settled_by_nesting(partly=None):
 
     A main path shares at most one class with its companion, so it is also a main path beside every smaller
     companion inside it, and its eligible supports and their forests carry over.  An option is settled at its
-    target when every reading of its companion type contains, up to relabelling, the companion of a run with
-    the same bounds that lists the target and found no main path with seven eligible supports in a forest.
-    The direction rule drops one direction of a main path, so the run of that companion's mirror image must
-    list the target without such a main path as well.  An option of which only some readings contain such a
-    companion stays open; if `partly` is a dict it receives those options, with the readings that are settled."""
+    target when every reading of its companion type contains, up to relabelling, the companion of a run that
+    lists the target and found no main path with seven eligible supports in a forest.  The bounds of that run
+    must hold beside the option's companion: the published chain row holds beside every companion, the
+    report's score bounds only beside one with a four.  The direction rule drops one direction of a main
+    path, so the run of that companion's mirror image must list the target without such a main path as well.
+    An option of which only some readings contain such a companion stays open; if `partly` is a dict it
+    receives those options, with the readings that are settled."""
     info = {}
     for row in read_runs():
         entry = info.setdefault(row["run"], dict(word=row["word"], bounds=row["bounds"], targets={},
@@ -802,7 +808,7 @@ def settled_by_nesting(partly=None):
         if target in own[t, h, y]:
             continue
         sources = [name for name, entry in info.items()
-                   if entry["bounds"] == ("report" if y else "chain") and entry["targets"].get(target)
+                   if (entry["bounds"] == "chain" or y) and entry["targets"].get(target)
                    and any(other["targets"].get(target) for other in entry["mirrors"])]
         if not sources:
             continue
@@ -829,11 +835,14 @@ def check_profiles(verbose=True):
     An option is a companion type with its number of pure loops.  The runs cover it when the table has rows for
     that type and those main rows beside every reading of the type, up to relabelling (target_gaps).
     The runs of a partly searched type cover no option.  An option without runs of its own is also settled when
-    every reading of its type contains a searched companion (settled_by_nesting).
+    every reading of its type contains a searched companion (settled_by_nesting).  A run at a main length
+    where its own type has no option must be the searched companion of an option settled that way.
     Returns {profile: (options, settled)} for the options with an ordinary main."""
     with open(HERE / "mixed_options.csv", newline="") as f:
         options = [o for o in csv.DictReader(f) if o["x"] == "0"]
-    covered = {}
+    keys = {tuple(int(o[k]) for k in ("companion_rows", "companion_holes", "companion_excess", "r", "pure_loops"))
+            for o in options}
+    covered, sources_only = {}, set()
     runs = read_runs()
     gaps = target_gaps(runs)
     for row in runs:
@@ -842,10 +851,16 @@ def check_profiles(verbose=True):
         if (t, h, y) not in PARTIAL_TYPES:
             assert not gaps[t, h, y, r, m], (t, h, y, r, m, gaps[t, h, y, r, m],
                                              "a companion of the list was not searched at this target")
-            covered[t, h, y, r, b] = 3 * m - 16 * r
+            if (t, h, y, r, b) in keys:
+                covered[t, h, y, r, b] = 3 * m - 16 * r
+            else:
+                sources_only.add((row["run"], r))
     partly = {}
     nested = settled_by_nesting(partly)
     assert not set(nested) & set(covered)
+    used = {(run, key[3]) for key, via in nested.items() for run in via.values()}
+    assert sources_only <= used, (sorted(sources_only - used),
+                                  "a run that is no option of mixed_options.csv and settles none by nesting")
     profiles, hit = defaultdict(lambda: [0, 0]), set()
     for o in options:
         key = tuple(int(o[k]) for k in ("companion_rows", "companion_holes", "companion_excess", "r", "pure_loops"))
