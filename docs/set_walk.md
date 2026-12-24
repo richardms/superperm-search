@@ -20,9 +20,10 @@ One unit less is one character less for EVERY known finish of that set. A cheape
 of the record would be a string of 5,904. A cheaper walk through a set of value 10 would be a new string of 5,905.
 
 The answer below is no wherever it could be decided, and it could be decided for a large part of the walks: all
-walks for the small sets, and for the record-type sets all walks whose rows cut a partition with the fewest rows
-and all walks that keep the hopping symbols of a main path on file (section 4 says exactly which walks those are,
-section 8 what is left). No new string came out of it.
+walks for the small sets, and for the record-type sets the walks whose rows cut a partition with the fewest rows
+(in 24 of the sets of value 10 only those with exactly the fewest rows) and all walks that keep the hopping
+symbols of a main path on file. Section 4 says exactly which walks those are, section 8 what is left. No new
+string came out of it.
 
 ## 2. Words, and what "the same finish" needs
 
@@ -227,8 +228,8 @@ included. What it leaves open is a walk that enters some 1-cycles with another h
 `experiments/set_walk/run_cuts.py` runs `walks_at_the_bound` on the large sets: every partition into the fewest
 rows that allows the bound, every set of cuts that keeps it, every walk
 (`data/set_walk/walks_at_the_bound.jsonl`). It was run on the 24 record sets and on the 24 sets of value 10 whose
-bound is one below the cost on file (for the other 24 the bound is the cost on file and a walk of value 15 is
-excluded already).
+bound is one below the cost on file (for the other 24 the bound is the cost on file, so a walk of value 15 that
+cuts a fewest-row partition is excluded already).
 
 The run was stopped at 21:48 UTC on 24 December with 13 of the 48 sets done: 6 record sets and 3 sets of value 10
 are answered in full, 4 lists were ended by the limits (20 minutes for the list of partitions of a set, 5 minutes
@@ -319,9 +320,12 @@ solution can spread every link over the six 1-cycles at which a whole 2-cycle ca
 
 So for the 72 record-type sets there are two statements:
 
-1. No cheaper walk among those that cut a partition with the fewest rows (sections 6.2 and 6.4). In 16 of the 24
-   record sets that family holds the record's own walks. In the other 8 record sets, and for 40 of the 70 main
-   paths on file through the 48 sets of value 10, the walks on file are not in it (section 4).
+1. No cheaper walk among those that cut a partition with the fewest rows: by the bound for the 24 record sets and
+   for 24 of the sets of value 10 (6.2). For the other 24 sets of value 10 the bound is one below the cost on
+   file; there no walk with exactly the fewest rows is cheaper, and walks that cut those rows further are
+   decided only in the 3 sets that 6.4 answers in full. In 16 of the 24 record sets that family holds the
+   record's own walks. In the other 8 record sets, and for 40 of the 70 main paths on file through the 48 sets of
+   value 10, the walks on file are not in it (section 4).
 2. No cheaper walk on the states of any main path on file, however its rows are joined or cut (section 6.3). That
    covers every main path on file, the 95 of the second kind included.
 
