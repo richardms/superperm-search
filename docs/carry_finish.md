@@ -17,14 +17,12 @@ and the exact search of `every.py` lists every way to complete the rest.
 | the 27 short main paths of 5,907 (counting both directions), same value | 744 changed main paths, 8 get a finish, all re-readings |
 | 5,906 to 5,905: an end changed so that the value rises by 5 | 193 changed main paths, no finish carried; plain search: 75 dead, 118 not decided |
 
-So the method works where a finish exists next door, and on the short main paths there is next to nothing next
-door. The only neighbours found are **re-readings**: the same rows and loops, with one to three loops at the
-end of the main path walked as rows, or the other way round. They give 28 strings that are new as strings
-(4 of 5,906, 24 of 5,907) and not new in substance.
+The short-path tests found only **re-readings**. One to three loops at the end of the main path are walked
+as rows, or the other way round. The 28 new strings (4 of 5,906 and 24 of 5,907) are counted separately
+from structural novelty.
 
-Together with issue 50 (the long main paths of 5,905 do not extend) and issue 73 (free a third of the loops of
-a finish and nothing else fits) the picture is: every known string near the record is a rigid object. Local
-moves, on the loops or on the ends of the main path, do not lead from one to a really different one.
+The tests here and in issues 50 and 73 sample local changes. They leave open whether other local changes
+can produce a different structure.
 
 ## 1. The carry
 
@@ -37,8 +35,9 @@ Let F be a finish of the main path A, and B a main path that agrees with A excep
 Every other loop of F is kept. The kept loops can never close a ring with the new main path (each dropped loop
 was the only link of its 1-cycles towards the main path), so the kept set is always a legal start. `carry`
 then calls `every(B, keep=...)`, which lists every finish of B that contains the kept loops, and can first free
-about `extra` more loops of F around the change. The list is proved complete for the kept set; "nothing" is not
-a proof that B has no finish.
+about `extra` more loops of F around the change. Only `result == "complete"` proves completeness for that kept set.
+A cap or finish limit leaves the search open. Even an empty complete list with required loops leaves other
+finishes of B possible.
 
 Changes at the left end are changes at the right end of the main path read backwards (`backwards`).
 
@@ -50,8 +49,9 @@ value with (cut 2, add 3), 17 with (3, 4) and 47 with (4, 5).
 
 ## 2. Known ground
 
-The 91 written main paths of 5,905 are 24 different sets of 1-cycles when laid from the same start. For each
-written main path, the right-end changes with (cut 6, add 7) contain other known main paths: 303 pairs in all.
+The 91 written main paths of 5,905 are 24 different sets of 1-cycles when laid from the same start. With (cut 6,
+add 7), 90 of the 91 sources reach another known set. Of the 91 sources, 46 have five matches, 29 have two,
+15 have one and one has none. This gives 303 directed pairs in all.
 In every pair the four finishes of the first, carried over with nothing extra freed, give exactly the four
 finishes of the second.
 
@@ -59,7 +59,8 @@ finishes of the second.
 
 `run.py` takes every main path of 5,906 and 5,907 with at most 40 rows and a stored finish (the pool of issue
 73: Egan's seven, the three of issue 70, the 27 of 5,907), in both directions, changes the right end with
-(cut 3, add 4), and carries every known finish, first as it is and then with about 20 more loops freed.
+(cut 3, add 4), and carries every known finish, first as it is and, if that finds no finish, with
+about 20 more loops freed.
 
 | length | main paths | changed main paths | searches | changed main paths with a finish | new strings |
 |---|---|---|---|---|---|
@@ -68,9 +69,9 @@ finishes of the second.
 
 All searches ended, most at once: the kept loops and the new rows leave some 1-cycle that no loop can bring in.
 
-More freedom does not help. On Egan's 18 rows, 12 finishes and all 17 changes: with about 48 loops freed and
-with about 68 freed still only the re-reading below gets a finish (median 6 and 2,148 steps; with 68 freed, 15
-of the 204 searches were cut off at 2 million steps). With about 83 freed, 116 of 204 searches no longer end.
+On Egan's 18 rows the larger trials used 12 finishes and all 17 changes. Freeing about 48 or 68 loops
+found only the re-reading below (median 6 and 2,148 steps respectively). With 68 freed, 15 of the 204
+searches hit the 2 million step cap. With about 83 freed, 116 of 204 searches were incomplete.
 
 ### Re-readings
 
@@ -88,6 +89,13 @@ permutations come in a different order, so it is a different string, but the sam
 
 The table of all ten is in `data/carry_finish/summary.md`.
 
+The initial proposal in issue 77 counts the 2-cycles used as loops or as rows of length 5 or 6. That set
+agrees with a source finish for 23 of the 28 strings. For the other five, three loops replace the final
+rows `366`. Only two of those rows count, so the set grows by one. No permutation of the symbols or
+reversal can remove a size difference. Including rows of length 3 and 4 as well gives an exact set match
+to a source for all 28 controls. This checks these examples only. It does not establish a general
+equivalence test.
+
 ## 4. One step up
 
 A row adds at most 1 to the value, and rows of 6 next to each other mostly meet the main path again, so a
@@ -95,7 +103,9 @@ change that raises the value by 5 makes the main path much longer. With (cut 4, 
 paths of 5,906 have 193 such changes; they are 7 to 14 rows longer than the main path they come from, and none
 has fewer than 29 rows. Carried finishes (three per main path, 494 searches): every search ends at once without a finish. The
 plain exact search with a limit of 100,000 steps proves 75 of the 193 dead and leaves 118 undecided
-(`data/carry_finish/step_up_5906.jsonl`). These are short main paths of value 15, the kind that earlier work
+(`data/carry_finish/step_up_5906.jsonl`). These counts are for distinct route texts. Grouping by the set
+of 1-cycles visited from the fixed start gives 179 sets, 68 dead and 111 open. Seven pairs in each category
+share a set and agree on the verdict. No capped search counts as dead. These are short main paths of value 15, the kind that earlier work
 (12 December) could only decide with minutes of CP-SAT each. Nothing here says that one of them works.
 
 ## 5. What this does not show
