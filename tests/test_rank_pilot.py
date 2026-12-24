@@ -9,6 +9,30 @@ class RankPilotTests(unittest.TestCase):
     def test_no_supports(self):
         self.assertEqual(pilot.loop_control(wr.supports(6)), (-66, 14))
 
+    def test_fixed_loops_need_one_main_class_per_component(self):
+        """Issue #51. Fix all loops of the known 5,905 tree before choosing the main.
+
+        Deleting the main vertex from the incidence tree leaves each of its
+        neighbours in a separate component. Conversely, joining the main once
+        to each component reconnects the forest without a cycle. Include isolated
+        classes as singleton components. This checks incidence only, not the
+        existence of a legal path through the chosen classes.
+        """
+        loops = wr.supports(6)
+        main, *fixed = pilot.known_tree(loops)
+        components = [{c} for c in set.union(*loops.values())]
+        for loop in fixed:
+            touched = [part for part in components if part & loop]
+            self.assertEqual(len(touched), len(loop))  # no cycle
+            components = [part for part in components if not part & loop]
+            components.append(set.union(*touched))
+
+        uncovered = [part for part in components if len(part) == 1]
+        self.assertEqual((len(fixed), len(uncovered), len(components)), (66, 380, 390))
+        self.assertEqual(len(main), 720 - 5 * len(fixed))
+        for part in components:
+            self.assertEqual(len(main & part), 1)
+
     def test_live_cover_and_nonuniform_bound(self):
         loops = wr.supports(6)
         main, *tree = pilot.known_tree(loops)
