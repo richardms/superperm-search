@@ -10,9 +10,8 @@ and all loops together hang on the main path as a tree.
 
 ## Summary
 
-All earlier work in this project looked for one finish per main path. This note is about the step after that:
-going from known finishes to other finishes of the same main path, without a search or with a search that is
-proved complete.
+This note looks for other finishes of a fixed main path. Only the complete lists in section 3
+establish that no other whole-loop tree finishes exist on the tested paths.
 
 1. **Crossing.** Lay two finishes of one main path over each other. Where they differ they differ in parts: a
    set of loops of the first and a set of loops of the second that bring in the same 1-cycles. Swapping one
@@ -24,11 +23,11 @@ proved complete.
 
 | result | |
 |---|---|
-| The known main paths of 5,905: 91 as written, 28 really different | each has **exactly four finishes**, and they give **exactly the 98 published strings**. No unpublished string of 5,905 sits on a known main path. This is a proof (the search ran to its end on every path). |
+| The known main paths of 5,905: 91 as written, 28 really different | each has **exactly four finishes**, and they give **exactly the 98 published strings**. All whole-loop tree finishes on those paths are accounted for. This is a proof (the search ran to its end on every path). |
 | The 70 record-type main paths of 5,906 (issue 50) | 35 have one finish, 35 have three: 140 finishes, **70 new strings of 5,906** |
 | The ten short main paths of 5,906 (Egan's seven, three of issue 70) | 91 strings stored before, **168 new strings**. 159 of them are on Egan's main paths and none of those is its own mirror image, while all 83 that he published are. |
 | The 27 short main paths of 5,907 (issue 70) | 59 strings stored before, **75 new strings** |
-| The two big stored families (1,410 strings of 5,907, 1,377 of 5,908, one main path each) | from 40 of the stored strings the crossing makes 3,000 finishes in about a second and was stopped there: a generator without a practical limit |
+| The two big stored families (1,410 strings of 5,907, 1,377 of 5,908, one main path each) | from 40 of the stored strings the crossing makes 3,000 finishes in about a second and was stopped there |
 
 In all **313 new checked strings** (238 of 5,906 and 75 of 5,907), none stored in the repository before.
 They were not compared with public collections. All of them sit on main paths that were already known: these
@@ -51,8 +50,8 @@ string is built and checked. On Egan's 18-row main path 220 of 23,564 swaps that
 tree test.
 
 A swap learned from one pair of finishes can be applied to any finish that holds its first half. `close`
-applies every learned swap to every finish, learns the swaps between the new finishes and the given ones, and
-goes on until nothing new appears.
+applies every learned swap to every finish, learns swaps between new finishes and the given ones,
+and stops on saturation, the round limit or the finish cap. It need not learn swaps between two new finishes.
 
 Why a swap can fail only in this one way: every loop is six 2-letter steps that close on themselves. Putting
 a loop in or taking one out leaves every permutation with exactly one next permutation. So any set of loops
@@ -66,15 +65,16 @@ the 124 loops). The small ones are what makes new finishes, and the smallest all
 four-loop swaps learned there are of this form:
 
 Take five symbols in a cyclic order (five gaps), two more symbols a and b, and one gap g0. Put a and b into
-the gaps: 30 1-cycles. Lay out those with a and b in different gaps as a 5 by 5 grid (gap of a, gap of b).
+the gaps: 30 1-cycles. Use a 5 by 5 grid (gap of a, gap of b).
+Each off-diagonal cell holds one 1-cycle. Each diagonal cell holds two, one per order of a and b.
 
-- Four loops "a hops while b sits in gap j" (j not g0). Each brings in the column j of the grid, and the two
-  1-cycles with a and b both in gap j. It hangs at the cell (a in g0, b in j).
-- Four loops "b hops while a sits in gap i" (i not g0). Each brings in the row i, and the same two 1-cycles
-  for gap i. It hangs at the cell (a in i, b in g0).
+- Four loops "a hops while b sits in gap j" (j not g0). Each hangs at (g0, j) and brings in
+  the rest of column j, including both 1-cycles at (j, j).
+- Four loops "b hops while a sits in gap i" (i not g0). Each hangs at (i, g0) and brings in
+  the rest of row i, including both 1-cycles at (i, i).
 
-Both fours bring in the same 20 1-cycles: the 4 by 4 block away from g0. So where a finish holds the first
-four it may hold the second four instead, if the tree test passes. There are 5,040 such flips (2,520 pairs);
+The 4 by 4 block away from g0 contains 12 + 2 × 4 = 20 1-cycles for either swap direction. A finish
+can exchange one set of four for the other if the tree test passes. There are 5,040 such flips (2,520 pairs);
 `flips.all_flips` lists them and `flips.flips_of` finds those that apply to a finish.
 
 The flip needs no second finish. From the 52 finishes Egan published on his 18-row main path, flips alone
@@ -100,8 +100,11 @@ to its end, so the list is proved complete.
 - On every path the four finishes share all but 26 of their 62 to 74 loops, and any two of them differ in a
   single part, of 11, 11, 16, 24, 24 and 32 loops. No flip applies.
 
-So on the record's kind of main path the finish is almost fixed by the main path, and the published list is
-complete for the known main paths. A new string of 5,905 needs a new main path.
+For a 5,905 made with whole loops attached as a tree, a new string needs a new main path.
+The [published catalogue](https://github.com/jhalfar/superpermutations/blob/507371d10375cd0906c3b0c0033f22a81136dd7b/ties/classes.tsv)
+has 98 classes at this length. To compare, rename in order of appearance and check the full SHA-256
+of both reading directions against the catalogue. All 98 classes match. This check is separate from
+matching the shorter fingerprints saved by the collector.
 
 **The record-type main paths of 5,906** (issue 50): 35 have one finish and 35 have three. The 70 strings found
 in issue 50 were one per path; the other 70 finishes are new strings.
@@ -125,14 +128,14 @@ Finishes are stiff. On Egan's 18-row main path, from one published finish (every
 | 60 | 60 | 163 (6,979) | the same 3 |
 | 80 | 6 | 117,528 (2.4 million) | the same 3 |
 
-So even with two thirds of its loops freed around a place, this finish has only three other completions
-(one of them published). Regions add little to the run below: without them it gives 241 of the 243 new
-strings on short main paths.
+The six sampled regions with about 80 loops freed yielded three other completions in total
+(one published). Other regions may give more. Without regions, the run below gives 241 of the 243
+new strings on short main paths.
 
 ## 5. The run over all stored main paths
 
 `collect.py` runs flips, then regions (K = 40, 150 to 600 regions per main path), then crossing with flips
-until nothing new appears, on every short main path with a stored finish. Table: `short_main_paths.md`.
+for up to three rounds, on every short main path with a stored finish. Table: `short_main_paths.md`.
 Main paths with new strings of 5,906:
 
 | rows | main path | stored | finishes after the run | new strings | own mirror image |
@@ -160,7 +163,7 @@ What the 243 new strings on short main paths are like:
 
 ## 6. What this is good for and what it does not show
 
-- It settles one question: the known main paths of 5,905 hold no further string.
+- The known main paths of 5,905 hold no further whole-loop tree finish beyond the lists.
 - It gives many more finishes per main path, and the first finishes on Egan's main paths without mirror
   symmetry. That is material for anything trained on finishes, and for the question what finishes have in
   common.

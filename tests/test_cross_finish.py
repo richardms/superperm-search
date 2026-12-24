@@ -17,6 +17,7 @@ from hops import read as hops_read  # noqa: E402
 from regions import neighbours  # noqa: E402
 from superperm.corpus import canonical, relabel_from_start  # noqa: E402
 from superperm.evaluator import is_superpermutation  # noqa: E402
+from superperm.kernel import tables  # noqa: E402
 from superperm.routes import build_string  # noqa: E402
 
 EGAN = str(ROOT / "data" / "known" / "egan_7_5906_all83.txt")
@@ -141,3 +142,28 @@ def test_stored_new_strings():
     for r in rows[::25]:
         assert build_string(r["route"], r["loops"], 7, 0) == r["string"]
     assert sum(r["length"] == 5906 for r in rows) == 238 and sum(r["length"] == 5907 for r in rows) == 75
+
+
+def test_enumeration_with_no_additions_or_one_remaining_loop():
+    row = json.loads((ROOT / "data/cross_finish/every_finish_5905.jsonl").read_text().splitlines()[0])
+    text, f = row["route"], row["finishes"][0]
+    for keep, expected in (([], []), (f[:-1], []), (f, [f])):
+        r = every(text, keep=keep, allowed=[])
+        assert (r["result"], r["finishes"], r["nodes"]) == ("complete", expected, 0)
+    r = every(text, keep=f[:-1], allowed=[f[-1]], most=1)
+    assert (r["result"], r["finishes"]) == ("full", [f])
+    r = every(text, keep=f[:-1], allowed=[f[-1]], cap=0)
+    assert (r["result"], r["finishes"]) == ("cap", [])
+
+
+def test_enumeration_rejects_barred_kept_loops_and_invalid_limits():
+    from unittest import TestCase
+
+    row = json.loads((ROOT / "data/cross_finish/every_finish_5905.jsonl").read_text().splitlines()[0])
+    text, f = row["route"], row["finishes"][0]
+    names = tables(7).tc_names
+    z = int(names[f[0]][0]) - min(int(x[0]) for x in names)
+    with TestCase().assertRaisesRegex(ValueError, "barred"):
+        every(text, keep=f[:-1], barred=[z])
+    with TestCase().assertRaisesRegex(ValueError, "most"):
+        every(text, most=0)

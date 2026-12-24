@@ -20,6 +20,7 @@ import json
 import random
 import sys
 import time
+from io import StringIO
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -95,6 +96,13 @@ def record(P: MainPath, loops, how: str, given, known: set, seen: set):
                 loops=sorted(int(q) for q in loops), string=w)
 
 
+def complete_list(text):
+    result = every(text)
+    if result["result"] != "complete":
+        raise RuntimeError(f"Incomplete enumeration for {text} ({result['result']})")
+    return result
+
+
 if __name__ == "__main__":
     extra = sys.argv[1:2]
     OUT.mkdir(parents=True, exist_ok=True)
@@ -106,20 +114,22 @@ if __name__ == "__main__":
     # 1. complete lists
     paths = [json.loads(x) for x in open(ROOT / "data" / "never_hop" / "known_5905_paths.jsonl")]
     paths = [p["route"] for p in paths if "route" in p]
-    with open(OUT / "every_finish_5905.jsonl", "w") as f:
+    with StringIO() as f:
         classes, fins, steps = set(), 0, []
         for text in paths:
-            a = every(text)
-            assert a["result"] == "complete"
+            a = complete_list(text)
             P = MainPath(text)
             ws = [P.string(g) for g in a["finishes"]]
-            assert all(w and len(w) == 5905 for w in ws)
-            assert all(canonical(w) in known for w in ws), "a string of 5,905 that is not stored"
+            if not all(w and len(w) == 5905 for w in ws):
+                raise ValueError(f"Invalid 5,905 finish for {text}")
+            if not all(canonical(w) in known for w in ws):
+                raise ValueError(f"Unrecognised 5,905 string for {text}. Check EXTRA_5905_FOLDER before updating the list.")
             classes |= {sha(w) for w in ws}
             fins += len(ws)
             steps.append(a["nodes"])
             f.write(json.dumps(dict(route=text, finishes=a["finishes"], strings=[sha(w) for w in ws],
                                     steps=a["nodes"])) + "\n")
+        (OUT / "every_finish_5905.jsonl").write_text(f.getvalue())
     with open(OUT / "strings_5905_reached.txt", "w") as f:      # first 16 hex digits of sha256(canonical string)
         f.write("\n".join(sorted(classes)) + "\n")
     rows5 = [json.loads(x) for x in open(OUT / "every_finish_5905.jsonl")]
@@ -129,11 +139,10 @@ if __name__ == "__main__":
     print("5,905:", len(paths), "main paths,", fins, "finishes,", len(classes), "strings, steps", min(steps), "to", max(steps), flush=True)
 
     src = read(str(ROOT / "data" / "between_ends" / "strings_5906_record_type.jsonl.gz"))
-    with open(OUT / "every_finish_record_type_5906.jsonl", "w") as f:
+    with StringIO() as f:
         fins = new = 0
         for text in sorted(src, key=lambda x: (len(x), x)):
-            a = every(text)
-            assert a["result"] == "complete"
+            a = complete_list(text)
             P = MainPath(text)
             fins += len(a["finishes"])
             for g in a["finishes"]:
@@ -142,6 +151,7 @@ if __name__ == "__main__":
                     rows.append(r)
                     new += 1
             f.write(json.dumps(dict(route=text, finishes=a["finishes"], steps=a["nodes"])) + "\n")
+        (OUT / "every_finish_record_type_5906.jsonl").write_text(f.getvalue())
     lines.append(f"| 5,906, the {len(src)} record-type main paths | complete list | {len(src)} | {fins} | "
                  f"{len(src)} stored | {new} |")
     print("record-type 5,906:", len(src), "main paths,", fins, "finishes,", new, "new strings", flush=True)
