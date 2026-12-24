@@ -140,12 +140,14 @@ def test_other_four_letter_joins():
 
 def test_one_whole_3cycle_finishes():
     rows, strings = load("one_3cycle")
-    assert len(rows) >= 3 and {r["route"] for r in rows} == {"66666"} and not any(r["known_before"] for r in rows)
+    assert len(rows) == 6 and {r["route"] for r in rows} == {"66666"} and not any(r["known_before"] for r in rows)
     assert len(lay("66666", 7).rows) == 5 and len(lay("66666", 7).cycles) == 30
     for r, w in zip(rows, strings):
         assert len(w) == 5907 and is_superpermutation(w, 7) and build_string("66666", r["loops"], 7, 0) == w
         assert len(r["loops"]) == 138 and mirror_image_of_itself(w)
-        assert r["walked"] == 143 and r["apart_stored"] >= 69
+        assert r["walked"] == 143 and r["apart_stored"] >= 67
+    assert len({r["structure"] for r in rows}) == len({r["group75"] for r in rows}) == 6     # far from each other too
+    assert collections.Counter(tuple(r["never_hop"]) for r in rows) == {(2, 3): 5, (5, 7): 1}
     assert (rows[0]["never_hop"], rows[0]["seed"], rows[0]["steps"]) == ([2, 3], 46, 263_363)
     (got,) = finish("66666", 3_000_000, 46, [(1, 2)])
     assert got["result"] == "works" and got["string"] == strings[0]
@@ -158,12 +160,48 @@ def test_three_whole_3cycles_finish():
     assert collections.Counter((r["route"], r["result"]) for r in v) == {
         (one, "open"): 200, (three, "open"): 159, (three, "works"): 1}
     rows, strings = load("three_3cycles")
-    assert len(rows) >= 1 and {r["route"] for r in rows} == {three} and not any(r["known_before"] for r in rows)
-    r, w = rows[0], strings[0]
-    assert (r["never_hop"], r["seed"], r["steps"]) == ([5, 6], 39, 1_447_016)
-    assert len(w) == 5907 and is_superpermutation(w, 7) and build_string(three, r["loops"], 7, 0) == w
-    assert len(lay(three, 7).rows) == 15 and len(r["loops"]) == 126 and mirror_image_of_itself(w)
-    assert r["apart_stored"] == 69
+    assert len(rows) == 3 and {r["route"] for r in rows} == {three} and not any(r["known_before"] for r in rows)
+    assert len(lay(three, 7).rows) == 15
+    for r, w in zip(rows, strings):
+        assert len(w) == 5907 and is_superpermutation(w, 7) and build_string(three, r["loops"], 7, 0) == w
+        assert len(r["loops"]) == 126 and mirror_image_of_itself(w) and r["apart_stored"] >= 65
+    r = rows[0]
+    assert (r["never_hop"], r["seed"], r["steps"], r["apart_stored"]) == ([5, 6], 39, 1_447_016, 69)
+
+
+def test_later_orders_on_one_and_three_whole_3cycles():
+    """Orders 41 to 240 on the single 3-cycle (all five pairs) and the runs on three 3-cycles until they were
+    stopped: every run is in the file, and the finishes are exactly the strings stored."""
+    one, three = "66666", "66666[4321]66666[4321]66666"
+    v = [json.loads(x) for x in gzip.open(DATA / "verdicts_one_and_three_3cycles_later_orders.jsonl.gz", "rt")]
+    assert all(r["limit"] == 3_000_000 and r["seed"] >= 41 for r in v)
+    assert collections.Counter((r["route"], r["result"]) for r in v) == {
+        (one, "open"): 994, (one, "works"): 6, (three, "open"): 167, (three, "works"): 2}
+    runs = collections.Counter((tuple(r["never_hop"]), r["result"]) for r in v if r["route"] == one)
+    assert runs == {((1, 4), "open"): 200, ((5, 6), "open"): 200, ((6, 7), "open"): 200,
+                    ((5, 7), "open"): 199, ((5, 7), "works"): 1, ((2, 3), "open"): 195, ((2, 3), "works"): 5}
+    for name, route, first in (("one_3cycle", one, 0), ("three_3cycles", three, 1)):
+        rows, _ = load(name)
+        found = {(tuple(r["never_hop"]), r["seed"], r["steps"]) for r in v if r["route"] == route and r["result"] == "works"}
+        assert found == {(tuple(r["never_hop"]), r["seed"], r["steps"]) for r in rows[first:]}
+
+
+@pytest.mark.parametrize("name,sizes,strings", [("one_3cycle", [1, 1, 1, 2, 4, 4], 11),
+                                                ("three_3cycles", [1, 1, 9], 8)])
+def test_islands_on_one_and_three_whole_3cycles(name, sizes, strings):
+    rows, _ = load(name)
+    seeds = {r["sha"]: r for r in rows}
+    recs = [json.loads(x) for x in lzma.open(DATA / f"islands_{name}.jsonl.xz", "rt")]
+    assert sorted(rec["size"] for rec in recs) == sizes and all(rec["complete"] for rec in recs)
+    seen = set()
+    for rec in recs:
+        seed = seeds[rec["seed"]]
+        assert rec["finishes"][0] == sorted(seed["loops"]) and len(rec["finishes"]) == rec["size"]
+        for f in rec["finishes"]:
+            w = build_string(rec["route"], f, 7, 0)
+            assert len(w) == 5907 and is_superpermutation(w, 7)
+            seen.add(canonical(w))
+    assert len(seen) == strings == sum(rec["strings"] for rec in recs)
 
 
 def test_later_passes_final_counts():
@@ -200,3 +238,55 @@ def test_later_passes_final_counts():
     assert len(s7) == 46 and len({r["route"] for r in s7}) == 34 and not any(r["known_before"] for r in s7)
     assert sum(r["apart"] >= 50 for r in s7) == 36 and sum(r["apart"] == 0 for r in s7) == 9
     assert collections.Counter(r["length"] for r in s) == {5906: 7, 5907: 46}
+
+
+def test_sampler_draws_mirror_symmetric_main_paths():
+    import random
+
+    from list_paths import THREE
+    from sample_paths import draw
+
+    rnd = random.Random(5)
+    for _ in range(3):
+        text = draw(14, 5, THREE, [6, 5, 4, 3], rnd)
+        L = lay(text, 7, 0)
+        assert L.score == 5 and mirror(text) == text and len(L.rows) in (28, 29)
+
+
+def test_the_trick_stops_on_longer_main_paths():
+    """90 main paths of 5,907 drawn at random with 28 to 41 rows: with two barred symbols every case is proved
+    dead, and most are without bars too.  A sample, not a list."""
+    paths = [json.loads(x) for x in open(DATA / "sample_value5_28_to_41_rows.jsonl")]
+    assert len(paths) == len({r["route"] for r in paths}) == 90 and all(r["V"] == 5 and 28 <= r["rows"] <= 41 for r in paths)
+    for r in paths[::9]:
+        L = lay(r["route"], 7, 0)
+        assert L.score == 5 and mirror(r["route"]) == r["route"] and len(L.rows) == r["rows"]
+    v = [json.loads(x) for x in gzip.open(DATA / "verdicts_sample_value5.jsonl.gz", "rt")]
+    assert {r["route"] for r in v} == {r["route"] for r in paths}
+    assert collections.Counter((len(r["never_hop"]), r["result"]) for r in v) == {
+        (0, "dead"): 77, (0, "open"): 13, (1, "dead"): 310, (1, "open"): 2, (2, "dead"): 576}
+    for r in [r for r in v if len(r["never_hop"]) == 2][::97]:
+        (got,) = finish(r["route"], 100_000, 1, [tuple(s - 1 for s in r["never_hop"])])
+        assert got["result"] == "dead"
+
+
+def test_no_mirror_symmetric_finish_on_36_to_41_rows():
+    """The complete list of mirror-symmetric main paths with three-letter joins and rows of 3 to 6, continued
+    from 34 rows (value 10) and 35 rows (value 15): every one is proved to have no mirror-symmetric finish."""
+    paths = [json.loads(x) for x in gzip.open(DATA / "paths_value10_36_to_41_rows.jsonl.gz", "rt")]
+    assert collections.Counter((r["V"], r["rows"]) for r in paths) == {
+        (10, 36): 4110, (10, 38): 8455, (10, 40): 17206,
+        (15, 36): 9, (15, 37): 78, (15, 38): 30, (15, 39): 179, (15, 40): 69, (15, 41): 423}
+    earlier = [json.loads(x) for x in gzip.open(DATA / "paths_value10_to_35_rows.jsonl.gz", "rt")]
+    assert max(r["rows"] for r in earlier if r["V"] == 10) == 34 and max(r["rows"] for r in earlier) == 35
+    assert not {r["route"] for r in earlier} & {r["route"] for r in paths}
+    v = [json.loads(x) for x in gzip.open(DATA / "verdicts_value10_36_to_41_rows.jsonl.gz", "rt")]
+    assert [r["route"] for r in v] == [r["route"] for r in paths]
+    assert all(r["result"] == "dead" and r["never_hop"] == [] and r["steps"] < r["limit"] for r in v)
+    assert sum(r["steps"] == 0 for r in v) == 18_844
+    for r in v[::3001]:
+        L = lay(r["route"], 7, 0)
+        assert L.score == r["value"] and len(L.rows) == r["rows"] and mirror(r["route"]) == r["route"]
+        if r["steps"] < 50_000:
+            (got,) = finish(r["route"], 100_000, 1, bars=0)
+            assert got["result"] == "dead" and got["nodes"] == r["steps"]
