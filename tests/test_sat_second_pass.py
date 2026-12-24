@@ -38,10 +38,10 @@ CHAIN_10 = "44466646664466646664446664666446664666"
 
 
 # numbers of the passes as recorded (docs/sat_finish_second_pass.md)
-V15_ANY = {("search", "dead"): 644, ("solver", "dead"): 218, ("solver", "open"): 15, ("search", "open"): 5}
-V15_UNDECIDED = 20
-V15_UNDECIDED_ROWS = {27: 1, 29: 1, 31: 5, 32: 2, 33: 7, 35: 3, 37: 1}
-V10_PAIRS = {"dead": 13, "works": 3, "open": 16, "not run": 14}
+V15_ANY = {("search", "dead"): 644, ("solver", "dead"): 220, ("solver", "open"): 18}
+V15_UNDECIDED = 18
+V15_UNDECIDED_ROWS = {27: 1, 29: 1, 31: 4, 32: 2, 33: 6, 35: 3, 37: 1}
+V10_PAIRS = {"dead": 14, "works": 3, "open": 29}
 V10_WORKS = ["6646646646663[213]66[132]3666466466466", "6646646646664[312]55[312]4666466466466", "666366466646646664663666"]
 PIECES_RUN = 725
 PIECES_AGAINST_OURS = {"dead": 623, "open": 102}
@@ -91,18 +91,24 @@ def test_value15_mirror_paths_any_finish():
     assert sorted(r["route"] for r in twos) == sorted(r["route"] for r in read(MIRROR / "paths_rows_of_2.jsonl") if r["V"] == 15)
 
 
-def test_value15_list_continued_to_45_rows():
-    paths = read(MIRROR / "paths_value15_42_to_45_rows.jsonl.gz")
-    ver = read(DATA / "mirror_value15_42_to_45_rows_any_finish.jsonl.gz")
+def test_value15_list_continued_to_47_rows():
+    paths = read(MIRROR / "paths_value15_42_to_47_rows.jsonl.gz")
+    ver = read(DATA / "mirror_value15_42_to_47_rows_any_finish.jsonl.gz")
     earlier = {r["route"] for r in read(MIRROR / "paths_value15_to_41_rows.jsonl.gz")}
-    assert [r["route"] for r in paths] == [r["route"] for r in ver] and len({r["route"] for r in paths}) == 3744
+    assert [r["route"] for r in paths] == [r["route"] for r in ver] and len({r["route"] for r in paths}) == 8901
     assert not earlier & {r["route"] for r in paths}
-    assert collections.Counter(r["rows"] for r in paths) == {42: 218, 43: 932, 44: 512, 45: 2082}
-    assert collections.Counter((r["tool"], r["result"]) for r in ver) == {("search", "dead"): 3673, ("solver", "dead"): 71}
+    assert collections.Counter(r["rows"] for r in paths) == {42: 218, 43: 932, 44: 512, 45: 2082, 46: 1082, 47: 4075}
+    assert collections.Counter((r["tool"], r["result"]) for r in ver) == {("search", "dead"): 8818, ("solver", "dead"): 83}
     assert all(r["cuts"] == 0 for r in ver if r["tool"] == "solver")
-    for r in paths[::150]:
+    assert [a["V"] for a in paths] == [b["value"] for b in ver]
+    # two of the 46-row main paths have value 20: the two shortest of the value-20 list
+    twenty = sorted(r["route"] for r in paths if r["V"] == 20)
+    assert len(twenty) == 2 and all(r["V"] in (15, 20) for r in paths)
+    assert twenty == sorted(r["route"] for r in read(MIRROR / "paths_value20_to_52_rows.jsonl") if r["rows"] == 46)
+    assert sum("[4321]" in r["route"] for r in paths) == 1810
+    for r in paths[::150] + [r for r in paths if r["V"] == 20]:
         L = lay(r["route"], 7, 0)
-        assert L.score == 15 == r["V"] and len(L.rows) == r["rows"] and mirror(r["route"]) == r["route"]
+        assert L.score == r["V"] and len(L.rows) == r["rows"] and mirror(r["route"]) == r["route"]
     # three-letter joins; the only four-letter join is [4321], and only as the centre join
     for r in paths:
         joins = re.findall(r"\[(\d+)\]", r["route"])
@@ -158,7 +164,7 @@ def test_value15_one_barred_symbol():
         rel = [int(ch) for ch in setup(text, 7)[0]["relabel"]]
         assert barred == {z for z in range(1, 8) if z <= rel[z - 1]}
     assert setup(SHORTEST_15, 7)[0]["relabel"] == "1635427"          # symbol 3 is kept
-    # the 24 are the 22 undecided main paths and two that the solver proved dead late
+    # the 24 are the 18 undecided main paths and six that the solver proved dead late
     undecided = {t for t, r in any_finish.items() if r["result"] == "open" and not r.get("row_of_2")}
     assert undecided <= set(by_route) and len(undecided) == V15_UNDECIDED
     assert all(any_finish[t]["result"] == "dead" for t in set(by_route) - undecided)
@@ -216,10 +222,14 @@ def test_rows_of_2():
 def test_step_ups():
     rows = read(DATA / "step_up.jsonl")
     undecided = {r["route"] for r in read(ROOT / "data" / "carry_finish" / "step_up_5906.jsonl") if r["plain_search"] == "open"}
-    assert len(undecided) == 118 and {r["route"] for r in rows} <= undecided and len(rows) == 38
-    assert collections.Counter(r["result"] for r in rows) == {"dead": 37, "open": 1}
+    assert len(undecided) == 118 and {r["route"] for r in rows} <= undecided and len(rows) == 40
+    assert collections.Counter(r["result"] for r in rows) == {"dead": 37, "open": 3}
     assert all(r["cuts"] == 0 and r["value"] == 15 and 36 <= r["rows"] <= 39 for r in rows)
-    assert [r["route"] for r in rows if r["result"] == "open"] == ["666466466644666466466646663[312]646646666"]
+    assert sorted(r["route"] for r in rows if r["result"] == "open") == [
+        "666466466644666466466646663[312]646646666",
+        "666466466644666466466646664664[132]5[312]46666",
+        "666466466644666466466646664664[312]6[132]36666"]
+    assert all(r["rows"] == 36 for r in rows if r["result"] == "open")
 
 
 def test_step_ups_with_one_barred_symbol():
@@ -239,3 +249,13 @@ def test_barred_pieces():
     assert len(ours) == 1757 and collections.Counter(ours.values()) == {"dead": 1036, "open": 721}
     assert len(rows) == PIECES_RUN and all(r["result"] == "dead" for r in rows)
     assert collections.Counter(ours[(r["route"], r["never_hop"][0])] for r in rows) == PIECES_AGAINST_OURS
+
+
+def test_a_barred_symbol_does_not_find_egans_finishes():
+    """Section 8: Egan's 24-row main path has 8 published strings, all with symbol 5 never hopping."""
+    from mirror import setup
+    rows = read(DATA / "egan_24_rows_one_bar.jsonl")
+    text = "666646646636636646646666"
+    assert all(r["route"] == text and r["limit_seconds"] == 240 and r["cuts"] == 0 for r in rows)
+    assert {r["never_hop"][0]: r["result"] for r in rows} == {1: "open", 2: "dead", 3: "open", 5: "open", 7: "dead"}
+    assert setup(text, 7)[0]["relabel"] == "1462537"                  # 2 and 4, 3 and 6 are swapped
