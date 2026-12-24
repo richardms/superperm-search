@@ -48,9 +48,13 @@ def best_rule(par: dict):
             for c, x in par.items():
                 o = [int(a) for a in REP[c]]
                 tab[o[(o.index(s) + side) % N]][x] += 1
-            agree = sum(max(v.values()) for v in tab.values())
+            # Neither the still symbol nor its neighbour may hop. Include legal
+            # choices with zero votes so the table is defined even for unseen b.
+            table = {b: max((x for x in range(N) if x not in (s, b)), key=tab[b].__getitem__)
+                     for b in range(N) if b != s}
+            agree = sum(tab[b][x] for b, x in table.items())
             if best is None or agree > best[0]:
-                best = (agree, s, side, {b: max(v, key=v.get) for b, v in sorted(tab.items())})
+                best = (agree, s, side, table)
     return best
 
 
