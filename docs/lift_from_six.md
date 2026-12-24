@@ -22,15 +22,25 @@ Tests: `tests/test_lift_from_six.py`.
   42,288 known trees on `5555` no 1-cycle lies in more than three loops. So none of the known strings of 872
   lifts to a string of 5,907 in this plain way; the corpus's strings of 5,907 have 17 to 49 whole-block loops,
   always one more than a multiple of four.
-- **The single 3-cycle is an open question.** `66666` (5 rows, 5 blocks, value 5) would give a string of
-  5,907 with 138 loops, the twin of the 4-row main path of the 872 strings. We have no such string and no
-  proof that there is none. See below.
+- **One and three whole 3-cycles both have finishes.** The later [mirror runs](mirror_finish_many_orders.md)
+  found three strings of 5,907 on `66666` (5 rows, 138 loops) and one on `66666[4321]66666[4321]66666`
+  (15 rows, 126 loops) in the first published batch. These witnesses settle existence on both paths.
 
 ## The single 3-cycle `66666`
 
-On six symbols the known strings of 872 have main paths of one, two or three whole 3-cycles (42,288, 1,544 and
-144 strings). On seven symbols we have strings for four 3-cycles (the corpus) and two (16 strings, issue 70),
-none for three or one.
+On six symbols the known strings of 872 include main paths of one, two or three whole 3-cycles (42,288,
+1,544 and 144 strings). On seven symbols the repository now has examples with one through four whole
+3-cycles, including the earlier double (issue 70) and the corpus path with four.
+
+To reproduce the first single and triple examples from issue 86, run these commands from the repository root.
+
+```sh
+python3 experiments/mirror_finish/finish.py 66666 3e6 46 2,3
+python3 experiments/mirror_finish/finish.py '66666[4321]66666[4321]66666' 3e6 39 5,6
+```
+
+The first takes 263,363 steps and the second 1,447,016. The earlier attempts below describe only
+their own restrictions and budgets.
 
 | test on `66666` | result |
 |---|---|
