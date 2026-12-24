@@ -13,12 +13,11 @@ tests whether that is enough.
 - **It is not a breakthrough.** On cases with a known answer the solver is about as fast as our search:
   sometimes three times faster, sometimes three times slower, and the case our search cannot decide stays
   open. Four different solvers need the same time on the same case (22 to 27 seconds).
-- **What it shows about dead main paths.** The tree condition is given to the solver only when an answer has a
-  ring. In every proof that a main path is dead, the solver never needed it: the main path is dead because the
-  1-cycles off the path cannot be shared out among loops at all (each brought in exactly once), rings
-  aside. So a dead main path is an exact-cover problem without a solution, and that kind of problem is hard for
-  every method that works by case distinction. The linear program of issue 52 passes these cases as possible,
-  so the obstruction is neither a simple count nor a ring.
+- **What zero cuts means.** Three runs proved infeasibility before adding any ring cut. One was
+  unrestricted (the 48-row piece), and two tested mirror pairs only. The initial clauses already
+  exclude two-loop rings. An infeasible result with zero added cuts therefore applies to the
+  initial model in the tested family. The exact-cover equations alone may still have a solution.
+  For the 48-row piece a separate check of just those equations also gives no solution (see below).
 - The tool stays useful as an independent check of "dead" and "works" answers: other code, other method.
 
 ## The model
@@ -33,6 +32,13 @@ loop that touches the main path has one option, a free loop six.
    solver goes on with all it has learned.
 
 With `pairs` the same model is built on the half-size problem of the mirror-pair search (issue 70).
+
+The distinction matters even in the three-loop test in `tests/test_sat_finish.py`. Hanging the three
+loops at 1, 3 and 5 covers every off-path member exactly once and passes the initial clauses, but the
+ring is disconnected from the path. No tree exists for that example.
+
+To check the 48-row piece without any ring exclusions, the test builds only the exactly-one clauses
+from the option lists in step 1. This check makes no claim about other paths or the two mirror cases.
 
 ## First tests
 

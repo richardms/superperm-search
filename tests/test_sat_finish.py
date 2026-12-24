@@ -24,17 +24,38 @@ def test_a_record_main_path_is_finished():
     assert r["result"] == "works" and r["length"] == 5905
 
 
-def test_the_middle_piece_is_dead_without_any_tree_cut():
+def test_the_middle_piece_is_dead_without_added_cuts():
     r = satfin.finish(MIDDLE, "full", 60)
     assert r["result"] == "dead" and r["cuts"] == 0
+
+
+def test_middle_has_no_exact_cover_even_allowing_rings():
+    from itertools import combinations
+    from pysat.solvers import Solver
+
+    hm, on, _ = satfin.full(MIDDLE)
+    _, brings, _ = satfin.options(hm, on)
+    covering = [[] for _ in on]
+    for var, members in enumerate(brings, start=1):
+        for c in members:
+            covering[c].append(var)
+    with Solver(name="cadical195") as solver:
+        for c in np.flatnonzero(~on):
+            solver.add_clause(covering[c])
+            for a, b in combinations(covering[c], 2):
+                solver.add_clause([-a, -b])
+        assert solver.solve() is False
 
 
 def test_rings_are_found_and_cut():
     # three loops in a ring, off the path: a b c / c d e / e f a, and the path holds x
     hm = np.array([[1, 2, 3], [3, 4, 5], [5, 6, 1]])
     on = np.array([True, False, False, False, False, False, False])
-    hang, brings, who = satfin.options(hm, on)
+    clauses, hang, brings, who, _ = satfin.clauses(hm, on)
     chosen = [o for o in range(len(hang)) if (who[o], hang[o]) in ((0, 1), (1, 3), (2, 5))]
+    # This disconnected cover satisfies every initial clause.
+    positive = {o + 1 for o in chosen}
+    assert all(any((abs(v) in positive) == (v > 0) for v in clause) for clause in clauses)
     cut = satfin.rings(chosen, hang, brings, on)
     assert sorted(map(sorted, cut)) == [[1, 2, 3, 4, 5, 6], [1, 3, 5]]
     assert satfin.sat_finish(hm, on, 10)["result"] == "dead"
