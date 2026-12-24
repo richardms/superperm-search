@@ -68,3 +68,10 @@
 {"unit": "4[312]6[312]446646646664666", "k": 2, "rows": 34, "classes": 180, "V": 10, "joins": ["312", "321"], "any": "open", "seconds": 90.0}
 {"unit": "46646664666", "k": 3, "rows": 33, "classes": 180, "V": 15, "joins": ["321"], "any": "open", "seconds": 90.0}
 {"unit": "3466646664666466", "k": 2, "rows": 32, "classes": 170, "V": 10, "joins": ["321"], "any": "open", "seconds": 90.0}
+{"unit": "4[312]6[312]446646646666[4321]66664666", "k": 2, "rows": 44, "classes": 240, "V": 10, "joins": ["312", "321", "4321"], "any": "dead", "seconds": 455.4}
+{"unit": "4[312]6[312]446646646664666", "k": 2, "rows": 34, "classes": 180, "V": 10, "joins": ["312", "321"], "any": "dead", "seconds": 311.7}
+{"unit": "3466646664666466", "k": 2, "rows": 32, "classes": 170, "V": 10, "joins": ["321"], "any": "dead", "seconds": 132.6}
+{"unit": "364666466646666[4321]6666", "k": 2, "rows": 38, "classes": 210, "V": 10, "joins": ["321", "4321"], "any": "open", "seconds": 1500.1}
+{"unit": "4446664666446664666", "k": 2, "rows": 38, "classes": 200, "V": 10, "joins": ["321"], "any": "open", "seconds": 1500.0}
+{"unit": "44646664666466466", "k": 2, "rows": 34, "classes": 180, "V": 10, "joins": ["321"], "any": "dead", "seconds": 248.4}
+{"unit": "46646664666", "k": 3, "rows": 33, "classes": 180, "V": 15, "joins": ["321"], "any": "dead", "seconds": 250.0}

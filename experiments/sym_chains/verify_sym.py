@@ -1,8 +1,10 @@
 """Check symmetric strings without any of the repository's code.
 
 For each line of a .jsonl file with "string", "length" and "k": the string holds every permutation of its
-symbols exactly once, has the stated length, and one relabelling of order k maps the closed sequence of its
-permutations to itself, moved on by a k-th of its length.
+symbols and has the stated length; read as a closed string (after its last permutation back to the first)
+one relabelling of order k maps it to itself, moved on by a k-th of its length.  A string without a
+repeated permutation is also checked on its sequence of permutations.  A join written 132 or 213 passes
+through a permutation that is visited elsewhere, so such strings repeat permutations, k at a time.
 
 usage: verify_sym.py FILE.jsonl [FILE.jsonl ...]
 """
@@ -34,17 +36,36 @@ def symmetry(w: str, k: int, n: int):
     return None
 
 
+def closed_symmetry(w: str, k: int, n: int):
+    """Letters only: -> (letters of the closed string, letters of the cut step, relabelling) or None."""
+    for cut in range(1, n):
+        C = len(w) - n + cut                          # the closed string, if the cut step has `cut` letters
+        if C % k or w[C:] != w[:len(w) - C]:
+            continue
+        for mult in range(1, k):
+            if math.gcd(mult, k) != 1:
+                continue
+            t = C // k * mult
+            m = {}
+            if all(m.setdefault(w[i], w[(i + t) % C]) == w[(i + t) % C] for i in range(C)) and len(set(m.values())) == n:
+                return C, cut, "".join(m[c] for c in sorted(m))
+    return None
+
+
 def check(rec: dict):
     w, k = rec["string"], rec["k"]
     n = len(set(w))
     P = permutations_of(w, n)
     assert len(w) == rec["length"], "length"
-    assert len(P) == math.factorial(n) == len(set(P)), "not every permutation exactly once"
-    sym = symmetry(w, k, n)
-    assert sym is not None, "no symmetry of this order"
+    assert len(set(P)) == math.factorial(n), "a permutation is missing"
+    repeats = len(P) - len(set(P))
+    closed = closed_symmetry(w, k, n)
+    assert closed is not None, "no symmetry of this order"
+    if repeats == 0:
+        assert symmetry(w, k, n) is not None, "no symmetry of this order on the permutations"
     places = [i for i in range(len(w) - n + 1) if len(set(w[i:i + n])) == n]
     steps = collections.Counter(b - a for a, b in zip(places, places[1:]))
-    return len(w), sym, dict(sorted(steps.items()))
+    return len(w), closed, dict(sorted(steps.items())), repeats
 
 
 if __name__ == "__main__":
@@ -53,5 +74,6 @@ if __name__ == "__main__":
             r = json.loads(line)
             if "string" not in r:
                 continue
-            length, sym, steps = check(r)
-            print(r["unit"], "x", r["k"], "length", length, "moved by", sym[0], "relabelling", sym[1], "steps", steps)
+            length, (C, cut, relabel), steps, repeats = check(r)
+            print(r["unit"], "x", r["k"], "length", length, "closed", C, "cut step", cut, "relabelling", relabel,
+                  "steps", steps, "repeats", repeats)
