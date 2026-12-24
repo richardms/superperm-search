@@ -4,6 +4,7 @@
 `data/mirror_finish/`, tests in `tests/test_mirror_finish.py`.
 Results after the first write-up (longer lists for 5,905 and 5,904, the finished 5,907 run) are in section 8.
 Why one symbol never hops on the record's main paths is in `docs/never_hop.md`.
+More finishes of the same main paths, got by crossing and flips, are in `docs/cross_finish.md`.
 
 Words as in `docs/rule_finish.md`: a 1-cycle is a cyclic order of the 7 symbols (720 of them).  A 2-cycle is
 "one symbol hops": take a symbol out and put it back in each of the six gaps (840 of them, six 1-cycles each).
