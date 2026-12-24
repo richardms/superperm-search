@@ -63,3 +63,5 @@ orders mostly give different strings.
 | `paths_value10_to_35_rows.jsonl.gz` | 3,364 mirror-symmetric main paths of value 10 or 15, three-letter joins |
 | `paths_value10_four_letter_joins.jsonl` | the 247 paths with a four-letter join (3 of them also in the list above) |
 | `paths_value5_to_23_rows.jsonl.gz` | 5,012 mirror-symmetric main paths of value 5 or more, up to 23 rows |
+| `paths_value15_to_41_rows.jsonl.gz` | 882 mirror-symmetric main paths of value 15: three-letter joins up to 41 rows, all 28 joins up to 39 rows |
+| `paths_value20_to_52_rows.jsonl` | the 70 mirror-symmetric main paths of value 20 up to 52 rows, each with the verdict of the exact search for any finish (all dead) |

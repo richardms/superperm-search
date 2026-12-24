@@ -10,11 +10,11 @@ from pathlib import Path
 
 DATA = Path(__file__).resolve().parents[2] / "data" / "mirror_finish"
 FAMILY = {"plain": "plain mirror pairs", "one": "one symbol never hops", "two": "two symbols never hop"}
-LENGTH = {5: "5,907", 10: "5,906", 15: "5,905"}
+LENGTH = {5: "5,907", 10: "5,906", 15: "5,905", 20: "5,904"}
 
 
 def band(rows: int) -> str:
-    return "up to 19" if rows <= 19 else "20 to 26" if rows <= 26 else "27 to 35"
+    return "up to 19" if rows <= 19 else "20 to 26" if rows <= 26 else "27 to 35" if rows <= 35 else "36 to 52"
 
 
 if __name__ == "__main__":
@@ -28,7 +28,7 @@ if __name__ == "__main__":
         cell = cells.setdefault(key, dict(paths=set(), works=0, dead=0, open=0))
         cell["paths"].add(r["route"])
         cell[r["result"]] += 1
-    order = {"up to 19": 0, "20 to 26": 1, "27 to 35": 2}
+    order = {"up to 19": 0, "20 to 26": 1, "27 to 35": 2, "36 to 52": 3}
     for key in sorted(cells, key=lambda k: (k[0], k[1], order[k[2]])):
         c = cells[key]
         total = c["works"] + c["dead"] + c["open"]
