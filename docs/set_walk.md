@@ -341,6 +341,34 @@ question with k = 2 as well. So the general solver is too slow even next to a kn
 a program of its own: change the hopping symbols of the 1-cycles of two or three rows of a known partition in
 every way, and count the links with a matching instead of a model.
 
+Five more probes of the open family, none of which got through (24 December, late):
+
+* **How far apart are the partitions at the bound?** In a record set of 375 1-cycles with 15 of them, two differ
+  in 2 to 17 rows (8 in the middle). With steps of at most 4 rows they fall into 6 groups, with steps of 6 rows
+  they are one group. The step is a block read with its other hopping symbol: the 30 1-cycles of a 3-cycle are
+  five whole 2-cycles for either of its two symbols, and four of the five (24 1-cycles, `6666`) are four rows of 6
+  for one symbol and four rows of 5 and one of 4 for the other (those 24 1-cycles have one partition into 4 rows
+  and 232 reduced partitions into 5). So changing a row or two at a time leads nowhere.
+* **A plain list of the partitions with one row more.** `experiments/set_walk/cover_enum.py` goes depth first
+  over the exact covers by rows (numba, 16 to 21 million steps a second) and lists every reduced partition. It
+  is right on small sets (4 partitions of two whole 3-cycles into 10 rows, 9 of a set of 100 into 18 rows, the 6
+  of them that the solver lists among them). But two whole 3-cycles have **3,256** reduced partitions into 11
+  rows where they have 4 into 10, and on the record set of 390 the search did not reach one complete partition
+  in 2 * 10^9 steps even with exactly 70 rows. The number explodes with the first row more.
+* **A quick count of the links** (a matching in which a whole 2-cycle may take its link in and its link out at
+  different 1-cycles) is far too weak to sort such a list: on a set of 100 it gives 0, 0, 0 and 1 missing links
+  for four partitions whose exact numbers are 1, 3, 3 and at least 5. The exact count has to keep the 1-cycle at
+  which every whole 2-cycle is entered (a chain of whole 2-cycles in one 3-cycle has a phase), and that is what
+  makes the problem hard.
+* **No cut argument.** If a set fell into parts between which no row step and no three-letter join leads,
+  whatever the hopping symbols, every walk would need a longer join between the parts. It does not: each of the
+  156 sets is one part (`cover_enum.reach`), the 72 large ones even by row steps alone.
+* HiGHS as a finder: with exactly 71 rows on the set of 390 and the number of missing links as the objective it
+  found no partition at all in 360 seconds, though every cut of the 70-row partition is one.
+
+What would be needed is an exact count of the links that is fast (the phases of the whole 2-cycles kept), inside
+a search of its own over the readings of the blocks.
+
 For the 84 small sets nothing is open.
 
 ## 9. The idea turned round: make the set larger
@@ -365,8 +393,9 @@ experiments/set_walk/run_sets.py     all sets on file            -> data/set_wal
 experiments/set_walk/run_cuts.py     the large sets at the bound -> data/set_walk/walks_at_the_bound.jsonl
 experiments/set_walk/same_states.py  each main path on file on its own states -> data/set_walk/same_states.jsonl
 experiments/set_walk/new_strings.py  strings of the main paths found, compared with everything stored
+experiments/set_walk/cover_enum.py   every reduced partition with a quick bound; reach (section 8)
 experiments/set_walk/loops_as_rows.py  section 9
-tests/test_set_walk.py               17 tests
+tests/test_set_walk.py               18 tests
 
 python experiments/set_walk/rewalk.py ROUTE                 # the three tools on the set of one main path
 python experiments/set_walk/cuts.py ROUTE COST              # every walk of COST that cuts a fewest-row partition
@@ -374,6 +403,7 @@ python experiments/set_walk/run_sets.py OUT.jsonl 4
 python experiments/set_walk/run_cuts.py OUT.jsonl 4 record,room    # restartable; kinds: room, record, rest
 python experiments/set_walk/same_states.py OUT.jsonl 4      # restartable; four minutes for the 161 main paths
 python experiments/set_walk/new_strings.py OUT_DIR RESULTS.jsonl ...
+python experiments/set_walk/cover_enum.py ROUTE ROWS_FROM ROWS_TO TARGET     # every reduced partition
 ```
 
 OR-tools (CP-SAT, GLOP, HiGHS) and numba only, as elsewhere in the repository.
