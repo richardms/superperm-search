@@ -772,6 +772,13 @@ def check_saved(verbose=True):
 
 # ---------------------------------------------------------------- independent sets (issue #22)
 
+def one_search(entry, row):
+    """The rows of a run are one search: one companion, one set of bounds and one choice of start marks.  The
+    nesting tests take these from the run, so a row with another label would borrow them from its neighbour."""
+    assert all(entry[k] == row[k] for k in ("word", "bounds", "start_marks")), (
+        row["run"], row["main_rows"], "the rows of a run differ in companion, bounds or start marks")
+
+
 def settled_by_nesting(partly=None):
     """Options that need no search of their own type: {(t, h, y, main rows, pure loops): {reading: run}}.
 
@@ -787,7 +794,9 @@ def settled_by_nesting(partly=None):
     info = {}
     for row in read_runs():
         entry = info.setdefault(row["run"], dict(word=row["word"], bounds=row["bounds"], targets={},
+                                                 start_marks=row["start_marks"],
                                                  type=(int(row["t"]), int(row["h"]), int(row["y"]))))
+        one_search(entry, row)
         entry["targets"][int(row["main_rows"]), int(row["main_marks"])] = row["mains_with_forest"] == row["leads"] == "0"
     for entry in info.values():
         entry["classes"] = frozenset(classes_of(walk(entry["word"], closed=True)[0]))
@@ -836,7 +845,8 @@ def check_profiles(verbose=True):
     that type and those main rows beside every reading of the type, up to relabelling (target_gaps).
     The runs of a partly searched type cover no option.  An option without runs of its own is also settled when
     every reading of its type contains a searched companion (settled_by_nesting).  A run at a main length
-    where its own type has no option must be the searched companion of an option settled that way.
+    where its own type has no option must be the searched companion of an option settled that way, whether
+    its type is searched completely or in part.
     Returns {profile: (options, settled)} for the options with an ordinary main."""
     with open(HERE / "mixed_options.csv", newline="") as f:
         options = [o for o in csv.DictReader(f) if o["x"] == "0"]
@@ -848,13 +858,14 @@ def check_profiles(verbose=True):
     for row in runs:
         t, h, y, r, m, b = (int(row[k]) for k in ("t", "h", "y", "main_rows", "main_marks", "pure_loops"))
         assert r + t + b == 97 - y and m == 518 - 5 * b - (6 * t - h), row["run"]
-        if (t, h, y) not in PARTIAL_TYPES:
+        partial = (t, h, y) in PARTIAL_TYPES
+        if not partial:
             assert not gaps[t, h, y, r, m], (t, h, y, r, m, gaps[t, h, y, r, m],
                                              "a companion of the list was not searched at this target")
-            if (t, h, y, r, b) in keys:
-                covered[t, h, y, r, b] = 3 * m - 16 * r
-            else:
-                sources_only.add((row["run"], r))
+        if (t, h, y, r, b) not in keys:
+            sources_only.add((row["run"], r))
+        elif not partial:
+            covered[t, h, y, r, b] = 3 * m - 16 * r
     partly = {}
     nested = settled_by_nesting(partly)
     assert not set(nested) & set(covered)
@@ -913,7 +924,8 @@ def check_nested(verbose=True):
     info, saved = {}, defaultdict(set)
     for row in runs:
         entry = info.setdefault(row["run"], dict(word=row["word"], bounds=row["bounds"], targets={},
-                                                 orbits=row["start_marks"] == "orbits"))
+                                                 start_marks=row["start_marks"], orbits=row["start_marks"] == "orbits"))
+        one_search(entry, row)
         entry["targets"][int(row["main_rows"]), int(row["main_marks"])] = row
     for run, entry in info.items():
         entry["classes"] = frozenset(classes_of(walk(entry["word"], closed=True)[0]))

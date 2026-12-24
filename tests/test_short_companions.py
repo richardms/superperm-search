@@ -293,7 +293,7 @@ def test_a_run_that_is_only_a_smaller_companion(sc, monkeypatch):
     8 holes contains its classes, and so does every 5-row reading with a four.  The run has the chain row as
     its only block bound, so it also stands for the ordinary companions among them.  With the report's score
     bounds it would stand only for those with a four, and a run that is no option of its own and settles none
-    by nesting is refused."""
+    by nesting is refused.  That holds for a partly searched type as well, whose runs cover no option directly."""
     real = sc.read_runs()
     four = [row for row in real if row["run"] == "4_0_1_r0"]
     assert sorted(row["main_rows"] for row in four) == ["88", "89"] and all(row["bounds"] == "chain" for row in four)
@@ -317,6 +317,29 @@ def test_a_run_that_is_only_a_smaller_companion(sc, monkeypatch):
     monkeypatch.setattr(sc, "read_runs", lambda: spoiled)
     with pytest.raises(AssertionError, match="settles none by nesting"):
         sc.check_profiles(verbose=False)
+    # a row of the partly searched 15-row type at 75 rows: no option of the report, and nothing follows from it
+    base = next(row for row in real if (row["run"], row["main_rows"]) == ("15_12_0_r9_a", "76"))
+    stray = dict(base, main_rows="75", main_marks="405", pure_loops="7", complete_mains="0",
+                 max_eligible_supports="0", mains_with_seven_eligible="0")
+    monkeypatch.setattr(sc, "read_runs", lambda: real + [stray])
+    with pytest.raises(AssertionError, match="settles none by nesting"):
+        sc.check_profiles(verbose=False)
+
+
+def test_rows_of_a_run_are_one_search(sc, monkeypatch):
+    """The nesting tests take the companion, the bounds and the start marks of a run from its rows.  If only the
+    89-row entry of the four-row run said that it used the report's score bounds, the chain label of the 88-row
+    entry must not stand for it at 89 rows.  A run whose rows differ in such a label is refused."""
+    real = sc.read_runs()
+    assert sc.check_profiles(verbose=False)[89, 13] == (4, 4)
+    for field, value in (("bounds", "report"), ("start_marks", "orbits")):
+        mixed = [dict(row, **{field: value}) if (row["run"], row["main_rows"]) == ("4_0_1_r0", "89") else row
+                 for row in real]
+        assert sum(a != b for a, b in zip(real, mixed)) == 1
+        monkeypatch.setattr(sc, "read_runs", lambda: mixed)
+        for check in (sc.settled_by_nesting, sc.check_profiles, sc.check_nested):
+            with pytest.raises(AssertionError, match="rows of a run differ"):
+                check()
 
 
 def test_open_types_that_would_follow_by_nesting(sc):
