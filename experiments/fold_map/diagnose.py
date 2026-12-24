@@ -19,6 +19,8 @@ torch.set_num_threads(2)
 routes = {r["id"]: r for r in R.read(DATA / "routes.jsonl.gz") if r["kind"] == "kernel"}
 items = [json.loads(line) for line in open(sols)]
 items = [d for d in items if routes[d["route"]]["n"] == n and routes[d["route"]]["split"] == split]
+if not items:
+    raise SystemExit(f"No solutions for n={n}, split={split}. Export this split with make_solutions.py.")
 items = random.Random(3).sample(items, min(count, len(items)))
 nets = {}
 for p in sys.argv[5:]:
