@@ -90,13 +90,29 @@ def read_options():
 # PR #57 adds three targets and certifies two more by nesting.
 SECOND_DIRECT = {(13, 10, 0, r, 84-r) for r in (82, 83, 84)}
 SECOND_NESTED = {(14, 11, 0, r, 83-r) for r in (82, 83)}
+# The first four searches of the 24 December queue add eight targets and
+# certify eleven more by nesting. The four-row search also lists the mains
+# of 88 rows. Its own type has no option there, so that row is only a source.
+QUEUE_DIRECT = ({(4, 0, 1, 89, 3)}
+                | {(10, 10, 0, r, 87-r) for r in (85, 86, 87)}
+                | {(10, 6, 0, r, 87-r) for r in (79, 80)}
+                | {(12, 8, 0, r, 85-r) for r in (79, 80)})
+QUEUE_NESTED = ({(5, 1, 1, 89, 2), (6, 7, 0, 88, 3), (6, 7, 0, 89, 2),
+                 (7, 8, 0, 88, 2), (7, 8, 0, 89, 1)}
+                | {(15, 12, 0, r, 82-r) for r in range(76, 82)})
+QUEUE_SOURCE = {(4, 0, 1, 88, 4)}
+LATER = (SECOND_DIRECT, SECOND_NESTED), (QUEUE_DIRECT, QUEUE_NESTED)
 
 
 def check_short_targets(direct, nested):
     assert not direct & nested
-    assert (len(direct - SECOND_DIRECT), len(nested - SECOND_NESTED)) == (37, 6)
-    added = direct & SECOND_DIRECT, nested & SECOND_NESTED
-    assert added == (set(), set()) or added == (SECOND_DIRECT, SECOND_NESTED)
+    later_direct = SECOND_DIRECT | QUEUE_DIRECT
+    later_nested = SECOND_NESTED | QUEUE_NESTED
+    assert (len(direct - later_direct), len(nested - later_nested)) == (37, 6)
+    # Each later stage counts completely or not at all.
+    for stage in LATER:
+        added = direct & stage[0], nested & stage[1]
+        assert added == (set(), set()) or added == stage
 
 
 def short_options(options):
@@ -107,6 +123,10 @@ def short_options(options):
               for r in short.read_runs()
               if tuple(int(r[k]) for k in ("t", "h", "y")) not in short.PARTIAL_TYPES}
     nested = set(short.settled_by_nesting())
+    # The source row is in the table exactly when its search is. It is no
+    # option, and check_profiles requires that an option follows from it.
+    assert (direct & QUEUE_SOURCE == QUEUE_SOURCE) == (QUEUE_DIRECT <= direct)
+    direct -= QUEUE_SOURCE
     check_short_targets(direct, nested)
     hit = {o for o in options if o.x == 0 and o.target in direct | nested}
     assert {o.target for o in hit} == direct | nested
@@ -169,9 +189,11 @@ def reconcile():
     assert all(survivors == 0 for _, _, survivors in totals.values())
     fixed = short_options(records)
     assert not peaks & fixed
-    # Replay the dated #25 figures first, even when the table includes #57.
+    # Replay the dated #25 figures first, even when the table includes #57
+    # and the queue of 24 December.
     second = {o for o in fixed if o.target in SECOND_DIRECT | SECOND_NESTED}
-    remaining = set(records) - (fixed - second) - peaks
+    queue = {o for o in fixed if o.target in QUEUE_DIRECT | QUEUE_NESTED}
+    remaining = set(records) - (fixed - second - queue) - peaks
     assert size(remaining) == (708, 166)
     assert exchange(remaining) == (617, 612, 535, 530, 86)
     plain = {o.profile for o in remaining if o.x == o.y == 0}
@@ -206,6 +228,26 @@ def reconcile():
         assert size(remaining - moved) == (701, 163)
         assert size(remaining - reported.keys() - moved) == (349, 119)
         assert size(remaining - reported.keys()) == (351, 120)
+    if queue:
+        # The queue follows #57. Its companions have at most 16 rows, so
+        # none of its options is among the issue 12 reports.
+        assert second and not queue & reported.keys()
+        assert len(queue) == 19 and sum(o.y for o in queue) == 2
+        emptied = {o.profile for o in remaining} - {o.profile for o in remaining - queue}
+        assert emptied == {(89, 0, 13), (88, 0, 14), (81, 0, 9), (80, 0, 7)}
+        remaining -= queue
+        assert size(remaining) == (684, 160)
+        assert exchange(remaining) == (595, 590, 514, 509, 84)
+        plain = {o.profile for o in remaining if o.x == o.y == 0}
+        four = {o.profile for o in remaining if o.y}
+        assert (len(plain-four), len(plain & four)) == (124, 31)
+        assert four-plain == {(92, 0, 10)}
+        # A short companion with a four is left only beside mains of 90 to 92 rows.
+        assert {(o.t, o.r) for o in remaining if o.y and o.t < 62} == {
+            (4, 90), (4, 91), (4, 92), (5, 90), (5, 91)}
+        assert size(remaining - moved) == (682, 159)
+        assert size(remaining - reported.keys() - moved) == (330, 110)
+        assert size(remaining - reported.keys()) == (332, 111)
     return records, fixed, peaks, remaining, reported
 
 
