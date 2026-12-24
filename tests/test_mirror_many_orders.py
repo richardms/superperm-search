@@ -97,6 +97,21 @@ def test_islands():
         assert len({tuple(f) for f in rec["finishes"]}) == rec["size"]
         assert rec["complete"] == (rec["size"] < 4000)
     assert sum(rec["size"] == 1 for rec in recs) >= 42 and sum(rec["size"] for rec in recs) >= 39_000
+    # Walks that ended by themselves are whole islands and share nothing.  Stopped walks are samples, and
+    # samples from different seeds can overlap (found by Codex's review, pull request 87, for the first 99
+    # seeds): the totals count every finish once.
+    from islands import union
+    sets = [{tuple(f) for f in rec["finishes"]} for rec in recs]
+    shared = {(i + 1, j + 1): len(sets[i] & sets[j]) for i in range(len(recs)) for j in range(i + 1, len(recs))
+              if not sets[i].isdisjoint(sets[j])}
+    assert shared == {(35, 46): 87, (77, 82): 336, (126, 284): 1138}
+    assert not any(recs[i - 1]["complete"] or recs[j - 1]["complete"] for i, j in shared)
+    assert (len(recs), sum(rec["size"] for rec in recs), sum(rec["strings"] for rec in recs)) == (298, 83_220, 45_858)
+    assert union(recs) == (81_659, 44_971)
+    first99 = {r["sha"] for r in rows[:99]}
+    assert union([rec for rec in recs if rec["seed"] in first99]) == (38_891, 21_585)
+    whole = [rec for rec in recs if rec["complete"]]
+    assert (len(whole), sum(rec["size"] for rec in whole), sum(rec["strings"] for rec in whole)) == (282, 19_210, 10_203)
     # one island in full: 81 finishes, 45 different strings, closed under flips from any member
     small = next(rec for rec in recs if rec["size"] == 81)
     built = [build_string(CORPUS_PATH, f, 7, 0) for f in small["finishes"]]
@@ -272,7 +287,8 @@ def test_the_trick_stops_on_longer_main_paths():
 
 def test_no_mirror_symmetric_finish_on_36_to_41_rows():
     """The complete list of mirror-symmetric main paths with three-letter joins and rows of 3 to 6, continued
-    from 34 rows (value 10) and 35 rows (value 15): every one is proved to have no mirror-symmetric finish."""
+    from 34 rows to 40 for value 10: every one is proved to have no mirror-symmetric finish.  The run lists
+    the value-15 main paths of 36 to 41 rows again; they were in the earlier list and the verdicts agree."""
     paths = [json.loads(x) for x in gzip.open(DATA / "paths_value10_36_to_41_rows.jsonl.gz", "rt")]
     assert collections.Counter((r["V"], r["rows"]) for r in paths) == {
         (10, 36): 4110, (10, 38): 8455, (10, 40): 17206,
@@ -280,6 +296,10 @@ def test_no_mirror_symmetric_finish_on_36_to_41_rows():
     earlier = [json.loads(x) for x in gzip.open(DATA / "paths_value10_to_35_rows.jsonl.gz", "rt")]
     assert max(r["rows"] for r in earlier if r["V"] == 10) == 34 and max(r["rows"] for r in earlier) == 35
     assert not {r["route"] for r in earlier} & {r["route"] for r in paths}
+    fifteen = {r["route"] for r in map(json.loads, gzip.open(DATA / "paths_value15_to_41_rows.jsonl.gz", "rt"))}
+    assert {r["route"] for r in paths if r["V"] == 15} <= fifteen           # not new: listed in the first pass
+    assert all(r["result"] == "dead" for r in map(json.loads, gzip.open(DATA / "verdicts.jsonl.gz", "rt"))
+               if r["value"] == 15 and r["family"] == "plain")
     v = [json.loads(x) for x in gzip.open(DATA / "verdicts_value10_36_to_41_rows.jsonl.gz", "rt")]
     assert [r["route"] for r in v] == [r["route"] for r in paths]
     assert all(r["result"] == "dead" and r["never_hop"] == [] and r["steps"] < r["limit"] for r in v)
