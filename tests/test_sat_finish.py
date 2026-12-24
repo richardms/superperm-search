@@ -58,7 +58,9 @@ def test_rings_are_found_and_cut():
     assert all(any((abs(v) in positive) == (v > 0) for v in clause) for clause in clauses)
     cut = satfin.rings(chosen, hang, brings, on)
     assert sorted(map(sorted, cut)) == [[1, 2, 3, 4, 5, 6], [1, 3, 5]]
-    assert satfin.sat_finish(hm, on, 10)["result"] == "dead"
+    result = satfin.sat_finish(hm, on, 10)
+    assert result["result"] == "dead"
+    assert result["cuts"] > 0 and result["solves"] > 1
     # the same three loops with one of them on the path: a tree
     hm2 = np.array([[0, 2, 3], [3, 4, 5], [5, 6, 1]])
     r = satfin.sat_finish(hm2, on, 10)
