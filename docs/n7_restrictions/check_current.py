@@ -87,6 +87,18 @@ def read_options():
     return options
 
 
+# PR #57 adds three targets and certifies two more by nesting.
+SECOND_DIRECT = {(13, 10, 0, r, 84-r) for r in (82, 83, 84)}
+SECOND_NESTED = {(14, 11, 0, r, 83-r) for r in (82, 83)}
+
+
+def check_short_targets(direct, nested):
+    assert not direct & nested
+    assert (len(direct - SECOND_DIRECT), len(nested - SECOND_NESTED)) == (37, 6)
+    added = direct & SECOND_DIRECT, nested & SECOND_NESTED
+    assert added == (set(), set()) or added == (SECOND_DIRECT, SECOND_NESTED)
+
+
 def short_options(options):
     # This rechecks coverage separately for every reported target, including
     # the partial-type exception. Run short_companions.py for the full replay.
@@ -95,7 +107,7 @@ def short_options(options):
               for r in short.read_runs()
               if tuple(int(r[k]) for k in ("t", "h", "y")) not in short.PARTIAL_TYPES}
     nested = set(short.settled_by_nesting())
-    assert not direct & nested and (len(direct), len(nested)) == (37, 6)
+    check_short_targets(direct, nested)
     hit = {o for o in options if o.x == 0 and o.target in direct | nested}
     assert {o.target for o in hit} == direct | nested
     for (r, g), (n, done) in counts.items():
@@ -157,7 +169,9 @@ def reconcile():
     assert all(survivors == 0 for _, _, survivors in totals.values())
     fixed = short_options(records)
     assert not peaks & fixed
-    remaining = set(records) - fixed - peaks
+    # Replay the dated #25 figures first, even when the table includes #57.
+    second = {o for o in fixed if o.target in SECOND_DIRECT | SECOND_NESTED}
+    remaining = set(records) - (fixed - second) - peaks
     assert size(remaining) == (708, 166)
     assert exchange(remaining) == (617, 612, 535, 530, 86)
     plain = {o.profile for o in remaining if o.x == o.y == 0}
@@ -184,6 +198,11 @@ def reconcile():
     assert size(extra) == (356, 122)
     assert size(extra - moved) == (354, 121)
     assert exchange(extra) == (265, 260, 183, 178, 86)
+    if second:
+        assert not second & reported.keys()
+        remaining -= second
+        assert size(remaining) == (703, 164)
+        assert size(remaining - reported.keys()) == (351, 120)
     return records, fixed, peaks, remaining, reported
 
 

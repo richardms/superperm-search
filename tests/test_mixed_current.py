@@ -50,11 +50,24 @@ class CurrentOptions(unittest.TestCase):
             (86, 8, 8, list(range(4, 83, 3)), [6, 6]),
         ])
 
+    def test_second_run_requires_all_five_targets(self):
+        direct = {(13, 10, 0, r, 84-r) for r in (82, 83, 84)}
+        nested = {(14, 11, 0, r, 83-r) for r in (82, 83)}
+        # The earlier targets are immaterial to this completeness check.
+        earlier = set(range(37)), set(range(37, 43))
+        current.check_short_targets(*earlier)
+        current.check_short_targets(earlier[0] | direct, earlier[1] | nested)
+        for target in direct | nested:
+            with self.subTest(target=target), self.assertRaises(AssertionError):
+                current.check_short_targets(earlier[0] | (direct - {target}),
+                                            earlier[1] | (nested - {target}))
+
     def test_distinct_evidence_and_exchange_partners(self):
         rows, fixed, peaks, remaining, reported = current.reconcile()
         self.assertEqual(set(rows), fixed | peaks | remaining)
-        self.assertEqual(current.size(remaining), (708, 166))
-        self.assertEqual(current.size(remaining - reported.keys()), (356, 122))
+        second = any(row["run"] == "13_10_0_r0_b" for row in current.short.read_runs())
+        self.assertEqual(current.size(remaining), (703, 164) if second else (708, 166))
+        self.assertEqual(current.size(remaining - reported.keys()), (351, 120) if second else (356, 122))
         self.assertTrue(all(o.x == o.y == 0 for o in reported))
         self.assertEqual({(o.r, o.G, o.t, o.B) for o in remaining
                           if o.x == o.y == 0 and o.four_on_main() in remaining},

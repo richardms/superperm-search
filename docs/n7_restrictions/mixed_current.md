@@ -15,6 +15,8 @@ A profile fixes the main. It closes only when every companion option for it clos
 | Larger outward peaks, all three $G=4$ mains | 5 | 703 | **708** | **166** |
 | Also assuming the 17:15 UTC [issue 12 reports](https://github.com/richardms/superperm-search/issues/12#issuecomment-8001716266) | 5 | 351 | **356** | **122** |
 
+The table above uses the short results in [#25](https://github.com/richardms/superperm-search/pull/25). With the second 13-row run in [#57](https://github.com/richardms/superperm-search/pull/57), the checker and CSV also count three direct options and two by nesting. This empties $(84,6)$ and $(83,7)$, leaving **703 options in 164 profiles** after the peaks, or **351 in 120** conditional on the same 17:15 issue 12 reports. Later long-companion results are outside this snapshot.
+
 The short searches require an ordinary main. They remove the four Stage 8 profiles $(r,G)=(83,10),(82,11),(82,14),(81,12)$. The peak runs require a four on the main. They remove three different profiles, $(74,4),(83,4),(95,4)$. For instance, the two 83-row results concern different scores, and neither decides the open 84-row case.
 
 The last line is conditional on 58 ordinary companion types reported separately in [issue 12](https://github.com/richardms/superperm-search/issues/12). The checker matches those types to 352 remaining ordinary-main options, applying only the completed part of each report. It does not rerun the reported searches. The [independent arithmetic check](https://github.com/richardms/superperm-search/issues/12#issuecomment-8002025828) gave 360 options in 125 profiles before the peak result. The four peak options are disjoint. Partial searches receive no credit.
