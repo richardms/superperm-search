@@ -54,12 +54,16 @@ def test_every_string_is_checked_and_built_from_its_loops(name):
 
 def test_the_corpus_path_gives_structures_far_apart():
     rows, strings = load("corpus_path")
-    assert {r["route"] for r in rows} == {CORPUS_PATH} and len(rows) >= 99
-    assert not any(r["known_before"] for r in rows)
+    assert {r["route"] for r in rows} == {CORPUS_PATH} and len(rows) >= 306
+    assert sum(r["known_before"] for r in rows) == 1                # one was found by the other-joins run
     assert {tuple(r["never_hop"]) for r in rows} == PAIRS           # every pair of barred symbols finishes
     assert all(r["walked"] == 140 for r in rows)
-    assert min(r["apart_stored"] for r in rows) >= 50               # far from everything stored before
-    assert len({r["structure"] for r in rows}) >= 89 and len({r["group75"] for r in rows}) >= 67
+    far = sorted(r["apart_stored"] for r in rows)                   # far from everything stored before
+    assert far[0] == 41 and far[1] == 50
+    assert not any(r["known_before"] for r in rows[:99]) and min(r["apart_stored"] for r in rows[:99]) == 51
+    assert len({r["structure"] for r in rows}) >= 260 and len({r["group75"] for r in rows}) >= 123
+    assert sum(r["flips"] == 0 for r in rows) >= 122
+    assert all(r["flips"] == 0 for r in rows if r["never_hop"] == [1, 3])       # these are all rigid
     # measured again on the first 30
     X = np.array([walked(w) for w in strings[:30]])
     size = X.sum(axis=1)
@@ -134,7 +138,20 @@ def test_other_four_letter_joins():
     assert all(lay(t, 7).score == 5 and mirror(t) == t for t in paths[::25])
 
 
-def test_three_whole_3cycles_finish_and_one_stays_open():
+def test_one_whole_3cycle_finishes():
+    rows, strings = load("one_3cycle")
+    assert len(rows) >= 3 and {r["route"] for r in rows} == {"66666"} and not any(r["known_before"] for r in rows)
+    assert len(lay("66666", 7).rows) == 5 and len(lay("66666", 7).cycles) == 30
+    for r, w in zip(rows, strings):
+        assert len(w) == 5907 and is_superpermutation(w, 7) and build_string("66666", r["loops"], 7, 0) == w
+        assert len(r["loops"]) == 138 and mirror_image_of_itself(w)
+        assert r["walked"] == 143 and r["apart_stored"] >= 69
+    assert (rows[0]["never_hop"], rows[0]["seed"], rows[0]["steps"]) == ([2, 3], 46, 263_363)
+    (got,) = finish("66666", 3_000_000, 46, [(1, 2)])
+    assert got["result"] == "works" and got["string"] == strings[0]
+
+
+def test_three_whole_3cycles_finish():
     one, three = "66666", "66666[4321]66666[4321]66666"
     v = [json.loads(x) for x in open(DATA / "verdicts_one_and_three_3cycles.jsonl")]
     assert all(r["limit"] == 3_000_000 for r in v)
