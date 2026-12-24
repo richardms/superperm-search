@@ -13,7 +13,7 @@ The [project corpus](../../data/corpus/strings_5905.txt) contains two words of l
 
 The minimum remains open. Cases with fewer closed pieces, including zero non-pure closures, fall outside this two-family count. An open case has survived the recorded tests. We have no construction at 5,904 from any of them.
 
-**24 December.** The [short-companion searches](short_companions.md) rule out 48 options across six fully eliminated ordinary-main profiles and several partially covered profiles. The [peak searches](mixed_current.md#why-the-peak-range-is-exhaustive) independently remove the four options in the last three score-four profiles with a four on the main. The table above counts these disjoint results. If we also accept the [long-companion reports](long_companions.md), **340 options in 116 profiles** remain. Those traversals have yet to be repeated independently. The [combined count](queue_projection.md) gives no credit for queued work.
+**24 December.** The [short-companion searches](short_companions.md) rule out 48 options across six fully eliminated ordinary-main profiles and several partially covered profiles. The [peak searches](mixed_current.md#why-the-peak-range-is-exhaustive) independently remove the four options in the last three score-four profiles with a four on the main. The table above counts these disjoint results. If we also accept the [long-companion reports](long_companions.md), **328 options in 106 profiles** remain. Those traversals have yet to be repeated independently. The [combined count](queue_projection.md) gives no credit for queued work.
 
 [Mixed results and replay](mixed_current.md) · [Search completions and next stages](results_2026-12-23.md) · [Profile history](mixed_profiles.csv) · [21 December option catalogue](mixed_options.csv) · [All-complete cases](all_complete.csv) · [Run the checks](#verification)
 
@@ -336,6 +336,6 @@ A next test is to search the 75- and 84-row mains at $G=3$. The target before ch
 
 [The published capacity tables](published_tables.md) compares the limits above with Halfar's tables and applies them to fixed long companions.
 
-[Main paths beside the long companions](long_companions.md) covers ordinary companions of 17 to 38 rows. The two long-companion studies report 34 and 329 exclusions respectively. Taken together with the short runs, they leave 344 options in 119 profiles before the Stage 7 peaks. The four peak exclusions are disjoint. [Check the long-companion accounting](long_companions.md#replay) and [the combined counts](queue_projection.md). The projected jobs in the queue receive no credit here.
+[Main paths beside the long companions](long_companions.md) covers ordinary companions of 17 to 38 rows. The two long-companion studies report 34 and 341 exclusions respectively. Taken together with the short runs, they leave 332 options in 109 profiles before the Stage 7 peaks. The four peak exclusions are disjoint. [Check the long-companion accounting](long_companions.md#replay) and [the combined counts](queue_projection.md). The projected jobs in the queue receive no credit here.
 
 [The space test on partial main paths](prefix_space.md) applies the union test at every prefix with `--cover`. With no pure loop, no sampled prefix got past row 64 of 92. Two-stage sampling estimates about $2\cdot10^{13}$ prefixes for $X=B=0$. This sampling leaves the case open.
