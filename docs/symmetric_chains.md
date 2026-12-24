@@ -5,7 +5,7 @@ Work for [issue #48](https://github.com/richardms/superperm-search/issues/48), 2
 In short:
 
 - The method builds strings with exact symmetry: 56 so far from 45 main paths, among them three of 5,907 (two four-fold, one three-fold), 32 of 5,908 and four five-fold strings of 5,909. They are in `data/sym_chains/symmetric_strings.jsonl`.
-- Of the symmetric closed chains that could give a string of 5,904, 5,905 or 5,906, none has a symmetric finish, and all but 4 are proved to have no finish at all (4 hard ones are not decided). The list is every such chain with units of up to 24 rows and any joins of three or four letters (five-fold chains that only a finish without symmetry could complete: units of up to 20 rows). At six symbols none of the 45,116 shortest strings has a rotational symmetry, so the smaller case gives no reason to expect one at the record length.
+- Of the symmetric closed chains that could give a string of 5,904, 5,905 or 5,906, none has a symmetric finish, and all but 2 are proved to have no finish at all (2 hard ones are not decided). The list is every such chain with units of up to 24 rows and any joins of three or four letters (five-fold chains that only a finish without symmetry could complete: units of up to 20 rows). At six symbols none of the 45,116 shortest strings has a rotational symmetry, so the smaller case gives no reason to expect one at the record length.
 
 Words as in `docs/route_training_set.md`: a row is 1 to 6 consecutive 1-cycles of one 2-cycle, rows are joined by steps of three or more letters, and a join is written as in `superperm/routes.py` (321 is the ordinary one). The tools need `superperm/routes.py` and `superperm/forest.py`.
 
@@ -33,7 +33,7 @@ Read a string as a closed tour: after its last permutation go back to the first.
 
 A unit of rows is laid from a fixed permutation. Let s be the relabelling that takes its first permutation to the first permutation of the next copy. If s has order k and the k copies never meet a 1-cycle twice, the unit repeated k times is a closed chain that s maps to itself. Every closed chain with a symmetry has this form.
 
-The value of a closed chain is V = 1-cycles - 5 x (rows + letters of joins beyond three). Finished with whole 2-cycles it gives a closed tour of C = 5904 - V / 5 letters. The number of 2-cycles is (720 - 1-cycles) / 5, and in a symmetric finish it is a multiple of k. So a chain of value 10 (two-fold) gives 5,906, or 5,905 if it has a join of four letters to cut at. Value 15 (three-fold) gives 5,905 or 5,904. Value 20 (two-, four-, five- or ten-fold) gives 5,904.
+The value of a closed chain is V = 1-cycles - 5 x (rows + letters of joins beyond three). Finished with whole 2-cycles it gives a closed tour of C = 5904 - V / 5 letters. The number of 2-cycles is (720 - 1-cycles) / 5, and in a symmetric finish it is a multiple of k. So a chain of value 10 (two-fold) gives 5,906, or 5,905 if it has a join of four letters to cut at. Value 15 (three-fold) gives 5,905 or 5,904. Value 20 gives 5,904 at a three-letter cut or 5,903 at a four-letter cut.
 
 ### Finishing a chain with 2-cycles in orbits (`symforest.py`)
 
@@ -81,17 +81,19 @@ A chain of order k is k copies of a unit of value v, so V = k v, and v is the nu
 
 | Order | Value | Would give | Units up to | Chains | With a join other than 321, 4321 | Rows | Dead at the first test | Dead in `settle` | Dead in CP-SAT | Not decided |
 |---:|---:|---|---:|---:|---:|---|---:|---:|---:|---:|
-| 2 | 10 | 5,906, or 5,905 cut at a join of four letters | 24 rows | 6,276 | 5,725 | 32 to 48 | 3,422 | 2,785 | 66 | 3 |
-| 3 | 15 | 5,905, or 5,904 cut at a join of four letters | 24 rows | 94 | 66 | 33 to 72 | 87 | 6 | 0 | 1 |
-| 4 | 20 | 5,904 | 24 rows | 36 | 24 | 76 to 96 | 36 | 0 | 0 | 0 |
+| 2 | 10 | 5,906, or 5,905 cut at a join of four letters | 24 rows | 6,276 | 5,725 | 32 to 48 | 3,422 | 2,785 | 67 | 2 |
+| 3 | 15 | 5,905, or 5,904 cut at a join of four letters | 24 rows | 94 | 66 | 33 to 72 | 87 | 6 | 1 | 0 |
+| 4 | 20 | 5,904, or 5,903 cut at a join of four letters | 24 rows | 36 | 24 | 76 to 96 | 36 | 0 | 0 | 0 |
 | 5 | 20 | 5,904 | 24 rows | 20 | 5 | 70 to 110 | 17 | 3 | 0 | 0 |
-| 5 | 10 | 5,906, without symmetry only | 20 rows | 284 | 192 | 40 to 100 | 278 | 6 | 0 | 0 |
-| 5 | 15 | 5,905, without symmetry only | 20 rows | 93 | 57 | 35 to 100 | 90 | 2 | 1 | 0 |
-| all | | | | 6,803 | 6,069 | | 3,930 | 2,802 | 67 | 4 |
+| 5 | 10 | 5,906, or 5,905 at a four-letter cut (without symmetry only) | 20 rows | 284 | 192 | 40 to 100 | 278 | 6 | 0 | 0 |
+| 5 | 15 | 5,905, or 5,904 at a four-letter cut (without symmetry only) | 20 rows | 93 | 57 | 35 to 100 | 90 | 2 | 1 | 0 |
+| all | | | | 6,803 | 6,069 | | 3,930 | 2,802 | 69 | 2 |
 
-**6,799 of the 6,803 are dead**: no set of whole 2-cycles finishes them, symmetric or not. The other 4 are not decided: CP-SAT did not end on them in the time given (`364666466646666[4321]6666` x 2, `4446664666446664666` x 2, `44646664666466466` x 2, `46646664666` x 3). None of the 4 has a symmetric finish (`symforest.py`). The ones with only the joins 321 and 4321 were found infeasible by `complete_tree` in the first run of this test, which proves it only for trees of up to 40 levels. `data/sym_chains/` has the verdict for every chain (`chains_*.jsonl.gz`) and the ones decided by CP-SAT (`*_cp.jsonl`).
+**6,801 of the 6,803 are dead**: no set of whole 2-cycles finishes them, symmetric or not. The other 2 are not decided: CP-SAT did not end on them in the time given (`364666466646666[4321]6666` x 2, `4446664666446664666` x 2). None of the 2 has a symmetric finish (`symforest.py`). The ones with only the joins 321 and 4321 were found infeasible by `complete_tree` in the first run of this test, which proves it only for trees of up to 40 levels. `data/sym_chains/` has the verdict for every chain (`chains_*.jsonl.gz`) and the ones decided by CP-SAT (`*_cp.jsonl`).
 
-So no chain in the table has a symmetric finish: this part is complete for units of up to 24 rows.
+Both open chains have 38 rows and **V = 10**. For `364666466646666[4321]6666` twice, V = 210 − 5 × (38 + 2) = 10. For `4446664666446664666` twice, V = 200 − 5 × 38 = 10. Either finish would cost 5,902 letters before cutting. Their longest steps are four and three letters respectively, so the shortest cuts would give **5,905 and 5,906**.
+
+Among the 6,803 listed chains, 19 have a potential shortest cut of 5,903 and 75 of 5,904. All 94 are recorded dead. No listed chain has a symmetric finish. These conclusions apply only within the row and join limits above.
 
 Of the two-, three- and four-fold chains, 591 use only the joins 321 and 4321. The first run of this test counted 1,193 chains: these 591 with their mirror images (1,163) and 30 five-fold chains of value 20. The verdicts agree.
 
