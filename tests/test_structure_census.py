@@ -1,0 +1,78 @@
+"""Issue 77: the structure of a string and the census of the stored strings by structure."""
+import collections
+import gzip
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "experiments" / "structure_census"))
+sys.path.insert(0, str(ROOT / "experiments" / "cross_finish"))
+
+from cross import loops_of  # noqa: E402
+from nearest import nearest  # noqa: E402
+from structure import classes, shared, steps2, walked  # noqa: E402
+from superperm.corpus import relabel_from_start  # noqa: E402
+
+DATA = ROOT / "data" / "structure_census"
+
+
+def egan():
+    return [x.split()[0] for x in open(ROOT / "data" / "known" / "egan_7_5906_all83.txt") if x.strip()]
+
+
+def test_steps_of_a_string_of_egan():
+    w = relabel_from_start(egan()[0])
+    c = steps2(w)
+    assert sorted(np.flatnonzero(c == 6).tolist()) == loops_of(w)        # loops take all six steps
+    profile = collections.Counter(c.tolist())
+    # the first string of the file is on the 20 rows 56664666466466646665: 122 loops, 14 rows of 6, 2 of 5, 4 of 4
+    assert (profile[6], profile[5], profile[4], profile[3]) == (122, 14, 2, 4)
+    assert int(c.sum()) == 122 * 6 + 14 * 5 + 2 * 4 + 4 * 3
+    assert int(walked(w).sum()) == 138
+
+
+def test_renaming_and_direction_do_not_matter():
+    ws = egan()[:3]
+    renamed = ws[0].translate(str.maketrans("1234567", "3715246"))
+    X = np.array([walked(w) for w in (ws[0], ws[0][::-1], renamed, ws[1], ws[2])])
+    S = shared(X)
+    assert S[0, 0] == S[0, 1] == S[0, 2] == S[1, 2] == X[0].sum()
+    assert (S == S.T).all() and S[0, 3] < X[0].sum()
+
+
+def test_a_re_reading_has_the_same_structure():
+    """the strings of issue 75 walk the same 2-cycles as a string that was stored before"""
+    rows = [json.loads(x) for x in gzip.open(ROOT / "data" / "carry_finish" / "strings_carry.jsonl.gz", "rt")]
+    got = nearest([r["string"] for r in rows if r["length"] == 5906])
+    assert [g["apart"] for g in got] == [0, 0, 0, 0]
+
+
+def test_classes():
+    S = np.array([[10, 10, 6, 1], [10, 10, 6, 1], [6, 6, 10, 2], [1, 1, 2, 10]])
+    size = np.array([10, 10, 10, 10])
+    assert classes(S, size, apart=0).tolist() == [0, 0, 1, 2]
+    assert classes(S, size, apart=4).tolist() == [0, 0, 0, 1]
+    assert classes(S, size, part=0.1).tolist() == [0, 0, 0, 0]
+
+
+def test_the_census():
+    rows = [json.loads(x) for x in gzip.open(DATA / "strings.jsonl.gz", "rt")]
+    by = collections.defaultdict(list)
+    for r in rows:
+        by[r["length"]].append(r)
+    assert {k: len(v) for k, v in by.items()} == {5905: 98, 5906: 522, 5907: 1645}
+    # the 98 published strings of 5,905: eight structures, one family, never more than 18 walked 2-cycles apart
+    same = collections.Counter(r["same"] for r in by[5905])
+    assert sorted(same.values()) == [4, 4, 10, 10, 10, 10, 25, 25]
+    assert len({r["share90"] for r in by[5905]}) == 1 and all(r["nearest"] == 0 for r in by[5905])
+    assert {r["walked"] for r in by[5905]} == {122, 124, 126}
+    # 5,906: the record's structure with small damage, and Egan's family far from it
+    fam = collections.Counter(r["share50"] for r in by[5906])
+    assert sorted(fam.values(), reverse=True)[:2] == [256, 254]
+    near = {r["source"]: min(x["nearest_5905"] for x in by[5906] if x["source"] == r["source"]) for r in by[5906]}
+    assert near["issue 50 record-type"] <= 1 and near["Egan 5,906"] >= 75
+    d = np.load(DATA / "walked.npz")
+    assert d["walked"].shape == (len(rows), 105) and list(d["sha"]) == [r["sha"] for r in rows]

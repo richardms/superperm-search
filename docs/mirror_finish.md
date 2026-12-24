@@ -2,6 +2,10 @@
 
 24 December 2026.  Issue 70 (it grew out of issue 47).  Tools in `experiments/mirror_finish/`, data in
 `data/mirror_finish/`, tests in `tests/test_mirror_finish.py`.
+For the later passes and combined counts see [the second-pass report](mirror_finish_second_pass.md).
+Results after the first write-up (longer lists for 5,905 and 5,904, the finished 5,907 run) are in section 8.
+Why one symbol never hops on the record's main paths is in `docs/never_hop.md`.
+More finishes of the same main paths, got by crossing and flips, are in `docs/cross_finish.md`.
 
 Words as in `docs/rule_finish.md`: a 1-cycle is a cyclic order of the 7 symbols (720 of them).  A 2-cycle is
 "one symbol hops": take a symbol out and put it back in each of the six gaps (840 of them, six 1-cycles each).
@@ -165,20 +169,23 @@ that family.  Printed by `summary.py`:
 <!-- results table: printed by summary.py -->
 | string | family | rows | main paths | cases | finished | proved dead | open |
 |---|---|---|---|---|---|---|---|
+| 5,904 | one symbol never hops | 36 to 52 | 13 | 39 | 0 | 39 | 0 |
+| 5,904 | plain mirror pairs | 36 to 52 | 70 | 70 | 0 | 70 | 0 |
 | 5,905 | one symbol never hops | 27 to 35 | 61 | 189 | 0 | 189 | 0 |
 | 5,905 | plain mirror pairs | 27 to 35 | 61 | 61 | 0 | 61 | 0 |
+| 5,905 | plain mirror pairs | 36 to 52 | 821 | 821 | 0 | 821 | 0 |
 | 5,905 | two symbols never hop | 27 to 35 | 2 | 10 | 0 | 10 | 0 |
 | 5,906 | one symbol never hops | up to 19 | 2 | 6 | 1 | 2 | 3 |
 | 5,906 | one symbol never hops | 20 to 26 | 101 | 303 | 3 | 295 | 5 |
 | 5,906 | one symbol never hops | 27 to 35 | 3,444 | 10,332 | 2 | 10,326 | 4 |
 | 5,906 | plain mirror pairs | up to 19 | 2 | 2 | 0 | 0 | 2 |
-| 5,906 | plain mirror pairs | 20 to 26 | 101 | 101 | 1 | 53 | 47 |
+| 5,906 | plain mirror pairs | 20 to 26 | 101 | 101 | 1 | 58 | 42 |
 | 5,906 | plain mirror pairs | 27 to 35 | 3,444 | 3,444 | 0 | 3,349 | 95 |
 | 5,906 | two symbols never hop | up to 19 | 2 | 10 | 1 | 9 | 0 |
 | 5,906 | two symbols never hop | 20 to 26 | 101 | 505 | 0 | 505 | 0 |
 | 5,906 | two symbols never hop | 27 to 35 | 481 | 2,405 | 0 | 2,405 | 0 |
 | 5,907 | two symbols never hop | up to 19 | 750 | 3,918 | 9 | 2,626 | 1,283 |
-| 5,907 | two symbols never hop | 20 to 26 | 3,634 | 19,016 | 16 | 17,734 | 1,266 |
+| 5,907 | two symbols never hop | 20 to 26 | 4,247 | 22,513 | 18 | 20,898 | 1,597 |
 <!-- end of results table -->
 
 The value-5 list ends at 23 rows, and the runs with two barred symbols at value 10 or more end at 30 rows.
@@ -238,22 +245,24 @@ compared with the public collections and are not added to `data/corpus`.
 | 5,907 | `666646664[4321]466646666` | 18 | 4 and 5 | 1 | 0 |
 | 5,907 | `6[312]46664666[4321]66646664[312]6` | 18 | 1 and 2 | 1 | 0 |
 | 5,907 | `6634666466646664366` | 19 | 2 and 5 | 4 | 0 |
-| 5,907 | `65[213]46646666[4321]66664664[132]56` | 20 | 1 and 2 | 1 | 0 |
+| 5,907 | `5664664666[4321]6664664665` | 20 | 2 and 5 | 1 | 0 |
+| 5,907 | `65[213]46646666[4321]66664664[132]56` | 20 | 1 and 2 | 2 | 0 |
 | 5,907 | `6664[312]5[213]46666[4321]66664[132]5[312]4666` | 20 | 1 and 5 | 1 | 0 |
-| 5,907 | `66663[213]6[312]4666[4321]6664[312]6[132]36666` | 20 | 1 and 2 | 1 | 0 |
+| 5,907 | `66663[213]6[312]4666[4321]6664[312]6[132]36666` | 20 | 1 and 2 | 2 | 0 |
 | 5,907 | `66664[312]63666[4321]66636[312]46666` | 20 | 1 and 5 | 1 | 0 |
 | 5,907 | `66664[312]46636[312]4[312]63664[312]46666` | 21 | 4 and 5 | 1 | 0 |
 | 5,907 | `46646664666[4321]66646664664` | 22 | 1 and 6 | 1 | 0 |
-| 5,907 | `56663[213]6[312]46666[4321]66664[312]6[132]36665` | 22 | 3 and 6 | 1 | 0 |
-| 5,907 | `65[213]466636666[4321]666636664[132]56` | 22 | 2 and 5 | 1 | 0 |
-| 5,907 | `6663[213]6636666[4321]6666366[132]3666` | 22 | 1 and 5 | 1 | 0 |
-| 5,907 | `6663[312]65[213]46666[4321]66664[132]56[312]3666` | 22 | 1 and 4 | 1 | 0 |
-| 5,907 | `66663[132]564666[4321]666465[213]36666` | 22 | 1 and 5 | 1 | 0 |
-| 5,907 | `66663[213]65[213]4666[4321]6664[132]56[132]36666` | 22 | 1 and 2 | 1 | 0 |
+| 5,907 | `56663[213]6[312]46666[4321]66664[312]6[132]36665` | 22 | 3 and 6 | 4 | 0 |
+| 5,907 | `65[213]466636666[4321]666636664[132]56` | 22 | 2 and 5 | 2 | 0 |
+| 5,907 | `66366636666[4321]66663666366` | 22 | 1 and 6 | 2 | 0 |
+| 5,907 | `6663[213]6636666[4321]6666366[132]3666` | 22 | 1 and 5 | 3 | 0 |
+| 5,907 | `6663[312]65[213]46666[4321]66664[132]56[312]3666` | 22 | 1 and 4 | 3 | 0 |
+| 5,907 | `66663[132]564666[4321]666465[213]36666` | 22 | 1 and 5 | 5 | 0 |
+| 5,907 | `66663[213]65[213]4666[4321]6664[132]56[132]36666` | 22 | 1 and 2 | 2 | 0 |
 | 5,907 | `66663[213]663666[4321]666366[132]36666` | 22 | 1 and 5 | 1 | 0 |
-| 5,907 | `66664[312]55[312]4666[4321]6664[312]55[312]46666` | 22 | 1 and 2 | 1 | 0 |
-| 5,907 | `6[312]4664666466[4321]6646664664[312]6` | 22 | 1 and 2 | 1 | 0 |
-| 5,907 | `66646[312]366636[312]4[312]636663[312]64666` | 23 | 4 and 5 | 1 | 0 |
+| 5,907 | `66664[312]55[312]4666[4321]6664[312]55[312]46666` | 22 | 1 and 2 | 2 | 0 |
+| 5,907 | `6[312]4664666466[4321]6646664664[312]6` | 22 | 1 and 2 | 2 | 0 |
+| 5,907 | `66646[312]366636[312]4[312]636663[312]64666` | 23 | 4 and 5 | 2 | 0 |
 <!-- end of strings table -->
 
 Different random orders of the search mostly give different finishes on the same main path
@@ -285,3 +294,37 @@ pair of loops into the path).
 - Cases marked open.  A larger limit or other random orders may still finish them.
 - Why the never-hopping symbol makes the search easy.  In issue 47 one never-hopping symbol was the heart of
   the rule behind the 5,908 string; here it is only an observed restriction.
+
+## 8. Later results (24 December, after 03:10 UTC)
+
+The tables of sections 5 and 6 are printed from the data folder and include everything below.
+
+**Which centre for which length.**  With the join 321 at the centre the value of the main path is twice the
+value of one half, so it is even: 10 or 20.  With a four-letter join at the centre it is twice that less 5,
+and with a row at the centre it is also odd.  So a mirror-symmetric main path for 5,906 or 5,904 has the join
+321 at its centre, and one for 5,907 or 5,905 has a four-letter join or a row there.
+
+**5,904 (value 20).**  `list_paths.py 26 20 all3` lists every mirror-symmetric main path of value 20 with up
+to 26 rows per half (rows of 3 to 6, three-letter joins, centre 321).  There are 70: none below 46 rows, 2 of
+46 rows, 11 of 48, 15 of 50 and 42 of 52 (`data/mirror_finish/paths_value20_to_52_rows.jsonl`).  None has a
+finish of any kind: the exact search `superperm.forest.settle` refutes each in at most 114 steps.  So they have
+no mirror-symmetric finish either.
+
+**5,905 (value 15).**  The lists now reach 41 rows with three-letter joins (847 paths) and 39 rows with all
+28 joins (390 paths, 35 of them with a four-letter join away from the centre): 882 main paths in all
+(`paths_value15_to_41_rows.jsonl.gz`).  All 882 are proved to have no mirror-symmetric finish, nearly all
+within a few steps.
+
+**5,906 (value 10).**  A second random order at 60 million steps on the 49 short paths (up to 26 rows) that
+were open in plain mirror pairs: 5 more are proved dead, 44 are still open, no further finish.  In plain mirror
+pairs the first archive for value 10 has 1 finish, 3,407 dead and 139 open.
+
+**5,907 (value 5).**  The run with two barred symbols over all 4,997 listed paths is complete: 27 main paths
+finish, 23,524 cases are proved dead and 2,880 are open at 2 million steps.  Twelve more random orders on each
+of the 18 newest main paths give 59 different strings in all (139 of 216 runs finished, most of them with a
+string already found: these trials do not exhaust the finishes).
+
+**The barred symbol.**  `docs/never_hop.md` looks at symbols that never hop in every stored family.  In all
+published strings of 5,905 exactly one symbol never hops, and on those long main paths the reason is the main
+path itself, which blocks nearly every loop of that symbol.  On the short main paths of this document the
+main path blocks few loops, and the bar is a real restriction on the finish.
