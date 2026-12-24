@@ -63,6 +63,18 @@ class CurrentOptions(unittest.TestCase):
                 current.check_short_targets(earlier[0] | (direct - {target}),
                                             earlier[1] | (nested - {target}))
 
+    def test_queue_requires_all_nineteen_targets(self):
+        direct, nested = current.QUEUE_DIRECT, current.QUEUE_NESTED
+        self.assertEqual((len(direct), len(nested)), (8, 11))
+        # The queue comes after the second 13-row run.
+        earlier = (set(range(37)) | current.SECOND_DIRECT,
+                   set(range(37, 43)) | current.SECOND_NESTED)
+        current.check_short_targets(earlier[0] | direct, earlier[1] | nested)
+        for target in direct | nested:
+            with self.subTest(target=target), self.assertRaises(AssertionError):
+                current.check_short_targets(earlier[0] | (direct - {target}),
+                                            earlier[1] | (nested - {target}))
+
     def test_direct_exclusions_require_negative_results(self):
         rows = current.short.read_runs()
         # Alter just one reading, leaving the coverage of the target intact.
@@ -76,9 +88,12 @@ class CurrentOptions(unittest.TestCase):
     def test_distinct_evidence_and_exchange_partners(self):
         rows, fixed, peaks, remaining, reported = current.reconcile()
         self.assertEqual(set(rows), fixed | peaks | remaining)
-        second = any(row["run"] == "13_10_0_r0_b" for row in current.short.read_runs())
-        self.assertEqual(current.size(remaining), (703, 164) if second else (708, 166))
-        self.assertEqual(current.size(remaining - reported.keys()), (351, 120) if second else (356, 122))
+        runs = {row["run"] for row in current.short.read_runs()}
+        second, queue = "13_10_0_r0_b" in runs, "4_0_1_r0" in runs
+        self.assertEqual(current.size(remaining),
+                         (684, 160) if queue else (703, 164) if second else (708, 166))
+        self.assertEqual(current.size(remaining - reported.keys()),
+                         (332, 111) if queue else (351, 120) if second else (356, 122))
         self.assertTrue(all(o.x == o.y == 0 for o in reported))
         self.assertEqual({(o.r, o.G, o.t, o.B) for o in remaining
                           if o.x == o.y == 0 and o.four_on_main() in remaining},
