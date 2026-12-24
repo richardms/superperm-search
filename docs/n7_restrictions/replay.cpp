@@ -1,9 +1,13 @@
 // Single-threaded C++17 replay of one all-complete group (independent of CUDA).
 // replay --frontier checks both schedules independently of score assumptions.
-// replay L X first_B last_B [--raw] [--list]
+// replay L X first_B last_B [--raw] [--list] [--capacity published_capacity.csv] [--shift] [--cover] [--part I N]
 // Keep the original group boundaries when comparing retained ending counts.
 // --raw removes the orientation cuts and G cap. Both modes assume the J
 // envelope and shifts <= 5. --list prints every ending before the union test.
+// --capacity adds the published row limits (published_tables.md). It keeps
+// every ending and visits fewer prefixes. --shift keeps one spelling when the
+// next row starts in the class that would have continued the current row.
+// Endings then stand for class sets, so ending counts and checksums can change.
 // --cover applies the union test to every prefix (see prefix_space.md).
 // --part I N keeps every Nth start of the twelfth row (eleven rows and the
 // join into row twelve), beginning with number I. All lengths of that row
@@ -11,8 +15,10 @@
 #include <algorithm>
 #include <array>
 #include <cstdint>
+#include <fstream>
 #include <iostream>
 #include <map>
+#include <sstream>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -75,7 +81,39 @@ int bound(int k) {
 }
 int X, u, base, target[N], lowerJ[N][7], before[N][7][3], disable[N];
 int minF = INF, minJ = INF;
-bool raw = false, listWords = false;
+bool raw = false, listWords = false, capped = false, shifted = false;
+int fewest[7][N];   // fewest holes of k rows with at most z units of excess
+int sameClass[2] = {-1,-1};  // joins of shift 3 and 4 into the class of mark.next
+void loadCapacity(const string& name) {
+    ifstream file(name);
+    string line, cell;
+    if (!getline(file,line)) throw runtime_error("cannot read the capacity table");
+    vector<vector<int>> rows;
+    while (getline(file,line)) {
+        rows.emplace_back();
+        for (istringstream in(line); getline(in,cell,','); ) rows.back().push_back(stoi(cell));
+    }
+    if (rows.size() != 97 || rows[0].size() != 14) throw runtime_error("bad capacity table");
+    for (int z = 0; z < 7; ++z) for (int k = 1; k < N; ++k) {
+        int h = 0;
+        while (h < 97 && rows[h][z+1] < k) ++h;
+        // The published rows cover joins of shift 3 and 4. Split at a five.
+        for (int a = 0; a+2 <= z; ++a)
+            for (int i = 1; i < k; ++i) h = min(h, fewest[a][i] + fewest[z-2-a][k-i]);
+        if (z) h = min(h, fewest[z-1][k]);
+        fewest[z][k] = h;
+    }
+    capped = true;
+}
+void findSameClass() {
+    for (int j = 0; j < 28; ++j) {
+        int hits = 0;
+        for (const Mark& m : mark) hits += mark[m.join[j]].cls == mark[m.next].cls;
+        if (hits == 5040) sameClass[j >= 5] = j;
+        else if (hits) throw logic_error("join rule depends on the mark");
+    }
+    if (sameClass[0] < 0 || sameClass[1] < 0) throw logic_error("missing join");
+}
 void plan(int d, int lo, int hi) {
     u = 8-d;
     base = 92+5*d-X;
@@ -91,6 +129,7 @@ void plan(int d, int lo, int hi) {
                 for (int i = 1; i < k; ++i)
                     v = max(v, V[i][0] + V[k-i][z-a] - 33*a);
             v = min(v, bound(k));
+            if (capped) v = min(v, 5*k-8*fewest[z][k]-33*z);
             if (!raw && X) {
                 v = min(v, (160-k+21*z)/3);  // G <= 20, only for positive total X
                 v -= ((v-5*k+33*z)%8+8)%8;
@@ -194,13 +233,13 @@ void endpoint(int r, int s, int last, int peak) {
     if (n + (s+43*r+33*X)/8 == 720) ++leads;
 }
 
-void extend(int start, int r, int previous, int x, int peak) {
+void extend(int start, int r, int previous, int x, int peak, int longest = 6) {
     if (r == 12 && twelve++ % partN != (uint64_t)partI) return;
     int cut = lowerJ[r][x];
     if (!raw) cut = max(cut, min(minF, minJ-peak));
     if (previous+5 < cut) return;
     int p = start, count = 0;
-    while (count < 6 && !used[mark[p].cls]) {
+    while (count < longest && !used[mark[p].cls]) {
         enter(mark[p].cls);
         int s = previous+8*(++count)-43;
         // Fewer than 29u classes left for the complete pieces: no completion.
@@ -216,7 +255,8 @@ void extend(int start, int r, int previous, int x, int peak) {
                 int next = mark[p].join[j];
                 if (x+a > X || used[mark[next].cls] || s+5-33*a < lowerJ[r+1][x+a]) continue;
                 incoming[r+1] = j;
-                extend(next,r+1,s-33*a,x+a,h);
+                extend(next,r+1,s-33*a,x+a,h,
+                       shifted && (j == sameClass[0] || j == sameClass[1]) ? 1 : 6);
             }
         }
         p = mark[p].next;
@@ -331,7 +371,7 @@ int main(int argc, char** argv) {
         return 0;
     }
     if (argc < 5) {
-        cerr << "usage: replay --frontier or replay 5903|5904 X first_B last_B [--raw] [--list] [--cover] [--part I N]\n";
+        cerr << "usage: replay --frontier or replay 5903|5904 X first_B last_B [--raw] [--list] [--capacity FILE] [--shift] [--cover] [--part I N]\n";
         return 1;
     }
     int L = stoi(argv[1]), lo = stoi(argv[3]), hi = stoi(argv[4]);
@@ -341,6 +381,8 @@ int main(int argc, char** argv) {
     for (int j = 5; j < argc; ++j) {
         if (string(argv[j]) == "--raw") raw = true;
         else if (string(argv[j]) == "--list") listWords = true;
+        else if (string(argv[j]) == "--shift") shifted = true;
+        else if (string(argv[j]) == "--capacity" && j+1 < argc) loadCapacity(argv[++j]);
         else if (string(argv[j]) == "--cover") cover = true;
         else if (string(argv[j]) == "--part" && j+2 < argc) {
             partI = stoi(argv[++j]);
@@ -350,6 +392,7 @@ int main(int argc, char** argv) {
         else return 1;
     }
     initialise();
+    findSameClass();
     plan(5904-L,lo,hi);
     for (int s = 0; s < 504; ++s) for (int c : complete[s]) {
         through[c].push_back(s);
