@@ -82,6 +82,9 @@ def test_the_complete_lists_of_all_91_main_paths_give_the_published_strings_and_
     assert len(rows) == 91 and all(len(r["finishes"]) == 4 for r in rows)
     reached = set(open(ROOT / "data" / "cross_finish" / "strings_5905_reached.txt").read().split())
     assert len(reached) == 98 and {h for r in rows for h in r["strings"]} == reached
+    different = {frozenset(r["strings"]) for r in rows}             # spellings of one path share their strings
+    assert len(different) == 28 and sorted(len(d) for d in different) == [2] * 7 + [4] * 21
+    assert sum(len(d) for d in different) == 98
     stored = {s for f in (ROOT / "data" / "known" / "5905").iterdir() for s in hops_read(str(f), 7)}
     assert len(stored) >= 80 and all(sha(s) in reached for s in stored)
 

@@ -24,7 +24,7 @@ proved complete.
 
 | result | |
 |---|---|
-| The 91 known main paths of 5,905 | each has **exactly four finishes**, 364 in all, and they give **exactly the 98 published strings**. No unpublished string of 5,905 sits on a known main path. This is a proof (the search ran to its end on every path). |
+| The known main paths of 5,905: 91 as written, 28 really different | each has **exactly four finishes**, and they give **exactly the 98 published strings**. No unpublished string of 5,905 sits on a known main path. This is a proof (the search ran to its end on every path). |
 | The 70 record-type main paths of 5,906 (issue 50) | 35 have one finish, 35 have three: 140 finishes, **70 new strings of 5,906** |
 | The ten short main paths of 5,906 (Egan's seven, three of issue 70) | 91 strings stored before, **168 new strings**. 159 of them are on Egan's main paths and none of those is its own mirror image, while all 83 that he published are. |
 | The 27 short main paths of 5,907 (issue 70) | 59 strings stored before, **75 new strings** |
@@ -91,11 +91,12 @@ to its end, so the list is proved complete.
 **The known main paths of 5,905.** The search ends after 127,000 to 175,000 steps on each of the 91 paths.
 
 - Every path has exactly four finishes.
-- The 364 finishes give 98 different strings, and these are the 98 published ones
+- The 91 paths are 28 really different main paths. The others are the same path spelled another way (a
+  1-cycle at a row boundary can be counted to either row, with join 132 or 213) or read backwards. Paths
+  that are the same have the same four finishes: up to ten spellings for one path.
+- Of the 28, seven are their own mirror image and give two strings each; the other 21 give four. That makes
+  98 strings, each on exactly one of the 28 paths, and these are the 98 published ones
   (`strings_5905_reached.txt` holds a fingerprint of each).
-- A string usually sits on several main paths: 18 strings on one, 36 on two, 6 on three, 24 on four, 12 on
-  eight, 2 on ten. 22 paths give two strings each (13 of them read the same backwards), the other 69 give
-  four.
 - On every path the four finishes share all but 26 of their 62 to 74 loops, and any two of them differ in a
   single part, of 11, 11, 16, 24, 24 and 32 loops. No flip applies.
 

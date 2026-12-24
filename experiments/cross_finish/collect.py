@@ -122,8 +122,10 @@ if __name__ == "__main__":
                                     steps=a["nodes"])) + "\n")
     with open(OUT / "strings_5905_reached.txt", "w") as f:      # first 16 hex digits of sha256(canonical string)
         f.write("\n".join(sorted(classes)) + "\n")
-    lines.append(f"| 5,905, the {len(paths)} known main paths | complete list | {len(paths)} | {fins} | "
-                 f"{len(classes)} strings, all published | 0 |")
+    rows5 = [json.loads(x) for x in open(OUT / "every_finish_5905.jsonl")]
+    really = len({frozenset(r["strings"]) for r in rows5})           # spellings of one path have the same strings
+    lines.append(f"| 5,905, the {len(paths)} known main paths as written ({really} really different) | complete list | "
+                 f"{len(paths)} | {fins} ({4 * really} on the {really}) | {len(classes)} strings, all published | 0 |")
     print("5,905:", len(paths), "main paths,", fins, "finishes,", len(classes), "strings, steps", min(steps), "to", max(steps), flush=True)
 
     src = read(str(ROOT / "data" / "between_ends" / "strings_5906_record_type.jsonl.gz"))
