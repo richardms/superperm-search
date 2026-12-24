@@ -39,10 +39,9 @@ def test_no_saved_main_path_carries_seven_supports(monkeypatch):
 
 def test_a_lost_main_path_is_noticed(monkeypatch):
     mains = lc.read_mains()
-    lost = mains[21, 14][0][0]
-    mains[21, 14] = [main for main in mains[21, 14] if main[0] != lost]
+    del mains[21, 14][0]                                  # the others keep the largest count of its companion
     monkeypatch.setattr(lc, "read_mains", lambda: mains)
-    with pytest.raises(AssertionError):
+    with pytest.raises(AssertionError, match="a main path is missing"):
         lc.check_options(verbose=False)
 
 

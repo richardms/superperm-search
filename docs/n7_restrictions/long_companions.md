@@ -71,7 +71,7 @@
 | 38 | 28 | 57–59 | 3 | 4,279 | 733 | 3,546 | 382,392,172,745 | 4,883 | 3 |
 | **All** | | | **341** | **31,350** | **11,433** | **20,012** | **27,475,039,148,696** | **2,549,942** | **12** |
 
-There are 95 more searches than companions left to search, because some early runs searched the same classes twice. [long_companions.csv](long_companions.csv) holds the table, and [long_companions_searches.txt](long_companions_searches.txt) has one line for each search.
+There are 95 more searches than companions left to search, because some early runs searched the same classes twice. [long_companions.csv](long_companions.csv) holds the table, and [long_companions_searches.txt](long_companions_searches.txt) has one line for each search, with the number of main paths that have seven or more eligible supports where there are any.
 
 The count of supports alone settles every size but one. Beside the companions of 21 rows and 14 holes, 861 of the 1,492,641 main paths have seven or more eligible supports, up to twelve. **At most four of them fit together**: seven that form a forest with the main path and the companion are needed, and no choice of seven does. [The end test](short_companions.md#the-end-test) was run on each of the 861, which are saved in [long_companions_mains.txt](long_companions_mains.txt). Elsewhere the closest are the companions of 28 rows and 20 holes and the companions of 32 rows and 22 holes, with six eligible supports beside a main path.
 

@@ -1,8 +1,9 @@
 """Check how the long companions of long_companions.csv are settled (issue #12).
 
 long_companions_searches.txt has one line per search: size, companion, parts, prefixes, complete
-main paths and most eligible supports. long_companions_mains.txt has the main paths with seven or more
-eligible supports: size, companion, main rows and marks, start mark and word. All others fail by that count.
+main paths and most eligible supports. If those are seven or more, a last number counts the main paths with
+seven or more. long_companions_mains.txt has these main paths: size, companion, main rows and marks, start
+mark and word. All others fail by the count of supports.
 
 Run from the repository root with Python 3.10+, numpy and assertions enabled:
     python docs/n7_restrictions/long_companions.py                                 options, profiles and saved main paths
@@ -17,7 +18,7 @@ their command.
 """
 import argparse
 import subprocess
-from collections import defaultdict
+from collections import Counter, defaultdict
 from itertools import permutations
 from pathlib import Path
 
@@ -50,12 +51,15 @@ def read_sizes():
 
 
 def read_searches():
-    """{(t, h): [(word, parts, prefixes, complete mains, most supports)]}, one entry per searched companion."""
+    """{(t, h): [(word, parts, prefixes, complete mains, most supports, mains with seven supports)]}, one entry
+    per searched companion."""
     searches = defaultdict(list)
     for line in (HERE / "long_companions_searches.txt").read_text().splitlines():
         name, word, *numbers = line.split()
         t, h = map(int, name.split("/"))
-        searches[t, h].append((word, *map(int, numbers)))
+        parts, prefixes, mains, most, *seven = map(int, numbers)
+        assert len(seven) == (most >= 7), line
+        searches[t, h].append((word, parts, prefixes, mains, most, *(seven or [0])))
     return searches
 
 
@@ -92,7 +96,8 @@ def check_options(verbose=True):
         assert set(range(size["shortest_main"], size["longest_main"] + 1)) == rows[t, h], (t, h)
         assert size["searches"] > 0 or not size["prefixes"]
         # check_mains tests the main paths with seven or more eligible supports one by one.
-        assert {run[0] for run in runs if run[4] >= 7} == {main[0] for main in mains[t, h]}, (t, h)
+        saved = Counter(main[0] for main in mains[t, h])
+        assert saved == {run[0]: run[5] for run in runs if run[5]}, (t, h, "a main path is missing")
         for source in size["sources"]:
             assert source in sizes and source[0] < t and source[0] - source[1] == t - h, (t, h, source)
     left, total = defaultdict(int), defaultdict(int)
