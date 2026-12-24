@@ -36,6 +36,10 @@ symbols and both directions of reading.
   chains (#48) gave new structures; crossing and flips (#73) gave near relatives; complete lists (#73),
   re-readings (#75) and the annealer harvest (#49) gave no new structure at 5,906.
 - `nearest.py` tells for any string how far its structure is from every stored one.
+- **For comparison, six symbols (section 7).** The 45,116 known strings of 872 letters are 6,191 different
+  structures in one loosely connected cloud; a typical pair differs in 13 of 29 walked 2-cycles (45%). Strings
+  on short main paths with many loops are varied like that on seven symbols too (Egan's 5,906 family 58%, the
+  5,907 strings that are not from the corpus 60%). The 98 strings of 5,905 are the outlier: 7%.
 
 ## 1. The measure
 
@@ -157,6 +161,42 @@ prints for each string the number of walked 2-cycles and how far it is from the 
 "0 apart" means the loops and long rows of a stored string. For a training set, strings at 0 to 4 apart are
 near duplicates of each other.
 
+## 7. The same census on six symbols
+
+`experiments/structure_census/six_symbols.py` runs the same census on the 45,116 known strings of 872 letters
+on six symbols (project files, `data/known/n6_minimal_872_all45116.txt.xz`; the file holds every string in both
+directions of reading, 22,560 different strings up to renaming and direction, 4 of them their own mirror
+image). Walked means at least 3 of the 5 two-letter steps of a 2-cycle; strings are compared under the 720
+renamings and both directions. It takes 5 minutes.
+
+What the strings are made of: 42,288 of the 45,116 have 25 loops and a main path of 4 rows of 5; 1,544 have 20
+loops and 8 rows of 5; 144 have 15 loops and 12 rows of 5; the rest have a shorter row among them. In the
+terms of seven symbols all of them are one step above the plain loop construction (873 letters), the step that
+5,907 is on seven symbols.
+
+| | six symbols, 872 | seven symbols, 5,907 not from the corpus and not record-type | Egan's 83 of 5,906 | the 98 of 5,905 |
+|---|---|---|---|---|
+| strings | 45,116 | 190 | 83 | 98 |
+| different structures | 6,191 | 137 | 81 | 8 |
+| walked 2-cycles per string | 26 to 29 | 136 to 142 | 134 to 138 | 122 to 126 |
+| nearest other structure (median) | 3 apart | 4 | 8 | 5 |
+| a typical pair of structures | 13 apart, 45% of the larger | 84, 60% | 80, 58% | 9, 7% |
+| the two furthest | 19 apart, 66% | 98 | 95 | 18, 15% |
+| groups at the 75% level | 1 | 38 | 33 | 1 |
+
+On six symbols a structure holds at most 8 different strings (5,190 structures hold 4, counted up to renaming
+and direction). Every structure has another one 1 to 7 walked 2-cycles away, and chains of such small steps
+join all 6,191 (one group at the 75% level; 5,278 groups if neighbours may differ in at most 2).
+
+Reading. Wherever a string is a short main path with many loops, the known strings are many and widely
+different: six symbols, Egan's family of 5,906, the strings of 5,907. The strings of 5,905 are the one place
+where all known strings are a single construction: a long main path that leaves each of its finishes almost no
+freedom (four finishes per main path, issue 73). So the lack of variety at the record is a property of this
+one construction, not of good strings in general. It says nothing on whether other strings of 5,905 exist; but
+a string of 5,905 on a short main path, if there is one, should come with many relatives. The census on six
+symbols cannot say more than that, because its best strings are only one step above the loop construction,
+and the record on seven symbols is three steps above.
+
 ## Files
 
 | file | content |
@@ -167,3 +207,6 @@ near duplicates of each other.
 | `data/structure_census/strings.jsonl.gz` | one line per string: fingerprint (first 16 hex digits of sha256 of the canonical string), length, source, main path if known, walked, loops, rows of 6 and 5, nearest other string, nearest earlier source, nearest 5,905, class at each level |
 | `data/structure_census/walked.npz` | the walked sets (bits), fingerprints, lengths and sources, for `nearest.py` |
 | `data/structure_census/summary.md` | the tables |
+| `experiments/structure_census/six_symbols.py` | the census on six symbols (section 7) |
+| `data/structure_census/six_symbols.json` | its numbers |
+| `data/structure_census/six_symbols.npz` | per string its structure number (in the order of the file of strings); per structure the walked 2-cycles (bits), the number of strings and the distance to the nearest other structure |

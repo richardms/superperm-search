@@ -76,3 +76,27 @@ def test_the_census():
     assert near["issue 50 record-type"] <= 1 and near["Egan 5,906"] >= 75
     d = np.load(DATA / "walked.npz")
     assert d["walked"].shape == (len(rows), 105) and list(d["sha"]) == [r["sha"] for r in rows]
+
+
+def test_six_symbols():
+    import json
+
+    import six_symbols as six
+    s = json.load(open(ROOT / "data" / "structure_census" / "six_symbols.json"))
+    assert s["strings"] == 45116 and s["structures"] == 6191 and s["own_mirror_image"] == 4
+    assert s["different_up_to_renaming_and_direction"] == 22560
+    assert s["pairs_apart_median"] == 13 and s["pairs_apart_largest"] == 19
+    assert s["groups"]["share 75%"]["classes"] == 1 and s["groups"]["at most 2 apart"]["classes"] == 5278
+    z = np.load(ROOT / "data" / "structure_census" / "six_symbols.npz")
+    assert len(z["structure"]) == 45116 and int(z["structure"].max()) == 6190 and int(z["strings"].sum()) == 45116
+    # the stored distance to the nearest other structure, for a few structures, from the stored walked sets
+    R = np.unpackbits(z["walked"], axis=1)[:, :144].astype(bool)
+    M = six.loop_maps(6)
+    pick = np.array([0, 1, 2, 1000, 3000, 6190])
+    S = six.shared(R[pick], M, R).astype(np.int32)
+    size = R.sum(1)
+    D = np.maximum(size[pick][:, None], size[None, :]) - S
+    D[np.arange(len(pick)), pick] = 99
+    assert (D.min(1) == z["nearest"][pick]).all()
+    # a structure does not change when the string is renamed and read backwards
+    assert (six.structures(np.vstack([R[5], R[5][M[777]]]), M) == 0).all()
