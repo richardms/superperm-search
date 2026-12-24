@@ -7,7 +7,7 @@ OUT: one line per different string (checked again): fingerprint, length, route, 
 known_before (the string was stored before these runs), loops, walked, flips (four-loop flips of issue 73 that
 apply to the finish), and distances in walked 2-cycles:
   apart_stored   from the nearest structure of the census store (everything stored before this run);
-  apart_in_run   from the nearest other string in this file (0 for a shared structure or a singleton);
+  apart_in_run   from the nearest other string of this file (0 for a shared structure or a file of one string);
   structure      number of its structure in this file (strings with the same walked 2-cycles share it);
   group75        its group when strings that share 75% are chained.
 OUT_STRINGS: the strings, one per line, in the same order.  Prints a summary and a table by main path.

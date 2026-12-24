@@ -2,13 +2,16 @@
 
 A finish found by the mirror search is its own mirror image.  A flip takes out four loops and puts in four
 others; applied to one half only it gives a finish that is not its own mirror image, so the island of a seed
-is a cloud of ordinary relatives around it.  Capped walks from different seeds can overlap.
+is a cloud of ordinary relatives around it.  A walk that ends by itself is a whole island.  A walk stopped at
+the cap is a sample of one, and stopped walks of different seeds can overlap: count with `union`, not by
+adding the walks up.
 
 usage: islands.py MANY_ORDERS.jsonl.gz OUT.jsonl.xz [CAP 4000]
        MANY_ORDERS: the records of many_orders.py (fields route, loops, sha)
-OUT: one line per walk. Fields include seed, route, complete, finishes (loop lists, seed first) and
-strings (distinct up to renaming and reversal within this walk). A false complete flag means the
-threshold was reached, possibly exceeded by the final batch of flips. It gives no exact island size.
+OUT: one line per walk: seed (fingerprint of the seed's string), route, complete (the walk ended by itself;
+otherwise a round of flips brought it to CAP finishes or more and it was stopped, which says nothing about the
+size of the island), finishes (lists of loops, the seed first), strings (the number of different strings they
+give within this walk, up to renaming and reversal).
 Build a string with superperm.routes.build_string(route, loops, 7, 0).
 """
 from __future__ import annotations
@@ -28,7 +31,7 @@ from superperm.corpus import canonical  # noqa: E402
 
 
 def islands(rows: list[dict], cap: int = 4000, count_strings: bool = True):
-    """Yields one record per island; a seed that lies in an island already walked is skipped."""
+    """Yields one record per walk; a seed that lies in a walk already made is skipped."""
     paths, seen = {}, {}
     for r in rows:
         P = paths.setdefault(r["route"], MainPath(r["route"]))
@@ -47,18 +50,46 @@ def islands(rows: list[dict], cap: int = 4000, count_strings: bool = True):
         yield rec
 
 
+def union(recs) -> tuple[int, int]:
+    """(different finishes, different strings) over all walks, every finish counted once.
+
+    On one main path that is its own mirror image two finishes give the same string, up to renaming and
+    reversal, exactly when one is the other's mirror image (the string read backwards).  The count inside
+    every walk is checked against the count on built strings that `islands` stored."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from mirror import setup
+    fins, strs, maps = set(), set(), {}
+    for rec in recs:
+        route = rec["route"]
+        if route not in maps:
+            D, why = setup(route)
+            if D is None:
+                raise ValueError(f"{route}: {why}")
+            maps[route] = D["sq"].tolist()
+        sq, local = maps[route], set()
+        for f in rec["finishes"]:
+            loops = tuple(sorted(f))
+            fins.add((route, loops))
+            local.add((route, min(loops, tuple(sorted(sq[q] for q in f)))))
+        if "strings" in rec:
+            assert len(local) == rec["strings"], (rec["seed"], len(local), rec["strings"])
+        strs |= local
+    return len(fins), len(strs)
+
+
 if __name__ == "__main__":
     src, out = sys.argv[1], sys.argv[2]
     cap = int(sys.argv[3]) if len(sys.argv) > 3 else 4000
     rows = [json.loads(x) for x in gzip.open(src, "rt")]
-    sizes, total, strings = [], 0, 0
+    sizes, total, strings, recs = [], 0, 0, []
     with lzma.open(out, "wt") as f:
         for rec in islands(rows, cap):
             f.write(json.dumps(rec, separators=(",", ":")) + "\n")
+            recs.append(rec)
             sizes.append(rec["size"])
             total += rec["size"]
             strings += rec["strings"]
             print(len(sizes), rec["route"], rec["seed"], rec["size"], rec["strings"],
-                  "" if rec["complete"] else "(cap reached)", flush=True)
-    print("walks", len(sizes), "finish entries", total, "sum of per-walk string counts", strings,
-          "sizes", sorted(sizes))
+                  "" if rec["complete"] else "(stopped at the cap)", flush=True)
+    print("walks", len(sizes), "entries", total, "sum of the walks' string counts", strings, "sizes", sorted(sizes))
+    print("counted once: finishes %d, strings %d" % union(recs))

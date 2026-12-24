@@ -1,7 +1,8 @@
 # Mirror search: many random orders, islands, other four-letter joins (issues 70 and 86)
 
 24 December 2026. Continues `docs/mirror_finish.md` and `docs/mirror_finish_second_pass.md`.
-Tools: `experiments/mirror_finish/more_seeds.py` (runs), `many_orders.py` (collects and measures), `islands.py`.
+Tools: `experiments/mirror_finish/more_seeds.py` (runs), `many_orders.py` (collects and measures), `islands.py`,
+`sample_paths.py` (draws longer main paths at random).
 Data: `data/mirror_finish/` (the files are listed at the end).
 
 Words as in the earlier write-ups. The mirror search finishes a main path that is its own mirror image with
@@ -11,8 +12,8 @@ direction. A string of 5,907 on a 20-row main path walks 140 2-cycles.
 
 ## Summary
 
-- **The corpus's own main path has a great many mirror-symmetric finishes, found with many random
-  search orders.** The corpus (`data/corpus/strings_5907.txt`) holds 1,410 strings of 5,907, all on the main
+- **The corpus's own main path has a great many mirror-symmetric finishes, found with many random orders of
+  the search.** The corpus (`data/corpus/strings_5907.txt`) holds 1,410 strings of 5,907, all on the main
   path `66666[4321]66666[4321]66666[4321]66666`. They were made by a walk in small steps from one known finish,
   and the census shows it: they are one group of near relatives. The mirror search with two barred symbols
   finishes the same main path from nothing in about a million steps (3 seconds), in about one run of four.
@@ -32,25 +33,32 @@ direction. A string of 5,907 on a 20-row main path walks 140 2-cycles.
 
   So the corpus is one connected cloud, and the new finishes are scattered points far from it and from each
   other.
-- **Different seeds can reach the same island.** The four-loop flip of issue 73 needs no search. Applied to one
-  half of a mirror-symmetric finish it gives a finish that is not its own mirror image. The first 99 seeds
-  give 38,891 distinct finishes and 21,585 distinct strings after removing overlaps. No flip applies to 42
-  seeds. Another 40 walks cover 4 to 100 finishes, 9 cover 441 to 1,936, and 8 hit the 4,000 threshold.
-- **Two bars helped in these trials.** All 13 runs with zero or one bar reached the 3-million-step
-  limit on this main path. This gives no necessity result.
+- **Each new finish is the seed of a walk through its relatives.** The four-loop flip of issue 73 needs no
+  search. Applied to one half of a mirror-symmetric finish it gives a finish that is not its own mirror image.
+  Walking every flip from the 306 seeds gives **81,659 different finishes and 44,971 different strings**: 122
+  seeds are rigid (no flip applies), 160 walks end by themselves with 3 to 2,924 finishes, and 16 were stopped
+  at 4,000 finishes. Stopped walks of different seeds can run into the same island; three pairs of them share
+  finishes, and the two totals count every finish once (section 2).
+- **Two bars gave finishes in some trials.** All 13 runs with no barred symbol or with one reached the limit
+  of 3 million steps on this main path. That is no proof that two are needed.
 - **Other main paths are not like this.** The 58 other working cases of 5,907 (47 main paths) were run with 12
   random orders each: 304 of 696 runs finish, but they give only 100 different strings (40 of them not stored
-  before), 1 to 6 per path outside the corpus spellings.
+  before), 1 to 6 per main path. The exceptions are the other spellings of the corpus's main path (below).
 - **Other four-letter joins.** The value-5 lists of the first pass had no four-letter join except `[4321]` at
   the centre. With all 23 four-letter joins there are 632 more mirror-symmetric main paths of up to 23 rows.
   Ten of them finish: six new sets of 1-cycles and four spellings of the corpus's set (the corpus's main path
   itself among them, which is how the first point was found). 16 new strings, each 54 to 78 apart from every
   stored structure.
 - **One whole 3-cycle and three whole 3-cycles finish.** No stored string had either main path, and issue 83
-  left both open. `66666[4321]66666[4321]66666` (15 rows) finishes in 1 of the first 160 runs. The single
-  3-cycle `66666` (5 rows, 138 loops) finishes in none of the first 200 runs and in 3 of the next 350.
+  left both open. `66666[4321]66666[4321]66666` (15 rows) finishes in 3 of 329 runs. The single 3-cycle
+  `66666` (5 rows, 138 loops) finishes in none of the first 200 runs and in 6 of the next 1,000.
   Strings of this last kind are not new to the world: the superpermutators list had them in February 2019
   (section 5). They are the first in this repository.
+- **Where it stops** (section 8). On longer main paths of 5,907 (90 drawn at random with 28 to 41 rows) two
+  barred symbols prove every case dead at once. The plain search without the mirror gains nothing from many
+  random orders. At 5,906 many orders at a low limit do not replace one order at a high limit. And the complete
+  list of mirror-symmetric main paths of value 10 was continued from 34 rows to 40: all 29,771 further main
+  paths are proved to have no mirror-symmetric finish.
 - **The later passes on the lists of the first pass are finished or stopped** (section 6). 5,906 with plain
   mirror pairs: the third pass at 100 million steps proves 23 more cases dead and finishes none; 46 stay open.
   5,907: 46 new strings on 34 main paths, 36 of them new structures.
@@ -113,43 +121,49 @@ ones of up to 18. Two structures are typically 78 apart (56% of the 140), at mos
 **Why the corpus did not show this.** The corpus generator starts from a known finish and re-solves it with a
 solver that is told to stay near it; a 5,907 string reached that way is a few flips from the last one. Its
 1,409 strings (as held by the census) are typically 37 walked 2-cycles apart and never more than 68 in the
-sample above, and nearly every pair shares small parts that can be swapped. Three plain exact searches
-from scratch reached 20 million steps without a finish (issue 83). The two barred symbols and the mirror pairs make a small search that ends, and its
-answers happen to lie all over the place.
+sample above, and nearly every pair shares small parts that can be swapped. Three plain exact searches from
+nothing reached 20 million steps without a finish (issue 83), and 150 more random orders at 1 million steps
+did not end either (section 8). The two barred symbols and the mirror pairs make a small search that ends, and
+its answers happen to lie all over the place.
 
 ## 2. Islands
 
 `flips.py` (issue 73) knows every four-loop flip: four loops out, four others in, the same 1-cycles brought
-in. `islands.py` takes a seed and walks every flip, and every flip of the results, to the end or until a batch of flips
-reaches at least 4,000 finishes:
+in. `islands.py` takes a seed and walks every flip, and every flip of the results, to the end, or until a
+round of flips has brought the walk to 4,000 finishes or more:
 
 ```
 python3 experiments/mirror_finish/islands.py data/mirror_finish/many_orders_corpus_path.jsonl.gz OUT.jsonl.xz 4000
 ```
 
-| finishes recorded per walk | seeds | different strings per walk |
+| finishes recorded in a walk | walks | different strings in each |
 |---|---|---|
-| 1 (rigid: no flip applies) | 42 | 1 |
-| 4 | 14 | 3 |
-| 9, 16, 25, 36 | 3, 5, 3, 1 | 6, 10, 15, 21 |
-| 49, 75, 81, 100 | 4, 4, 5, 1 | 28, 40, 45, 55 |
-| 441, 625, 784 | 6, 1, 1 | 231, 325, 406 |
-| 1,936 | 1 | 990 |
-| 4,000 to 4,002 (threshold reached) | 8 | 2,098 to 2,522 in each partial walk |
+| 1 (rigid: no flip applies) | 122 | 1 |
+| 3, 4 | 2, 62 | 2, 3 |
+| 9, 12, 16, 25, 36 | 7, 1, 20, 10, 2 | 6, 7, 10, 15, 21 |
+| 49, 75, 81, 100 | 10, 9, 13, 1 | 28, 40, 45, 55 |
+| 144 to 400 | 5 | 78 to 210 |
+| 441, 625, 784 | 9, 4, 2 | 231, 325, 406 |
+| 1,681, 1,936, 2,924 | 1, 1, 1 | 861, 990, 1,479 |
+| 4,000 to 4,002 (stopped) | 16 | 2,084 to 2,522 in each stopped walk |
 
-The 99 walks contain **39,314 entries** and their individual string counts sum to **21,865**.
-Two pairs of capped walks overlap. In file order, starting at 1, walks 35 and 46 share 87 loop sets
-and 47 strings. Walks 77 and 82 share 336 loop sets and 233 strings. The union contains **38,891
-distinct finishes and 21,585 distinct strings**. These counts describe the saved sample only.
+The 298 walks hold 83,220 entries, and their string counts sum to 45,858. Those sums count some finishes
+twice. The 282 walks that ended by themselves are whole islands and share nothing (19,210 finishes, 10,203
+strings). The 16 stopped walks are samples of islands of unknown size, and samples from different seeds can
+overlap. In file order, from 1: walks 35 and 46 share 87 finishes and 47 strings, walks 77 and 82 share 336
+and 233, walks 126 and 284 share 1,138 and 607. Counted once, the file holds **81,659 different finishes and
+44,971 different strings**. These numbers describe the saved sample, not the size of the islands. Codex's
+review (pull request 87) found the first two overlaps among the first 99 seeds, where the union is 38,891
+finishes and 21,585 strings, not the 39,314 and 21,865 first reported; the third pair came with the later
+seeds. On one main path two finishes give the same string exactly when one is the other's mirror image, which
+is how the strings are counted (`islands.union`, `test_islands`). When a training and an evaluation set are
+split, overlapping walks belong on the same side.
 
-To reproduce the union on this fixed path, count distinct sorted loop sets across all walks. For
-strings, identify each set with its image under the path's mirror permutation (see `test_islands`).
-Rebuilding and canonicalising the strings gives the same count. Keep overlapping walks together
-when splitting training and evaluation data.
-
-Within the samples of 40 members from each larger island, the largest distance was about 38
-walked 2-cycles, compared with a typical 78 between two seeds.
-More than half of the 39,314 entries (22,014) hop a symbol barred in their seed.
+Eight of the 306 seeds lie in the walk of an earlier seed and have no walk of their own. Among 40 members
+drawn from each of the larger walks of the first 99 seeds, two strings are at most about 38 walked 2-cycles
+apart, against the typical 78 between two seeds. So an island is a tight cloud, as the corpus is. Nearly half
+of the entries (38,661 of 83,220) hop a symbol that was barred in the seed of their walk: the islands leave
+the special family of the seeds.
 
 A flip and its mirror image can be applied one without the other, so an island holds finishes that are not
 their own mirror image; a finish and its mirror image give the same string read backwards, which is why an
@@ -222,15 +236,22 @@ The mirror renaming of `66666` allows five pairs of barred symbols (1 and 4, 2 a
 | main path | rows | random orders | runs | finishes |
 |---|---|---|---|---|
 | `66666[4321]66666[4321]66666` (three whole 3-cycles) | 15 | 1 to 40 | 160 | 1 (5 and 6 barred, order 39, 1.45 million steps) |
+| the same | 15 | 41 to 83, stopped | 169 | 2 (5 and 7 barred: orders 79 and 80) |
 | `66666` (one whole 3-cycle) | 5 | 1 to 40 | 200 | 0 |
-| `66666` | 5 | 41 onwards, 350 runs so far | 350 | 3 (2 and 3 barred: orders 46 and 78; 5 and 7 barred: order 82) |
+| `66666` | 5 | 41 to 240 | 1,000 | 6 (2 and 3 barred: orders 46, 78, 147, 205, 211; 5 and 7 barred: order 82) |
 
-- **One whole 3-cycle.** Three checked strings of 5,907 with 138 loops each, their own mirror images. They
-  walk 143 2-cycles, are 69 to 71 from the nearest stored structure and 79 to 92 from each other. The first
-  needed 263,000 steps. So the question of issue 83 is answered: the main path of 5 rows has finishes, and the
-  search found three witnesses in 550 reported runs.
-- **Three whole 3-cycles.** One checked string with 126 loops, its own mirror image, 69 from the nearest stored
-  structure.
+- **One whole 3-cycle.** Six checked strings of 5,907 with 138 loops each, their own mirror images. They
+  walk 143 2-cycles, are 67 to 75 from the nearest stored structure and 55 to 92 from each other (six
+  structures, six groups). The quickest needed 110,000 steps. So the question of issue 83 is answered: the main
+  path of 5 rows has finishes, and the search finds one in one run of 200. The pairs are not alike: with 2 and
+  3 barred 5 of 240 runs finish, with 5 and 7 barred 1 of 240, with the other three pairs none of 240 each.
+- **Three whole 3-cycles.** Three checked strings with 126 loops, their own mirror images, 65 to 77 from the
+  nearest stored structure and 69 to 81 from each other.
+- **Their islands** (section 2's flips): on `66666` three seeds are rigid and three have islands of 2, 4 and 4
+  finishes; on three whole 3-cycles two are rigid and one has an island of 9. Each path gains five distinct strings beyond the seeds.
+  On the single cycle three of the five are their own mirror images and two are not. On the triple
+  cycle two are their own mirror images and three are not. See `islands_one_3cycle.jsonl.xz` and
+  `islands_three_3cycles.jsonl.xz`.
 - With these the repository has strings of 5,907 on one, two, three and four whole 3-cycles.
 
 **Not new to the world.** In the superpermutators thread "New record superpermutation for n=7" (February
@@ -241,8 +262,9 @@ strings of both kinds have been known since 2019. What is new here is that our o
 seconds, and the strings themselves, which were compared only with this repository.
 Thread: https://groups.google.com/g/superpermutators/c/KNhmzQy99ic (read through a summary, not line by line).
 
-Every run of the first 40 orders is in `verdicts_one_and_three_3cycles.jsonl`; the strings are in
-`many_orders_one_3cycle.jsonl.gz` and `many_orders_three_3cycles.jsonl.gz` with their string files.
+Every run of the first 40 orders is in `verdicts_one_and_three_3cycles.jsonl`, every later run in
+`verdicts_one_and_three_3cycles_later_orders.jsonl.gz`; the strings are in `many_orders_one_3cycle.jsonl.gz`
+and `many_orders_three_3cycles.jsonl.gz` with their string files.
 
 ## 6. Later passes on the lists of the first pass: final counts
 
@@ -276,11 +298,71 @@ proof for that family only; "open" means the limit on steps was reached.
   hop in them. Their islands are ordinary strings, but near their seed.
 - Strings of 5,907 on one whole 3-cycle and on four have been known since 2019 (section 5). Nothing here is a
   new kind of string for the world; the gain is variety in our own data and tools that make it on demand.
-- It says nothing about 5,906 or below. On the new 28-row main path of 5,906, eight further random orders
-  always gave one of the same two finishes (`docs/mirror_finish_second_pass.md`).
+- It gives nothing at 5,906 or below (section 8). On the new 28-row main path of 5,906, eight further random
+  orders always gave one of the same two finishes (`docs/mirror_finish_second_pass.md`).
+- It needs a short main path. Section 8 shows where it stops.
 - "Different" is the census measure. It ignores short rows and joins.
 - The strings are compared with every string stored in this repository, not with other public collections,
   and they are not added to `data/corpus/`.
+
+## 8. Where the method stops
+
+Four checks of the same morning, to see how far "mirror pairs, two barred symbols, many random orders" carries.
+
+**Longer main paths of 5,907.** `list_paths.py` lists every mirror-symmetric main path and cannot go far
+beyond 23 rows at value 5. `sample_paths.py` grows the same paths as a random depth-first walk and stops at
+the first with the wanted number of rows and value; it gives a sample, and nothing can be concluded from what
+is missing. 90 main paths of value 5 were drawn with 14, 17 and 20 rows per half (28 to 41 rows, three-letter
+joins, 30 each). First one order at 2 million steps, then ten more orders at 3 million on the 20 cases still
+open:
+
+| family | cases | proved dead | open | finish |
+|---|---|---|---|---|
+| two barred symbols | 576 | 576 | 0 | 0 |
+| one barred symbol | 312 | 310 | 2 | 0 |
+| plain mirror pairs | 90 | 77 | 13 | 0 |
+
+So 77 of the 90 main paths have no mirror-symmetric finish at all, and none of the 90 has one with two barred
+symbols. The many finishes of section 1 belong to short main paths made of whole 3-cycles. The ten further
+orders decided 5 of the 20 open cases (all dead): another random order can also find a proof.
+
+**The plain search without the mirror.** `superperm.forest.settle` on the corpus's main path with 150 random
+orders at 1 million steps each: none ends (5 minutes). With no barred symbol the mirror search does not end
+either (section 1). In these trials only the mirror search with two bars found finishes on this path.
+
+**5,906 with many orders at a low limit.** The reported trial on nine main paths (30 random orders
+each at 3 million steps in plain mirror pairs) gave one finish in 270 runs, on a 28-row main path.
+The longer plain runs found finishes on three route texts in the full list. They still reached the
+limit on all seven of Egan's paths. The runs do not establish which schedule is better at equal cost.
+
+**The complete list for 5,906, six rows further.** The value-10 list of the first pass ended at 34 rows
+(three-letter joins, rows of 3 to 6). `list_paths.py 20 10 all3` (9 minutes) continues it to 40 rows: 29,771
+more main paths of value 10 (4,110 with 36 rows, 8,455 with 38, 17,206 with 40). Plain mirror pairs at a limit
+of 2 million steps: **all 29,771 are proved dead**, most before the first step, the longest after 1.5 million
+(90 seconds on three cores). So no string of 5,906 that is its own mirror image has a main path of 36 to 40
+rows with these joins and row lengths.
+The same run lists the 788 main paths of value 15 with 36 to 41 rows again. They are not new: section 8 of
+`docs/mirror_finish.md` already had them (`paths_value15_to_41_rows.jsonl.gz`), and the verdicts agree, all
+dead. The files of this section hold both, 30,559 main paths.
+
+For three-letter joins only, 3,305 earlier paths plus 29,771 new ones give **33,076** paths.
+Section 6 also includes 242 paths with a four-letter join, all proved dead in plain pairs.
+The three-letter total splits as follows.
+
+| Plain mirror search at value 10 | Paths |
+|---|---:|
+| Proved dead in this family | 33,027 |
+| Found a finish (24, 28 and 30 rows) | 3 |
+| Reached the step limit | 46 |
+
+**Nine of the 46 capped paths already have witnesses.** Egan's 83 published strings cover seven
+of them. The one-bar archive also finishes four of those seven and two other 28-row paths with
+symbol 2 barred, `6646646646663[213]66[132]3666466466466` and `6646646646664[312]55[312]4666466466466`.
+These two use loops from Egan's construction but have different route texts (section 6 of
+[the original report](mirror_finish.md)). Every barred witness is valid without the bar.
+
+Thus the checked archives show **12 witnessed paths and 37 without a verdict** (20 to 30 rows)
+alongside the 33,027 exclusions. This counts route texts. It leaves the original run statuses intact.
 
 ## Files (`data/mirror_finish/`)
 
@@ -288,17 +370,19 @@ proof for that family only; "open" means the limit on steps was reached.
 |---|---|
 | `many_orders_corpus_path.jsonl.gz`, `strings_many_orders_corpus_path.txt.xz` | section 1: one record and one string per line, same order |
 | `islands_corpus_path.jsonl.xz` | section 2: one line per walk, with each recorded finish as a list of loops |
+| `islands_one_3cycle.jsonl.xz`, `islands_three_3cycles.jsonl.xz` | section 5: the islands of the seeds on one and on three whole 3-cycles |
 | `many_orders_other_paths.jsonl.gz`, `strings_many_orders_other_paths.txt.xz` | section 3 |
 | `paths_value5_other_joins.jsonl.gz`, `strings_other_joins.jsonl`, `verdicts_other_joins.jsonl.gz` | section 4 |
-| `verdicts_one_and_three_3cycles.jsonl`, `many_orders_one_3cycle.jsonl.gz`, `many_orders_three_3cycles.jsonl.gz` with `strings_many_orders_*.txt.xz` | section 5: every run of the first 40 orders, and the strings on one and on three whole 3-cycles |
+| `verdicts_one_and_three_3cycles.jsonl`, `verdicts_one_and_three_3cycles_later_orders.jsonl.gz`, `many_orders_one_3cycle.jsonl.gz`, `many_orders_three_3cycles.jsonl.gz` with `strings_many_orders_*.txt.xz` | section 5: every run, and the strings on one and on three whole 3-cycles |
 | `strings_later_passes.jsonl`, `verdicts_later_passes.jsonl.gz` | section 6 |
+| `sample_value5_28_to_41_rows.jsonl`, `verdicts_sample_value5.jsonl.gz` | section 8: the 90 sampled main paths and one verdict per case (`orders` = random orders tried) |
+| `paths_value10_36_to_41_rows.jsonl.gz`, `verdicts_value10_36_to_41_rows.jsonl.gz` | section 8: the complete list of 36 to 41 rows (value 10 new, value 15 a repeat of the earlier list) and its verdicts, same order |
 
 Record fields of `many_orders_*.jsonl.gz`: `sha` (fingerprint of the string), `length`, `route` (main path),
 `rows`, `never_hop` (the barred symbols), `seed` (the random order; `finish.py ROUTE 3e6 SEED A,B` finds the
 string again), `steps`, `known_before`, `loops`, `walked`, `flips`, `apart_stored` (from the nearest structure
-of the census store of 06:20 UTC, which has none of the strings of this morning), `apart_in_run` (nearest other string, zero for a shared structure or a singleton),
-`structure`,
-`group75`.
+of the census store of 06:20 UTC, which has none of the strings of this morning), `apart_in_run` (from the
+nearest other string of the file; 0 for a shared structure or a file of one string), `structure`, `group75`.
 
 To build a string from a record or from a finish of an island:
 `superperm.routes.build_string(route, loops, 7, 0)`.
