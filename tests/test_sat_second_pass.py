@@ -35,6 +35,7 @@ def test_both_two_fold_chains_are_dead_for_two_solvers():
 
 
 def test_initial_formula_already_excludes_two_loop_rings():
+    pytest.importorskip("numba")
     for text, expected in ((CHAIN_15, 1032), (CHAIN_10, 940)):
         hm, on, _ = satfin.full(text)
         clauses, hang, brings, _, _ = satfin.clauses(hm, on)
@@ -50,6 +51,7 @@ def test_initial_formula_already_excludes_two_loop_rings():
 
 
 def test_a_quick_proof_again():
+    pytest.importorskip("numba")
     pytest.importorskip("pysat")
     # a mirror-symmetric main path of value 15 with 31 rows: no finish of any kind, proved in seconds
     text = "5666466646646664666466466646665"
