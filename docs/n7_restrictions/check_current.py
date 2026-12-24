@@ -101,13 +101,20 @@ QUEUE_NESTED = ({(5, 1, 1, 89, 2), (6, 7, 0, 88, 3), (6, 7, 0, 89, 2),
                  (7, 8, 0, 88, 2), (7, 8, 0, 89, 1)}
                 | {(15, 12, 0, r, 82-r) for r in range(76, 82)})
 QUEUE_SOURCE = {(4, 0, 1, 88, 4)}
-LATER = (SECOND_DIRECT, SECOND_NESTED), (QUEUE_DIRECT, QUEUE_NESTED)
+# The fifth search of the queue lists the mains of 90 to 92 rows beside the
+# classes of the four-row companion: three more targets of its own, and five
+# more by nesting. After it no short companion with a four is left.
+LAST_DIRECT = {(4, 0, 1, r, 92-r) for r in (90, 91, 92)}
+LAST_NESTED = {(5, 1, 1, 90, 1), (5, 1, 1, 91, 0), (6, 7, 0, 90, 1),
+               (6, 7, 0, 91, 0), (7, 8, 0, 90, 0)}
+LATER = ((SECOND_DIRECT, SECOND_NESTED), (QUEUE_DIRECT, QUEUE_NESTED),
+         (LAST_DIRECT, LAST_NESTED))
 
 
 def check_short_targets(direct, nested):
     assert not direct & nested
-    later_direct = SECOND_DIRECT | QUEUE_DIRECT
-    later_nested = SECOND_NESTED | QUEUE_NESTED
+    later_direct = set().union(*(stage[0] for stage in LATER))
+    later_nested = set().union(*(stage[1] for stage in LATER))
     assert (len(direct - later_direct), len(nested - later_nested)) == (37, 6)
     # Each later stage counts completely or not at all.
     for stage in LATER:
@@ -153,7 +160,9 @@ def exchange(options):
     assert {o for o in options if o.x} == STAGE7
     assert {o.four_on_main() for o in main} == STAGE7
     assert not main & companion
-    assert {o.t for o in four} == {4, 5, *range(62, 85), 87}
+    # Short companions with a four are left until the search at 90 to 92 rows is in.
+    assert {o.t for o in four if o.t < 62} in ({4, 5}, set())
+    assert {o.t for o in four if o.t >= 62} == {*range(62, 85), 87}
     assert all(o.r <= 34 or o.r >= 89 for o in four)
     assert {o for o in four if o.t != 4} == {o.four_on_companion() for o in companion}
     return (len(ordinary), len(ordinary-main), len(ordinary-companion),
@@ -193,7 +202,8 @@ def reconcile():
     # and the queue of 24 December.
     second = {o for o in fixed if o.target in SECOND_DIRECT | SECOND_NESTED}
     queue = {o for o in fixed if o.target in QUEUE_DIRECT | QUEUE_NESTED}
-    remaining = set(records) - (fixed - second - queue) - peaks
+    last = {o for o in fixed if o.target in LAST_DIRECT | LAST_NESTED}
+    remaining = set(records) - (fixed - second - queue - last) - peaks
     assert size(remaining) == (708, 166)
     assert exchange(remaining) == (617, 612, 535, 530, 86)
     plain = {o.profile for o in remaining if o.x == o.y == 0}
@@ -248,6 +258,25 @@ def reconcile():
         assert size(remaining - moved) == (682, 159)
         assert size(remaining - reported.keys() - moved) == (330, 110)
         assert size(remaining - reported.keys()) == (332, 111)
+    if last:
+        # The fifth search follows the other four of the queue.
+        assert queue and not last & reported.keys()
+        assert len(last) == 8 and sum(o.y for o in last) == 5
+        emptied = {o.profile for o in remaining} - {o.profile for o in remaining - last}
+        assert emptied == {(90, 0, 12), (91, 0, 11), (92, 0, 10)}
+        remaining -= last
+        assert size(remaining) == (676, 157)
+        assert exchange(remaining) == (592, 587, 513, 508, 79)
+        plain = {o.profile for o in remaining if o.x == o.y == 0}
+        four = {o.profile for o in remaining if o.y}
+        assert (len(plain-four), len(plain & four)) == (124, 29)
+        # No profile requires a four on the companion any more, and no short
+        # companion with a four is left: such a main has at most 34 rows.
+        assert not four-plain
+        assert all(o.t >= 62 and o.r <= 34 for o in remaining if o.y)
+        assert size(remaining - moved) == (674, 156)
+        assert size(remaining - reported.keys() - moved) == (322, 107)
+        assert size(remaining - reported.keys()) == (324, 108)
     return records, fixed, peaks, remaining, reported
 
 

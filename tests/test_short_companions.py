@@ -180,10 +180,11 @@ def test_saved_main_paths_have_no_lead(sc):
 
 
 def test_runs_are_options_of_the_report(sc):
-    """Every run is an option of mixed_options.csv with the right score, and the ten profiles that the note
-    calls empty, and no others, have every one of their options searched or settled by nesting."""
+    """Every run is an option of mixed_options.csv with the right score, and the thirteen profiles that the
+    note calls empty, and no others, have every one of their options searched or settled by nesting."""
     profiles = sc.check_profiles(verbose=False)
-    empty = {(89, 13), (88, 14), (84, 6), (83, 7), (83, 10), (82, 11), (82, 14), (81, 9), (81, 12), (80, 7)}
+    empty = {(92, 10), (91, 11), (90, 12), (89, 13), (88, 14), (84, 6), (83, 7), (83, 10), (82, 11), (82, 14),
+             (81, 9), (81, 12), (80, 7)}
     assert {profile for profile, (options, searched) in profiles.items() if options == searched} == empty
     assert all(profiles[profile][0] > 0 for profile in empty)
     assert profiles[82, 8] == (3, 2)          # the 15-row companion with 12 holes is still open there
@@ -242,8 +243,8 @@ def test_options_settled_by_nesting(sc, monkeypatch):
     """The six options of the 16-row companion with 13 holes are settled by the run beside a 15-row companion
     that all four readings contain.  The two options of the 14-row companion with main paths of 82 and 83 rows
     have no run of their own and are settled by the second run beside the ordinary 13-row companion, which
-    every 14-row reading contains.  Five options of three types follow from the run beside the four-row class
-    set.  The 15-row type with 12 holes is searched in 18 of its 20 class sets; the other two contain the
+    every 14-row reading contains.  Ten options of three types follow from the two runs beside the four-row
+    class set.  The 15-row type with 12 holes is searched in 18 of its 20 class sets; the other two contain the
     ordinary 13-row companion, one of them the 14-row companion as well, so its six options with main paths
     of 76 to 81 rows are settled, and at 82 rows only seven of its 24 readings are.  Without the 14-row runs
     their six other options are settled in the same way, by the first 13-row run.  Without the 16-row runs
@@ -253,11 +254,13 @@ def test_options_settled_by_nesting(sc, monkeypatch):
     partly = {}
     nested = sc.settled_by_nesting(partly)
     four_row = [(5, 1, 1, 89, 2), (6, 7, 0, 88, 3), (6, 7, 0, 89, 2), (7, 8, 0, 88, 2), (7, 8, 0, 89, 1)]
+    four_row_b = [(5, 1, 1, 90, 1), (5, 1, 1, 91, 0), (6, 7, 0, 90, 1), (6, 7, 0, 91, 0), (7, 8, 0, 90, 0)]
     fifteen = [(15, 12, 0, r, 82 - r) for r in range(76, 82)]
     older = [(14, 11, 0, 82, 1), (14, 11, 0, 83, 0)] + [(16, 13, 0, r, 81 - r) for r in range(76, 82)]
-    assert sorted(nested) == sorted(four_row + fifteen + older)
+    assert sorted(nested) == sorted(four_row + four_row_b + fifteen + older)
     assert all(nested[key] == dict.fromkeys(range(4), "15_12_0_r2" if key[0] == 16 else "13_10_0_r0_b") for key in older)
     assert all(nested[key] == dict.fromkeys(range({5: 2, 6: 4, 7: 16}[key[0]]), "4_0_1_r0") for key in four_row)
+    assert all(nested[key] == dict.fromkeys(range({5: 2, 6: 4, 7: 16}[key[0]]), "4_0_1_r0_b") for key in four_row_b)
     # readings 3 to 7 of the 15-row type are one class set, which contains the 14-row companion; reading 23
     # contains the ordinary 13-row companion only; every other reading has a run of its own
     source = {k: "15_12_0_r2" if k == 2 else "14_11_0_r0" if 3 <= k <= 7 else "13_10_0_r0" if k == 23 else f"15_12_0_r{k}_a"
@@ -340,6 +343,34 @@ def test_rows_of_a_run_are_one_search(sc, monkeypatch):
         for check in (sc.settled_by_nesting, sc.check_profiles, sc.check_nested):
             with pytest.raises(AssertionError, match="rows of a run differ"):
                 check()
+
+
+def test_no_short_companion_with_a_four_is_left(sc, monkeypatch):
+    """The second run beside the four-row class set lists the main paths of 90, 91 and 92 rows.  These are the
+    last three options of the four-row companion itself.  By nesting the run settles the last two of the 5-row
+    companion with a four and three of the ordinary companions of 6 and 7 rows.  Then every option of a short
+    companion with a four is settled, and the profiles (90,12), (91,11) and (92,10) are empty.  Without the
+    run all eight options are open again."""
+    real = sc.read_runs()
+    later = [row for row in real if row["run"] == "4_0_1_r0_b"]
+    assert sorted(row["main_rows"] for row in later) == ["90", "91", "92"]
+    assert all(row["bounds"] == "chain" and row["word"] == "6666[3421]" for row in later)
+    assert [(row["main_marks"], row["pure_loops"]) for row in later] == [("484", "2"), ("489", "1"), ("494", "0")]
+    assert all(row["mains_with_forest"] == row["leads"] == "0" for row in later)
+    via = {key for key, readings in sc.settled_by_nesting().items() if set(readings.values()) == {"4_0_1_r0_b"}}
+    assert via == {(5, 1, 1, 90, 1), (5, 1, 1, 91, 0), (6, 7, 0, 90, 1), (6, 7, 0, 91, 0), (7, 8, 0, 90, 0)}
+    profiles = sc.check_profiles(verbose=False)
+    assert (profiles[90, 12], profiles[91, 11], profiles[92, 10]) == ((4, 4), (3, 3), (1, 1))
+    with open(sc.HERE / "mixed_options.csv", newline="") as f:
+        with_four = {(int(o["companion_rows"]), int(o["companion_holes"]), 1, int(o["r"]), int(o["pure_loops"]))
+                     for o in sc.csv.DictReader(f) if o["x"] == "0" and o["companion_excess"] == "1"
+                     and int(o["companion_rows"]) <= 16}
+    own = {(int(row["t"]), int(row["h"]), int(row["y"]), int(row["main_rows"]), int(row["pure_loops"])) for row in real}
+    assert len(with_four) == 14 and with_four <= own | set(sc.settled_by_nesting())
+    monkeypatch.setattr(sc, "read_runs", lambda: [row for row in real if row["run"] != "4_0_1_r0_b"])
+    profiles = sc.check_profiles(verbose=False)
+    assert (profiles[90, 12], profiles[91, 11], profiles[92, 10]) == ((4, 0), (3, 0), (1, 0))
+    assert not via & set(sc.settled_by_nesting())
 
 
 def test_open_types_that_would_follow_by_nesting(sc):
