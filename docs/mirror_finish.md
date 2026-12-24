@@ -2,6 +2,7 @@
 
 24 December 2026.  Issue 70 (it grew out of issue 47).  Tools in `experiments/mirror_finish/`, data in
 `data/mirror_finish/`, tests in `tests/test_mirror_finish.py`.
+For the later passes and combined counts see [the second-pass report](mirror_finish_second_pass.md).
 Results after the first write-up (longer lists for 5,905 and 5,904, the finished 5,907 run) are in section 8.
 Why one symbol never hops on the record's main paths is in `docs/never_hop.md`.
 More finishes of the same main paths, got by crossing and flips, are in `docs/cross_finish.md`.
@@ -21,13 +22,12 @@ Symbols are named so that the string starts 1234567.
 - A main path that is its own mirror image can be finished in mirror pairs of loops, which halves the problem.
   A short lemma shows which centres can work at all: the join 321, a four-letter join, or the middle of a row
   with an even number of 1-cycles.
-- Halving alone is not enough for any solver we have.  One more restriction is: **one symbol, or two, never
-  hops.**  With it the exact search of `superperm/forest.py` finishes short main paths in seconds to a minute,
-  and "no finish in this family" is proved just as fast.
+- One 5,906 path finished in plain mirror pairs.  Barring one or two symbols from hopping helped on
+  other paths.  Some searches reached the step limit even with this restriction.
 - New strings, all checked, all their own mirror image, none stored in the repository before: see the table
-  in section 6.  They include the first main paths for 5,907 other than `66666[4321]66666[4321]66666[4321]66666`
+  in section 6.  They include main paths for 5,907 beyond the corpus path `66666[4321]66666[4321]66666[4321]66666`
   and main paths for 5,906 that are not of Egan's ordinary-join kind.
-- Nothing at 5,905: all 61 mirror-symmetric main paths of value 15 up to 35 rows are proved to have no
+- Nothing at 5,905: the initial 61 listed mirror paths of value 15 are proved to have no
   mirror-symmetric finish, and so are the 22 known 5,905 main paths that are their own mirror image.
 
 ## 1. The published 5,906 strings are their own mirror image
@@ -82,7 +82,7 @@ remains: the join 321 in the centre (p keeps three symbols), a four-letter join 
 others three), or the middle of a row of 6, 4 or 2 (three).  `mirror.setup` refuses the others, and
 `tests/test_mirror_finish.py` checks the counts (48 kept 1-cycles, 24 self-mirror loops with two each).
 
-## 3. Mirror pairs alone do not make it solvable
+## 3. Limits of mirror pairs alone on a published path
 
 On Egan's `666646664466646666` in mirror pairs (310 pairs of 1-cycles off the path, 318 usable pairs of
 loops, 62 needed):
@@ -136,24 +136,25 @@ Published main paths, one random order each, about 700,000 steps a second:
 
 The finished strings are published ones (same canonical form).  Two controls:
 
-- The pairing is needed.  With the same symbols barred but loops chosen singly (the whole problem),
+- The pairing helped in these trials.  With the same symbols barred but loops chosen singly (the whole problem),
   `66666[4321]66666` (1 and 5), `6634666466646664366` (2 and 5), `664666466[4321]664666466` (2 and 4) and
   `666646646636636646646666` (5) all stay open at 20 million steps; in pairs they finish in 0.35 to 3.9
   million.
-- The bar is needed.  In plain mirror pairs the short paths mostly stay open (section 5).
+- The bar helped in these trials.  In plain mirror pairs the short paths mostly stay open (section 5).
 
 In the published finishes without a never-hopping symbol, some kept symbol still hops rarely: on
 `666646664466646666` and `6664664666446664664666` in 2 to 10 loops, most often 4.  That suggests a wider
 family, "one symbol hops in at most K mirror pairs of loops" (`tried/budget.py`, the same search with a
 budget).  It does not carry: on `666646664466646666` it stays open at 50 million steps for symbol 1 or 5 with
 K = 1 and K = 2, and on `666646646636636646646666` with symbol 5 and K = 1 it is open at 6 million where the
-bar finishes in 3.9 million.  "Rarely" is not a usable restriction; "never" is.
+bar finishes in 3.9 million.  These capped runs leave the wider family open.
 
 ## 5. Searches
 
 Lists (`list_paths.py`): mirror-symmetric main paths grown from the centre, a 1-cycle refused when it or its
-mirror image is already used.  Rows of 3 to 6 1-cycles; centre: the join 321, the join 4321, or the middle
-of a row of 6, 4 or 2.
+mirror image is already used.  Rows outside the centre have 3 to 6 1-cycles.  The centre is a row of 6, 4 or 2
+or an allowed self-mirror join.  Both three-letter lists also allow a central `4321` (3 paths in the
+first list and 241 in the last).  The four-letter file includes those 3 paths in its 247 entries.
 
 | list | joins | rows per half | paths |
 |---|---|---|---|
@@ -191,29 +192,36 @@ The value-5 list ends at 23 rows, and the runs with two barred symbols at value 
 
 Reading by string length:
 
-**5,905 (value 15).**  All 61 paths are proved to have no mirror-symmetric finish at all.  The same holds for
+**5,905 (value 15).**  The initial 61 paths have no mirror-pair finish.  The same holds for
 the 22 of the 91 known 5,905 main paths that are their own mirror image (the record's
 `4666446666[4321]6666466636666[4321]666646646666[4321]666646646666[4321]6666366646666[4321]6666446664` among
 them): the plain search refutes each in 600 to 900 steps.  So a 5,905 that is its own mirror image, if there
 is one, needs a main path that is neither a known one nor in these lists (rows of 3 to 6, at most 35 rows).
 
-**5,906 (value 10).**  With one symbol barred only four of Egan's main paths and two new ones finish; the new
-ones are Egan's 26-row path with its middle `44` replaced.  With two symbols barred only Egan's first.  In
+**5,906 (value 10).**  Of 3,608 distinct paths in the initial lists through 35 rows, 3,547 have value 10 and 61 have
+value 15.  At value 10 the one-bar runs give 6 finishes, 10,623 dead and 12 open.  The first plain run
+gave 1 finish, 3,402 dead and 144 open before the second seed.  The two-bar archive covers 584 of the 588 value-10 paths up to
+30 rows (1 finish, 2,919 dead).  The four remaining paths have four-letter joins.  The separate check
+`test_two_barred_symbols_on_remaining_four_letter_paths` exhausts all 20 of their two-bar cases without
+a finish.  That gives 1 finish and 2,939 dead for this restricted family including the check.
+
+With one symbol barred, four of Egan's main paths and two new ones finished.  The new ones are Egan's
+26-row path with its middle `44` replaced.  With two symbols barred only Egan's first finished.  In
 plain mirror pairs a third new main path finished after 11.9 million steps,
 `66664664663[312]66[312]36646646666` (24 rows; Egan's `666646646636636646646666` with the two joins around
 its middle `66` changed to 312), and many cases are still open (see the table).  The corpus decoder cannot
 read the new strings: they are not of the ordinary-join kind.
 
-**5,907 (value 5).**  All 1,410 stored strings of 5,907 sit on one main path.  With two symbols barred and a
-limit of 2 million steps the mirror-symmetric paths of up to 23 rows give the new main paths listed in
-section 6; about a tenth of the cases are still open at that limit, so there are more.  One barred symbol
+**5,907 (value 5).**  The 1,410 strings of 5,907 in `data/corpus` sit on one main path.  There are 4,997
+listed value-5 paths.  The table counts each choice of two barred symbols separately.  A case open
+at 2 million steps establishes neither a finish nor an exclusion.  One barred symbol
 was not enough on the four shortest paths I tried (`66666`, `6664666`, `566646665`, `664666466`: open at 40
 million steps, single runs); that family has not been run over the list.
 
 ## 6. The new strings
 
 `data/mirror_finish/strings_mirror.jsonl`: one line per string with its length, main path, rows, value, the
-symbols that never hop, the steps the search took, `known_before` (true for the published strings that were
+symbols barred from hopping in the added loops, the steps the search took, `known_before` (true for the published strings that were
 found again) and the string.  Every string was checked with `superperm.evaluator.is_superpermutation`, is its
 own mirror image, and was compared in canonical form with every string stored under `data/`.  They were not
 compared with the public collections and are not added to `data/corpus`.
@@ -282,8 +290,7 @@ pair of loops into the path).
 
 - Main paths that are not their own mirror image.  The barred symbols alone do not make those finishable.
 - Finishes that are not mirror-symmetric on a mirror-symmetric path.
-- Rows of 2 or 1 away from the centre, five-letter joins, more than 17 rows per half (value 10 or 15) or 11
-  (value 5).
+- Rows of 2 or 1 away from the centre, five-letter joins, paths outside the row and join limits of each list.
 - Cases marked open.  A larger limit or other random orders may still finish them.
 - Why the never-hopping symbol makes the search easy.  In issue 47 one never-hopping symbol was the heart of
   the rule behind the 5,908 string; here it is only an observed restriction.
@@ -310,12 +317,12 @@ within a few steps.
 
 **5,906 (value 10).**  A second random order at 60 million steps on the 49 short paths (up to 26 rows) that
 were open in plain mirror pairs: 5 more are proved dead, 44 are still open, no further finish.  In plain mirror
-pairs the count for value 10 is now 1 finish, 3,407 dead and 139 open.
+pairs the first archive for value 10 has 1 finish, 3,407 dead and 139 open.
 
 **5,907 (value 5).**  The run with two barred symbols over all 4,997 listed paths is complete: 27 main paths
 finish, 23,524 cases are proved dead and 2,880 are open at 2 million steps.  Twelve more random orders on each
 of the 18 newest main paths give 59 different strings in all (139 of 216 runs finished, most of them with a
-string already found: within this family a main path has only a few finishes).
+string already found: these trials do not exhaust the finishes).
 
 **The barred symbol.**  `docs/never_hop.md` looks at symbols that never hop in every stored family.  In all
 published strings of 5,905 exactly one symbol never hops, and on those long main paths the reason is the main

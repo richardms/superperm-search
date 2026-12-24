@@ -42,7 +42,12 @@ def solve(D, barred=(), cap: int = 50_000_000, seed: int = 0, P=None):
     hm, use, on_p = P if P is not None else pair_problem(D)
     lo = int(min(int(x[0]) for x in t.tc_names))
     hop = np.array([int(t.tc_names[q][0]) - lo for q in use])
-    keep = ~np.isin(hop, list(barred))
+    # Each row represents both loops. An explicit bar can name just the second hop.
+    barred = set(barred)
+    if any(z < 0 or z >= D["n"] for z in barred):
+        raise ValueError("barred symbol outside the alphabet")
+    partners = {int(D["relabel"][z]) - 1 for z in barred}
+    keep = ~np.isin(hop, list(barred | partners))
     res, chosen, nodes = search_pairs(hm[keep], on_p, cap, seed)
     if res != "works":
         return res, None, nodes

@@ -60,4 +60,36 @@ def test_strings_of_5907():
     s7 = [r for r in strings() if r["length"] == 5907]
     assert len(s7) >= 18 and not any(r["known_before"] for r in s7)
     assert all(len(r["never_hop"]) == 2 and r["mirror"] for r in s7)
-    assert sum(r["apart"] >= 50 for r in s7) >= 11
+    novel = [r for r in s7 if r["apart"] > 0]
+    assert len(novel) == 11
+    X = np.array([walked(r["string"]) for r in novel])
+    size = X.sum(1)
+    apart = np.maximum.outer(size, size) - shared(X)
+    assert len(np.unique(apart, axis=0)) == 10
+
+
+def test_combined_verdicts():
+    def cases(name):
+        result = {}
+        with gzip.open(DATA / name, "rt") as f:
+            for r in map(json.loads, f):
+                key = r["route"], tuple(sorted(r["never_hop"]))
+                assert key not in result
+                result[key] = r
+        return result
+
+    first = cases("verdicts.jsonl.gz")
+    later = cases("verdicts_second_pass.jsonl.gz")
+    combined = collections.Counter()
+    for key, r in later.items():
+        old = first[key]["result"]
+        assert old == "open" or old == r["result"]
+    for key, r in first.items():
+        if r["value"] in (5, 10):
+            combined[r["value"], len(key[1]), later.get(key, r)["result"]] += 1
+    assert combined == {
+        (10, 0, "dead"): 3475, (10, 0, "works"): 3, (10, 0, "open"): 69,
+        (10, 1, "dead"): 10627, (10, 1, "works"): 6, (10, 1, "open"): 8,
+        (10, 2, "dead"): 2919, (10, 2, "works"): 1,
+        (5, 2, "dead"): 24022, (5, 2, "works"): 45, (5, 2, "open"): 2364,
+    }
