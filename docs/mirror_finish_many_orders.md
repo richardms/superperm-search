@@ -39,7 +39,7 @@ direction. A string of 5,907 on a 20-row main path walks 140 2-cycles.
   seeds are rigid (no flip applies), 160 walks end by themselves with 3 to 2,924 finishes, and 16 were stopped
   at 4,000 finishes. Stopped walks of different seeds can run into the same island; three pairs of them share
   finishes, and the two totals count every finish once (section 2).
-- **Two barred symbols helped in every trial.** All 13 runs with no barred symbol or with one reached the limit
+- **Two bars gave finishes in some trials.** All 13 runs with no barred symbol or with one reached the limit
   of 3 million steps on this main path. That is no proof that two are needed.
 - **Other main paths are not like this.** The 58 other working cases of 5,907 (47 main paths) were run with 12
   random orders each: 304 of 696 runs finish, but they give only 100 different strings (40 of them not stored
@@ -248,8 +248,10 @@ The mirror renaming of `66666` allows five pairs of barred symbols (1 and 4, 2 a
 - **Three whole 3-cycles.** Three checked strings with 126 loops, their own mirror images, 65 to 77 from the
   nearest stored structure and 69 to 81 from each other.
 - **Their islands** (section 2's flips): on `66666` three seeds are rigid and three have islands of 2, 4 and 4
-  finishes; on three whole 3-cycles two are rigid and one has an island of 9. That adds 5 and 5 strings that
-  are not their own mirror image (`islands_one_3cycle.jsonl.xz`, `islands_three_3cycles.jsonl.xz`).
+  finishes; on three whole 3-cycles two are rigid and one has an island of 9. Each path gains five distinct strings beyond the seeds.
+  On the single cycle three of the five are their own mirror images and two are not. On the triple
+  cycle two are their own mirror images and three are not. See `islands_one_3cycle.jsonl.xz` and
+  `islands_three_3cycles.jsonl.xz`.
 - With these the repository has strings of 5,907 on one, two, three and four whole 3-cycles.
 
 **Not new to the world.** In the superpermutators thread "New record superpermutation for n=7" (February
@@ -326,27 +328,41 @@ orders decided 5 of the 20 open cases (all dead): another random order can also 
 
 **The plain search without the mirror.** `superperm.forest.settle` on the corpus's main path with 150 random
 orders at 1 million steps each: none ends (5 minutes). With no barred symbol the mirror search does not end
-either (section 1). The orders only pay together with mirror pairs and two barred symbols.
+either (section 1). In these trials only the mirror search with two bars found finishes on this path.
 
-**5,906 with many orders at a low limit.** The nine main paths of 5,906 that are known to have mirror-symmetric
-finishes (Egan's seven, and the two of issue 70) were run with plain mirror pairs, 30 random orders each at 3
-million steps: 1 finish in 270 runs (on the 28-row main path). The same family finishes them with one order at
-30 to 100 million steps. So at 5,906 a low limit with many orders is the worse choice, the opposite of
-section 5, and nothing was gained on the 46 open cases of section 6 this way.
+**5,906 with many orders at a low limit.** The reported trial on nine main paths (30 random orders
+each at 3 million steps in plain mirror pairs) gave one finish in 270 runs, on a 28-row main path.
+The longer plain runs found finishes on three route texts in the full list. They still reached the
+limit on all seven of Egan's paths. The runs do not establish which schedule is better at equal cost.
 
 **The complete list for 5,906, six rows further.** The value-10 list of the first pass ended at 34 rows
 (three-letter joins, rows of 3 to 6). `list_paths.py 20 10 all3` (9 minutes) continues it to 40 rows: 29,771
 more main paths of value 10 (4,110 with 36 rows, 8,455 with 38, 17,206 with 40). Plain mirror pairs at a limit
 of 2 million steps: **all 29,771 are proved dead**, most before the first step, the longest after 1.5 million
 (90 seconds on three cores). So no string of 5,906 that is its own mirror image has a main path of 36 to 40
-rows with these joins, and the two finds of issue 70 at 24 and 28 rows stay the only new ones.
+rows with these joins and row lengths.
 The same run lists the 788 main paths of value 15 with 36 to 41 rows again. They are not new: section 8 of
 `docs/mirror_finish.md` already had them (`paths_value15_to_41_rows.jsonl.gz`), and the verdicts agree, all
 dead. The files of this section hold both, 30,559 main paths.
-With the earlier passes the count for value 10 up to 40 rows is 33,076 main paths. 33,027 are proved dead. Three
-finish with plain mirror pairs: the 24-row and the 28-row main path of issue 70 and a second spelling of the
-latter (30 rows). 46 are open at 100 million steps. Seven of those are Egan's, which finish at once with one
-barred symbol, so 39 are really undecided, all of 20 to 30 rows.
+
+For three-letter joins only, 3,305 earlier paths plus 29,771 new ones give **33,076** paths.
+Section 6 also includes 242 paths with a four-letter join, all proved dead in plain pairs.
+The three-letter total splits as follows.
+
+| Plain mirror search at value 10 | Paths |
+|---|---:|
+| Proved dead in this family | 33,027 |
+| Found a finish (24, 28 and 30 rows) | 3 |
+| Reached the step limit | 46 |
+
+**Nine of the 46 capped paths already have witnesses.** Egan's 83 published strings cover seven
+of them. The one-bar archive also finishes four of those seven and two other 28-row paths with
+symbol 2 barred, `6646646646663[213]66[132]3666466466466` and `6646646646664[312]55[312]4666466466466`.
+These two use loops from Egan's construction but have different route texts (section 6 of
+[the original report](mirror_finish.md)). Every barred witness is valid without the bar.
+
+Thus the checked archives show **12 witnessed paths and 37 without a verdict** (20 to 30 rows)
+alongside the 33,027 exclusions. This counts route texts. It leaves the original run statuses intact.
 
 ## Files (`data/mirror_finish/`)
 

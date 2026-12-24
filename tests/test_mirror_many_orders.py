@@ -204,7 +204,7 @@ def test_later_orders_on_one_and_three_whole_3cycles():
 @pytest.mark.parametrize("name,sizes,strings", [("one_3cycle", [1, 1, 1, 2, 4, 4], 11),
                                                 ("three_3cycles", [1, 1, 9], 8)])
 def test_islands_on_one_and_three_whole_3cycles(name, sizes, strings):
-    rows, _ = load(name)
+    rows, seed_strings = load(name)
     seeds = {r["sha"]: r for r in rows}
     recs = [json.loads(x) for x in lzma.open(DATA / f"islands_{name}.jsonl.xz", "rt")]
     assert sorted(rec["size"] for rec in recs) == sizes and all(rec["complete"] for rec in recs)
@@ -217,6 +217,9 @@ def test_islands_on_one_and_three_whole_3cycles(name, sizes, strings):
             assert len(w) == 5907 and is_superpermutation(w, 7)
             seen.add(canonical(w))
     assert len(seen) == strings == sum(rec["strings"] for rec in recs)
+    extra = seen - {canonical(w) for w in seed_strings}
+    assert len(extra) == 5
+    assert sum(map(mirror_image_of_itself, extra)) == (3 if name == "one_3cycle" else 2)
 
 
 def test_later_passes_final_counts():
@@ -310,3 +313,38 @@ def test_no_mirror_symmetric_finish_on_36_to_41_rows():
         if r["steps"] < 50_000:
             (got,) = finish(r["route"], 100_000, 1, bars=0)
             assert got["result"] == "dead" and got["nodes"] == r["steps"]
+
+
+def test_plain_limits_with_known_witnesses():
+    from relatives import published
+    from superperm.routes import parse
+
+    # Update only plain verdicts. A one-bar witness does not change a capped run's status.
+    plain = {}
+    for name in ("verdicts", "verdicts_later_passes", "verdicts_value10_36_to_41_rows"):
+        with gzip.open(DATA / f"{name}.jsonl.gz", "rt") as f:
+            for r in map(json.loads, f):
+                t = r["route"]
+                if not r["never_hop"] and (t in plain or r.get("value") == 10):
+                    plain[t] = r["result"]
+    three = {t: v for t, v in plain.items() if all(len(j) <= 3 for _, j in parse(t))}
+    assert collections.Counter(three.values()) == {"dead": 33027, "works": 3, "open": 46}
+    assert collections.Counter(plain[t] for t in plain.keys() - three.keys()) == {"dead": 242}
+    capped = {t for t, v in three.items() if v == "open"}
+    records = published(5906)
+    assert len(records) == 83
+    egan = {t for t, _ in records}
+    assert len(egan) == 7 and egan <= capped
+    barred = set()
+    with open(DATA / "strings_mirror.jsonl") as f:
+        for r in map(json.loads, f):
+            if r["route"] in capped and len(r["never_hop"]) == 1:
+                w = build_string(r["route"], r["loops"])
+                assert w == r["string"] and len(w) == 5906 and mirror_image_of_itself(w)
+                barred.add(r["route"])
+    assert len(barred & egan) == 4
+    assert barred - egan == {
+        "6646646646663[213]66[132]3666466466466",
+        "6646646646664[312]55[312]4666466466466",
+    }
+    assert len(capped - egan - barred) == 37
