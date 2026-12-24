@@ -231,16 +231,16 @@ rows that allows the bound, every set of cuts that keeps it, every walk
 bound is one below the cost on file (for the other 24 the bound is the cost on file, so a walk of value 15 that
 cuts a fewest-row partition is excluded already).
 
-The run was stopped at 21:48 UTC on 24 December with 13 of the 48 sets done: 6 record sets and 3 sets of value 10
-are answered in full, 4 lists were ended by the limits (20 minutes for the list of partitions of a set, 5 minutes
-for one run of the solver; four sets at a time on four cores), and 35 sets were not done (two of them were under
-way, with 162 and 213 partitions listed and the list not complete). A set can have many such partitions, 168 or
-more in one case, and that is what takes the time.
+It ran in passes on 24 December, the later ones with the list beginning from the rows of the main paths on file
+(`known=` of `ring_partitions`), three or four sets at a time on four cores, and was stopped at 22:25 UTC. 10 of
+the 48 sets are answered in full: 7 record sets and 3 sets of value 10. For 5 more the list of partitions was
+ended by its time limit (20 to 40 minutes a set); what was found up to then is in the table. 33 sets were not
+done. A set can have many such partitions, 168 or more in one case, and that is what takes the time.
 
 | kind of set | 1-cycles | cost on file | fewest rows | partitions at the bound | sets of cuts that keep the bound, with 1 / 2 / 3 more rows | walks of the bound's cost | of them on file + mirror images of walks on file | answer |
 |---|---|---|---|---|---|---|---|---|
 | record | 350 | 67 | 62 | 9 | 12 / 4 / 0 | 1 | 1 + 0 | **only the walks on file** |
-| record | 355 | 68 | 63 | 1 or more | 0 / 0 / 0 | 1 | 1 + 0 | list not complete |
+| record | 355 | 68 | 63 | 51 | 55 / 14 / 0 | 2 | 2 + 0 | **only the walks on file** |
 | record | 360 | 69 | 64 | 168 or more | 182 / 49 / 0 | 4 | 3 + 1 | list not complete |
 | record | 370 | 71 | 66 | 3 | 2 / 0 / 0 | 1 | 1 + 0 | **only the walks on file** |
 | record | 375 | 72 | 67 | 15 | 16 / 4 / 0 | 2 | 2 + 0 | **only the walks on file** |
@@ -248,13 +248,15 @@ more in one case, and that is what takes the time.
 | record | 375 | 72 | 67 | 6 | 4 / 0 / 0 | 2 | 2 + 0 | **only the walks on file** |
 | record | 380 | 73 | 67 | 48 or more | 32 / 0 / 0 | 0 | 0 + 0 | list not complete |
 | record | 380 | 73 | 68 | 145 or more | 65 / 14 / 0 | 4 | 4 + 0 | list not complete |
+| record | 380 | 73 | 68 | 8 or more | 3 / 0 / 0 | 1 | 1 + 0 | list not complete |
+| record | 385 | 74 | 68 | 9 or more | 4 / 0 / 0 | 0 | 0 + 0 | list not complete |
 | record | 390 | 75 | 70 | 1 | 0 / 0 / 0 | 1 | 1 + 0 | **only the walks on file** |
 | value 10 | 375 | 73 | 67 | 3 | 2 / 0 / 0 | 0 | 0 + 0 | **no walk of value 15** |
 | value 10 | 380 | 74 | 68 | 6 | 4 / 0 / 0 | 0 | 0 + 0 | **no walk of value 15** |
 | value 10 | 380 | 74 | 68 | 15 | 16 / 4 / 0 | 0 | 0 + 0 | **no walk of value 15** |
 
-In 6 record sets answered in full the walks of the record's cost that cut a fewest-row partition are exactly the
-walks on file (9 in all). In the 3 sets of value 10 answered in full no walk reaches the bound, so no walk of
+In 7 record sets answered in full the walks of the record's cost that cut a fewest-row partition are exactly the
+walks on file (11 in all). In the 3 sets of value 10 answered in full no walk reaches the bound, so no walk of
 value 15 cuts a fewest-row partition there. In the lists that were ended early the partitions found up to then
 gave only walks on file and, in the set of 360, the mirror image of one of them (it goes through the same
 1-cycles, and its strings are known strings read backwards). **No new main path came out of any list.**
@@ -262,11 +264,10 @@ gave only walks on file and, in the set of 360, the mirror image of one of them 
 Cuts that keep the bound do exist (up to two more rows), but no walk uses them: in every case the rows of the cut
 partition cannot be closed to one path.
 
-To go on: delete the lines with the verdict "open" from the data file and start `run_cuts.py` again with larger
-limits (`SET_WALK_SECONDS`, `SET_WALK_BUDGET`). Sets already answered are skipped. The list of a set now begins
-with the rows of the main paths on file (`known=` of `ring_partitions`), which the run above did not have yet: in
-the set of 355 it found the partition of one of the two walks on file and then ran out of time looking for the
-other.
+To go on: start `run_cuts.py` again (sets already in the data file are skipped; delete a line with the verdict
+"open" to try that set again with larger limits `SET_WALK_SECONDS`, `SET_WALK_BUDGET`). Beginning the list with
+the rows of the main paths on file matters: without it the set of 355 gave the partition of one of its two walks
+on file and then ran out of time looking for the other, with it all 51 partitions were listed in four minutes.
 
 ## 7. Cross-checks
 
@@ -294,9 +295,9 @@ way of section 5 with the shared rows fixed. The same lists on 13 small and medi
 16 partitions, shared rows fixed after the first partition and after the third), and a test keeps it so.
 
 <!-- overlap -->
-The two lists of section 6 overlap: a main path on file whose rows are a fewest-row partition is in both. In the 9
-sets that 6.4 answers in full that holds for 12 main paths, and for all 12 the walks that `same_states` finds are
-among the walks that `walks_at_the_bound` finds.
+The two lists of section 6 overlap: a main path on file whose rows are a fewest-row partition is in both. In the
+10 sets that 6.4 answers in full that holds for 14 main paths, and for all 14 the walks that `same_states` finds
+are among the walks that `walks_at_the_bound` finds.
 
 Codex pointed out in a comment on issue 99 that three pairs of the 24 record sets are images of each other (read
 backwards and renamed: lines 11 and 14, 15 and 18, 59 and 65 of `data/cross_finish/every_finish_5905.jsonl`), so
