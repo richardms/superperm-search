@@ -1,23 +1,47 @@
-"""Issues 48, 70, 75, 82: the clause-learning finisher with minutes of time.  Skipped when PySAT is not installed."""
+"""Issues 48, 70, 75, 79, 82: the clause-learning finisher with minutes of time (docs/sat_finish_second_pass.md).
+The tests of the data files run everywhere; the ones that call the solver are skipped without PySAT."""
 import collections
+import gzip
+import importlib.util
 import json
 import sys
 from pathlib import Path
 
 import pytest
 
-pytest.importorskip("pysat")
-
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "experiments" / "sat_finish"))
+sys.path.insert(0, str(ROOT / "experiments" / "mirror_finish"))
 
-import satfin  # noqa: E402
-from superperm.routes import lay, mirror  # noqa: E402
+from superperm.evaluator import is_superpermutation  # noqa: E402
+from superperm.routes import build_string, lay, mirror  # noqa: E402
 
 DATA = ROOT / "data" / "sat_finish"
+MIRROR = ROOT / "data" / "mirror_finish"
+needs_solver = pytest.mark.skipif(importlib.util.find_spec("pysat") is None, reason="PySAT is not installed")
+SHORTEST_15 = "666646664664666466466646666"          # 27 rows, the shortest listed mirror-symmetric main path of value 15
+
+
+def read(path):
+    with (gzip.open(path, "rt") if str(path).endswith(".gz") else open(path)) as f:
+        return [json.loads(x) for x in f]
+
+
+def row_lengths(text):
+    return [len(r) for r in lay(text, 7, 0).rows]
+
+
 CHAIN_15 = "6666364666466646666[4321]6666364666466646666"
 CHAIN_10 = "44466646664466646664446664666446664666"
+
+
+# numbers of the passes as recorded (docs/sat_finish_second_pass.md)
+V15_ANY = {("search", "dead"): 644, ("solver", "dead"): 216, ("solver", "open"): 12, ("search", "open"): 10}
+V10_PAIRS = {"dead": 13, "works": 3, "open": 8, "not run": 22}
+V10_WORKS = ["6646646646663[213]66[132]3666466466466", "6646646646664[312]55[312]4666466466466", "666366466646646664663666"]
+PIECES_RUN = 725
+PIECES_AGAINST_OURS = {"dead": 623, "open": 102}
 
 
 def test_both_two_fold_chains_are_dead_for_two_solvers():
@@ -33,10 +57,132 @@ def test_both_two_fold_chains_are_dead_for_two_solvers():
     assert len(lay("364666466646666[4321]6666364666466646666[4321]6666", 7, 0).cycles) == len(lay(CHAIN_15, 7, 0).cycles) == 210
 
 
+@needs_solver
 def test_a_quick_proof_again():
+    import satfin
     # a mirror-symmetric main path of value 15 with 31 rows: no finish of any kind, proved in seconds
     text = "5666466646646664666466466646665"
     L = lay(text, 7, 0)
     assert L.score == 15 and len(L.rows) == 31 and mirror(text) == text
     r = satfin.finish(text, "full", 120)
     assert r["result"] == "dead" and r["cuts"] == 0
+
+
+def test_value15_mirror_paths_any_finish():
+    rows = read(DATA / "mirror_value15_any_finish.jsonl.gz")
+    listed = [r for r in rows if not r.get("row_of_2")]
+    paths = [r["route"] for r in read(MIRROR / "paths_value15_to_41_rows.jsonl.gz")]
+    assert len(paths) == 882 and sorted(r["route"] for r in listed) == sorted(paths)
+    assert collections.Counter((r["tool"], r["result"]) for r in listed) == V15_ANY
+    proofs = [r for r in rows if r["tool"] == "solver" and r["result"] == "dead"]
+    assert all(r["cuts"] == 0 for r in proofs) and max(r["seconds"] for r in proofs) == 433.0
+    undecided = [r for r in listed if r["result"] == "open"]
+    assert collections.Counter(r["rows"] for r in undecided) == {27: 1, 29: 1, 31: 5, 32: 2, 33: 9, 35: 3, 37: 1}
+    assert min(r["rows"] for r in listed) == 27 and [r["route"] for r in listed if r["rows"] == 27] == [SHORTEST_15]
+    for r in rows[::25]:
+        L = lay(r["route"], 7, 0)
+        assert L.score == 15 == r["value"] and len(L.rows) == r["rows"] and mirror(r["route"]) == r["route"]
+    # the 12 main paths with rows of 2 (section 4)
+    twos = [r for r in rows if r.get("row_of_2")]
+    assert collections.Counter(r["result"] for r in twos) == {"dead": 9, "open": 3}
+    assert sorted(r["route"] for r in twos) == sorted(r["route"] for r in read(MIRROR / "paths_rows_of_2.jsonl") if r["V"] == 15)
+
+
+def test_value15_one_barred_symbol():
+    from mirror import setup
+    rows = read(DATA / "mirror_value15_one_bar.jsonl")
+    assert len(rows) == 122 and len({r["route"] for r in rows}) == 24
+    assert collections.Counter(r["result"] for r in rows) == {"dead": 121, "open": 1}
+    assert all(r["cuts"] == 0 and len(r["never_hop"]) == 1 for r in rows)
+    left = [r for r in rows if r["result"] == "open"]
+    assert [(r["route"], r["never_hop"]) for r in left] == [(SHORTEST_15, [3])]
+    # one symbol of every pair that the mirror renaming swaps, and every symbol it keeps
+    any_finish = {r["route"]: r for r in read(DATA / "mirror_value15_any_finish.jsonl.gz")}
+    by_route = collections.defaultdict(set)
+    for r in rows:
+        by_route[r["route"]].add(r["never_hop"][0])
+    for text, barred in by_route.items():
+        rel = [int(ch) for ch in setup(text, 7)[0]["relabel"]]
+        assert barred == {z for z in range(1, 8) if z <= rel[z - 1]}
+    assert setup(SHORTEST_15, 7)[0]["relabel"] == "1635427"          # symbol 3 is kept
+    # the 24 are the 22 undecided main paths and two that the solver proved dead late
+    undecided = {t for t, r in any_finish.items() if r["result"] == "open" and not r.get("row_of_2")}
+    assert undecided <= set(by_route) and len(undecided) == 22
+    assert all(any_finish[t]["result"] == "dead" for t in set(by_route) - undecided)
+
+
+@needs_solver
+def test_a_barred_case_again():
+    import satfin
+    hm, on, _ = satfin.full(SHORTEST_15, (6,))                         # symbol 7 never hops
+    r = satfin.sat_finish(hm, on, 120)
+    assert r["result"] == "dead" and r["cuts"] == 0
+
+
+def test_value10_mirror_pairs():
+    rows = read(DATA / "mirror_value10_pairs.jsonl")
+    assert len(rows) == 46 and len({r["problem"] for r in rows}) == 39
+    assert collections.Counter(r["result"] for r in rows) == V10_PAIRS
+    for r in rows:
+        L = lay(r["route"], 7, 0)
+        assert L.score == 10 and len(L.rows) == r["rows"] and mirror(r["route"]) == r["route"]
+    # two spellings of one main path: the same 1-cycles on the path
+    groups = collections.defaultdict(list)
+    for r in rows:
+        groups[r["problem"]].append(r)
+    for g in groups.values():
+        assert len({frozenset(lay(r["route"], 7, 0).cycles) for r in g}) == 1 and len({r["result"] for r in g}) == 1
+    assert sum(len(g) == 2 for g in groups.values()) == 7
+    # every finish is a checked string of 5,906 that is its own mirror image
+    works = [r for r in rows if r["result"] == "works" and "string" in r]
+    assert sorted(r["route"] for r in works) == V10_WORKS
+    for r in works:
+        w = build_string(r["route"], r["loops"], 7, 0)
+        assert w == r["string"] and len(w) == 5906 and is_superpermutation(w, 7)
+
+
+def test_rows_of_2():
+    paths = read(MIRROR / "paths_rows_of_2.jsonl")
+    assert len(paths) == 385 and collections.Counter(r["V"] for r in paths) == {10: 373, 15: 12}
+    earlier = set()
+    for name in ("paths_value10_to_35_rows.jsonl.gz", "paths_value10_36_to_41_rows.jsonl.gz", "paths_value15_to_41_rows.jsonl.gz"):
+        earlier |= {r["route"] for r in read(MIRROR / name)}
+    kinds = collections.Counter()
+    for r in paths:
+        L = row_lengths(r["route"])
+        assert mirror(r["route"]) == r["route"] and lay(r["route"], 7, 0).score == r["V"] and len(L) == r["rows"]
+        assert r["route"] not in earlier and min(L) <= 2
+        kinds[(r["V"], L.count(2), L.count(1))] += 1
+    assert kinds == {(10, 2, 0): 332, (10, 4, 0): 2, (10, 0, 2): 39, (15, 2, 0): 12}
+    ver = read(MIRROR / "verdicts_rows_of_2.jsonl.gz")
+    assert collections.Counter((r["value"], len(r["never_hop"]), r["result"]) for r in ver) == {
+        (10, 0, "dead"): 336, (10, 0, "open"): 37, (10, 1, "dead"): 1114, (10, 1, "open"): 5,
+        (15, 0, "dead"): 12, (15, 1, "dead"): 36}
+
+
+def test_step_ups():
+    rows = read(DATA / "step_up.jsonl")
+    undecided = {r["route"] for r in read(ROOT / "data" / "carry_finish" / "step_up_5906.jsonl") if r["plain_search"] == "open"}
+    assert len(undecided) == 118 and {r["route"] for r in rows} <= undecided and len(rows) == 38
+    assert collections.Counter(r["result"] for r in rows) == {"dead": 37, "open": 1}
+    assert all(r["cuts"] == 0 and r["value"] == 15 and 36 <= r["rows"] <= 39 for r in rows)
+    assert [r["route"] for r in rows if r["result"] == "open"] == ["666466466644666466466646663[312]646646666"]
+
+
+def test_step_ups_with_one_barred_symbol():
+    rows = read(DATA / "step_up_one_bar.jsonl.gz")
+    dead = {r["route"] for r in read(DATA / "step_up.jsonl") if r["result"] == "dead"}
+    undecided = {r["route"] for r in read(ROOT / "data" / "carry_finish" / "step_up_5906.jsonl") if r["plain_search"] == "open"}
+    per = collections.Counter(r["route"] for r in rows)
+    assert set(per) == undecided - dead and len(per) == 81 and len(rows) == 561
+    assert collections.Counter(per.values()) == {7: 78, 5: 3}
+    assert all(per[t] == (5 if mirror(t) == t else 7) for t in per)
+    assert all(r["result"] == "dead" and r["cuts"] == 0 for r in rows)
+
+
+def test_barred_pieces():
+    rows = read(DATA / "pieces_value10_one_bar.jsonl.gz")
+    ours = {(r["route"], r["never_hop"][0]): r["result"] for r in read(ROOT / "data" / "path_pieces" / "value10_barred.jsonl.gz")}
+    assert len(ours) == 1757 and collections.Counter(ours.values()) == {"dead": 1036, "open": 721}
+    assert len(rows) == PIECES_RUN and all(r["result"] == "dead" for r in rows)
+    assert collections.Counter(ours[(r["route"], r["never_hop"][0])] for r in rows) == PIECES_AGAINST_OURS
