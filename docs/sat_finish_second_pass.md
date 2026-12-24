@@ -5,7 +5,8 @@
 and found them about equal. This second pass gives the solver 2 to 15 minutes a case and runs it over the
 cases that our own searches left undecided. New tools: `experiments/sat_finish/sat_list.py` (runs a list,
 appends one line per main path, can be started again) and `sat_bars.py` (the same with each symbol barred from
-hopping in turn). Data: `data/sat_finish/`. Tests: `tests/test_sat_second_pass.py`.
+hopping in turn). Data: `data/sat_finish/`. Tests: `tests/test_sat_second_pass.py`. Section 7 adds a side
+test with its own tool, `experiments/mirror_finish/symmetries.py`.
 
 Words as in the earlier write-ups. A main path of value V gives a string of 5908 - V/5 symbols once it is
 finished with loops: value 10 a 5,906, value 15 a 5,905.
@@ -22,15 +23,15 @@ finished with loops: value 10 a 5,906, value 15 a 5,905.
 ## Summary
 
 **No new string.** Every new verdict is "no finish", apart from three main paths that were already known to
-have one. What the pass adds is exclusions. State at 12:39 UTC; the runs of sections 2, 3 and 6 go on, and the
+have one. What the pass adds is exclusions. State at 13:02 UTC; the runs of sections 2 and 3 go on, and the
 last column says what is still to do:
 
 | section | cases that our own searches had left open | family | dead | finish | out of time | not run |
 |---|---|---|---:|---:|---:|---:|
 | 1 | the 2 undecided two-fold chains of issue 48 | any finish | 2 | 0 | 0 | 0 |
-| 2 | 238 mirror-symmetric main paths of value 15, open in the plain search at 100,000 steps | any finish | 216 | 0 | 22 | 0 |
-| 2 | the 24 hardest of these, each symbol barred in turn: 122 cases | that symbol never hops | 121 | 0 | 1 | 0 |
-| 3 | 46 mirror-symmetric main paths of value 10, open in mirror pairs at 100 million steps (39 different problems) | mirror pairs | 13 | 3 | 8 | 22 |
+| 2 | 238 mirror-symmetric main paths of value 15, open in the plain search at 100,000 steps | any finish | 218 | 0 | 15 | 5 |
+| 2 | the 24 hardest of these, each symbol barred in turn: 122 cases | that symbol never hops | 122 | 0 | 0 | 0 |
+| 3 | 46 mirror-symmetric main paths of value 10, open in mirror pairs at 100 million steps (39 different problems) | mirror pairs | 13 | 3 | 16 | 14 |
 | 4 | 12 mirror-symmetric main paths of value 15 with rows of 2, new to the lists | any finish | 9 | 0 | 3 | 0 |
 | 5 | the 118 undecided step-up main paths of issue 75 (value 15) | any finish | 37 | 0 | 1 | 80 |
 | 5 | the 81 of these that are not dead, each symbol barred in turn: 561 cases | that symbol never hops | 561 | 0 | 0 | 0 |
@@ -46,11 +47,13 @@ last column says what is still to do:
 - **What this changes in `docs/sat_finish.md`.** Its verdict "not a breakthrough" was drawn at 20 to 30
   seconds a case. It stands for finding strings. For proofs that a main path has no finish the solver with
   minutes of time is the strongest tool we have.
-- **The picture at 5,905.** Among the listed mirror-symmetric main paths of up to 41 rows (section 2), a
-  string of 5,905 built like every known one, with one symbol that never hops, can now only sit on the 27-row
-  main path with symbol 3 never hopping; that case is open at 10 minutes. With every symbol hopping, 22
-  main paths are undecided. None of the 118 step-up main paths has a finish in which a symbol never hops
-  (section 5).
+- **The picture at 5,905.** No listed mirror-symmetric main path of value 15 has a finish in which some
+  symbol never hops, which is how every known string of 5,905 is built. The lists are complete for
+  three-letter joins, with `[4321]` allowed as the centre join, up to 45 rows, and for all 28 joins up to 39
+  rows (section 2). With every symbol hopping,
+  20 main paths of 27 to 37 rows are undecided and all others are dead. None of the 118 step-up main
+  paths has a finish in which a symbol never hops either (section 5). The known main paths of 5,905 are of
+  another kind: 62 to 74 rows with five four-letter joins, far beyond these lists.
 
 ## 1. The two undecided two-fold chains of issue 48: both dead
 
@@ -82,36 +85,50 @@ The finish of a closed chain cut open and of the chain itself ask for the same l
 
 The record of 5,905 was found on a main path that is its own mirror image, with a finish that is not: as we
 read Teodorescu's account, he re-tested long palindromic kernels without the symmetry condition on the finish. `docs/mirror_finish.md`
-lists the mirror-symmetric main paths of value 15 with up to 41 rows (rows of 3 to 6; three-letter joins up to
-41 rows, all 28 joins up to 39 rows): 882 main paths of 27 to 41 rows, none with a mirror-symmetric finish.
+lists the mirror-symmetric main paths of value 15 with up to 41 rows (rows of 3 to 6; three-letter joins, with
+`[4321]` allowed as the centre join, up to 41 rows; all 28 joins up to 39 rows): 882 main paths of 27 to 41
+rows, none with a mirror-symmetric finish.
 This section asks the 882 for any finish.
 
 | step | main paths | dead | out of time |
 |---|---:|---:|---:|
 | plain search `settle`, 100,000 steps | 882 | 644 | 238 |
-| solver, any finish, 600 seconds (900 for some of the shortest) | 238 | 216 | 22 |
+| solver, any finish, 600 seconds (900 for some of the shortest) | 238 | 218 | 20 |
 
-So **860 of the 882 have no finish of any kind**, and 22 are undecided. The solver's 216 proofs took a median
-of 0.3 seconds (149 under a second, 208 under a minute, the longest 433 seconds) on main paths of 31 to 41
-rows, and none added a cut. The 22 undecided have 27 to 37 rows (one each of 27, 29 and 37 rows, five of 31,
-two of 32, nine of 33, three of 35); each ran out of time at 600 seconds or more.
+So **862 of the 882 have no finish of any kind**, and 20 are undecided. The solver's 218 proofs took a median
+of 0.3 seconds (149 under a second, 210 under a minute, the longest 433 seconds) on main paths of 31 to 41
+rows, and none added a cut. The 20 undecided have 27 to 37 rows (one each of 27, 29 and 37 rows, five of 31,
+two of 32, seven of 33, three of 35). At 13:02 UTC, 15 of them have run out of time at 600 seconds or more and 5
+wait for their run.
 
 **One barred symbol.** In every published string of 5,905 one symbol never hops (`docs/never_hop.md`). For
-the 24 main paths that were hardest (the 22 above and two that the solver proved dead late), `sat_bars.py`
+the 24 main paths that were hardest (the 20 above and four that the solver proved dead late), `sat_bars.py`
 bars each symbol in turn. The mirror renaming swaps symbols in pairs, and the two symbols of a pair give the
 same case read backwards, so one of each pair is run: 122 cases.
 
 | cases | dead | out of time |
 |---:|---:|---:|
-| 122 | 121 | 1 |
+| 122 | 122 | 0 |
 
-101 of the 121 proofs take under a second, and none added a cut. The three slowest: 238 seconds (symbol 4 on
-the 27-row main path), 57 and 34 seconds. The one open case is the shortest main path of value 15 in the list,
-`666646664664666466466646666` (27 rows), with symbol 3 barred, one of the three symbols that its mirror
-renaming keeps: 4.2 million conflicts in 10 minutes, no verdict.
+101 of the proofs take under a second, and none added a cut. The slowest by far is the shortest main path of
+value 15 in the list, `666646664664666466466646666` (27 rows), with symbol 3 barred, one of the three symbols
+that its mirror renaming keeps: out of time at 10 minutes, then **dead after 52 minutes** (3,107 seconds, 11.4
+million conflicts) in a run of its own. The next slowest: 238 seconds (symbol 4 on the same main path), 57 and
+34 seconds.
 
-Together with the first table: for 881 of the 882 listed main paths there is no finish in which some symbol
-never hops, and the 27-row main path is the only place left for one.
+Together with the first table: **none of the 882 listed main paths has a finish in which some symbol never
+hops.**
+
+**The list continued to 45 rows.** `list_paths.py 21 15 all3` (4 minutes) and `list_paths.py 22 15 all3` (11
+minutes) continue the list with three-letter joins from 41 to 45 rows: 3,744 more main paths of value 15 (218
+of 42 rows, 932 of 43, 512 of 44, 2,082 of 45; 730 of them have `[4321]` as their centre join). **All 3,744 have no finish of any kind:** the plain search at
+100,000 steps proves 3,673 dead in 80 seconds, and the solver the other 71 in 30 seconds together, without an
+added cut. Files `data/mirror_finish/paths_value15_42_to_45_rows.jsonl.gz` and
+`mirror_value15_42_to_45_rows_any_finish.jsonl.gz`.
+
+These lists do not reach the known strings. All 91 written main paths of the published strings of 5,905 have
+62 to 74 rows and five four-letter joins `[4321]` (`data/never_hop/known_5905_paths.jsonl`); a main path with at
+most one four-letter join is of another kind at any length, and a finish on one would be a second family.
 
 Files `mirror_value15_any_finish.jsonl.gz` (one line per main path: `tool` is `search` or `solver`) and
 `mirror_value15_one_bar.jsonl`.
@@ -128,16 +145,16 @@ Seven of the 46 are a second spelling of another one: the same 1-cycles walked w
 `...3[213]66[132]3...` and `...4[312]55[312]4...`. They pose the same pair problem, so there are **39
 different problems**.
 
-The solver in pairs mode with 600 seconds a problem (state at 12:39 UTC, the pass is still running):
+The solver in pairs mode with 600 seconds a problem (state at 13:02 UTC, the pass is still running):
 
 | verdict | main paths | different problems |
 |---|---:|---:|
 | dead | 13 | 11 |
 | finish | 3 | 2 |
-| out of time | 8 | 6 |
-| not run yet | 22 | 20 |
+| out of time | 16 | 13 |
+| not run yet | 14 | 13 |
 
-- **Dead:** 13 main paths of 24 to 30 rows, in 26 to 566 seconds (0.5 to 3.1 million conflicts); one proof
+- **Dead:** 13 main paths of 24 to 30 rows, in 26 to 566 seconds (0.5 to 3.3 million conflicts); one proof
   added 2 cuts, the others none. Our pair search had given each of them 100 million steps.
 - **Finish:** all three on main paths known to have one. Egan's 24-row `666366466646646664663666` (230
   seconds; his one published string there is 0 apart in the structure census), and the two spellings of the
@@ -190,6 +207,31 @@ of them with all seven symbols): **all 725 dead**, 723 without an added cut. Of 
 own search; the solver needed a median of 0.6 seconds and at most 47 for them. In the other 623 cases the two
 tools agree. The 1,032 cases on the shorter pieces have not been run. File `pieces_value10_one_bar.jsonl.gz`.
 
+## 7. Side test: symmetries of a main path beyond the mirror
+
+A finish depends only on the set of 1-cycles that the main path visits. `symmetries.py` lists, for a main
+path, which of the 10,080 maps (5,040 renamings, each with and without reversal) keep that set. A finish that
+shares a symmetry is a smaller problem, and so far we asked only for the mirror (issue 70) and for the
+rotations of closed chains (issue 48). Over the 42,400 main paths of the lists in `data/` (5 minutes):
+
+| symmetries of the set | main paths |
+|---|---:|
+| none | 986 |
+| the mirror only | 41,395 |
+| more (4 to 48 maps) | 19 |
+
+- Of the 19, five have value 10 or 15: closed chains with two-, three- or five-fold symmetry, cut open. All
+  five are proved to have no finish of any kind (plain search or solver, at most 109 seconds). So there is no
+  untried symmetric finish at 5,905 or 5,906 in these lists.
+- The other 14 have value 5: main paths of whole 3-cycles (`66666` has 20 maps, the corpus's main path and
+  its three other spellings 48) and a few more. Finishes that share more than the mirror with such a main path
+  would be highly symmetric strings of 5,907; not searched here.
+- 13 of the 91 written main paths of 5,905 and 12 pieces of issue 79 are not palindromes as texts, but their
+  set of 1-cycles is mirror-symmetric: they are other spellings of mirror-symmetric main paths. All 12 pieces
+  have value 15 and are dead.
+
+Files `data/mirror_finish/set_symmetries.jsonl` (the 19) and `set_symmetries_summary.json`.
+
 ## Checks of the tool
 
 - Egan's 24-row main path `666366466646646664663666` has one published string. The solver in mirror pairs
@@ -206,6 +248,7 @@ tools agree. The 1,032 cases on the shorter pieces have not been run. File `piec
 | `two_fold_chains.jsonl` | section 1: one line per main path and solver |
 | `mirror_value15_any_finish.jsonl.gz` | section 2: the 882 main paths and the 12 of section 4, one line each |
 | `mirror_value15_one_bar.jsonl` | section 2: one line per main path and barred symbol |
+| `mirror_value15_42_to_45_rows_any_finish.jsonl.gz` | section 2: the 3,744 main paths of 42 to 45 rows |
 | `mirror_value10_pairs.jsonl` | section 3: one line per main path |
 | `step_up.jsonl`, `step_up_one_bar.jsonl.gz` | section 5: any finish, and one line per main path and barred symbol |
 | `pieces_value10_one_bar.jsonl.gz` | section 6 |

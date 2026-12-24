@@ -1,6 +1,6 @@
 {"route": "666646664664666466466646666", "tool": "solver", "result": "dead", "seconds": 0.0, "conflicts": 0, "cuts": 0, "limit_seconds": 600, "never_hop": [1], "rows": 27}
 {"route": "666646664664666466466646666", "tool": "solver", "result": "dead", "seconds": 0.0, "conflicts": 0, "cuts": 0, "limit_seconds": 600, "never_hop": [2], "rows": 27}
-{"route": "666646664664666466466646666", "tool": "solver", "result": "open", "seconds": 608.5, "conflicts": 4200099, "cuts": 0, "limit_seconds": 600, "never_hop": [3], "rows": 27}
+{"route": "666646664664666466466646666", "tool": "solver", "result": "dead", "seconds": 3107.5, "conflicts": 11443630, "cuts": 0, "limit_seconds": 5400, "never_hop": [3], "rows": 27}
 {"route": "666646664664666466466646666", "tool": "solver", "result": "dead", "seconds": 238.0, "conflicts": 1847867, "cuts": 0, "limit_seconds": 600, "never_hop": [4], "rows": 27}
 {"route": "666646664664666466466646666", "tool": "solver", "result": "dead", "seconds": 0.3, "conflicts": 5663, "cuts": 0, "limit_seconds": 600, "never_hop": [7], "rows": 27}
 {"route": "66646664664666466646646664666", "tool": "solver", "result": "dead", "seconds": 0.0, "conflicts": 0, "cuts": 0, "limit_seconds": 600, "never_hop": [1], "rows": 29}

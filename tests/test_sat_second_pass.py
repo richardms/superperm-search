@@ -4,6 +4,7 @@ import collections
 import gzip
 import importlib.util
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -37,8 +38,10 @@ CHAIN_10 = "44466646664466646664446664666446664666"
 
 
 # numbers of the passes as recorded (docs/sat_finish_second_pass.md)
-V15_ANY = {("search", "dead"): 644, ("solver", "dead"): 216, ("solver", "open"): 12, ("search", "open"): 10}
-V10_PAIRS = {"dead": 13, "works": 3, "open": 8, "not run": 22}
+V15_ANY = {("search", "dead"): 644, ("solver", "dead"): 218, ("solver", "open"): 15, ("search", "open"): 5}
+V15_UNDECIDED = 20
+V15_UNDECIDED_ROWS = {27: 1, 29: 1, 31: 5, 32: 2, 33: 7, 35: 3, 37: 1}
+V10_PAIRS = {"dead": 13, "works": 3, "open": 16, "not run": 14}
 V10_WORKS = ["6646646646663[213]66[132]3666466466466", "6646646646664[312]55[312]4666466466466", "666366466646646664663666"]
 PIECES_RUN = 725
 PIECES_AGAINST_OURS = {"dead": 623, "open": 102}
@@ -77,7 +80,7 @@ def test_value15_mirror_paths_any_finish():
     proofs = [r for r in rows if r["tool"] == "solver" and r["result"] == "dead"]
     assert all(r["cuts"] == 0 for r in proofs) and max(r["seconds"] for r in proofs) == 433.0
     undecided = [r for r in listed if r["result"] == "open"]
-    assert collections.Counter(r["rows"] for r in undecided) == {27: 1, 29: 1, 31: 5, 32: 2, 33: 9, 35: 3, 37: 1}
+    assert collections.Counter(r["rows"] for r in undecided) == V15_UNDECIDED_ROWS and len(undecided) == V15_UNDECIDED
     assert min(r["rows"] for r in listed) == 27 and [r["route"] for r in listed if r["rows"] == 27] == [SHORTEST_15]
     for r in rows[::25]:
         L = lay(r["route"], 7, 0)
@@ -88,14 +91,64 @@ def test_value15_mirror_paths_any_finish():
     assert sorted(r["route"] for r in twos) == sorted(r["route"] for r in read(MIRROR / "paths_rows_of_2.jsonl") if r["V"] == 15)
 
 
+def test_value15_list_continued_to_45_rows():
+    paths = read(MIRROR / "paths_value15_42_to_45_rows.jsonl.gz")
+    ver = read(DATA / "mirror_value15_42_to_45_rows_any_finish.jsonl.gz")
+    earlier = {r["route"] for r in read(MIRROR / "paths_value15_to_41_rows.jsonl.gz")}
+    assert [r["route"] for r in paths] == [r["route"] for r in ver] and len({r["route"] for r in paths}) == 3744
+    assert not earlier & {r["route"] for r in paths}
+    assert collections.Counter(r["rows"] for r in paths) == {42: 218, 43: 932, 44: 512, 45: 2082}
+    assert collections.Counter((r["tool"], r["result"]) for r in ver) == {("search", "dead"): 3673, ("solver", "dead"): 71}
+    assert all(r["cuts"] == 0 for r in ver if r["tool"] == "solver")
+    for r in paths[::150]:
+        L = lay(r["route"], 7, 0)
+        assert L.score == 15 == r["V"] and len(L.rows) == r["rows"] and mirror(r["route"]) == r["route"]
+    # three-letter joins; the only four-letter join is [4321], and only as the centre join
+    for r in paths:
+        joins = re.findall(r"\[(\d+)\]", r["route"])
+        assert all(j in ("312", "231", "132", "213", "4321") for j in joins) and joins.count("4321") <= 1
+        if "4321" in joins:
+            half = r["route"].split("[4321]")
+            assert len(half) == 2 and mirror(half[0]) == half[1]
+
+
+def test_known_main_paths_of_5905_are_of_another_kind():
+    known = [r for r in read(ROOT / "data" / "never_hop" / "known_5905_paths.jsonl") if "route" in r]
+    assert len(known) == 91 and all(r["route"].count("[4321]") == 5 for r in known)
+    assert min(r["rows"] for r in known) == 62 and max(r["rows"] for r in known) == 74
+
+
+def test_set_symmetries():
+    import symmetries
+    table, names = symmetries.maps()
+    assert table.shape == (10080, 720)
+    order = lambda text: len(symmetries.symmetries(text, table, names))  # noqa: E731
+    assert order("66666") == 20 and order("66666[4321]66666[4321]66666[4321]66666") == 48
+    assert symmetries.symmetries(SHORTEST_15, table, names) == [("1234567", 0), ("1635427", 1)]
+    assert order("6646646646663[213]66[132]366646646664664666466466") == 1          # a step-up main path
+    rows = read(MIRROR / "set_symmetries.jsonl")
+    assert len(rows) == 19 and collections.Counter(r["value"] for r in rows) == {5: 14, 10: 3, 15: 2}
+    for r in rows:
+        assert order(r["route"]) == r["order"] > 2 and lay(r["route"], 7, 0).score == r["value"]
+        assert (r["value"] == 5) == ("any_finish_by_solver" not in r)
+        assert r["value"] == 5 or r["any_finish_by_solver"]["result"] == "dead"
+    summary = json.load(open(MIRROR / "set_symmetries_summary.json"))
+    by_order = collections.Counter()
+    for counts in summary["by_list_and_order"].values():
+        for k, v in counts.items():
+            by_order[int(k)] += v
+    assert summary["main_paths"] == 42400 == sum(by_order.values())
+    assert by_order[1] == 986 and by_order[2] == 41395 and sum(v for k, v in by_order.items() if k > 2) == 19
+    assert summary["text_not_palindrome_but_set_mirror_symmetric"] == {"known 5,905": 13, "pieces": 12}
+
+
 def test_value15_one_barred_symbol():
     from mirror import setup
     rows = read(DATA / "mirror_value15_one_bar.jsonl")
     assert len(rows) == 122 and len({r["route"] for r in rows}) == 24
-    assert collections.Counter(r["result"] for r in rows) == {"dead": 121, "open": 1}
-    assert all(r["cuts"] == 0 and len(r["never_hop"]) == 1 for r in rows)
-    left = [r for r in rows if r["result"] == "open"]
-    assert [(r["route"], r["never_hop"]) for r in left] == [(SHORTEST_15, [3])]
+    assert all(r["result"] == "dead" and r["cuts"] == 0 and len(r["never_hop"]) == 1 for r in rows)
+    slowest = max(rows, key=lambda r: r["seconds"])
+    assert (slowest["route"], slowest["never_hop"], slowest["seconds"]) == (SHORTEST_15, [3], 3107.5)
     # one symbol of every pair that the mirror renaming swaps, and every symbol it keeps
     any_finish = {r["route"]: r for r in read(DATA / "mirror_value15_any_finish.jsonl.gz")}
     by_route = collections.defaultdict(set)
@@ -107,7 +160,7 @@ def test_value15_one_barred_symbol():
     assert setup(SHORTEST_15, 7)[0]["relabel"] == "1635427"          # symbol 3 is kept
     # the 24 are the 22 undecided main paths and two that the solver proved dead late
     undecided = {t for t, r in any_finish.items() if r["result"] == "open" and not r.get("row_of_2")}
-    assert undecided <= set(by_route) and len(undecided) == 22
+    assert undecided <= set(by_route) and len(undecided) == V15_UNDECIDED
     assert all(any_finish[t]["result"] == "dead" for t in set(by_route) - undecided)
 
 
