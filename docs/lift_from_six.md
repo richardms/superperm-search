@@ -52,6 +52,20 @@ exist: the corpus was made by CP-SAT from a known tree as a hint, never from not
 here. In the block picture a finish of `66666` needs at least 29 loops of other symbols and at least 6 blocks
 without a whole-block loop.
 
+## Walking a whole 3-cycle the other way
+
+The 30 1-cycles of a whole 3-cycle are five blocks of one symbol and also five blocks of a second symbol. The
+join `[4312]` enters the next 3-cycle so that its rows hop the second symbol: `66666[4312]66666` visits exactly
+the 1-cycles of `66666[4321]66666`, as rows of other 2-cycles. After four whole 3-cycles no four-letter join
+leads to a fifth (each of the 23 meets a 1-cycle twice).
+
+So every finish of the corpus's main path is also a finish of its seven other spellings (each of the three
+joins `[4321]` or `[4312]`): checked for 60 corpus finishes, 480 different checked strings of 5,907. The
+1,410 corpus strings stand for 11,280 strings in this way. They are near relatives (the same loops; 5, 10 or 15
+of the 20 walked rows differ), so they are not stored; `blocks.rewalks(main path)` lists the spellings and
+`superperm.routes.build_string` builds the strings. The record's main paths have no whole 3-cycle, so nothing
+of the kind applies to the strings of 5,905.
+
 ## Files
 
 | file | content |

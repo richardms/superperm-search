@@ -40,3 +40,21 @@ def test_stored_summary():
     s = json.load(open(ROOT / "data" / "lift_from_six" / "summary.json"))
     assert s["six_symbols"] == {"strings": 42288, "largest": 3, "by_largest": [[2, 33840], [3, 8448]]}
     assert s["corpus_5907_whole_block_loops"][0][0] == 17 and s["corpus_5907_whole_block_loops"][-1][0] == 49
+
+
+def test_a_whole_3_cycle_can_be_walked_the_other_way():
+    from superperm.evaluator import is_superpermutation
+    from superperm.routes import build_string
+    others = bl.rewalks(CORPUS)
+    assert len(others) == 7 and "66666[4312]66666[4312]66666[4312]66666" in others
+    assert set(bl.rows_hop("66666[4312]66666")) == {5, 6}
+    for line in open(ROOT / "data" / "corpus" / "corpus.jsonl"):
+        r = json.loads(line)
+        if r.get("length") == 5907 and r.get("kernel") == "66666-66666-66666-66666":
+            strings = {build_string(text, r["two_cycles"], 7, 0) for text in [CORPUS] + others}
+            assert len(strings) == 8 and all(len(w) == 5907 and is_superpermutation(w, 7) for w in strings)
+            break
+    # a record main path has no whole 3-cycle after a four-letter join: no other spelling
+    record = ("46663[213]65[213]46666[4321]6666466636666[4321]666646646666[4321]666646646666[4321]6666366646666"
+              "[4321]66663[213]65[213]46664")
+    assert bl.rewalks(record) == []

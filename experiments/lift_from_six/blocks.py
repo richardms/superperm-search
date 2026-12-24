@@ -80,6 +80,27 @@ def counts(text: str, loops, n: int = 7) -> dict:
                 blocks_without_one=len(set(b.tolist())) - len(on) - T)
 
 
+def rewalks(text: str, n: int = 7) -> list[str]:
+    """Other spellings of a main path that visit the same 1-cycles: each join [4321] or [4312] swapped for the
+    other.  After such a join into a whole 3-cycle (`66666`) the swap walks the same 30 1-cycles as five rows of
+    another symbol.  A finish of one spelling is a finish of the others unless it uses a loop that the new
+    walk forbids (`build_string` says so)."""
+    import itertools
+    import re
+    parts = re.split(r"\[(4321|4312)\]", text)
+    joins = parts[1::2]
+    same = {int(c) for c in lay(text, n).cycles}
+    out = []
+    for pick in itertools.product(("4321", "4312"), repeat=len(joins)):
+        if list(pick) == joins:
+            continue
+        new = "".join(a + (f"[{j}]" if j else "") for a, j in itertools.zip_longest(parts[0::2], pick))
+        L = lay(new, n)
+        if L is not None and {int(c) for c in L.cycles} == same:
+            out.append(new)
+    return out
+
+
 def six_symbol_degrees(path=SIX) -> dict:
     """For every known string of 872 on the main path 5555: in how many of its loops each 1-cycle off the path
     lies.  -> {largest number seen, how many strings per largest number}"""
