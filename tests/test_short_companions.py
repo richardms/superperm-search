@@ -180,12 +180,12 @@ def test_saved_main_paths_have_no_lead(sc):
 
 
 def test_runs_are_options_of_the_report(sc):
-    """Every run is an option of mixed_options.csv with the right score, and the six profiles that the note
-    calls empty have every one of their options searched or settled by nesting."""
+    """Every run is an option of mixed_options.csv with the right score, and the ten profiles that the note
+    calls empty, and no others, have every one of their options searched or settled by nesting."""
     profiles = sc.check_profiles(verbose=False)
-    for profile in ((84, 6), (83, 7), (83, 10), (82, 11), (82, 14), (81, 12)):
-        options, searched = profiles[profile]
-        assert options == searched > 0
+    empty = {(89, 13), (88, 14), (84, 6), (83, 7), (83, 10), (82, 11), (82, 14), (81, 9), (81, 12), (80, 7)}
+    assert {profile for profile, (options, searched) in profiles.items() if options == searched} == empty
+    assert all(profiles[profile][0] > 0 for profile in empty)
     assert profiles[82, 8] == (3, 2)          # the 15-row companion with 12 holes is still open there
     own = {(row["t"], row["h"], row["y"], row["main_rows"]) for row in sc.read_runs()
            if (int(row["t"]), int(row["h"]), int(row["y"])) not in sc.PARTIAL_TYPES}
