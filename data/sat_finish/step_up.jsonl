@@ -36,3 +36,5 @@
 {"route": "666466466644666466466646664636664666", "tool": "solver", "result": "dead", "seconds": 2.8, "conflicts": 70505, "cuts": 0, "limit_seconds": 600, "rows": 36, "value": 15}
 {"route": "666466466644666466466646664663[312]6[312]46666", "tool": "solver", "result": "dead", "seconds": 132.9, "conflicts": 1473483, "cuts": 0, "limit_seconds": 600, "rows": 36, "value": 15}
 {"route": "666466466644666466466646664664666465", "tool": "solver", "result": "dead", "seconds": 11.7, "conflicts": 190044, "cuts": 0, "limit_seconds": 600, "rows": 36, "value": 15}
+{"route": "666466466644666466466646664664[132]5[312]46666", "tool": "solver", "result": "open", "seconds": 302.1, "conflicts": 3200095, "cuts": 0, "limit_seconds": 300, "rows": 36, "value": 15}
+{"route": "666466466644666466466646664664[312]6[132]36666", "tool": "solver", "result": "open", "seconds": 303.0, "conflicts": 3350082, "cuts": 0, "limit_seconds": 300, "rows": 36, "value": 15}
