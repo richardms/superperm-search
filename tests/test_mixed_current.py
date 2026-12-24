@@ -2,6 +2,7 @@
 import json
 import unittest
 from copy import deepcopy
+from unittest.mock import patch
 
 from docs.n7_restrictions import check_current as current
 from docs.n7_restrictions.fixed_peaks import audit
@@ -61,6 +62,16 @@ class CurrentOptions(unittest.TestCase):
             with self.subTest(target=target), self.assertRaises(AssertionError):
                 current.check_short_targets(earlier[0] | (direct - {target}),
                                             earlier[1] | (nested - {target}))
+
+    def test_direct_exclusions_require_negative_results(self):
+        rows = current.short.read_runs()
+        # Alter just one reading, leaving the coverage of the target intact.
+        row = next(r for r in rows if r["run"] == "13_6_1_r0_a" and r["main_rows"] == "83")
+        for forests, leads in (("1", "1"), ("1", "0"), ("0", "1")):
+            with self.subTest(forests=forests, leads=leads), patch.object(current.short, "read_runs", return_value=rows):
+                row.update(mains_with_forest=forests, leads=leads)
+                with self.assertRaisesRegex(AssertionError, "direct exclusion"):
+                    current.short_options(current.read_options())
 
     def test_distinct_evidence_and_exchange_partners(self):
         rows, fixed, peaks, remaining, reported = current.reconcile()
