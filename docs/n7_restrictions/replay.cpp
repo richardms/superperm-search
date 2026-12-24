@@ -1,6 +1,6 @@
 // Single-threaded C++17 replay of one all-complete group (independent of CUDA).
 // replay --frontier checks both schedules independently of score assumptions.
-// replay L X first_B last_B [--raw] [--list] [--capacity published_capacity.csv] [--shift]
+// replay L X first_B last_B [--raw] [--list] [--capacity published_capacity.csv] [--shift] [--cover] [--part I N]
 // Keep the original group boundaries when comparing retained ending counts.
 // --raw removes the orientation cuts and G cap. Both modes assume the J
 // envelope and shifts <= 5. --list prints every ending before the union test.
@@ -8,6 +8,10 @@
 // every ending and visits fewer prefixes. --shift keeps one spelling when the
 // next row starts in the class that would have continued the current row.
 // Endings then stand for class sets, so ending counts and checksums can change.
+// --cover applies the union test to every prefix (see prefix_space.md).
+// --part I N keeps every Nth start of the twelfth row (eleven rows and the
+// join into row twelve), beginning with number I. All lengths of that row
+// stay in one part.
 #include <algorithm>
 #include <array>
 #include <cstdint>
@@ -160,6 +164,29 @@ void plan(int d, int lo, int hi) {
 
 bool used[720];
 int lengths[N], incoming[N], best;
+// Prefix test. hits[s] counts the classes of complete support s on the path,
+// suppliers[c] the supports through c with at most one such class, and
+// outside the classes off the path that still have a supplier.
+bool cover = false;
+vector<int> through[720];
+int hits[504], suppliers[720], outside = 720, partI = 0, partN = 1;
+uint64_t cuts, twelve;
+void enter(int c) {
+    used[c] = true;
+    if (!cover) return;
+    if (suppliers[c]) --outside;
+    for (int s : through[c]) if (++hits[s] == 2)
+        for (int e : complete[s]) if (--suppliers[e] == 0 && !used[e]) --outside;
+}
+void leave(int c) {
+    used[c] = false;
+    if (!cover) return;
+    used[c] = true;
+    for (int s : through[c]) if (hits[s]-- == 2)
+        for (int e : complete[s]) if (suppliers[e]++ == 0 && !used[e]) ++outside;
+    used[c] = false;
+    if (suppliers[c]) ++outside;
+}
 uint64_t prefixes, endings, byB[N], passes, leads, checksum;
 int includeEligible(const vector<vector<int>>& supports, array<bool,720>& covered) {
     int added = 0;
@@ -207,13 +234,16 @@ void endpoint(int r, int s, int last, int peak) {
 }
 
 void extend(int start, int r, int previous, int x, int peak, int longest = 6) {
+    if (r == 12 && twelve++ % partN != (uint64_t)partI) return;
     int cut = lowerJ[r][x];
     if (!raw) cut = max(cut, min(minF, minJ-peak));
     if (previous+5 < cut) return;
     int p = start, count = 0;
     while (count < longest && !used[mark[p].cls]) {
-        used[mark[p].cls] = true;
+        enter(mark[p].cls);
         int s = previous+8*(++count)-43;
+        // Fewer than 29u classes left for the complete pieces: no completion.
+        if (cover && outside < 29*u) { ++cuts; break; }
         if (s >= cut) {
             ++prefixes;
             lengths[r] = count;
@@ -231,10 +261,12 @@ void extend(int start, int r, int previous, int x, int peak, int longest = 6) {
         }
         p = mark[p].next;
     }
+    int left[6];
     for (int i = 0; i < count; ++i) {
-        used[mark[start].cls] = false;
+        left[i] = mark[start].cls;
         start = mark[start].next;
     }
+    while (count) leave(left[--count]);
 }
 
 
@@ -339,7 +371,7 @@ int main(int argc, char** argv) {
         return 0;
     }
     if (argc < 5) {
-        cerr << "usage: replay --frontier or replay 5903|5904 X first_B last_B [--raw] [--list] [--capacity FILE] [--shift]\n";
+        cerr << "usage: replay --frontier or replay 5903|5904 X first_B last_B [--raw] [--list] [--capacity FILE] [--shift] [--cover] [--part I N]\n";
         return 1;
     }
     int L = stoi(argv[1]), lo = stoi(argv[3]), hi = stoi(argv[4]);
@@ -351,15 +383,27 @@ int main(int argc, char** argv) {
         else if (string(argv[j]) == "--list") listWords = true;
         else if (string(argv[j]) == "--shift") shifted = true;
         else if (string(argv[j]) == "--capacity" && j+1 < argc) loadCapacity(argv[++j]);
+        else if (string(argv[j]) == "--cover") cover = true;
+        else if (string(argv[j]) == "--part" && j+2 < argc) {
+            partI = stoi(argv[++j]);
+            partN = stoi(argv[++j]);
+            if (partI < 0 || partN < 1 || partI >= partN) return 1;
+        }
         else return 1;
     }
     initialise();
     findSameClass();
     plan(5904-L,lo,hi);
+    for (int s = 0; s < 504; ++s) for (int c : complete[s]) {
+        through[c].push_back(s);
+        ++suppliers[c];
+    }
     extend(0,1,0,0,0);
     for (int b = lo; b <= hi; ++b)
         cout << "B=" << b << " endings " << byB[b] << '\n';
     cout << (raw ? "raw" : "retained") << " prefixes " << prefixes << " endings " << endings
          << " max_union " << best << " union_passes " << passes << " leads " << leads
-         << " checksum " << checksum << '\n';
+         << " checksum " << checksum;
+    if (cover) cout << " prefix_cuts " << cuts;
+    cout << '\n';
 }
