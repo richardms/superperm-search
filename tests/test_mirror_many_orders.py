@@ -97,6 +97,25 @@ def test_islands():
         assert len({tuple(f) for f in rec["finishes"]}) == rec["size"]
         assert rec["complete"] == (rec["size"] < 4000)
     assert sum(rec["size"] == 1 for rec in recs) >= 42 and sum(rec["size"] for rec in recs) >= 39_000
+    # Only the first 99 seeds belong to the initial snapshot. Some capped walks overlap.
+    from mirror import setup
+    sq = setup(CORPUS_PATH)[0]["sq"].tolist()
+    initial = {r["sha"] for r in rows[:99]}
+    finishes, strings = set(), set()
+    snapshot = [rec for rec in recs if rec["seed"] in initial]
+    assert len(snapshot) == len({rec["seed"] for rec in snapshot}) == 99
+    for rec in snapshot:
+        local = set()
+        for f in rec["finishes"]:
+            loops = tuple(sorted(f))
+            finishes.add(loops)
+            # Fixed path and normalised start. Reversal takes each loop to its mirror.
+            local.add(min(loops, tuple(sorted(sq[q] for q in f))))
+        assert len(local) == rec["strings"]
+        strings.update(local)
+    assert sum(rec["size"] for rec in snapshot) == 39314
+    assert sum(rec["strings"] for rec in snapshot) == 21865
+    assert (len(finishes), len(strings)) == (38891, 21585)
     # one island in full: 81 finishes, 45 different strings, closed under flips from any member
     small = next(rec for rec in recs if rec["size"] == 81)
     built = [build_string(CORPUS_PATH, f, 7, 0) for f in small["finishes"]]

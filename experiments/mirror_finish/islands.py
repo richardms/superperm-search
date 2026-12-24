@@ -2,13 +2,13 @@
 
 A finish found by the mirror search is its own mirror image.  A flip takes out four loops and puts in four
 others; applied to one half only it gives a finish that is not its own mirror image, so the island of a seed
-is a cloud of ordinary relatives around it.  Islands of different seeds are far apart (many_orders.py).
+is a cloud of ordinary relatives around it.  Capped walks from different seeds can overlap.
 
 usage: islands.py MANY_ORDERS.jsonl.gz OUT.jsonl.xz [CAP 4000]
        MANY_ORDERS: the records of many_orders.py (fields route, loops, sha)
-OUT: one line per island: seed (fingerprint of the seed's string), route, complete (the island was walked to
-its end; otherwise it has more than CAP finishes), finishes (lists of loops, the seed first), strings (the
-number of different strings they give, up to renaming and reversal).
+OUT: one line per walk. Fields include seed, route, complete, finishes (loop lists, seed first) and
+strings (distinct up to renaming and reversal within this walk). A false complete flag means the
+threshold was reached, possibly exceeded by the final batch of flips. It gives no exact island size.
 Build a string with superperm.routes.build_string(route, loops, 7, 0).
 """
 from __future__ import annotations
@@ -59,5 +59,6 @@ if __name__ == "__main__":
             total += rec["size"]
             strings += rec["strings"]
             print(len(sizes), rec["route"], rec["seed"], rec["size"], rec["strings"],
-                  "" if rec["complete"] else "(more)", flush=True)
-    print("islands", len(sizes), "finishes", total, "strings", strings, "sizes", sorted(sizes))
+                  "" if rec["complete"] else "(cap reached)", flush=True)
+    print("walks", len(sizes), "finish entries", total, "sum of per-walk string counts", strings,
+          "sizes", sorted(sizes))
