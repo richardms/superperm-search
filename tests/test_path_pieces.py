@@ -38,6 +38,12 @@ def test_stored_list():
     tally = collections.Counter((r["value"], r["result"]) for r in rs)
     assert tally == {(15, "dead"): 441, (15, "works"): 36, (15, "open"): 2, (10, "dead"): 61, (10, "open"): 251}
     assert min(r["rows"] for r in rs if r["value"] == 15) == 48
+    ten = [r for r in rs if r["value"] == 10]
+    assert all(r["route"] != mirror(r["route"]) for r in ten)
+    middle = [r["result"] for r in ten if 25 <= len(pp.parse(r["route"])) <= 50]
+    assert collections.Counter(middle) == {"dead": 21, "open": 223}
+    lengths = [len(pp.parse(r["route"])) for r in ten if r["result"] == "open"]
+    assert (min(lengths), max(lengths), lengths.count(54)) == (23, 54, 5)
 
 
 def test_working_pieces_are_the_known_main_paths():
@@ -69,7 +75,10 @@ def test_barred_searches_on_the_pieces_of_value_10():
     undecided = {r["route"] for r in rows() if r["value"] == 10 and r["result"] == "open"}
     by = collections.defaultdict(dict)
     for r in recs:
-        by[r["route"]][r["never_hop"][0]] = r["result"]
+        symbol, = r["never_hop"]
+        assert symbol not in by[r["route"]]
+        assert (r["steps"] > 3_000_000) == (r["result"] == "open")
+        by[r["route"]][symbol] = r["result"]
     assert set(by) == undecided and all(set(v) == set(range(1, 8)) for v in by.values())
     assert collections.Counter(r["result"] for r in recs) == {"dead": 1036, "open": 721}
     assert sum(set(v.values()) == {"dead"} for v in by.values()) == 45
