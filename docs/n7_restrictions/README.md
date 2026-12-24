@@ -147,19 +147,19 @@ The largest main scores force long companions. At $G=16$ the only main lengths a
 
 **One four on the companion.** Fix the occupied classes of each closed companion up to relabelling and reflection. Several readings can use the same set, so a single main-path test can cover them all. In an ordinary main of positive score, cut after the last minimum of the partial sums. The suffix has strictly positive nonempty prefix scores. Restoring the omitted part backwards can never add a positive cumulative score. This gives a way to enumerate the promising end first without losing a feasible path.
 
-| Companion rows $t$ | Before the single-four checks | 21 December | 23 December |
-|---|---:|---:|---:|
-| 4–5 | 9 | 7 | 7 |
-| 13–16 | 14 | 7 | 0 |
-| 17–51 | 135 | 0 | 0 |
-| 53–60 | 9 | 0 | 0 |
-| 62–71 | 49 | 49 | 49 |
-| 72–87 | 30 | 30 | 30 |
-| **Total** | **246** | **93** | **86** |
+| Companion rows $t$ | Before the single-four checks | 21 December | 23 December | 24 December |
+|---|---:|---:|---:|---:|
+| 4–5 | 9 | 7 | 7 | 5 |
+| 13–16 | 14 | 7 | 0 | 0 |
+| 17–51 | 135 | 0 | 0 | 0 |
+| 53–60 | 9 | 0 | 0 | 0 |
+| 62–71 | 49 | 49 | 49 | 49 |
+| 72–87 | 30 | 30 | 30 | 30 |
+| **Total** | **246** | **93** | **86** | **84** |
 
-The fixed-companion tests remove 138 options. A separate score bound removes 15, nine already counted. For lengths 53, 54, 56, 57, 59 and 60, none of 465,948 closed readings passes both coverage and weight checks. That removes another nine. The 21 December total was $138+15-9+9=153$. The [short-companion tests](short_companions.md) then removed all seven remaining options at 13–16 rows, bringing the total to **160 of 246 (65.0%)**. Lengths 52 and 61 were already absent from the input.
+The fixed-companion tests remove 138 options. A separate score bound removes 15, nine already counted. For lengths 53, 54, 56, 57, 59 and 60, none of 465,948 closed readings passes both coverage and weight checks. That removes another nine. The 21 December total was $138+15-9+9=153$. The [short-companion tests](short_companions.md) then removed all seven remaining options at 13–16 rows, bringing the total to 160 of 246. On 24 December the search beside the classes of the four-row companion removed the two options at 4–5 rows with an 89-row main. The total is now **162 of 246 (65.9%)**. Lengths 52 and 61 were already absent from the input.
 
-A surviving single-four companion has $t\in\{4,5\}$, $62\le t\le84$, or $t=87$. Its main has **at most 34 rows or at least 89**. For the 30 options with $t\ge72$, enumeration gives 271 normalised readings across 15 main profiles. In 28 options every main join must be `321`. The other two, $(r,G)=(21,12)$ and $(24,12)$, allow at most one `312`, only between rows of lengths `64`, `44` or `46`. For $(r,G,t)=(24,15,72)$ all eleven gaps in the main insertion circles must be supplied by the companion.
+A surviving single-four companion has $t\in\{4,5\}$, $62\le t\le84$, or $t=87$. Its main has **at most 34 rows or at least 90**. For the 30 options with $t\ge72$, enumeration gives 271 normalised readings across 15 main profiles. In 28 options every main join must be `321`. The other two, $(r,G)=(21,12)$ and $(24,12)$, allow at most one `312`, only between rows of lengths `64`, `44` or `46`. For $(r,G,t)=(24,15,72)$ all eleven gaps in the main insertion circles must be supplied by the companion.
 
 ## Three profiles with only one way forward
 
