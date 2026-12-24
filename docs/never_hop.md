@@ -9,8 +9,8 @@ Found on 24 December 2026 while working on mirror-image main paths (issue 70, `d
   (`abcdefg` then `cdefgba`: `a` has moved one place on among the other six). This is read off the string
   alone. No main path and no loops are needed.
 * **In every published string of 5,905 exactly one symbol never hops.** The same holds for the 70 strings of
-  5,906 of the record's kind and for all 1,377 stored strings of 5,908. The stored strings of 5,907 have two
-  such symbols. Of Egan's 83 strings of 5,906, 44 have one or two and 39 have none. At six symbols 16,494 of
+  5,906 of the record's kind and for all 1,377 stored strings of 5,908. Of 1,410 corpus strings of 5,907,
+  1,409 have two such symbols and one has one. Of Egan's 83 strings of 5,906, 44 have one or two and 39 have none. At six symbols 16,494 of
   the 45,116 shortest strings (37%) have one or two.
 * **Why, on the record's main paths.** Each of the 91 known main paths of 5,905 is built on three symbols in
   turn: one hops along the rows, one stands second where a 3-letter join leaves, one stands third where a
@@ -21,18 +21,18 @@ Found on 24 December 2026 while working on mirror-image main paths (issue 70, `d
   front, and every one of its rings is touched but not completed" holds for all 91 working main paths and for
   2.7% of the 32,949 proved-dead ones that pass the old fast test (section 6). With that symbol deleted, the
   main path alone already runs through every arrangement of the other six.
-* **Nothing is lost by barring it there.** With that one symbol barred from hopping, the exact search gives
+* **The bar retains the known examples.** With that one symbol barred from hopping, the exact search gives
   back all 98 published strings from the 91 main paths. Barring any other symbol is proved dead in all 546
   cases.
 * **What is left when the symbol is deleted.** A string on six symbols in which every arrangement of the six
-  occurs six times (seven times for at most three of them). It has 5,039 letters for the record, 5,040 to
-  5,043 for the 5,906 and 5,907 families and 5,044 for the 5,908. The length of the full string is the
+  occurs at least six times. The observed lengths are 5,039 for the record, 5,039 to 5,042 for the
+  5,906 families, 5,041 to 5,045 for the 5,907 families and 5,044 for the 5,908. The length of the full string is the
   letters left plus the times the symbol stood (866 for the record).
 * **A picture for it.** Seen from the symbol that never hops, the 720 1-cycles lie on 120 rings of six, one
   ring over each 1-cycle of the six-symbol problem, and the loops of the other symbols are exactly the 720
   edges of those rings (section 5).
 * This has not produced a string below 5,905. It explains one feature that all the best strings share and
-  gives a smaller, lossless search on the known family. Section 7 says what it does not show.
+  gives a smaller search that recovers the known examples. Section 7 says what it does not show.
 
 ## 1. Reading hops off a string
 
@@ -50,7 +50,7 @@ the symbols 1 to 7: symbol 7 makes the rows, symbol 5 never hops.
 ## 2. Census
 
 `census.py` prints this table. "All" 5,905 strings are the 100 different strings in the 102 published files
-(98 classes when a string and its mirror image count once); the repository stores 86 of the files.
+(98 classes when a string and its mirror image count once); `data/known/5905` contains 85 string files plus `SOURCE.md`.
 
 | Family | Strings | No symbol | One | Two | More |
 |---|---|---|---|---|---|
@@ -59,14 +59,15 @@ the symbols 1 to 7: symbol 7 makes the rows, symbol 5 never hops.
 | 5,906, Egan | 83 | 39 | 42 | 2 | 0 |
 | 5,906, new in issue 70 | 5 | 1 | 4 | 0 | 0 |
 | 5,907, stored (one main path) | 1,410 | 0 | 1 | 1,409 | 0 |
-| 5,907, new in issue 70 | 38 | 1 | 1 | 36 | 0 |
+| 5,907, new in issue 70 | 59 | 3 | 1 | 55 | 0 |
 | 5,908, stored (one main path) | 1,377 | 0 | 1,377 | 0 | 0 |
 | 5,912, built from an 872 | 1 | 0 | 0 | 0 | 1 |
 | 5,913, textbook | 1 | 0 | 0 | 0 | 1 |
 | six symbols, all 45,116 of 872 | 45,116 | 28,622 | 16,340 | 154 | 0 |
 
-The new strings of issue 70 were searched with one or two symbols barred, so their rows say nothing new. In
-the two textbook strings only one symbol hops at all.
+Issue 70 bars symbols in added loops only. The main path can still use them in 2-letter steps.
+Three of its 59 strings of 5,907 use all seven symbols as hoppers despite two loop bars. In the two
+textbook strings only one symbol hops at all.
 
 ## 3. The known main paths of 5,905
 
@@ -78,7 +79,8 @@ each of the seven symbols in turn (`whole.py`, cap 2 million steps). Result, in
 * the other 546 cases are proved dead: half of them within 41 steps, none needs more than 1,457;
 * 40 seeds with the right symbol barred give 98 different strings, and they are the 98 published classes.
 
-So on these main paths every known finish leaves that symbol alone.
+The 91 paths span 62 to 74 rows, counting each bracketed join as a separator. The bar preserves all
+known finishes. The 546 negative cases do not rule out finishes in which every symbol hops.
 
 `blocked.py` shows why. A loop can be used only if at most one of its 1-cycles is on the main path. Counting
 the usable loops by symbol:
@@ -111,9 +113,10 @@ path blocks few loops, and it is the finish that leaves a symbol alone. For the 
 
 ## 4. What is left when the symbol is deleted
 
-Delete the never-hopping symbol z from the string. The table gives the commonest cases (`census.py`).
+Delete a never-hopping symbol z from the string. The table counts (string, z) pairs, so a string with
+two choices contributes twice. It gives the commonest cases (`census.py`).
 
-| Family | Strings | Letters left | Times z stood | Arrangements of the other six |
+| Family | (string, symbol) pairs | Letters left | Times z stood | Arrangements of the other six |
 |---|---|---|---|---|
 | 5,905, published | 20 | 5,039 | 866 | each of the 720 occurs 6 times |
 | 5,905, published | 36 | 5,039 | 866 | 719 occur 6 times, 1 occurs 7 times |
@@ -128,22 +131,21 @@ Delete the never-hopping symbol z from the string. The table gives the commonest
 | six symbols, 872 | 3,962 | 722 | 150 | each occurs 5 times |
 | six symbols, 872 | 768 | 723 | 149 | each occurs 5 times |
 
-Why six times: a permutation of seven symbols is an arrangement of the other six with z put in one of seven
-places. An occurrence of the arrangement in the shorter string had z inside it at one of the five inner
-places, or it had no z inside and then z stood just before and just after it, which gives the two outer
-places at once. Six occurrences give the seven places.
+**Why at least six times.** Fix an arrangement of six symbols. The original string must cover all
+seven ways to insert z. Each of the five internal positions requires a different occurrence of the
+arrangement after deletion, since the six surviving letters determine where z lay between them.
+The two end positions need at least one further occurrence. They can share it only if the six letters
+were contiguous with z on both sides. This lower bound holds for any deleted symbol.
 
-So a superpermutation in which z never hops is the same thing as
-
-* a string on six symbols in which every arrangement occurs (at least) six times, and
-* a way of putting z back in, every six letters with a letter fewer now and then, so that the six
-  occurrences of each arrangement get z at six different places.
+For reconstruction, check that the insertions actually realise all seven positions for every arrangement.
+The multiplicities alone do not ensure coverage. To require that z never hops, check the 2-letter steps
+as well. The spacing observed in these examples is not a general restriction.
 
 The length is the letters left plus the number of z. In all 100 record strings the 866 z are made up the same
 way: one in the first permutation, 720 for the 1-letter steps that leave the 720 permutations starting with
 z (every one of them is left by a 1-letter step), and 145 that other steps carry: 130 to 132 hops of other
 symbols over z, 8 to 10 3-letter steps and 5 4-letter steps with z in third or fourth place. For Egan's 5,908
-the last number is 143, for the 5,907 it is 145.
+the last number is 143. For the corpus strings of 5,907, the counts of z are 865 or 866.
 
 A string of 5,904 built the same way (every permutation that starts with z left by a 1-letter step) would
 need letters left plus carried z to come to 5,183. The record has 5,039 + 145 = 5,184.
@@ -195,20 +197,19 @@ three questions one after the other):
 All 91 working main paths pass, and 2.7% of the proved-dead ones that pass the old fast test. For
 comparison, the first route network (`docs/route_net.md`) put 1,069 (one seed) and 2,252 (the other) of the
 same 32,949 dead main paths above its median working one. So this test is a strong description of the known family. It is not a
-test for having a finish: 906 dead main paths of value 15 and 85 of value 20 pass it.
+test for having a finish: 908 dead main paths of value 15 (906 + 2) and 85 of value 20 (50 + 35) pass it.
 
 ## 7. What this is good for, and what it does not show
 
 Good for:
 
-* A smaller exact search. On the known family, barring the right symbol loses nothing, and the main path
-  says which symbol it is. In issue 70 the same bar is what made short mirror-image main paths solvable.
+* A smaller exact search. The main path identifies a symbol whose bar keeps all known examples. In issue 70 the same bar is what made short mirror-image main paths solvable.
 * A cheap reading of any main path: `blocked.shape` says in a millisecond whether it is built like the
   record. It can rank or prune main paths in a search that wants to stay in that family, and it is a baseline
   for any learned ranker.
 * A second description of the target. "Every arrangement of six, six times, in about 5,039 letters, with z
   put back in" is a different object from "main path plus loops", and the six-symbol optima show the same
-  shape one size down (721 to 723 letters with each arrangement of five occurring five times).
+  shape one size down (721 to 723 letters with each arrangement of five occurring at least five times).
 
 Not shown:
 

@@ -10,6 +10,7 @@ sys.path.insert(0, str(ROOT / "experiments" / "never_hop"))
 from blocked import levels, shape, usable_by_symbol  # noqa: E402
 from cover import check  # noqa: E402
 from hops import hop_counts, less, never_hopping, read, steps  # noqa: E402
+from superperm.routes import lay  # noqa: E402
 from whole import whole  # noqa: E402
 
 DATA = ROOT / "data"
@@ -56,6 +57,7 @@ def test_known_main_paths_table():
     assert summary["other_cases_dead"] == 546 and summary["other_cases_open"] == 0
     assert summary["strings_found"] == summary["of_them_published"] == summary["published"] == 98
     assert all(len(r["never_hop"]) == 1 for r in rows[:-1])
+    assert all(r["rows"] == len(lay(r["route"]).rows) for r in rows[:-1])
 
 
 def test_barred_search_on_one_known_main_path():
