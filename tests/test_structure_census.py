@@ -12,7 +12,6 @@ sys.path.insert(0, str(ROOT / "experiments" / "structure_census"))
 sys.path.insert(0, str(ROOT / "experiments" / "cross_finish"))
 
 from cross import loops_of  # noqa: E402
-from nearest import nearest  # noqa: E402
 from structure import classes, shared, steps2, walked  # noqa: E402
 from superperm.corpus import relabel_from_start  # noqa: E402
 
@@ -43,11 +42,18 @@ def test_renaming_and_direction_do_not_matter():
     assert (S == S.T).all() and S[0, 3] < X[0].sum()
 
 
-def test_a_re_reading_has_the_same_structure():
-    """the strings of issue 75 walk the same 2-cycles as a string that was stored before"""
-    rows = [json.loads(x) for x in gzip.open(ROOT / "data" / "carry_finish" / "strings_carry.jsonl.gz", "rt")]
-    got = nearest([r["string"] for r in rows if r["length"] == 5906])
-    assert [g["apart"] for g in got] == [0, 0, 0, 0]
+def test_re_readings_against_earlier_sources():
+    """A loop read as a row of five preserves membership, but a final 366 can change it."""
+    with gzip.open(ROOT / "data/carry_finish/strings_carry.jsonl.gz", "rt") as f:
+        rows = [json.loads(x) for x in f]
+    with np.load(DATA / "walked.npz") as d:
+        earlier = d["source"] != "issue 75 re-readings"
+        Y = np.unpackbits(d["walked"][earlier], axis=1).astype(bool)
+    X = np.array([walked(r["string"]) for r in rows])
+    distances = np.maximum.outer(X.sum(1), Y.sum(1)) - shared(X, Y)
+    assert collections.Counter((r["length"], int(v)) for r, v in zip(rows, distances.min(1))) == {
+        (5906, 0): 4, (5907, 0): 19, (5907, 1): 5,
+    }
 
 
 def test_classes():
@@ -76,6 +82,10 @@ def test_the_census():
     assert near["issue 50 record-type"] <= 1 and near["Egan 5,906"] >= 75
     d = np.load(DATA / "walked.npz")
     assert d["walked"].shape == (len(rows), 105) and list(d["sha"]) == [r["sha"] for r in rows]
+    # Distinguish identical walked sets from near matches in the harvest.
+    for length, expected in [(5906, {0: 43, 1: 73, 87: 3}), (5907, {0: 15, 1: 29, 2: 2, 65: 3, 87: 25})]:
+        distances = [r["nearest_5905"] for r in by[length] if r["source"] == "issue 49 annealer harvest"]
+        assert collections.Counter(distances) == expected
 
 
 def test_six_symbols():

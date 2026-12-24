@@ -20,26 +20,28 @@ Its value says what a finish would give: 15 a string of 5,905 on a shorter main 
   middle with both ends cut off, `666466636666[4321]666646646666[4321]666646646666[4321]666636664666`
   (48 rows): it is its own mirror image with a four-letter join at the centre, has no mirror-pair finish
   (7,879 steps) and no finish at all (725,901 steps).
-- **The pieces of value 10 are beyond the exact searches we have.** 61 are proved dead by the plain search;
-  251 are not decided at 200,000 steps. With one symbol barred from hopping (each of the seven in turn, 3 million
-  steps each) no finish was found: 45 of the 251 are dead under every bar (all of 43 to 52 rows), the other 206
-  have at least one bar that the search could not finish (1,036 of the 1,757 single searches ended dead, 721 did
-  not end). Without a bar the search of issue 72 did not end at 10 million steps on the
-  six longest (48 rows).
-- So the gap stays empty, for the reason met everywhere on this branch: a main path of 25 to 50 rows that is not
-  its own mirror image can be neither finished nor proved dead by our searches. Only pieces that are their own
-  mirror image can use the mirror-pair search, and among the pieces of value 10 there is none (by the lemma of
-  issue 70 a mirror-symmetric main path of value 10 needs an ordinary join at its centre).
+- **Value 10.** The plain search proved 61 pieces dead and left 251 open, ranging from 23 to 54 rows.
+  The 200,000-step limit applies to the final attempt. Earlier attempts at 3,000 and 100,000 and the
+  step that triggers each stop explain the recorded 303,003 steps on capped cases.
+- Barring one symbol at a time on those 251 pieces gave 1,036 dead and 721 capped searches out of
+  1,757, at a limit of 3 million steps per symbol. For 45 pieces (43 to 52 rows) every single bar is
+  impossible. A whole-loop tree finish on any of these would need **all seven** hopping symbols among
+  its loops. For the other 206 pieces at least one bar remains open. All 251 remain open without a bar.
+- The additional unbarred trials on six 48-row pieces stopped at 10 million steps. These are separate
+  from the archived plain run. The archive includes five longer undecided pieces of 54 rows.
+- None of the 312 value-10 pieces equals its mirror route. Among the 244 with 25 to 50 rows the
+  plain search proved 21 dead and left 223 open. Asymmetry rules out using the mirror-pair search
+  on these routes. It does not prevent an exact search from deciding some of them.
 
 ## Method
 
-A piece is a run of at least 12 consecutive rows of one of the 91 written main paths of 5,905
-(`data/cross_finish/every_finish_5905.jsonl`), with the joins between them. A piece and its mirror image count
-once. `pieces.py list` lays every piece, keeps those of value 10 or 15 and runs the plain exact search
+A piece is a proper run of at least 12 consecutive rows of one of the 91 written main paths of 5,905
+(`data/cross_finish/every_finish_5905.jsonl`), with the joins between them. The full source route is omitted. A piece and its mirror image count once.
+`pieces.py list` lays every piece, keeps those of value 10 or 15 and runs the plain exact search
 (`superperm.forest.settle`, 200,000 steps). `pieces.py any` runs the search of issue 72 without a bar on the
 undecided pieces of value 15 (a "dead" there is a proof). `pieces.py bars` runs it with each symbol barred.
 
-The pieces of value 15 that died did so quickly: median 131 steps. Cutting rows off a record main path leaves
+For the 441 value-15 pieces proved dead in the plain run, the median was 131 steps. Cutting rows off a record main path leaves
 1-cycles that no loop can bring in without closing a ring.
 
 ## Files

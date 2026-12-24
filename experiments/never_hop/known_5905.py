@@ -19,6 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from hops import read  # noqa: E402
 from superperm.corpus import canonical  # noqa: E402
+from superperm.routes import parse  # noqa: E402
 from whole import whole  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -52,7 +53,7 @@ if __name__ == "__main__":
                 if r["result"] == "works" and r["length"] == 5905:
                     mine.add(canonical(r["string"]))
         found |= mine
-        lines.append(dict(route=text, rows=sum(1 for c in text if c.isdigit()) - 4 * text.count("["),
+        lines.append(dict(route=text, rows=len(parse(text)),
                           never_hop=works, verdict=verdict, strings=len(mine), published=len(mine & published)))
         print(len(lines), works, len(mine), flush=True)
     summary = dict(summary=True, main_paths=len(lines), seeds=seeds,

@@ -3,6 +3,9 @@
 24 December 2026. Tools: `experiments/structure_census/`. Data: `data/structure_census/`. Tests:
 `tests/test_structure_census.py`.
 
+This snapshot ends at issue 75. Later mirror-search results are compared against it in
+[the second-pass report](mirror_finish_second_pass.md).
+
 ## Summary
 
 Counting strings overstates the variety we have. Many stored strings are the same construction read in another
@@ -19,22 +22,22 @@ symbols and both directions of reading.
 (Columns 4 to 7: classes of strings linked by a chain of strings that close.)
 
 - **5,905: the 98 published strings are 8 structures, and the 8 are one construction with small switches.**
-  Each end of the main path is long or short (5 walked 2-cycles), and the finish has four states that are 8 or
-  16 walked 2-cycles apart. Any two of the 98 strings share at least 108 of their 122 to 126 walked 2-cycles.
+  Each end is long or short. The four finishes give two distinct walked sets for like ends and four
+  for mixed ends. Any two of the 98 strings share at least 108 of their 122 to 126 walked 2-cycles.
   So we know one construction of 5,905, in 98 variants.
 - **5,906: two unrelated families.** 256 strings are the record's structure with small damage (0 to 22 walked
   2-cycles from a string of 5,905). 254 are Egan's family on short main paths, at least 75 from every string of
   5,905; this family is really varied (Egan's 83 strings are 81 structures, 33 groups at the 75% level).
   12 strings lie apart.
 - **5,907:** 1,409 of the 1,645 strings are the corpus: one main path of 20 rows with 1,409 different
-  finishes, one group at the 90% level. The rest are 46 strings with the record's structure, and 186
-  strings in 37 small groups (the mirror-pair search and its crossings, the symmetric chains, 25 harvest
-  strings).
+  finishes, one group at the 90% level. Another four strings join that group at 75%. The other 38 groups contain 46 record-type
+  strings in one group and 186 strings in 37 smaller groups.
 - **Nothing lies in between.** Every stored string of 5,906 or 5,907 is either at most 22 walked 2-cycles from
   a string of 5,905 (the record with small damage) or at least 62 away (a short main path with many loops).
 - **What our own issues added in substance** is in section 5: the mirror-pair search (#70) and the symmetric
-  chains (#48) gave new structures; crossing and flips (#73) gave near relatives; complete lists (#73),
-  re-readings (#75) and the annealer harvest (#49) gave no new structure at 5,906.
+  chains (#48) gave new structures; crossing and flips (#73) gave near relatives; complete lists (#73)
+  and re-readings (#75) gave no new structure at 5,906. The annealer harvest (#49) added three
+  structures at that length.
 - `nearest.py` tells for any string how far its structure is from every stored one.
 - **For comparison, six symbols (section 7).** The 45,116 known strings of 872 letters are 6,191 different
   structures in one loosely connected cloud; a typical pair differs in 13 of 29 walked 2-cycles (45%). Strings
@@ -46,12 +49,15 @@ symbols and both directions of reading.
 For every 2-cycle, count how many of its six two-letter steps the string takes (`structure.steps2`; read off the
 string, no main path needed). A loop takes 6, a row of 6 of the main path 5, a row of 5 takes 4, shorter rows
 fewer. The 2-cycles with at least 4 are the **walked** ones (`structure.walked`): 122 to 126 for the strings
-of 5,905, 136 to 138 for Egan's.
+of 5,905, 134 to 138 for Egan's (two of his strings have 134).
 
 - Renaming the symbols and reading backwards move the walked set by one of 10,080 maps on the 2-cycles.
   `shared` takes the best of them: the most walked 2-cycles two strings can have in common. "Apart" is the size
   of the larger set less that number.
-- A re-reading (issue 75: a loop walked as a last row of 5, or back) leaves the walked set as it is.
+- Reading a loop as a final row of 5 preserves membership in the walked set. This does not extend to
+  every re-reading in issue 75. Replacing the final rows `366` with three loops adds one walked 2-cycle
+  because the row of 3 contributes only two steps. Five of the 28 controls are one apart from the
+  earlier store. The other 23 have an exact match.
 - The measure ignores the short rows (rows of 4 and fewer), the joins and the order of reading. Two strings
   with the same walked 2-cycles are the same loops and long rows; they can still be different strings, even of
   different length.
@@ -80,8 +86,8 @@ pair of strings of two classes (table in `data/structure_census/summary.md`). Ev
 5, 5, 8 and 8:
 
 - 5 for each end that is long in one string and short in the other;
-- the four finishes of a main path (issue 73) are, compared up to the symmetries, the corners of a square:
-  neighbours are 8 apart, opposite corners 16. (As sets of loops on the one main path they form a chain: 8, 10
+- for mixed ends the four finishes of a main path (issue 73) have distances like the corners of a
+  square, with neighbours 8 apart and opposite corners 16 apart. (As sets of loops on the one main path they form a chain: 8, 10
   and 8 loops are exchanged from one finish to the next, 26 between the outer two.)
 
 With both ends alike the mirror image maps the four finishes onto each other in pairs, which leaves 2
@@ -100,14 +106,15 @@ that the main paths themselves are nearly one.
 | | 4 | 1 | 87 | one of Egan's strings on `666646664466646666` and three harvest strings made from it |
 | | 1, 1 | 1 each | 87, 88 | two more of Egan's strings |
 
-- The annealer harvest of issue 49 (116 strings from the record) has exactly the walked 2-cycles of strings of
-  5,905: it is the record with one letter wasted in the short rows or joins.
+- Of the 116 record-type strings from issue 49, 43 match a walked set at 5,905 exactly. The other 73
+  are one apart from the nearest such set. The remaining three harvest strings are in Egan’s group
+  of four in the table above.
 - The two main paths of 28 rows found in issue 70 (`6646646646663[213]66[132]3666466466466`,
   `6646646646664[312]55[312]4666466466466`) walk the same 2-cycles as Egan's strings on his 26 rows: they are
   re-readings. The third, `66664664663[312]66[312]36646646666`, is 66 from everything stored before it.
 - On short main paths the finishes of one main path can be far apart: Egan's 52 strings on
   `666466646646664666` fall into 19 groups at the 75% level (all 83: 33 groups). On the record's main paths
-  the four finishes are 8 or 16 apart.
+  the four finishes are 0 or 8 apart for like ends and 8 or 16 apart for mixed ends.
 - At the 75% level the 522 strings are 35 groups: the record-type family (256), one group of 146 strings on
   `666466646646664666`, one of 20 on `666646646636636646646666`, and 32 groups of 1 to 10 strings.
 
@@ -118,22 +125,24 @@ that the main paths themselves are nearly one.
 | group | strings | from the nearest 5,905 | what it is |
 |---|---|---|---|
 | corpus | 1,413 | 65 to 91 | the 1,409 corpus strings, all on the main path `66666[4321]66666[4321]66666[4321]66666` (20 rows, 140 walked 2-cycles, 1,409 different structures, 276 groups at "at most 4 apart", one group at 90%), Jupiter's string and 3 harvest strings |
-| record-type | 46 | 0 to 2 | annealer harvest from the record: the record's structure with two letters wasted |
+| record-type | 46 | 0 to 2 | annealer harvest from the record (15 exact matches, 29 one apart, 2 two apart) |
 | | 25 | 87 | annealer harvest, one structure |
 | 36 small groups | 161 | 62 to 95 | the mirror-pair strings of issue 70 with their crossings (issue 73) and re-readings (issue 75), and the three symmetric chains of issue 48 |
 
-No string of 5,907 is between 3 and 61 walked 2-cycles from a string of 5,905, and no string of 5,906 between
-23 and 74.
+In this snapshot the distance to the **nearest** 5,905 never falls in 3–61 for length 5,907 or
+23–74 for length 5,906. These gaps are observations about the sample.
 
 ## 5. What each source added
 
-Structures are counted within a length. "New" means: no string of an earlier source (in this order) walks the
-same 2-cycles. "Apart" is measured to the nearest string of an earlier source of any length.
+Structures are counted within a length. "New" means: no string of an earlier source at that length (in this order) walks the
+same 2-cycles. "Apart" is measured to the nearest string of an earlier source of any length. A new set at a given length can therefore have distance zero.
 
 | source | length | strings | structures | new | apart: least, median, most |
 |---|---|---|---|---|---|
 | published | 5,905 | 98 | 8 | 8 | |
 | Egan | 5,906 | 83 | 81 | 81 | 75, 85, 96 |
+| published 5,907 (Jupiter) | 5,907 | 1 | 1 | 1 | 65, 65, 65 |
+| corpus | 5,906 | 3 | 3 | 3 | 4, 4, 4 |
 | corpus | 5,907 | 1,409 | 1,409 | 1,409 | 8, 43, 58 |
 | issue 48 symmetric chains | 5,907 | 3 | 3 | 3 | 59, 72, 79 |
 | issue 49 annealer harvest | 5,906 | 119 | 4 | 3 | 0, 1, 1 |

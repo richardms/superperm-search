@@ -2,7 +2,7 @@
 when a never-hopping symbol is deleted.  Prints the two Markdown tables of docs/never_hop.md.
 
 usage: census.py [EXTRA_5905_FOLDER] [ALL_N6_OPTIMA.txt.xz]
-       EXTRA_5905_FOLDER: a folder with all published strings of 5,905 (the repository stores 86 of the 98)
+       EXTRA_5905_FOLDER: a folder with all published strings of 5,905 (85 files in data/known/5905)
 """
 from __future__ import annotations
 
@@ -47,7 +47,7 @@ if __name__ == "__main__":
         more = sum(v for k, v in c.items() if k > 2)
         print(f"| {name} | {len(strings):,} | {c.get(0, 0):,} | {c.get(1, 0):,} | {c.get(2, 0):,} | {more:,} |")
     print()
-    print("| Family | Strings | Letters left | Times the symbol stood | Arrangements of the rest: times each occurs |")
+    print("| Family | (string, symbol) pairs | Letters left | Times the symbol stood | Arrangements of the rest: times each occurs |")
     print("|---|---|---|---|---|")
     for name, n, strings in fams:
         rows = collections.Counter()

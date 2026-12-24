@@ -3,8 +3,8 @@
 A finish of a main path is a set of loops.  Change a few rows at the right end of the main path: some 1-cycles
 leave the path (they must now be brought in by loops), some join it (the loops that brought them in must go).
 Every other loop of the old finish still fits.  Keep those, free some more around the change if wanted, and let
-the exact search of every.py list every way to complete the rest.  The list for one (main path, kept loops) is
-proved complete; "nothing" says only that no finish of the new main path contains the kept loops.
+the exact search of every.py list every way to complete the rest.  Only result "complete" proves that the list for one
+(main path, kept loops) is exhaustive. An empty complete list rules out only finishes containing those loops.
 
 Left-end changes are right-end changes of the main path read backwards (`backwards`).
 
@@ -144,9 +144,13 @@ if __name__ == "__main__":
     cap = int(float(sys.argv[5])) if len(sys.argv) > 5 else 2_000_000
     fins = read(source)[a]
     found = set()
+    partial = 0
     for f in fins:
         r = carry(a, f, b, extra, cap)
+        partial += r["result"] != "complete"
         found |= {tuple(x) for x in r["finishes"]}
     print(len(fins), "finishes carried,", len(found), "finishes of", b)
+    if partial:
+        print(f"Partial results: {partial} searches hit a step or finish limit.", file=sys.stderr)
     for f in sorted(found):
         print(list(f))

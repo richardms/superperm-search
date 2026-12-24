@@ -85,3 +85,52 @@ def test_stored_strings():
         assert 1 <= r["loops_added"] + r["loops_dropped"] <= 3
     up = [json.loads(x) for x in open(ROOT / "data" / "carry_finish" / "step_up_5906.jsonl")]
     assert up and all(r["plain_search"] in ("dead", "open") and r["carried_finishes"] == 0 for r in up)
+
+
+def test_re_reading_controls():
+    """Check the proposed issue 77 sets in the source orientation, including reversed finishes."""
+    from superperm.kernel import tables
+    from superperm.routes import mirror
+
+    t = tables(7)
+
+    def signature(text, loops, minimum):
+        path = lay(text)
+        return set(loops) | {int(t.tc[t.w1_inv[e]]) for e, row in zip(path.entries, path.rows)
+                             if len(row) >= minimum}
+
+    with gzip.open(ROOT / "data/carry_finish/strings_carry.jsonl.gz", "rt") as f:
+        records = [json.loads(line) for line in f]
+    sources = {r["source"] for r in records}
+    pool = known_finishes()
+    for text, finishes in list(pool.items()):
+        if mirror(text) in sources:
+            for finish in list(finishes):
+                back, loops = backwards(text, finish)
+                pool.setdefault(back, set()).add(frozenset(loops))
+
+    differences = []
+    for r in records:
+        source, target, loops = r["source"], r["route"], set(r["loops"])
+        matches = [f for f in pool[source] if len(f - loops) == r["loops_dropped"]
+                   and len(loops - f) == r["loops_added"]
+                   and signature(source, f, 3) == signature(target, loops, 3)]
+        assert matches
+        proposed = signature(target, loops, 5)
+        if all(proposed != signature(source, f, 5) for f in matches):
+            assert all(len(proposed) == len(signature(source, f, 5)) + 1 for f in matches)
+            differences.append(len(proposed))
+    assert sorted(differences) == [139] * 4 + [140]
+
+
+def test_step_up_counts_by_visited_set():
+    with open(ROOT / "data/carry_finish/step_up_5906.jsonl") as f:
+        rows = [json.loads(line) for line in f]
+    assert len(rows) == len({r["route"] for r in rows}) == 193
+    assert sum(r["plain_search"] == "open" for r in rows) == 118
+    groups = {}
+    for r in rows:
+        key = frozenset(lay(r["route"]).cycles)
+        assert groups.setdefault(key, r["plain_search"]) == r["plain_search"]
+    assert len(groups) == 179
+    assert list(groups.values()).count("open") == 111

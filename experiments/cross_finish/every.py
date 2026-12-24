@@ -131,7 +131,9 @@ def _search_all(oa, orr, ro, rn, onk, prio, cap, sols, NB):
 def enumerate_trees(hm, on, cap: int, most: int, seed: int = 0):
     """Every way to bring in all nodes that are not `on`, each exactly once, by rows of `hm` (a row hangs from
     one of its nodes and brings in the others) so that everything hangs together as a tree.
-    -> (how: 0 complete, 1 more than `most`, 2 step cap reached; list of tuples of row numbers; steps)"""
+    -> (how: 0 complete, 1 reached `most`, 2 step cap reached; list of tuples of row numbers; steps)"""
+    if most < 1:
+        raise ValueError("most must be positive")
     left = len(on) - int(on.sum())
     if left == 0:
         return 0, [()], 0
@@ -167,7 +169,7 @@ def enumerate_trees(hm, on, cap: int, most: int, seed: int = 0):
     return int(how), found, int(nodes)
 
 
-def _usable(text: str, barred, allowed, n: int, start):
+def _usable(text: str, barred, allowed, n: int, start, keep=()):
     """(tables, laid main path, usable loops as a boolean array over all 2-cycles)"""
     t = tables(n)
     L = lay(text, n, start)
@@ -178,10 +180,19 @@ def _usable(text: str, barred, allowed, n: int, start):
     ok = np.ones(t.n_two_cycles, bool)
     ok[sorted(L.forbidden)] = False
     for b in barred:
+        if not 0 <= b < n:
+            raise ValueError("barred symbol outside the alphabet")
         ok[hop == b] = False
+    # Bars and main-path restrictions apply to the whole finish. The allowed
+    # mask below restricts additions only.
+    if any(q < 0 or q >= len(ok) or not ok[q] for q in keep):
+        raise ValueError("kept loop is invalid, barred or forbidden by the main path")
     if allowed is not None:
         mask = np.zeros(t.n_two_cycles, bool)
-        mask[[int(q) for q in allowed]] = True
+        additions = [int(q) for q in allowed]
+        if any(q < 0 or q >= len(ok) for q in additions):
+            raise ValueError("allowed loop outside the table")
+        mask[additions] = True
         ok &= mask
     return t, L, ok
 
@@ -191,9 +202,10 @@ def every(text: str, barred=(), keep=(), cap: int = 50_000_000, most: int = 100_
     """Every finish of the main path that contains the loops `keep` and uses no loop of a barred symbol (counted
     from 0).  allowed: if given, only these loops may be added.  The kept loops need not hang on the main path:
     the 1-cycles they tie together are treated as one, so the kept loops may hang differently in the answers.
-    -> dict(result "complete" | "full" (more than `most`) | "cap" (step cap reached), finishes, nodes, seconds)"""
-    t, L, ok = _usable(text, barred, allowed, n, start)
+    -> dict(result "complete" | "full" (reached `most`) | "cap" (step cap reached), finishes, nodes, seconds)"""
+    barred = tuple(barred)
     keep = sorted({int(q) for q in keep})
+    t, L, ok = _usable(text, barred, allowed, n, start, keep)
     comp = np.arange(t.n_cycles)                           # tie the main path and the kept loops together
 
     def find(x):

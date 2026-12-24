@@ -22,30 +22,49 @@ Tests: `tests/test_lift_from_six.py`.
   42,288 known trees on `5555` no 1-cycle lies in more than three loops. So none of the known strings of 872
   lifts to a string of 5,907 in this plain way; the corpus's strings of 5,907 have 17 to 49 whole-block loops,
   always one more than a multiple of four.
-- **The single 3-cycle is an open question.** `66666` (5 rows, 5 blocks, value 5) would give a string of
-  5,907 with 138 loops, the twin of the 4-row main path of the 872 strings. We have no such string and no
-  proof that there is none. See below.
+- **One and three whole 3-cycles both have finishes.** The later [mirror runs](mirror_finish_many_orders.md)
+  found three strings of 5,907 on `66666` (5 rows, 138 loops) and one on `66666[4321]66666[4321]66666`
+  (15 rows, 126 loops) in the first published batch. These witnesses settle existence on both paths.
 
 ## The single 3-cycle `66666`
 
-On six symbols the known strings of 872 have main paths of one, two or three whole 3-cycles (42,288, 1,544 and
-144 strings). On seven symbols we have strings for four 3-cycles (the corpus) and two (16 strings, issue 70),
-none for three or one.
+On six symbols the known strings of 872 include main paths of one, two or three whole 3-cycles (42,288,
+1,544 and 144 strings). On seven symbols the repository now has examples with one through four whole
+3-cycles, including the earlier double (issue 70) and the corpus path with four.
+
+To reproduce the first single and triple examples from issue 86, run these commands from the repository root.
+
+```sh
+python3 experiments/mirror_finish/finish.py 66666 3e6 46 2,3
+python3 experiments/mirror_finish/finish.py '66666[4321]66666[4321]66666' 3e6 39 5,6
+```
+
+The first takes 263,363 steps and the second 1,447,016. The earlier attempts below describe only
+their own restrictions and budgets.
 
 | test on `66666` | result |
 |---|---|
 | mirror pairs, no bar | open at 100 million steps |
 | mirror pairs, two symbols barred (five pairs) | open at 2 million steps each |
 | plain search (`settle`), three random orders | open at 20 million steps each |
-| carry the 16 known finishes of `66666[4321]66666`, free 0, 10, 25, 45 more loops | complete, no finish |
-| the same with 60 freed | no finish; 18 of 32 searches complete |
-| the same with 80 freed | no search ends within 10 million steps |
+| carry the 16 known finishes of `66666[4321]66666`, request 0, 10, 25, 45 more loops | reported complete for the selected kept sets, no finish |
+| the same with 60 requested | no finish; 18 of 32 searches complete |
+| the same with 80 requested | no search ends within 10 million steps |
 | CP-SAT with a known finish of `66666[4321]66666` as a hint, 15 minutes, 3 workers | no finish (time ran out) |
 
 For comparison the same carry test on six symbols, from `5555[4321]5555` to `5555` (60 known finishes): it
-succeeds for 1, 2, 4, 12, 22 and 49 of the 60 when 0, 2, 4, 6, 8 and 10 of the 20 loops are freed. So on six
-symbols about a third to a half of the loops must be freed; on seven symbols 45 of 132 freed (a third) is
-proved not enough for any of the 16.
+succeeds for 1, 2, 4, 12, 22 and 49 of the 60 when 0, 2, 4, 6, 8 and 10 of the 20 loops are freed.
+These are success rates for the choices tried. One six-symbol case succeeds with no extra loops freed.
+
+In `experiments/carry_finish/carry.py`, `extra` sets a target. The heuristic selects nearby groups
+of loops, breaking ties with a seeded shuffle. It can overshoot the target by up to two. A complete
+empty result excludes only finishes containing **all the loops kept in that run**. Other choices of
+45 out of 132 loops remain untested by that run.
+
+For example, take the first `66666[4321]66666` entry in `data/mirror_finish/strings_mirror.jsonl`.
+Run `carry(route, loops, "66666", extra=45, cap=2_000_000, seed=seed)` with seeds 0 and 1.
+In a Python 3.12 replay both keep 87 loops, but each keeps 24 that the other releases. Seed 0 exhausts its case in 14,841
+steps with no finish. Seed 1 reaches the cap, so this replay gives no verdict for that choice.
 
 The plain search finds no finish of the corpus's own main path in 20 million steps either, although thousands
 exist: the corpus was made by CP-SAT from a known tree as a hint, never from nothing. So "open" says little
@@ -60,8 +79,9 @@ the 1-cycles of `66666[4321]66666`, as rows of other 2-cycles. After four whole 
 leads to a fifth (each of the 23 meets a 1-cycle twice).
 
 So every finish of the corpus's main path is also a finish of its seven other spellings (each of the three
-joins `[4321]` or `[4312]`): checked for 60 corpus finishes, 480 different checked strings of 5,907. The
-1,410 corpus strings stand for 11,280 strings in this way. They are near relatives (the same loops; 5, 10 or 15
+joins `[4321]` or `[4312]`): checked initially on 60 corpus finishes.
+A replay using `decode` on all 1,410 entries in `data/corpus/strings_5907.txt` and `build_string`
+on each spelling gave 11,280 valid strings of 5,907, all distinct even up to renaming and reversal. They are near relatives (the same loops; 5, 10 or 15
 of the 20 walked rows differ), so they are not stored; `blocks.rewalks(main path)` lists the spellings and
 `superperm.routes.build_string` builds the strings. The record's main paths have no whole 3-cycle, so nothing
 of the kind applies to the strings of 5,905.
