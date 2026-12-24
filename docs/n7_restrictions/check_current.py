@@ -125,9 +125,14 @@ def check_short_targets(direct, nested):
 def short_options(options):
     # This rechecks coverage separately for every reported target, including
     # the partial-type exception. Run short_companions.py for the full replay.
+    runs = short.read_runs()
+    # Coverage alone excludes nothing: a row that reports a lead leaves its
+    # option open. check_profiles counts the searched targets whatever they
+    # found, and only the nesting test looks at the leads of its source rows.
+    assert all(r["leads"] == "0" for r in runs), "a row of short_companions.csv reports a lead"
     counts = short.check_profiles(verbose=False)
     direct = {tuple(int(r[k]) for k in ("t", "h", "y", "main_rows", "pure_loops"))
-              for r in short.read_runs()
+              for r in runs
               if tuple(int(r[k]) for k in ("t", "h", "y")) not in short.PARTIAL_TYPES}
     nested = set(short.settled_by_nesting())
     # The source row is in the table exactly when its search is. It is no

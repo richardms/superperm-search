@@ -353,9 +353,9 @@ def test_no_short_companion_with_a_four_is_left(sc, monkeypatch):
     run all eight options are open again."""
     real = sc.read_runs()
     later = [row for row in real if row["run"] == "4_0_1_r0_b"]
-    assert sorted(row["main_rows"] for row in later) == ["90", "91", "92"]
+    assert sorted((row["main_rows"], row["main_marks"], row["pure_loops"]) for row in later) == [
+        ("90", "484", "2"), ("91", "489", "1"), ("92", "494", "0")]
     assert all(row["bounds"] == "chain" and row["word"] == "6666[3421]" for row in later)
-    assert [(row["main_marks"], row["pure_loops"]) for row in later] == [("484", "2"), ("489", "1"), ("494", "0")]
     assert all(row["mains_with_forest"] == row["leads"] == "0" for row in later)
     via = {key for key, readings in sc.settled_by_nesting().items() if set(readings.values()) == {"4_0_1_r0_b"}}
     assert via == {(5, 1, 1, 90, 1), (5, 1, 1, 91, 0), (6, 7, 0, 90, 1), (6, 7, 0, 91, 0), (7, 8, 0, 90, 0)}

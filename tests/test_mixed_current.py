@@ -2,6 +2,7 @@
 import json
 import unittest
 from copy import deepcopy
+from unittest import mock
 
 from docs.n7_restrictions import check_current as current
 from docs.n7_restrictions.fixed_peaks import audit
@@ -85,6 +86,25 @@ class CurrentOptions(unittest.TestCase):
             with self.subTest(target=target), self.assertRaises(AssertionError):
                 current.check_short_targets(earlier[0] | (direct - {target}),
                                             earlier[1] | (nested - {target}))
+
+    def test_reported_lead_excludes_nothing(self):
+        # A searched target does not exclude its option if a row reports a
+        # lead there. The 92-row target of the last search is the only
+        # option of profile (92, 10).
+        options = current.read_options()
+        rows = current.short.read_runs()
+        for i, row in enumerate(rows):
+            spoiled = rows[:i] + [dict(row, leads="1")] + rows[i+1:]
+            with mock.patch.object(current.short, "read_runs", return_value=spoiled), \
+                    self.assertRaisesRegex(AssertionError, "reports a lead",
+                                           msg=(row["run"], row["main_rows"])):
+                current.short_options(options)
+        last = [dict(row, leads="1") if (row["run"], row["main_rows"]) == ("4_0_1_r0_b", "92")
+                else row for row in rows]
+        if last != rows:
+            with mock.patch.object(current.short, "read_runs", return_value=last), \
+                    self.assertRaisesRegex(AssertionError, "reports a lead"):
+                current.reconcile()
 
     def test_distinct_evidence_and_exchange_partners(self):
         rows, fixed, peaks, remaining, reported = current.reconcile()
