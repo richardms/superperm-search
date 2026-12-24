@@ -23,7 +23,7 @@ Symbols are named so that the string starts 1234567.
 - New strings, all checked, all their own mirror image, none stored in the repository before: see the table
   in section 6.  They include main paths for 5,907 beyond the corpus path `66666[4321]66666[4321]66666[4321]66666`
   and main paths for 5,906 that are not of Egan's ordinary-join kind.
-- Nothing at 5,905: the 61 listed mirror-symmetric main paths of value 15 are proved to have no
+- Nothing at 5,905: the initial 61 listed mirror paths of value 15 are proved to have no
   mirror-symmetric finish, and so are the 22 known 5,905 main paths that are their own mirror image.
 
 ## 1. The published 5,906 strings are their own mirror image
@@ -185,15 +185,15 @@ The value-5 list ends at 23 rows, and the runs with two barred symbols at value 
 
 Reading by string length:
 
-**5,905 (value 15).**  All 61 paths are proved to have no mirror-symmetric finish at all.  The same holds for
+**5,905 (value 15).**  The initial 61 paths have no mirror-pair finish.  The same holds for
 the 22 of the 91 known 5,905 main paths that are their own mirror image (the record's
 `4666446666[4321]6666466636666[4321]666646646666[4321]666646646666[4321]6666366646666[4321]6666446664` among
 them): the plain search refutes each in 600 to 900 steps.  So a 5,905 that is its own mirror image, if there
 is one, needs a main path that is neither a known one nor in these lists (rows of 3 to 6, at most 35 rows).
 
-**5,906 (value 10).**  Of 3,608 distinct paths in the two longer lists, 3,547 have value 10 and 61 have
-value 15.  At value 10 the one-bar runs give 6 finishes, 10,623 dead and 12 open.  Plain mirror pairs
-give 1 finish, 3,402 dead and 144 open.  The two-bar archive covers 584 of the 588 value-10 paths up to
+**5,906 (value 10).**  Of 3,608 distinct paths in the initial lists through 35 rows, 3,547 have value 10 and 61 have
+value 15.  At value 10 the one-bar runs give 6 finishes, 10,623 dead and 12 open.  The first plain run
+gave 1 finish, 3,402 dead and 144 open before the second seed.  The two-bar archive covers 584 of the 588 value-10 paths up to
 30 rows (1 finish, 2,919 dead).  The four remaining paths have four-letter joins.  The separate check
 `test_two_barred_symbols_on_remaining_four_letter_paths` exhausts all 20 of their two-bar cases without
 a finish.  That gives 1 finish and 2,939 dead for this restricted family including the check.
@@ -205,17 +205,16 @@ plain mirror pairs a third new main path finished after 11.9 million steps,
 its middle `66` changed to 312), and many cases are still open (see the table).  The corpus decoder cannot
 read the new strings: they are not of the ordinary-join kind.
 
-**5,907 (value 5).**  The 1,410 strings of 5,907 in `data/corpus` sit on one main path.  The two-bar
-table above covers 4,384 of 4,997 listed value-5 paths.  At 2 million steps per case there are 25 finishes,
-20,360 dead and 2,549 open.  The other 613 paths have no verdict in this snapshot.  Neither open nor
-missing cases establish whether further finishes exist.  One barred symbol
+**5,907 (value 5).**  The 1,410 strings of 5,907 in `data/corpus` sit on one main path.  There are 4,997
+listed value-5 paths.  The table counts each choice of two barred symbols separately.  A case open
+at 2 million steps establishes neither a finish nor an exclusion.  One barred symbol
 was not enough on the four shortest paths I tried (`66666`, `6664666`, `566646665`, `664666466`: open at 40
 million steps, single runs); that family has not been run over the list.
 
 ## 6. The new strings
 
 `data/mirror_finish/strings_mirror.jsonl`: one line per string with its length, main path, rows, value, the
-symbols that never hop, the steps the search took, `known_before` (true for the published strings that were
+symbols barred from hopping in the added loops, the steps the search took, `known_before` (true for the published strings that were
 found again) and the string.  Every string was checked with `superperm.evaluator.is_superpermutation`, is its
 own mirror image, and was compared in canonical form with every string stored under `data/`.  They were not
 compared with the public collections and are not added to `data/corpus`.
@@ -282,8 +281,7 @@ pair of loops into the path).
 
 - Main paths that are not their own mirror image.  The barred symbols alone do not make those finishable.
 - Finishes that are not mirror-symmetric on a mirror-symmetric path.
-- Rows of 2 or 1 away from the centre, five-letter joins, more than 17 rows per half (value 10 or 15) or 11
-  (value 5).
+- Rows of 2 or 1 away from the centre, five-letter joins, paths outside the row and join limits of each list.
 - Cases marked open.  A larger limit or other random orders may still finish them.
 - Why the never-hopping symbol makes the search easy.  In issue 47 one never-hopping symbol was the heart of
   the rule behind the 5,908 string; here it is only an observed restriction.

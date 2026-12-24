@@ -23,7 +23,8 @@ def previous_runs(lines, bars):
     for line in lines:
         r = json.loads(line)
         still = tuple(r.get("still") or ())
-        if len(still) != bars:
+        # Setup refusals precede case selection and apply to every bar family.
+        if r["result"] in ("open", "works", "dead") and len(still) != bars:
             continue
         mine = by_route.setdefault(r["route"], {})
         old = mine.get(still)

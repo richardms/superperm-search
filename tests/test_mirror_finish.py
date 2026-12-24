@@ -198,3 +198,17 @@ def test_resume_keeps_decisions_and_highest_open_limit():
     lines = [json.dumps(dict(route="r", still=[z], result=result, cap=cap)) for z, result, cap in records]
     assert previous_runs(lines, 1) == {"r": {(1,): ("open", 20), (5,): ("dead", 15)}}
     assert previous_runs(lines, 2) == {}
+
+
+def test_resume_preserves_setup_refusals_across_families():
+    from finish import finish
+    from run_list import previous_runs
+
+    refusal, = finish("636", bars=1)
+    assert refusal["result"] == "keeps a 1-cycle in place"
+    plain = dict(route="6666", result="open", still=[], cap=10)
+    lines = [json.dumps(refusal), json.dumps(plain)]
+    for bars in (0, 1, 2):
+        runs = previous_runs(lines, bars)
+        assert runs["636"] == {(): (refusal["result"], 0)}
+        assert ("6666" in runs) == (bars == 0)
