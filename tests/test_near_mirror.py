@@ -47,6 +47,7 @@ def test_stored_smallest_defect_is_ten_on_all_26():
 
 def test_the_finisher_on_the_record_main_path():
     pytest.importorskip("pysat")
+    pytest.importorskip("numba")
     import near
     assert near.near_finish(RECORD, 9, 120)["result"] == "dead"
     r = near.near_finish(RECORD, 10, 120)
@@ -66,15 +67,47 @@ def test_new_lists_with_four_letter_joins():
     assert tally == {(10, "search", "dead"): 35072, (10, "solver", "dead"): 495, (10, "solver", "open"): 54,
                      (15, "search", "dead"): 15191, (15, "solver", "dead"): 29, (20, "search", "dead"): 10}
     # the value-10 main paths that the plain search left: none has a finish in mirror pairs
-    assert collections.Counter(v["mirror_pairs"] for v in ver if "mirror_pairs" in v) == {"dead": 549}
+    paired = [v for v in ver if v["value"] == 10 and v["tool"] == "solver"]
+    assert len(paired) == 549 and all(v["mirror_pairs"] == "dead" for v in paired)
+    assert sum(v["result"] == "dead" for v in ver) == 50797
     assert all(v["cuts"] == 0 for v in ver if v["tool"] == "solver")
     rows = {v: [x["rows"] for x in ver if x["value"] == v] for v in (10, 15, 20)}
     assert [(min(r), max(r)) for r in rows.values()] == [(36, 54), (41, 55), (50, 54)]
     assert sorted({x["rows"] for x in ver if x["result"] == "open"}) == [36, 38, 40, 42, 44]
-    for p in paths[::997]:                                   # a sample: palindromes of the stated family
+    # The row alphabet applies to each half. The generator separately tries 6, 4 and 2 at the centre.
+    central_twos = central_joins = 0
+    for p, v in zip(paths, ver):
+        assert (p["value"], p["rows"]) == (v["value"], v["rows"])
+        word = p["route"].replace("[4321]", "X")
+        assert word == word[::-1] and "X" in word and set(word) <= set("6432X")
+        assert word.count("X") == v["four_letter_joins"]
+        central_joins += word.count("X") == 1
+        lengths = word.replace("X", "")
+        assert len(lengths) == p["rows"]
+        assert sum(int(d) - 5 for d in lengths) - 5 * word.count("X") == p["value"]
+        if "2" in lengths:
+            assert lengths.count("2") == 1 and len(lengths) % 2 and lengths[len(lengths) // 2] == "2"
+            central_twos += 1
+    assert (central_twos, central_joins) == (842, 9301)
+    for p in paths[::997]:
         L = lay(p["route"], 7, 0)
         assert mirror(p["route"]) == p["route"] and len(L.rows) == p["rows"] and L.score == p["value"]
-        assert set(p["route"].replace("[4321]", "")) <= set("643") and "[4321]" in p["route"]
+
+
+def test_earlier_value15_paths_with_four_letter_joins():
+    # Section 5 excludes earlier entries. Two of those still lack an unrestricted verdict.
+    prior = []
+    for name in ("mirror_value15_any_finish", "mirror_value15_42_to_47_rows_any_finish"):
+        with gzip.open(DATA.parent / "sat_finish" / (name + ".jsonl.gz"), "rt") as f:
+            for r in map(json.loads, f):
+                word = r["route"].replace("[4321]", "X")
+                if r["value"] == 15 and "X" in word and set(word) <= set("6432X") and word.count("2") <= 1:
+                    prior.append(r)
+    earlier = {r["route"] for r in prior}
+    assert len(earlier) == len(prior) == 705
+    assert earlier.isdisjoint(p["route"] for p in lines("paths_four_letter_joins_to_55_rows.jsonl.gz"))
+    assert collections.Counter(r["result"] for r in prior) == {"dead": 703, "open": 2}
+    assert sorted(r["rows"] for r in prior if r["result"] == "open") == [32, 35]
 
 
 def test_sample_of_listed_value10_main_paths_for_any_finish():
