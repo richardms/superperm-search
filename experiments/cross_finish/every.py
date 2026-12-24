@@ -132,13 +132,15 @@ def enumerate_trees(hm, on, cap: int, most: int, seed: int = 0):
     """Every way to bring in all nodes that are not `on`, each exactly once, by rows of `hm` (a row hangs from
     one of its nodes and brings in the others) so that everything hangs together as a tree.
     -> (how: 0 complete, 1 more than `most`, 2 step cap reached; list of tuples of row numbers; steps)"""
-    hm = np.asarray(hm, np.int32).reshape(-1, hm.shape[1] if len(hm) else 1)
-    no, S = len(on), hm.shape[1]
-    left = no - int(on.sum())
-    if left % (S - 1):
-        return 0, [], 0
+    left = len(on) - int(on.sum())
     if left == 0:
         return 0, [()], 0
+    if len(hm) == 0:
+        return 0, [], 0
+    hm = np.asarray(hm, np.int32).reshape(len(hm), -1)
+    no, S = len(on), hm.shape[1]
+    if left % (S - 1):
+        return 0, [], 0
     hang, brings, who = [], [], []
     for o, row in enumerate(hm):
         members = [int(c) for c in row]
