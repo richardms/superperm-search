@@ -163,3 +163,38 @@ def test_relatives_measure():
     assert best["666646646636636646646666"] == (118, 118)                    # a published string is its own nearest
     assert best["6646646646663[213]66[132]3666466466466"] == (114, 114)      # a near relative of a published string
     assert best["66664664663[312]66[312]36646646666"] == (58, 118)           # a finish of its own
+
+
+def test_bar_on_either_mirror_partner():
+    from finish import solve
+    from mirror import setup
+
+    # This path swaps symbols 2 and 4. Removing both leaves an uncovered pair.
+    D, why = setup("666646646636636646646666")
+    assert D is not None, why
+    assert D["relabel"][1] == "4"
+    for barred in ((1, 3), (1,), (3,)):
+        assert solve(D, barred, cap=10) == ("dead", None, 0)
+
+
+def test_two_barred_symbols_on_remaining_four_letter_paths():
+    from finish import finish
+
+    # The first two-bar archive covered 584 of 588 value-10 paths through 30 rows.
+    paths = [json.loads(line) for line in open(DATA / "paths_value10_four_letter_joins.jsonl")]
+    paths = [r["route"] for r in paths if r["V"] == 10 and r["rows"] <= 30]
+    assert len(paths) == 4
+    for text in paths:
+        results = finish(text, cap=2_000, bars=2)
+        assert len(results) == 5
+        assert all(r["result"] == "dead" for r in results)
+
+
+def test_resume_keeps_decisions_and_highest_open_limit():
+    from run_list import previous_runs
+
+    records = [(1, "open", 10), (1, "open", 20), (1, "open", 15),
+               (5, "open", 10), (5, "dead", 15), (5, "open", 20)]
+    lines = [json.dumps(dict(route="r", still=[z], result=result, cap=cap)) for z, result, cap in records]
+    assert previous_runs(lines, 1) == {"r": {(1,): ("open", 20), (5,): ("dead", 15)}}
+    assert previous_runs(lines, 2) == {}

@@ -2,7 +2,7 @@
 
 Main paths that are their own mirror image, finished with loops in mirror pairs and one or two symbols that never
 hop. Write-up with all results: `docs/mirror_finish.md`. Strings and tables: `data/mirror_finish/`.
-Tests: `tests/test_mirror_finish.py` (11 seconds).
+Tests: `tests/test_mirror_finish.py`.
 
 Everything runs on one core in seconds to minutes; nothing here needs a GPU or the PC.
 
@@ -60,6 +60,6 @@ orders mostly give different strings.
 | `strings_mirror.jsonl` | every string found: length, main path, rows, value, symbols that never hop, steps, loops, `known_before`, the string |
 | `verdicts.jsonl.gz` | one line per case (family, main path, barred symbols): works, dead or open, with the steps |
 | `relatives.txt` | output of `relatives.py` |
-| `paths_value10_to_35_rows.jsonl.gz` | 3,364 mirror-symmetric main paths of value 10 or 15, three-letter joins |
+| `paths_value10_to_35_rows.jsonl.gz` | 3,364 mirror-symmetric main paths of value 10 or 15, three-letter joins plus an optional central `4321` |
 | `paths_value10_four_letter_joins.jsonl` | the 247 paths with a four-letter join (3 of them also in the list above) |
 | `paths_value5_to_23_rows.jsonl.gz` | 5,012 mirror-symmetric main paths of value 5 or more, up to 23 rows |

@@ -17,6 +17,22 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 
+def previous_runs(lines, bars):
+    """Keep a decision or the highest open limit for each case in this family."""
+    by_route = {}
+    for line in lines:
+        r = json.loads(line)
+        still = tuple(r.get("still") or ())
+        if len(still) != bars:
+            continue
+        mine = by_route.setdefault(r["route"], {})
+        old = mine.get(still)
+        limit = r.get("cap", 0)
+        if old is None or (old[0] == "open" and (r["result"] != "open" or limit > old[1])):
+            mine[still] = (r["result"], limit)
+    return by_route
+
+
 def job(args):
     text, symbols, cap, seed, bars = args
     from finish import finish
@@ -30,16 +46,10 @@ if __name__ == "__main__":
     maxrows = int(sys.argv[6]) if len(sys.argv) > 6 else 999
     bars = int(sys.argv[7]) if len(sys.argv) > 7 else 1
     minrows = int(sys.argv[8]) if len(sys.argv) > 8 else 0
-    last = {}                                     # (route, barred symbols) -> (result, cap it was run with)
-    if os.path.exists(out):
-        for line in open(out):
-            r = json.loads(line)
-            key = (r["route"], tuple(r.get("still") or ()))
-            if key not in last or r["result"] != "open":
-                last[key] = (r["result"], r.get("cap", 0))
     by_route = {}
-    for (route, still), v in last.items():
-        by_route.setdefault(route, {})[still] = v
+    if os.path.exists(out):
+        with open(out) as f:
+            by_route = previous_runs(f, bars)
     todo = []
     for line in open(src):
         r = json.loads(line)
