@@ -1,12 +1,12 @@
 # Main paths beside the long companions
 
-[The note on the short companions](short_companions.md) fixes the companion of a [mixed-family](README.md#the-mixed-family) option and lists every main path beside it. This note does the same for ordinary companions of 17 to 38 rows. **Beside none of the main paths found are there seven eligible complete supports**, so none can be completed to an order of length 5,904. This settles 329 of the 755 open options.
+[The note on the short companions](short_companions.md) fixes the companion of a [mixed-family](README.md#the-mixed-family) option and lists every main path beside it. This note does the same for ordinary companions of 17 to 38 rows. **Beside none of the main paths found do seven eligible complete supports fit together**, so none can be completed to an order of length 5,904. This settles 341 of the 755 open options.
 
-**No independent repeat yet.** Each search was run once, with one program. 11,433 of the 31,340 companions were not searched at all but follow from a smaller companion by the nesting rule below. The options stay in [mixed_options.csv](mixed_options.csv). Removing them is a separate decision, best taken after an independent run.
+**No independent repeat yet.** Each search was run once, with one program. 11,433 of the 31,350 companions were not searched at all but follow from a smaller companion by the nesting rule below. The options stay in [mixed_options.csv](mixed_options.csv). Removing them is a separate decision, best taken after an independent run.
 
 ## Result
 
-58 sizes are complete. A row covers every ordinary companion with $t$ rows and $h$ holes, and every main length that an open option asks for. Companions that visit the same classes up to relabelling count once. "Most supports" is the largest number of eligible complete supports beside one complete main path, where seven are needed.
+59 sizes are complete. A row covers every ordinary companion with $t$ rows and $h$ holes, and every main length that an open option asks for. Companions that visit the same classes up to relabelling count once. "Most supports" is the largest number of eligible complete supports beside one complete main path, where seven are needed.
 
 | $t$ | $h$ | Main rows $r$ | Options | Companions | Settled by nesting | Searches | Prefixes | Complete main paths | Most supports |
 |---:|---:|---|---:|---:|---:|---:|---:|---:|---:|
@@ -19,6 +19,7 @@
 | 19 | 16 | 76–78 | 3 | 121 | 28 | 93 | 1,458,401,308,390 | 1,245 | 4 |
 | 20 | 16 | 73–77 | 5 | 25 | 0 | 25 | 1,069,800,857,805 | 4,381 | 4 |
 | 20 | 17 | 76–77 | 2 | 168 | 164 | 4 | 17,632,524,497 | 0 | – |
+| 21 | 14 | 65–76 | 12 | 10 | 0 | 10 | 4,442,853,855,531 | 1,492,641 | 12 |
 | 21 | 16 | 70–76 | 7 | 4 | 0 | 4 | 111,361,908,768 | 648 | 1 |
 | 21 | 17 | 73–76 | 4 | 20 | 20 | 0 | – | – | – |
 | 22 | 15 | 65–75 | 11 | 2 | 0 | 2 | 377,596,566,146 | 61,452 | 5 |
@@ -68,15 +69,15 @@
 | 36 | 27 | 60–61 | 2 | 3,636 | 3,390 | 246 | 8,406,254,181 | 0 | – |
 | 37 | 27 | 57–60 | 4 | 992 | 986 | 6 | 159,673,261 | 0 | – |
 | 38 | 28 | 57–59 | 3 | 4,279 | 733 | 3,546 | 382,392,172,745 | 4,883 | 3 |
-| **All** | | | **329** | **31,340** | **11,433** | **20,002** | **23,032,185,293,165** | **1,057,301** | **6** |
+| **All** | | | **341** | **31,350** | **11,433** | **20,012** | **27,475,039,148,696** | **2,549,942** | **12** |
 
 There are 95 more searches than companions left to search, because some early runs searched the same classes twice. [long_companions.csv](long_companions.csv) holds the table, and [long_companions_searches.txt](long_companions_searches.txt) has one line for each search.
 
-The count of supports alone settles every case. The closest are the companions of 28 rows and 20 holes and the companions of 32 rows and 22 holes, with six eligible supports beside a main path. That is not one step from an order of length 5,904: the six need not fit together, and [the count of cycles](short_companions.md#the-end-test) is the better measure.
+The count of supports alone settles every size but one. Beside the companions of 21 rows and 14 holes, 861 of the 1,492,641 main paths have seven or more eligible supports, up to twelve. **At most four of them fit together**: seven that form a forest with the main path and the companion are needed, and no choice of seven does. [The end test](short_companions.md#the-end-test) was run on each of the 861, which are saved in [long_companions_mains.txt](long_companions_mains.txt). Elsewhere the closest are the companions of 28 rows and 20 holes and the companions of 32 rows and 22 holes, with six eligible supports beside a main path.
 
-**All options together.** With the 4 sizes searched [earlier](published_tables.md#companions-first), 363 options with a companion of 17 rows or more are settled. The short companions settle 48. So **344 of the 755 options are left**. 54 of the 173 profiles have no option left. 48 of them needed a long companion, alone or together with a short one:
+**All options together.** With the 4 sizes searched [earlier](published_tables.md#companions-first), 375 options with a companion of 17 rows or more are settled. The short companions settle 48. So **332 of the 755 options are left**. 64 of the 173 profiles have no option left. 58 of them needed a long companion, alone or together with a short one:
 
-$(59,10)$, $(60,9)$, $(61,8)$, $(61,11)$, $(62,7)$, $(62,10)$, $(63,6)$, $(63,9)$, $(64,5)$, $(64,8)$, $(65,4)$, $(65,7)$, $(65,10)$, $(66,3)$, $(66,6)$, $(66,9)$, $(67,2)$, $(67,5)$, $(67,8)$, $(68,4)$, $(68,7)$, $(69,3)$, $(69,6)$, $(69,12)$, $(70,2)$, $(70,5)$, $(70,11)$, $(71,4)$, $(71,10)$, $(71,13)$, $(72,3)$, $(72,9)$, $(72,12)$, $(73,2)$, $(73,8)$, $(73,11)$, $(74,7)$, $(74,10)$, $(74,13)$, $(75,6)$, $(75,9)$, $(75,12)$, $(76,8)$, $(76,11)$, $(77,10)$, $(78,9)$, $(79,14)$, $(80,13)$.
+$(59,10)$, $(60,9)$, $(61,8)$, $(61,11)$, $(62,7)$, $(62,10)$, $(63,6)$, $(63,9)$, $(64,5)$, $(64,8)$, $(65,4)$, $(65,7)$, $(65,10)$, $(66,3)$, $(66,6)$, $(66,9)$, $(67,2)$, $(67,5)$, $(67,8)$, $(67,11)$, $(68,4)$, $(68,7)$, $(68,10)$, $(69,3)$, $(69,6)$, $(69,9)$, $(69,12)$, $(70,2)$, $(70,5)$, $(70,8)$, $(70,11)$, $(71,4)$, $(71,7)$, $(71,10)$, $(71,13)$, $(72,3)$, $(72,6)$, $(72,9)$, $(72,12)$, $(73,2)$, $(73,5)$, $(73,8)$, $(73,11)$, $(74,4)$, $(74,7)$, $(74,10)$, $(74,13)$, $(75,3)$, $(75,6)$, $(75,9)$, $(75,12)$, $(76,2)$, $(76,8)$, $(76,11)$, $(77,10)$, $(78,9)$, $(79,14)$, $(80,13)$.
 
 ## How it was done
 
@@ -84,16 +85,18 @@ $(59,10)$, $(60,9)$, $(61,8)$, $(61,11)$, $(62,7)$, $(62,10)$, $(63,6)$, $(63,9)
 2. **Leave out what nesting settles.** A main path shares at most one class with its companion. So beside a companion that contains the classes of a smaller one, every main path is also a main path beside the smaller one, and its eligible supports carry over. If the smaller companion was searched at the same main length without finding seven supports, the larger needs no search. Both must have the same $t-h$, because the main then has the same number of marks. The column `sources` of the table names the sizes used. For $(17,14)$ and $(18,16)$ the entry `short` adds the [short ones](short_companions.md).
 3. **Search the rest.** [short_companions.c](short_companions.c) lists every complete main path beside one companion, for all its main lengths in one run. The only bound on blocks of rows is the published chain row. The list of each size is closed under reversal, so [the direction rule](short_companions.md#the-direction-rule) applies.
 
-The searches ran on 22 and 23 December 2026 on Modal, on RunPod and on one PC.
+The searches ran from 22 to 24 December 2026 on Modal, on RunPod, on one PC and in a cloud container.
 
 The result rests on the inputs of the [short-companion note](short_companions.md#what-the-result-rests-on), points 1, 3 and 5, and on the companion lists of step 1, which use the same published table.
 
 ## Checks
 
-- **Every companion is accounted for.** `long_companions.py --binary` lists all 58 sizes again, applies the nesting rule again and compares the result with the searches that were run, companion by companion. Every companion that nesting leaves over was searched. The script was written after the runs. The script checks closure under reversal as well.
+- **Every companion is accounted for.** `long_companions.py --binary` lists all 59 sizes again, applies the nesting rule again and compares the result with the searches that were run, companion by companion. Every companion that nesting leaves over was searched. The script was written after the runs. The script checks closure under reversal as well.
 - **Every part finished.** The searches were cut into parts by start mark. Every output names its companion, targets and part, ends with its prefix counts and lists as many main paths as it counts. All of them passed this test, and no part is missing.
+- **The saved main paths.** `long_companions.py` reads each of the 861 again, checks its rows, marks and classes, and repeats the end test. This takes about 20 seconds.
+- **One part of the list, two programs.** Most parts of $(21,14)$ ran with the faster walk of [short_companions.c](short_companions.c), the first ones with the plain walk. Four parts ran with both and gave the same output, byte for byte.
 - **Options and profiles.** The script checks that the main lengths of each size are exactly those of its open options.
-- **Not checked.** The searches are not repeated by a second program. The full lists of main paths are not in this repository, so the largest numbers of supports are those the enumerator printed.
+- **Not checked.** The searches are not repeated by a second program. The full lists of main paths are not in this repository. So the numbers of eligible supports below seven are those that the enumerator printed. For the 861 saved paths a second implementation counts them again and agrees.
 
 ## Replay
 

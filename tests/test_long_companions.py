@@ -23,6 +23,29 @@ def test_options_and_profiles():
     assert {(66, 3), (67, 2), (83, 10), (82, 14)} <= set(result["emptied"])
 
 
+def test_no_saved_main_path_carries_seven_supports(monkeypatch):
+    mains = lc.read_mains()
+    assert set(mains) == {(21, 14)} and len(mains[21, 14]) == 861
+    companions = {main[0] for main in mains[21, 14]}
+    few = [[main for main in mains[21, 14] if main[0] == c][:4] for c in sorted(companions)]
+    most = {c: max(lc.short.end_test(*map(frozenset, (lc.short.classes_of(lc.short.walk(word, start=start)[0]),
+                                                      lc.short.classes_of(lc.short.walk(c, closed=True)[0]))), 0)[0]
+                   for c, _, _, start, word in some) for some in few for c in {some[0][0]}}
+    searches = {(21, 14): [(c, 49, 0, 0, k) for c, k in most.items()]}
+    monkeypatch.setattr(lc, "read_searches", lambda: searches)
+    monkeypatch.setattr(lc, "read_mains", lambda: {(21, 14): sum(few, [])})
+    assert 1 <= lc.check_mains(verbose=False) <= 4
+
+
+def test_a_lost_main_path_is_noticed(monkeypatch):
+    mains = lc.read_mains()
+    lost = mains[21, 14][0][0]
+    mains[21, 14] = [main for main in mains[21, 14] if main[0] != lost]
+    monkeypatch.setattr(lc, "read_mains", lambda: mains)
+    with pytest.raises(AssertionError):
+        lc.check_options(verbose=False)
+
+
 def test_nesting_agrees_with_the_plain_test(binary):
     companions = lc.Companions(binary)
     small = [c for _, c in companions.of(17, 14).values()]
@@ -42,7 +65,7 @@ def test_nesting_agrees_with_the_plain_test(binary):
 
 
 def test_companions_of_some_sizes(binary):
-    lc.check_companions(binary, only={(17, 14), (18, 15), (18, 16), (20, 17), (26, 21), (34, 25)}, verbose=False)
+    lc.check_companions(binary, only={(17, 14), (18, 15), (18, 16), (20, 17), (21, 14), (26, 21), (34, 25)}, verbose=False)
 
 
 def test_a_missing_search_is_noticed(binary, monkeypatch):

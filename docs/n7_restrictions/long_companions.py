@@ -1,10 +1,11 @@
 """Check how the long companions of long_companions.csv are settled (issue #12).
 
 long_companions_searches.txt has one line per search: size, companion, parts, prefixes, complete
-main paths and most eligible supports.
+main paths and most eligible supports. long_companions_mains.txt has the main paths with seven or more
+eligible supports: size, companion, main rows and marks, start mark and word. All others fail by that count.
 
 Run from the repository root with Python 3.10+, numpy and assertions enabled:
-    python docs/n7_restrictions/long_companions.py                                 options and profiles
+    python docs/n7_restrictions/long_companions.py                                 options, profiles and saved main paths
     python docs/n7_restrictions/long_companions.py --binary ./fixed_companion      and every companion, about two minutes
     python docs/n7_restrictions/long_companions.py --binary ./fixed_companion --jobs 37/27
 
@@ -58,6 +59,15 @@ def read_searches():
     return searches
 
 
+def read_mains():
+    """{(t, h): [(companion, rows, marks, start mark, word)]}: every main path with seven or more eligible supports."""
+    mains = defaultdict(list)
+    for line in (HERE / "long_companions_mains.txt").read_text().splitlines():
+        name, companion, target, start, word = line.split()
+        mains[tuple(map(int, name.split("/")))].append((companion, *map(int, target.split(":")), tuple(map(int, start)), word))
+    return mains
+
+
 def ordinary_options():
     """{(t, h): main lengths} for the options with an ordinary main and an ordinary companion."""
     rows = defaultdict(set)
@@ -71,8 +81,8 @@ def ordinary_options():
 
 def check_options(verbose=True):
     """Count the settled options and the profiles without an open one."""
-    sizes, rows, searches = read_sizes(), ordinary_options(), read_searches()
-    assert set(searches) <= set(sizes)
+    sizes, rows, searches, mains = read_sizes(), ordinary_options(), read_searches(), read_mains()
+    assert set(searches) <= set(sizes) and set(mains) <= set(sizes)
     for (t, h), size in sizes.items():
         runs = searches[t, h]
         assert len({run[0] for run in runs}) == len(runs) == size["searches"], (t, h)
@@ -80,7 +90,9 @@ def check_options(verbose=True):
             == (size["prefixes"], size["complete_mains"], size["most_supports"]), (t, h)
         assert t >= 17 and size["options"] == len(rows[t, h]), (t, h)
         assert set(range(size["shortest_main"], size["longest_main"] + 1)) == rows[t, h], (t, h)
-        assert size["most_supports"] < 7 and (size["searches"] > 0 or not size["prefixes"])
+        assert size["searches"] > 0 or not size["prefixes"]
+        # check_mains tests the main paths with seven or more eligible supports one by one.
+        assert {run[0] for run in runs if run[4] >= 7} == {main[0] for main in mains[t, h]}, (t, h)
         for source in size["sources"]:
             assert source in sizes and source[0] < t and source[0] - source[1] == t - h, (t, h, source)
     left, total = defaultdict(int), defaultdict(int)
@@ -103,6 +115,33 @@ def check_options(verbose=True):
               f"{result['left']} of 755 are left")
         print(f"{len(emptied)} profiles (r, G) have no option left:", *emptied)
     return result
+
+
+def check_mains(verbose=True):
+    """No seven eligible supports beside a saved main path form a forest with it and the companion."""
+    sizes, rows, searches, saved = read_sizes(), ordinary_options(), read_searches(), read_mains()
+    largest = 0
+    for (t, h), mains in saved.items():
+        most = {run[0]: run[4] for run in searches[t, h]}
+        found = defaultdict(int)
+        assert len(set(mains)) == len(mains) <= sizes[t, h]["complete_mains"]
+        for companion, r, m, start, word in mains:
+            main_rows, joins = short.walk(word, start=start)
+            main = frozenset(short.classes_of(main_rows))
+            beside = frozenset(short.classes_of(short.walk(companion, closed=True)[0]))
+            assert r in rows[t, h] and m == 518 - 5 * (97 - r - t) - (6 * t - h)
+            assert len(main_rows) == r and sum(map(len, main_rows)) == len(main) == m and all(len(j) == 3 for j in joins)
+            assert short.first_half_at_least_last([len(row) for row in main_rows])
+            # Pure loops need no test: a lead needs a forest of seven supports first.
+            eligible, forests, _ = short.end_test(main, beside, 0)
+            assert eligible >= 7 and forests == 0, (companion, word)
+            found[companion] = max(found[companion], eligible)
+            largest = max(largest, short.largest_forest(main, beside))
+        assert found == {companion: k for companion, k in most.items() if k >= 7}, (t, h)
+    if verbose:
+        print(f"{sum(map(len, saved.values()))} main paths have seven or more eligible supports; at most {largest} of them "
+              f"form a forest with the main path and the companion")
+    return largest
 
 
 def images():
@@ -278,5 +317,6 @@ if __name__ == "__main__":
         print(*jobs(args.binary, *args.jobs), sep="\n")
     else:
         check_options()
+        check_mains()
         if args.binary:
             check_companions(args.binary, args.sizes)
