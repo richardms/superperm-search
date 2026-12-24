@@ -134,14 +134,13 @@ def enumerate_trees(hm, on, cap: int, most: int, seed: int = 0):
     -> (how: 0 complete, 1 reached `most`, 2 step cap reached; list of tuples of row numbers; steps)"""
     if most < 1:
         raise ValueError("most must be positive")
-    no = len(on)
-    left = no - int(on.sum())
+    left = len(on) - int(on.sum())
     if left == 0:
         return 0, [()], 0
-    hm = np.asarray(hm, np.int32)
-    if not len(hm):
+    if len(hm) == 0:
         return 0, [], 0
-    S = hm.shape[1]
+    hm = np.asarray(hm, np.int32).reshape(len(hm), -1)
+    no, S = len(on), hm.shape[1]
     if left % (S - 1):
         return 0, [], 0
     hang, brings, who = [], [], []
