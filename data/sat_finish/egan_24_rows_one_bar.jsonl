@@ -1,0 +1,5 @@
+{"route": "666646646636636646646666", "rows": 24, "value": 10, "tool": "solver", "never_hop": [1], "result": "open", "seconds": 243.3, "conflicts": 2300066, "cuts": 0, "limit_seconds": 240}
+{"route": "666646646636636646646666", "rows": 24, "value": 10, "tool": "solver", "never_hop": [2], "result": "dead", "seconds": 0.2, "conflicts": 10, "cuts": 0, "limit_seconds": 240}
+{"route": "666646646636636646646666", "rows": 24, "value": 10, "tool": "solver", "never_hop": [3], "result": "open", "seconds": 246.2, "conflicts": 2350074, "cuts": 0, "limit_seconds": 240}
+{"route": "666646646636636646646666", "rows": 24, "value": 10, "tool": "solver", "never_hop": [5], "result": "open", "seconds": 244.2, "conflicts": 2250063, "cuts": 0, "limit_seconds": 240}
+{"route": "666646646636636646646666", "rows": 24, "value": 10, "tool": "solver", "never_hop": [7], "result": "dead", "seconds": 2.1, "conflicts": 47760, "cuts": 0, "limit_seconds": 240}

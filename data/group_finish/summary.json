@@ -1,0 +1,294 @@
+{
+ "main_paths": 8,
+ "different_finishes": 1022,
+ "new": 1014,
+ "different_strings": 1022,
+ "per_main_path": [
+  {
+   "route": "66666",
+   "rows": 5,
+   "value": 5,
+   "maps": 20,
+   "spellings": [],
+   "classes_of_subgroups": 6,
+   "verdicts": {
+    "a map keeps a 1-cycle in place": 3,
+    "138 loops are not a multiple of 5": 1,
+    "138 loops are not a multiple of 10": 2
+   },
+   "runs_with_two_maps": {},
+   "different_finishes": 0,
+   "images_in_all": 0,
+   "new": 0,
+   "by_group_order": {},
+   "by_kind": {},
+   "known_before": {},
+   "apart_stored": null
+  },
+  {
+   "route": "66666[4321]66666",
+   "rows": 10,
+   "value": 5,
+   "maps": 8,
+   "spellings": [
+    "66666[4312]66666"
+   ],
+   "classes_of_subgroups": 8,
+   "verdicts": {
+    "complete": 4,
+    "a map keeps a 1-cycle in place": 4
+   },
+   "runs_with_two_maps": {},
+   "different_finishes": 94,
+   "images_in_all": 188,
+   "new": 94,
+   "by_group_order": {
+    "4": {
+     "different": 94,
+     "new": 94
+    }
+   },
+   "by_kind": {
+    "1432567r 5234167 5432167r": {
+     "different": 3,
+     "new": 3
+    },
+    "1432576r 5234176 5432167r": {
+     "different": 91,
+     "new": 91
+    }
+   },
+   "known_before": {},
+   "apart_stored": [
+    60,
+    74,
+    84
+   ]
+  },
+  {
+   "route": "66666[4321]66666[4321]66666",
+   "rows": 15,
+   "value": 5,
+   "maps": 4,
+   "spellings": [
+    "66666[4312]66666[4312]66666"
+   ],
+   "classes_of_subgroups": 1,
+   "verdicts": {
+    "a map keeps a 1-cycle in place": 1
+   },
+   "runs_with_two_maps": {},
+   "different_finishes": 0,
+   "images_in_all": 0,
+   "new": 0,
+   "by_group_order": {},
+   "by_kind": {},
+   "known_before": {},
+   "apart_stored": null
+  },
+  {
+   "route": "6466366466646636646",
+   "rows": 19,
+   "value": 5,
+   "maps": 4,
+   "spellings": [],
+   "classes_of_subgroups": 1,
+   "verdicts": {
+    "a map keeps a 1-cycle in place": 1
+   },
+   "runs_with_two_maps": {},
+   "different_finishes": 0,
+   "images_in_all": 0,
+   "new": 0,
+   "by_group_order": {},
+   "by_kind": {},
+   "known_before": {},
+   "apart_stored": null
+  },
+  {
+   "route": "66663[213]46666[4312]66664[132]36666",
+   "rows": 20,
+   "value": 5,
+   "maps": 4,
+   "spellings": [],
+   "classes_of_subgroups": 1,
+   "verdicts": {
+    "a map keeps a 1-cycle in place": 1
+   },
+   "runs_with_two_maps": {},
+   "different_finishes": 0,
+   "images_in_all": 0,
+   "new": 0,
+   "by_group_order": {},
+   "by_kind": {},
+   "known_before": {},
+   "apart_stored": null
+  },
+  {
+   "route": "6664666[4312]6664666[4312]6664666",
+   "rows": 21,
+   "value": 5,
+   "maps": 6,
+   "spellings": [],
+   "classes_of_subgroups": 2,
+   "verdicts": {
+    "complete": 2
+   },
+   "runs_with_two_maps": {},
+   "different_finishes": 7,
+   "images_in_all": 14,
+   "new": 6,
+   "by_group_order": {
+    "3": {
+     "different": 7,
+     "new": 6
+    }
+   },
+   "by_kind": {
+    "3641572 4713526": {
+     "different": 7,
+     "new": 6
+    }
+   },
+   "known_before": {
+    "the structure of a stored string (issue 48 symmetric chains)": 1
+   },
+   "apart_stored": [
+    62,
+    64,
+    66
+   ]
+  },
+  {
+   "route": "66666[4321]66666[4321]66666[4321]66666",
+   "rows": 20,
+   "value": 5,
+   "maps": 48,
+   "spellings": [
+    "66666[4312]66666[4312]66666[4312]66666",
+    "66666[4312]66666[4321]66666[4312]66666",
+    "66666[4321]66666[4312]66666[4321]66666"
+   ],
+   "classes_of_subgroups": 46,
+   "verdicts": {
+    "complete": 31,
+    "a map keeps a 1-cycle in place": 15
+   },
+   "runs_with_two_maps": {
+    "1234576 dead": 400,
+    "1432576r works": 70,
+    "2143567r dead": 80,
+    "1432576r open": 130,
+    "1234576 open": 37,
+    "3412567 open": 174,
+    "3412576 open": 107,
+    "3412576 works": 13,
+    "2143567r open": 120,
+    "3412567 dead": 11,
+    "3412567 works": 15,
+    "1234576 works": 3
+   },
+   "different_finishes": 921,
+   "images_in_all": 12148,
+   "new": 914,
+   "by_group_order": {
+    "2": {
+     "different": 46,
+     "new": 46
+    },
+    "3": {
+     "different": 142,
+     "new": 142
+    },
+    "4": {
+     "different": 727,
+     "new": 720
+    },
+    "6": {
+     "different": 6,
+     "new": 6
+    }
+   },
+   "by_kind": {
+    "1234576": {
+     "different": 2,
+     "new": 2
+    },
+    "1432576r": {
+     "different": 28,
+     "new": 28
+    },
+    "3412567": {
+     "different": 12,
+     "new": 12
+    },
+    "3412576": {
+     "different": 4,
+     "new": 4
+    },
+    "1234675 1234756": {
+     "different": 142,
+     "new": 142
+    },
+    "1234576 1432567r 1432576r": {
+     "different": 1,
+     "new": 0
+    },
+    "1432567r 3214567r 3412567": {
+     "different": 134,
+     "new": 133
+    },
+    "1432567r 3214576r 3412576": {
+     "different": 381,
+     "new": 378
+    },
+    "1432576r 3214576r 3412567": {
+     "different": 43,
+     "new": 43
+    },
+    "2341567 3412567 4123567": {
+     "different": 31,
+     "new": 30
+    },
+    "2341576 3412567 4123576": {
+     "different": 137,
+     "new": 136
+    },
+    "1234675 1234756 1432567r 1432675r 1432756r": {
+     "different": 6,
+     "new": 6
+    }
+   },
+   "known_before": {
+    "many_orders_corpus_path.jsonl.gz": 5,
+    "a stored string, read as a finish of this main path": 2
+   },
+   "apart_stored": [
+    2,
+    60,
+    83
+   ]
+  },
+  {
+   "route": "6[312]466646664[312]6[1324]6[312]466646664[312]6",
+   "rows": 22,
+   "value": 5,
+   "maps": 4,
+   "spellings": [
+    "6[312]466646664[312]5[213]2[132]5[312]466646664[312]6"
+   ],
+   "classes_of_subgroups": 1,
+   "verdicts": {
+    "complete": 1
+   },
+   "runs_with_two_maps": {},
+   "different_finishes": 0,
+   "images_in_all": 0,
+   "new": 0,
+   "by_group_order": {},
+   "by_kind": {},
+   "known_before": {},
+   "apart_stored": null
+  }
+ ]
+}

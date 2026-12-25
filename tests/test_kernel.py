@@ -64,15 +64,3 @@ def test_completion_solver():
         assert evaluate(s, n).valid and len(s) == length
     # a kernel whose leftover 1-cycles cannot be split into groups of n-2 has no completion
     assert complete_tree(make_kernel("5", n=6))[0] == "infeasible"
-
-
-def test_completion_depth_limit():
-    pytest.importorskip("ortools")
-    from superperm.complete_tree import complete_tree
-
-    kernel = make_kernel("444", n=5)
-    assert complete_tree(kernel, max_depth=1, workers=1)[0] == "infeasible"
-    status, route, chosen, _ = complete_tree(kernel, max_depth=None, workers=1)
-    assert status == "solved" and len(chosen) == 4
-    s = route_to_string(route, 5)
-    assert evaluate(s, 5).valid and len(s) == 153

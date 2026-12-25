@@ -60,9 +60,7 @@ For $B$ pure loops, the main needs $m=430-5B$ marks and $C=510-6B$, so $6m-5C=30
 
 ## Stage 7 peaks
 
-This section describes the high peaks in the 21 December catalogue. The [combined replay](mixed_current.md#why-the-peak-range-is-exhaustive) also covers peaks 10–14 and excludes all three lengths at this score.
-
-The [#5](https://github.com/richardms/superperm-search/issues/5) search concerns $G=4$, $x=1$ and $r=74,83,95$ in that catalogue. The target before charging the four is 19. The aim of this part is to exclude a larger outward peak $a\ge15$.
+The [#5](https://github.com/richardms/superperm-search/issues/5) search concerns $G=4$, $x=1$ and $r=74,83,95$ in the open table. The target before charging the four is 19. It is enough to exclude a larger outward peak $a\ge15$.
 
 ~~~sh
 python docs/n7_restrictions/check_peak_jobs.py
@@ -73,7 +71,7 @@ python docs/n7_restrictions/check_peak_jobs.py
 
 * The [Python check](check_peak_jobs.py) expands the [21 December job records](peak_jobs.txt) and checks all 90,942 seed and join pairs, counters, sample and digest. A ledger audit alone cannot establish that a traversal was exhaustive.
 * [The C++ search](peaks.cpp) regenerates every seed and the tree of ordinary continuations. The sample executes five jobs including two starting with the 20-row witness. It checks 155 endpoints, of which ten reach the weight test. It cannot establish the full exclusion.
-* The default full search tests the three lengths without the earlier one-four segment bounds or end-row restriction. Any surviving reading causes failure.
+* The default full search tests the three open lengths without the earlier one-four segment bounds or end-row restriction. Any surviving reading causes failure.
 * Historical mode also checks lengths 65, 68 and 71. It uses the earlier segment bounds in `setupBounds` and requires full physical end rows. It checks the original 38,472,975,505 continuation visits, 3,422,694 endpoints and 2,019,970 eligible endings. Adding **--sample** checks 1,482 endpoints and 693 eligible endings instead.
 
 ### Coverage of the search
