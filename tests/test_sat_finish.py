@@ -20,16 +20,19 @@ MIDDLE = "666466636666[4321]666646646666[4321]666646646666[4321]666636664666"
 
 
 def test_a_record_main_path_is_finished():
+    pytest.importorskip("numba")
     r = satfin.finish(RECORD, "full", 60)
     assert r["result"] == "works" and r["length"] == 5905
 
 
 def test_the_middle_piece_is_dead_without_added_cuts():
+    pytest.importorskip("numba")
     r = satfin.finish(MIDDLE, "full", 60)
     assert r["result"] == "dead" and r["cuts"] == 0
 
 
 def test_middle_has_no_exact_cover_even_allowing_rings():
+    pytest.importorskip("numba")
     from itertools import combinations
     from pysat.solvers import Solver
 
