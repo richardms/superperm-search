@@ -26,6 +26,7 @@ def cp_settle(text: str, n: int = 7, seconds: float = 60.0, workers: int = 4, st
               seed: int = 0, symmetry=None):
     """-> ("works", loops, seconds) / ("dead", None, seconds) / ("open", None, seconds) at the time limit.
 
+    An explicit depth must cover every possible tree, so infeasibility remains conclusive.
     symmetry: a chain from symforest.setup.  Then only answers that its relabelling maps to themselves count;
     this is the whole problem with the symmetry added as equalities, an independent check of symforest.solve."""
     t, k = tables(n), lay(text, n, start)
@@ -35,6 +36,8 @@ def cp_settle(text: str, n: int = 7, seconds: float = 60.0, workers: int = 4, st
     if (nr - len(k.cycles)) % nb:
         return "dead", None, 0.0
     need = (nr - len(k.cycles)) // nb
+    if max_depth is not None and max_depth < need:
+        raise ValueError(f"max_depth must be at least {need} for a conclusive test")
     if need == 0:
         return ("works", [], 0.0) if build_string(text, [], n, start) else ("dead", None, 0.0)
     hits = on[t.tc_cycles].sum(axis=1)

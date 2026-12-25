@@ -7,7 +7,8 @@ ARM  none    fills are random legal rows, the next kernel to change is any one f
      mixed   fills follow the habit table (cheap), kernels the network scores higher are chosen more often
 The network's log-probabilities are halved before sampling, and a kernel loses score each time it is chosen:
 without that the search kept rebuilding the same few kernels.
-Every new kernel (one per mirror pair) is settled by the exact solver in every arm, and all arms get the same time.
+Each arm has the same time budget and checks one kernel per mirror pair. At n=7, a fast-test rejection
+is logged as dead with zero solver nodes. All other candidates go to the capped solver, which can return open.
 The fast test (n=7) is unit propagation plus a component count, from the project's shared folder."""
 import collections
 import json

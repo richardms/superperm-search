@@ -38,6 +38,8 @@ def symmetry(w: str, k: int, n: int):
 
 def closed_symmetry(w: str, k: int, n: int):
     """Letters only: -> (letters of the closed string, letters of the cut step, relabelling) or None."""
+    if k < 2:
+        return None
     for cut in range(1, n):
         C = len(w) - n + cut                          # the closed string, if the cut step has `cut` letters
         if C % k or w[C:] != w[:len(w) - C]:
@@ -48,7 +50,16 @@ def closed_symmetry(w: str, k: int, n: int):
             t = C // k * mult
             m = {}
             if all(m.setdefault(w[i], w[(i + t) % C]) == w[(i + t) % C] for i in range(C)) and len(set(m.values())) == n:
-                return C, cut, "".join(m[c] for c in sorted(m))
+                # A periodic word can rotate by C/k with a relabelling of smaller order.
+                alphabet = "".join(sorted(m))
+                table = str.maketrans(m)
+                image = alphabet
+                for order in range(1, k + 1):
+                    image = image.translate(table)
+                    if image == alphabet:
+                        break
+                if image == alphabet and order == k:
+                    return C, cut, alphabet.translate(table)
     return None
 
 
