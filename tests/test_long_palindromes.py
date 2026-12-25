@@ -4,6 +4,7 @@ from __future__ import annotations
 import gzip
 import json
 import sys
+from collections import Counter
 from pathlib import Path
 
 import pytest
@@ -92,6 +93,20 @@ def test_the_known_palindrome_is_of_the_pure_kind_and_can_be_finished():
     assert (r["result"], r["length"]) == ("works", 5905)
 
 
+def _check_archive(rows, name, verdicts):
+    counts = json.loads((DATA / f"counts_{name}.json").read_text())["counts"]
+    assert Counter((r["rows"], r["value"]) for r in rows) == {
+        (n, value): passed for n, value, _, passed in counts if passed
+    }
+    assert len({r["route"] for r in rows}) == len(rows)
+    assert Counter(r["result"] for r in rows) == verdicts
+
+
+def _central_twos(rows):
+    return Counter(r["result"] for r in rows
+                   if r["rows"] % 2 and parse(r["route"])[r["rows"] // 2][0] == 2)
+
+
 @pytest.mark.skipif(not (DATA / "verdicts_pure.jsonl.gz").exists(), reason="data file not there")
 def test_stored_verdicts_of_the_pure_list():
     rows = [json.loads(x) for x in gzip.open(DATA / "verdicts_pure.jsonl.gz", "rt")]
@@ -100,13 +115,15 @@ def test_stored_verdicts_of_the_pure_list():
     assert all(r["result"] == "dead" for r in rows if r["rows"] >= 56 and r["route"] != KNOWN)
     still = [r for r in rows if r["result"] == "open"]          # the undecided short ones of issues 82 and 94
     assert len(still) == 14 and all(r["value"] == 15 and r["rows"] <= 37 for r in still)
-    counts = json.load(open(DATA / "counts_pure.json"))
-    assert sum(b for rows_, value, a, b in counts["counts"]) == len(rows)
+    _check_archive(rows, "pure", dict(dead=27_872, works=1, open=14))
+    assert _central_twos(rows) == dict(dead=1_702, open=1)
 
 
 @pytest.mark.skipif(not (DATA / "verdicts_ends.jsonl.gz").exists(), reason="data file not there")
-def test_with_end_parts_exactly_the_known_palindromes_of_5905_can_be_finished():
+def test_with_end_parts_confirmed_finishes_match_known_palindromes_of_5905():
     rows = [json.loads(x) for x in gzip.open(DATA / "verdicts_ends.jsonl.gz", "rt")]
+    _check_archive(rows, "ends", dict(dead=82_030, works=13, open=14))
+    assert _central_twos(rows) == dict(dead=6_695, open=1)
     works = {r["route"] for r in rows if r["result"] == "works"}
     known = {json.loads(x)["route"] for x in open(ROOT / "data" / "cross_finish" / "every_finish_5905.jsonl")}
     assert len(known) == 91 and works == {t for t in known if mirror(t) == t} and len(works) == 13 and KNOWN in works
@@ -134,7 +151,8 @@ SHORT_5906 = ["666466646646664666", "666366466646646664663666", "666646646636636
 def test_stored_verdicts_of_the_value_10_list():
     rows = [json.loads(x) for x in gzip.open(DATA / "verdicts_pure_value10.jsonl.gz", "rt")]
     counts = json.load(open(DATA / "counts_pure_value10.json"))
-    assert counts["only_value"] == 10 and sum(b for _, _, a, b in counts["counts"]) == len(rows) == 62_834
+    assert counts["only_value"] == 10
+    _check_archive(rows, "pure_value10", dict(dead=61_269, works=4, open=1_561))
     assert all(r["value"] == 10 and mirror(r["route"]) == r["route"] and lay(r["route"], 7, 0).score == 10
                for r in rows[::97])
     assert sorted(r["route"] for r in rows if r["result"] == "works") == sorted(SHORT_5906)
