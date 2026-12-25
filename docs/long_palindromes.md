@@ -144,7 +144,7 @@ For value 10 the four confirmed successes have 18 to 26 rows. The open cases pre
 ## 5. Limits
 
 - Only main paths that are their own mirror image, with a join or the middle of a row of 6, 4 or 2 in the centre.
-- Only the rows and joins named with each list. A palindrome of 5,905 that needs a row of 5 or one of the other joins outside its end parts, or another join of four letters, is not on these lists.
+- The lists widen the allowed rows and joins separately. Section 8 permits all four-letter joins through 67 rows. Section 9 permits rows of 5 anywhere through 75 rows with joins 321 and [4321]. The combination of these extensions remains untested outside the end parts of section 3.2.
 - Finishes are sets of whole 2-cycles, as in all published strings of 5,905.
 - 1,561 palindromes of value 10 (18 to 44 rows) are not decided (3.3).
 - 14 short main paths of value 15 (27 to 37 rows) are not decided. They are the ones that issue 82 left open after 10 or 15 minutes of the SAT finisher each (`data/sat_finish/mirror_value15_any_finish.jsonl.gz`); none of them has a finish that is its own mirror image (`data/mirror_finish/verdicts.jsonl.gz`).
@@ -184,7 +184,7 @@ So of the palindromes listed, none with another four-letter join is known to hav
 
 The file supports **1,371** complete negative verdicts in this family, including 1,303 at 34 to 44 rows. Another 27 paths have at least one timeout. For the remaining 32-row path `66664466366466644666466366446666`, the mirror renaming is `1326547`. Only symbols 1 and 2 have recorded results, both dead. Symbols 4, 5 and 7 are missing. The general finish remains open for all 1,561 paths. The barred family includes every known string of 5,905 and most of Egan's 5,906 (see [every main path](every_path.md), section 3.3).
 
-Not run at all: the same lists with rows of 5 in the middle, which were planned as a further widening.
+The later run with rows of 5 in the middle appears in section 9.
 
 ## 8. Added on 25 December, later: the list with every four-letter join is complete
 
@@ -206,3 +206,31 @@ The 1,873 of the last six parts (37 to 67 rows; 1,869 of value 15 and 4 of value
 So of the 8,068 palindromes with another four-letter join, 8,066 have no finish, and the two of section 7 stay open for a finish without mirror symmetry. No palindrome of this make with a four-letter join other than [4321] is known to work, and the list is now complete to 67 rows.
 
 Data: `data/long_palindromes/verdicts_four_letter_joins_parts_10_to_15.jsonl.gz` (as the file of parts 0 to 9) and `counts_four_letter_joins.json` (steps and counts of every part). Test: `tests/test_long_palindromes_four.py`.
+
+## 9. Added on 25 December, afternoon: rows of 5 anywhere
+
+The lister allowed rows of 5 throughout each half (`ROWS` = `6543`), with joins 321 and [4321] and the centres of section 1. Of the 8,581 passing paths with a row of 5, 476 have a central row of 2. The 32 parts (2.4 core-hours) cover values divisible by five from 15 upwards and at most 37 rows per half, up to 75 rows in total.
+
+| all 32 parts | |
+|---|---|
+| steps | 23,316,791,633 |
+| palindromes | 4,112,199 (4,104,770 of value 15, 5,443 of value 20, 1,986 of value 25) |
+| pass the first test | 36,468 (36,423 of value 15, 41 of value 20, 4 of value 25) |
+| of those, with no row of 5 | 27,887: exactly the palindromes of 3.1 (the same set, compared text by text) |
+| of those, with rows of 5 | 8,581 (8,578 of value 15, 3 of value 20), with 31 to 75 rows |
+
+A palindrome has its rows of 5 in mirror pairs: 8,093 of the 8,581 have two, 481 have four and 7 have six. Where they are:
+
+| rows of 5 | palindromes | dead by `settle` (100,000 steps) | open after that |
+|---|---|---|---|
+| only as the first and the last row | 5,434 | 5,415 | 19 |
+| as the first and the last row, and inside | 395 | 395 | 0 |
+| only inside | 2,752 | 2,752 | 0 |
+
+The search needs 3 steps at the median and 91,935 at most. The 19 that it leaves open have 31 to 53 rows and are a palindrome of 3.1 with a row of 5 put before and after it, as `5666466646646664666466466646665`. None of them has a finish that is its own mirror image (the mirror finisher stops at once), and the SAT finisher proves all 19 dead, in 66 seconds together.
+
+So all 8,581 palindromes with rows of 5 are dead, the three of value 20 among them: no palindrome of this make with a row of 5 gives a string of 5,905 or 5,904, to 75 rows.
+
+A note on the first line of the table. A palindrome of 3.1 with a row of 5 before and after it is a palindrome of the same value. In all 5,434 the palindrome inside is one of the 27,887 of 3.1 that pass the first test: 5,431 dead ones, two of the fourteen that are open in 3.1 (those of 29 and 31 rows) and the one that works. With the two rows of 5 all of them are dead, also the one whose inner palindrome works and the two whose inner palindromes are open. Of the 13 known palindromic main paths of 5,905 in section 3.2, twelve use additional joins. Seven of those twelve have rows of 5 and five do not. All seven therefore fall outside the join choices of this run.
+
+Data: `data/long_palindromes/counts_rows_of_5.json` (steps and counts of every part) and `verdicts_rows_of_5.jsonl.gz` (one line for each of the 8,581). Test: `tests/test_long_palindromes_five.py`.

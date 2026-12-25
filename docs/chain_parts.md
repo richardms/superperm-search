@@ -1,6 +1,6 @@
 # Closed chains of rows in place of loops
 
-Issue [#112](https://github.com/richardms/superperm-search/issues/112). Tools in `experiments/chain_parts/`, data in `data/chain_parts/`, tests in `tests/test_chain_parts.py`, `tests/test_chain_beside.py`, `tests/test_chain_one_change.py`, `tests/test_chain_cut_open.py` and `tests/test_chain_flips.py`.
+Issue [#112](https://github.com/richardms/superperm-search/issues/112). Tools in `experiments/chain_parts/`, data in `data/chain_parts/`, tests in `tests/test_chain_parts.py`, `tests/test_chain_beside.py`, `tests/test_chain_one_change.py`, `tests/test_chain_cut_open.py`, `tests/test_chain_flips.py` and `tests/test_chain_closed_list.py`.
 
 Every string we had stored is a main path with whole 2-cycles (loops) hung on it. This note is about finishes in which some of the loops are replaced by a larger closed part: a closed chain of rows.
 
@@ -18,6 +18,7 @@ Every string we had stored is a main path with whole 2-cycles (loops) hung on it
 - **Chains that cost little** (3.12): ten closed chains of up to 26 rows have value 6 and are free in place of a loop, eleven have value 4 and cost 2. In mirror pairs on palindromes to 60 rows nothing works at 5,906, 5,905 or 5,904, and no free chain fits beside any of the 91 known main paths.
 - **Chains cut open are no better** (3.13): the 290 chains of the catalogue whose value is a multiple of 5, cut at a join, are 2,738 main paths of value 10 to 25 with 32 to 110 rows. 1,701 fail the first test and 1,037 are dead; none is open.
 - **n = 6 shows the same gap** (3.14): there a whole 3-cycle in place of a loop gives strings of 873 letters on hundreds of small main paths, one above the shortest, and no string of 872 on any main path of value 5 with one 3-cycle (to 24 rows) or of value 6 with two (to 22 rows).
+- **Every closed chain to 40 rows, with no symmetry asked** (3.16): 3,059 chains gain 4 or more, and the catalogue of repeated units had 28 of them. Beside each of them every main path that fits is dead, at the 5,905 level (9,690,246 main paths for the 3,052 chains not run before) and at the 5,904 level (6,236,881 main paths of up to 40 rows). Two chains tied by loops without a main path: 26,445 ways to lay a pair, of which 12 pass the first test, and those are dead. A chain alone with loops, which would be a string of 5,906 or 5,905: 2,782 of 2,800 chains are dead, 18 chains of value 10 are left open by the SAT finisher.
 - **A lesson about the mirror search.** On short main paths it needs 1e5 to 2e7 steps to find a finish. The first passes here stopped at 5e5 steps and found nothing, even at the easy levels; "open" after a short pass says nothing.
 
 ## 1 The parts and the accounting
@@ -421,12 +422,63 @@ Structure A is rigid. Structure B has two flips, each the mirror image of the ot
 
 The same flips on the string of 5,908 that is no tree ([crossed loops](crossed_loops.md)): none applies, it is rigid too.
 
+### 3.16 Every closed chain to 40 rows, no symmetry asked
+
+The catalogue behind 3.8 and 3.10 holds the chains that repeat a unit; chains without a repeat are in it only to 22 rows. `closed_chains.py` lists every closed chain of the record's make (rows 6/4/3, joins 321 and [4321]) with a value of 10 and more and up to 40 rows. A closed chain of value V cut at a 321 join is a main path of value V that a 321 join leads back to its start, and cut at a [4321] join it is a main path of value V + 5 that [4321] leads back; so the list is the search of [every main path](every_path.md), without its first test, keeping the main paths that close. 14,636,644,131 steps give 236,762 closing main paths, which are 3,059 chains (a chain and its mirror image counted once):
+
+| value of the chain | 29 or 30 rows | 32 or 33 rows | 34 or 35 rows | 36 or 37 rows | 38 or 39 rows | 40 rows | all | of them in the catalogue | strand no 1-cycle |
+|---|---|---|---|---|---|---|---|---|---|
+| 10 | 2 | 16 | 67 | 107 | 500 | 2,105 | 2,797 | 19 | 1,017 |
+| 11 | 2 | 1 | 10 | 24 | 117 |  | 154 |  | 56 |
+| 12 |  |  |  | 1 | 15 | 71 | 87 | 6 | 42 |
+| 13 |  |  |  |  | 3 |  | 3 |  | 1 |
+| 14 |  |  |  |  | 3 | 12 | 15 | 1 | 5 |
+| 15 |  | 1 | 1 | 1 |  |  | 3 | 2 | 2 |
+| all | 4 | 18 | 78 | 133 | 638 | 2,188 | 3,059 | 28 | 1,123 |
+
+So the catalogue had 28 of the 3,059. The shortest chains that gain this much have 29 rows (two chains of value 11, `36636664666466466646646664666` and one more) and 30 rows (two of value 10). 2,186 chains have joins of three letters only, 792 have one [4321] join, 80 two and 1 three. "Strand no 1-cycle": no 1-cycle off the chain has all its seven 2-cycles blocked by two or more 1-cycles of the chain; that holds for 1,123 chains, the others strand up to 11 1-cycles, which a main path would have to walk through. The list is in `data/chain_parts/closed_chains_to_40.jsonl.gz`.
+
+**The 5,905 level** (T = 15), exactly as in 3.8: one chain and every main path of value 21 − V that fits beside it, free or sharing one 1-cycle, with rows of 6, 5, 4 and 3 and every join, to the rows of 3.8. All 3,052 chains that 3.8 had not run (the 3,031 new ones and the 21 chains of the catalogue with 37 to 40 rows, which 3.10 had run at the 5,904 level only):
+
+| value of the chain | chains | value of the main path | rows up to | main paths that fit | fail the first test | dead | open |
+|---|---|---|---|---|---|---|---|
+| 15 | 1 | 6 | 12 | 15,010 | 15,010 |  |  |
+| 14 | 15 | 7 | 16 | 409,101 | 406,861 | 2,240 |  |
+| 13 | 3 | 8 | 18 | 30,252 | 29,945 | 307 |  |
+| 12 | 87 | 9 | 20 | 693,987 | 679,352 | 14,635 |  |
+| 11 | 154 | 10 | 22 | 1,102,469 | 1,092,392 | 10,077 |  |
+| 10 | 2,792 | 11 | 24 | 7,439,427 | 7,407,022 | 32,405 |  |
+| all | 3,052 | | | 9,690,246 | 9,630,582 | 59,664 |  |
+
+**The 5,904 level** (T = 20), first in the same way for the 201 new chains of up to 36 rows (main paths of value 26 − V to the rows of 3.8): 52,076 main paths fit, 52,004 fail the first test and 72 are dead.
+
+Those lists stop at 30 to 34 rows of the main path, and a chain of value 10 cut open at its [4321] join is itself a main path of value 15 with 32 to 40 rows: a second chain of value 11 beside it would be T = 20, and the lists above are too short to hold it. So the 5,904 level was run again for all 3,059 chains with main paths of the record's make (rows 6/4/3, joins 321 and [4321]) and eight more rows, up to 40. `chain_beside.py` has the first test compiled for that; it agrees with `parts.tree_problem` on every main path of the checks.
+
+| value of the chain | chains | value of the main path | rows up to | main paths that fit | fail the first test | dead | open |
+|---|---|---|---|---|---|---|---|
+| 15 | 3 | 11 | 32 | 849,851 | 849,816 | 35 |  |
+| 14 | 15 | 12 | 34 | 633,598 | 633,598 |  |  |
+| 13 | 3 | 13 | 36 | 17,959 | 17,959 |  |  |
+| 12 | 87 | 14 | 38 | 564,978 | 564,943 | 35 |  |
+| 11 | 154 | 15 | 40 | 1,696,088 | 1,696,026 | 62 |  |
+| 10 | 2,797 | 16 | 40 | 2,474,407 | 2,474,392 | 15 |  |
+| all | 3,059 | | | 6,236,881 | 6,236,734 | 147 |  |
+
+**Two chains and no main path.** Two closed chains tied by loops are a closed tour, and the string is the tour cut at a join: T = V1 + V2 − 6 for a cut at a join of three letters, and 5 more at a [4321] join. (It is the first chain cut open as the main path with the second beside it, so most of this is in the tables above; the direct count has no limit of rows.) Values that add up to 26 are the 5,904 level: of 1,773 pairs of chains, 27 can be laid without meeting, in 381 ways, never sharing just one 1-cycle; all 381 fail the first test. A chain of value 10 with one of value 11 is the 5,905 level, and the 5,904 level when one of them has a [4321] join: of 430,738 pairs, 11,815 fit, in 26,064 ways (614 sharing one 1-cycle). 25,693 fail the first test, in 359 both chains leave the shared 1-cycle from the same permutation, and the other 12 are dead.
+
+**A chain alone, with loops.** A closed chain with loops hung on it is a closed tour as well, and the tour cut at a join of the chain is a string: T = V at a join of three letters, and 5 more at a [4321] join. A loop brings five new 1-cycles, so only the values 10 and 15 can be finished this way, and one cut answers for every cut of the chain: a finish of a chain of value 10 would be a string of 5,906, and of 5,905 when the chain has a [4321] join; of value 15, 5,905 and 5,904. (For the chains of the catalogue that is 3.13.) Of the 2,800 chains, 1,781 strand a 1-cycle and need no search, 686 are dead by the search within 100,000 steps, 9 are chains of the catalogue that 3.13 proved dead, and 306 are dead by the SAT finisher; 18 chains of value 10, with 30 to 38 rows, are left open by the SAT finisher after a minute each. The three chains of value 15 are among the dead (one strands a 1-cycle, two are in 3.13), so nothing of this kind is left at the 5,905 or 5,904 level but the open chains of value 10 that have a [4321] join (8 of the 18).
+
+**The 5,906 level** (T = 10) has main paths of value 16 − V beside the chain, which are many and short, and short main paths are slow to decide. It was run in three samples only. The 36-row chain of value 12 with main paths of value 4 in the wide make: the first 3,012 of 178,179 main paths, 2,170 fail the first test and 842 are dead. The 30-row chain of value 10 with every main path of value 6 of the record's make with up to 12 rows: 9,232 main paths, 7,514 fail the first test and 1,718 are dead. The 33-row chain of value 15 with main paths of value 1 of up to 8 rows, the first 391 of 5,040 starting permutations (the run was stopped there): 1,542 cases pass the first test; 97 of them are the single row `6`, which is a loop cut open, so that the structure is the chain alone with loops and dead by the paragraph above; the other 1,445 are dead. In all three samples a few cases were open after 3 to 10 seconds of the SAT finisher and died in a pass of 300 seconds.
+
+**Stored strings as closed tours.** The same view gives a check of every string we have: if the step from its last permutation back to its first is lighter than its heaviest step, the closed tour cut at the heaviest step is a shorter string. `closed_chains.py closing` finds no such string among 5,168 strings (the corpus, the known strings and the string files of this branch): the strings of 5,905 have a heaviest step of 4 and close with 6 or 7, those of 5,906 have 3 or 4 and close with 5 to 7, and the strings of 5,907 and 5,908 close with at least their heaviest step.
+
 ## 4 Reading of the results
 
 - The 3-cycle is the part that works. It costs 1, so two of them need a main path of value 12 for 5,906 and of value 17 for 5,905. Main paths of value 12 exist from 20 rows and those are easy to finish; the shortest of value 17 has 31 rows, and none of the 7,098 passing cases on palindromes of value 17 has any finish.
 - The 16-row chain gains 2 but takes 88 1-cycles in a rigid shape. Beside a main path almost nothing passes the first test, six of them leave no room for a main path of value 4, and what passes is refuted quickly, also at the 5,907 level (3.6, 3.7). We have no string with a 16-row chain at any length.
 - So the new strings widen the stock at 5,906 (and show that the census rule "every hung part is a whole 2-cycle" is not a law), but in this make they do not open a way to 5,905.
 - What stops everything else is the first test. A closed chain takes many 1-cycles in a rigid shape, and beside it, or beside it and a main path, some 1-cycle is left that no loop can reach. That holds for the chains that gain (3.6 to 3.10), for those that are free or cheap (3.12), and near the record's own main paths (3.11): of the millions of placements listed, a few thousand pass the first test and none of those has a finish.
+- The complete list of 3.16 takes away the doubt that the catalogue of repeated units was too narrow. There are a hundred times as many chains that gain 4 or more (3,059 against 28, to 40 rows), and they fail in the same way: beside a chain of 29 to 40 rows almost every main path leaves a 1-cycle that no loop can bring, and of a million main paths the few thousand that pass the first test are refuted quickly.
 - All of this keeps the rule that a hung part meets the rest in one 1-cycle. Loops that are crossed three times, which reach the 1-cycles no hanging loop can, are [issue 117](https://github.com/richardms/superperm-search/issues/117).
 
 ## 5 Tools
@@ -444,6 +496,8 @@ The same flips on the string of 5,908 that is no tree ([crossed loops](crossed_l
 | `cut_open.py count`, `cut_open.py run OUT CAP SAT_SECONDS` | the chains of the catalogue cut open at every join of a unit: the main paths by value, and their finish with loops |
 | `small_chains.py N K MMAX NCHAINS` | the scale model: every main path of value K at small n with NCHAINS whole 3-cycles in place of loops, any finish |
 | `chain_flips.py STRINGS OUT` | four-loop flips on a finish with closed chains (`Root`) or with loops that meet the main path twice (`RingRoot`); writes one string a new class |
+| `closed_chains.py list MMAX CMIN OUT [PART NPARTS]`, `classes OUT LISTED...`, `alone OUT CHAINS`, `closing STRINGS...` | every closed chain of the record's make with a value of CMIN or more and up to MMAX rows (compiled, the search of `every_path/allpaths.py` without its first test); one text for a chain and its mirror image, with the 1-cycles it strands; the chains as main paths for a finish with loops alone (for `long_palindromes/decide.py`); the check of stored strings as closed tours |
+| `chain_beside.py beside CHAINS OUT TARGET ...`, `fit CHAINS OUT SUMS`, `pairs FIT OUT` | one chain at a time with every main path of the value that makes TARGET (`make=wide` or `record`, `plus=P` for more rows), the first test compiled, only the passing cases written; the pairs of chains that fit together without a main path, and their verdicts |
 | `read_back.py STRINGS` | reads a string as main line and excursions, independent of the rest |
 
 To find structure A again (about a minute):
@@ -458,6 +512,8 @@ To find structure A again (about a minute):
 - `strings_one_change_5906.jsonl`: the 14 strings of 3.11 (the record's main paths with one join a letter longer; not new in substance).
 - `verdicts.jsonl.gz`: one line for every case that passed the first test, in every run above (`run` names the run; `chain_start` and `starts` are the permutations the chains' walks start from, as `parts.Chains(text).by_start`). The lines come from the first versions of these tools, which were scripts outside the repository; the tools here were checked against them (same cases and verdicts on the 20-row palindrome, on the 63 smallest rings and on the 14 classes of two chains, and the same counts of the lister on three runs).
 - `catalogue_u22.jsonl.gz`: the 2,518 closed chains of 3.10 and 3.13 (unit, turns, rows, value).
+- `closed_chains_to_40.jsonl.gz`: the 3,059 chains of 3.16, one a line: the text cut at a 321 join, rows, value, four-letter joins, whether the catalogue has it, its 1-cycles and the 1-cycles it strands.
+- `closed_chains_counts.json`, `closed_chains_verdicts.jsonl.gz`: the totals of the runs of 3.16 and one line for every case that passed the first test (`run` names the run; for `alone_with_loops` one line a chain).
 - `small_n.json`: the counts of the scale model at n = 6 (3.14).
 - `counts.json`: the totals of every run, checked against the lines by the tests. For the runs of `beside.py` (3.6, 3.8) the cases that fail the first test are counted there (`fail_the_first_test`) and have no line.
 
@@ -467,6 +523,7 @@ To find structure A again (about a minute):
 - Main paths without a symmetry and two or more 3-cycles: no finisher of ours decides them at these lengths ([the wall](path_pieces.md)).
 - Other makes of main path (rows of 5, other joins, end parts as in the record) were tried for a mirror pair of 3-cycles only (3.2).
 - Chains hung on chains. Closed chains of small cost that are no repeated unit (61 chains of value 4 with 11 and 13 rows in the census of 12 Dec), and the chains of 3.12 beside main paths that are no palindromes.
-- Three and more different gaining chains together, pairs with a chain of more than 36 rows, and the chains of 3.10 at the 5,905 level.
+- Pairs of the chains of 3.16 with a main path beside them (3.9 has the pairs of the 87 chains known then), three and more different gaining chains together, chains of more than 40 rows that repeat no unit, and chains of value 5 to 9 that repeat no unit.
+- The 5,906 level with a chain that gains: three samples only (3.16). The 18 chains of value 10 that the SAT finisher leaves open alone with loops (3.16) are main paths of 30 to 40 rows without a symmetry, [the wall](path_pieces.md) again.
 - Main paths of small value beyond the rows given in 3.9 and 3.10 (a main path of value 2 or less can be long; the room is the only limit).
 - One 3-cycle tied on by loops beside the main paths of value 16 that are no palindromes: most cases need the SAT finisher (about 45 cases a main path, 1,388 main paths to 36 rows).

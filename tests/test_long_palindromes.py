@@ -127,6 +127,11 @@ def test_with_end_parts_confirmed_finishes_match_known_palindromes_of_5905():
     works = {r["route"] for r in rows if r["result"] == "works"}
     known = {json.loads(x)["route"] for x in open(ROOT / "data" / "cross_finish" / "every_finish_5905.jsonl")}
     assert len(known) == 91 and works == {t for t in known if mirror(t) == t} and len(works) == 13 and KNOWN in works
+    # Section 9 allows rows of 5 throughout, but only joins 321 and [4321].
+    extra_joins = {t for t in works if any(j not in ("", "321", "4321") for _, j in parse(t))}
+    with_fives = {t for t in works if any(d == 5 for d, _ in parse(t))}
+    assert extra_joins == works - {KNOWN}
+    assert with_fives <= extra_joins and len(with_fives) == 7
     assert all(_in_family(t, 7, 2) for t in works)               # the known ends: at most 7 rows, 2 other joins
     pure = {r["route"]: r["result"] for r in gzip.open(DATA / "verdicts_pure.jsonl.gz", "rt").read().splitlines()
             for r in [json.loads(r)]}
