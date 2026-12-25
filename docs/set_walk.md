@@ -16,12 +16,12 @@ So for every set of 1-cycles that has a known finish there is a clean question w
 
 > Is there a main path through exactly this set that costs less than the one we know?
 
-One unit less is one character less for EVERY known finish of that set. A cheaper walk through one of the 24 sets
-of the record would be a string of 5,904. A cheaper walk through a set of value 10 would be a new string of 5,905.
+Saving one unit saves one character for every compatible finish (section 2). With such a finish, saving one
+unit on a record set would give 5,904 characters, or on a set of value 10 it would give 5,905.
 
 The answer below is no wherever it could be decided, and it could be decided for a large part of the walks: all
 walks for the small sets, and for the record-type sets the walks whose rows cut a partition with the fewest rows
-(in 24 of the sets of value 10 only those with exactly the fewest rows) and all walks that keep the hopping
+(in 21 of the sets of value 10 only those with exactly the fewest rows) and all walks that keep the hopping
 symbols of a main path on file. Section 4 says exactly which walks those are, section 8 what is left. No new
 string came out of it.
 
@@ -55,8 +55,13 @@ All in `experiments/set_walk/rewalk.py`. Each is a proof when it says no.
 | `search(S, cost, rows, extra)` | EVERY main path through S, from every start (7 for each 1-cycle), with any rows and any joins up to five letters, within the limits | depth first, numba. Bound: prices of the 1-cycles from the linear program of the row count; no row inside S is priced above one row (asserted in whole numbers), so the 1-cycles still to visit need at least the sum of their prices in rows |
 | `fewest_links(S, R)` | over ALL partitions of S into exactly R rows: the fewest rows, beyond one, that are not followed by a three-letter join | one HiGHS model: rows are the variables (a whole 2-cycle six times, once for each 1-cycle it can be entered at), three-letter joins link row ends to row beginnings, rings of rows are allowed |
 
-`walk_on_rows(S, R)` is `fewest_links` with the rings forbidden one at a time until none is left: the exact number
-for main paths with exactly R rows, and a main path if the pieces can be joined.
+`walk_on_rows(S, R)` minimises the number of breaks between chains of three-letter joins with exactly R rows
+and no rings. This gives a lower bound on extra letters. It tries to connect the chains of one optimum, checking
+all orders up to eight chains and just one order above eight. Failure to connect them proves no exclusion.
+
+A ring constraint must include the selected rows as well as their links. For example, close `66666` from
+`1234567` by 321 and add `1[213]1` from `5612437`. The open path `3666632` from `4561237` covers the same
+32 cycles in seven rows and retains all five ring links. Splitting the first six into two threes opens the ring.
 
 General solvers that did NOT work and need not be tried again: a SAT model of the states (no model after 1.6
 million conflicts on a set of 120), CP-SAT with a circuit over all states (no answer on a set of 60), CP-SAT with
@@ -105,15 +110,16 @@ that is the coarsest partition P(W) whose rows W cuts. With b = `least_rows(S)`:
 
 > **Bound.** Every main path W whose P(W) has b rows costs at least b + `fewest_links(S, b)`.
 
-Not covered are the main paths whose states make MORE than b rows even when joined as far as possible: somewhere
-they enter a 1-cycle with a hopping symbol that a partition with the fewest rows never uses there. For them one
+Not covered are the main paths whose states make MORE than b rows even when joined as far as possible. No
+fewest-row partition matches all their hopping symbols simultaneously. For them one
 would need `fewest_links(S, R, reduced=True)` for R = b + 1, b + 2, ... (partitions in which no two rows can be
 joined), and that model was not solved (section 8).
 
 This second kind is not rare, and it is not far from the known strings. Of the 161 main paths on file through the
 72 large sets (sections 6.2, 6.3), 66 are covered (51 have the fewest rows themselves, 15 cut a fewest-row
-partition) and **95 are not**: their own rows cannot be joined any further and are still one or two more than the
-fewest. Among those 95 are 55 of the 91 known main paths of 5,905.
+partition) and **95 are not**. Of those 95, 75 cannot join any rows and 20 can save one row by joining.
+After joining, 72 are one row above the minimum and 23 are two above it. The 95 include 55 of the 91 known
+main paths of 5,905.
 
 ## 5. What reaches the bound, and how every such walk is listed
 
@@ -152,7 +158,7 @@ they visit **156 different sets** (`data/set_walk/sets_with_a_finish.jsonl`, one
 
 | sets | how many | question | answer | scope of the answer |
 |---|---|---|---|---|
-| value 5, 30 to 130 1-cycles | 72 | a walk of value 10 (5,906 from every finish)? | **none** | ALL walks. 15 sets: the walk on file has the fewest rows and no long join. 57 sets: `search` of every cheaper walk, five-letter joins included, 45,185 starts, 79,755,793 steps, none out of steps |
+| value 5, 30 to 130 1-cycles | 72 | a walk of value 10 (5,906 with a compatible finish)? | **none** | ALL walks. 15 sets: the walk on file has the fewest rows and no long join. 57 sets: `search` of every cheaper walk, five-letter joins included, 45,185 starts, 79,755,793 steps, none out of steps |
 | value 10, 100 to 160 1-cycles (Egan's seven and five more) | 12 | a walk of value 15 (5,905)? | **none** | ALL walks: each has the fewest rows (18 to 30) and no long join |
 | the record's sets, value 15, 350 to 410 1-cycles | 24 | a walk of value 20 (5,904)? | **none** | all walks that cut a partition with the fewest rows: b + `fewest_links` = the record's cost in all 24. In 16 sets that family holds the record's own walks, in 8 sets it does not (6.2) |
 | record type, value 10, 375 to 415 1-cycles | 48 | a walk of value 15 (new 5,905)? | **none** with the fewest rows, and none on the states of a main path on file (6.3); with cut rows see 6.4 | 24 sets: b + `fewest_links` = cost on file. 24 sets: one less, and `walk_on_rows` shows that the rings cannot be avoided with the fewest rows |
@@ -199,9 +205,10 @@ What that says differs between the two groups of sets:
 * In the 8 sets where fewer rows are possible (55 of the 91 main paths, the sets of 380, 385, 400, 405 and 410
   1-cycles in the lines with b below the record's rows), the record's walks do NOT cut a fewest-row partition.
   Their rows cannot be joined into fewer, they simply use other hopping symbols in places. There the statement
-  rules out a cheaper walk of the fewest-row kind and says nothing about a walk shaped like the record's own. It
-  does show that the two shapes cost exactly the same in every one of the eight sets (one row less, one link
-  less).
+  rules out a cheaper walk of the fewest-row kind and says nothing about a walk shaped like the record's own. The
+  lower bound equals the record cost. Compared with the record's five extra letters, the link bound rises
+  by one in seven sets and by two in the set of 410. Equality of the bound does not establish a walk of
+  that cost on a fewest-row partition.
 
 ### 6.3 Each known walk on its own states
 
@@ -235,7 +242,8 @@ It ran in passes on 24 December, the later ones with the list beginning from the
 (`known=` of `ring_partitions`), three or four sets at a time on four cores, and was stopped at 22:39 UTC. 11 of
 the 48 sets are answered in full: 8 record sets and 3 sets of value 10. For 4 more the list of partitions was
 ended by its time limit (20 to 40 minutes a set); what was found up to then is in the table. 33 sets were not
-done. A set can have many such partitions, 168 or more in one case, and that is what takes the time.
+done. The published JSONL at this stage contains the 11 completed lists. The four partial counts below are
+progress reports only. None of the 37 unfinished sets counts as a completed list.
 
 | kind of set | 1-cycles | cost on file | fewest rows | partitions at the bound | sets of cuts that keep the bound, with 1 / 2 / 3 more rows | walks of the bound's cost | of them on file + mirror images of walks on file | answer |
 |---|---|---|---|---|---|---|---|---|
@@ -262,8 +270,8 @@ bound, so no walk of value 15 cuts a fewest-row partition there. In the lists th
 found up to then gave only walks on file and, in the set of 360, the mirror image of one of them (it goes through
 the same 1-cycles, and its strings are known strings read backwards). **No new main path came out of any list.**
 
-Cuts that keep the bound do exist (up to two more rows), but no walk uses them: in every case the rows of the cut
-partition cannot be closed to one path.
+Among the cuts checked, some keep the bound (up to two more rows), but none of those yielded a single path.
+An incomplete list leaves the unexamined partitions open.
 
 To go on: start `run_cuts.py` again (sets already in the data file are skipped; delete a line with the verdict
 "open" to try that set again with larger limits `SET_WALK_SECONDS`, `SET_WALK_BUDGET`). Beginning the list with
@@ -286,9 +294,21 @@ to 160 1-cycles.
   1-cycles. It is `11633` and `11336` five times: the two five-fold chains of 5,919 that are on file already. So the
   strings of 5,924 and of 5,919 are two walks through one set, and nothing new comes out.
 
+The five-letter limit needs one extra check. For the three 160-cycle sets (units `46366663`, `64466662`,
+`66366661`), the cost is 32 and the fewest rows is 28. A cheaper walk using a six-letter join must have
+exactly 28 rows, one such join and 26 three-letter joins. Even allowing rings, `fewest_links(S, 28, most=1)`
+is infeasible for each set. This rules out that possibility. For every other chain with no improvement,
+the budget above the fewest rows is at most two at the cheaper target. Both improved walks already attain
+the minimum row count.
+
 Data: `data/set_walk/symmetric_chains.jsonl`.
 
 ## 7. Cross-checks
+
+The original `sets_with_a_finish.jsonl` predates the ring constraint correction in section 3. Rechecking the
+24 value-10 sets with an `exact` field using both row and link variables gave the same minimum break counts
+(6 in 15 sets, 10 in 8 sets, 14 in one). The stored rounds and times describe the original runs. The field
+`cost_with_fewest_rows` is a lower bound, even when `exact` is present.
 
 On the first record set (390 1-cycles, 70 rows, five `[4321]` joins, cost 75):
 
@@ -314,9 +334,11 @@ way of section 5 with the shared rows fixed. The same lists on 13 small and medi
 16 partitions, shared rows fixed after the first partition and after the third), and a test keeps it so.
 
 <!-- overlap -->
-The two lists of section 6 overlap: a main path on file whose rows are a fewest-row partition is in both. In the
-11 sets that 6.4 answers in full that holds for 14 main paths, and for all 14 the walks that `same_states` finds
-are among the walks that `walks_at_the_bound` finds.
+The 11 sets completed in section 6.4 contain 19 main paths on file. Of these, 11 record paths already have
+the fewest rows and the 3 value-10 paths each cut one row of a fewest-row partition. On those 14 paths both
+checks find the same 11 record walks and no walk at the bound for the other 3. The remaining 5 record paths
+are on the set of 380 with b = 67. Even after joining, each has 68 rows. Their own states are covered by
+section 6.3 and fall outside the family tested in section 6.4.
 
 Codex pointed out in a comment on issue 99 that three pairs of the 24 record sets are images of each other (read
 backwards and renamed: lines 11 and 14, 15 and 18, 59 and 65 of `data/cross_finish/every_finish_5905.jsonl`), so
@@ -349,8 +371,9 @@ So for the 72 record-type sets there are two statements:
 2. No cheaper walk on the states of any main path on file, however its rows are joined or cut (section 6.3). That
    covers every main path on file, the 95 of the second kind included.
 
-Open is a walk that enters some 1-cycles with other hopping symbols than every main path on file and still needs
-more than the fewest rows.
+Two questions remain for walks with a different assignment of hopping symbols from every main path on file.
+Can a cut of a fewest-row partition save a character in the remaining 21 sets of value 10? Can a walk save a
+character when its rows, even after all possible joins by row steps, still number more than the minimum?
 
 A first probe near a known walk, in the set of 380 1-cycles whose record walk has 68 rows where 67 are possible:
 the model of `fewest_links` was asked for another partition into 68 rows with at most 5 links missing that keeps
@@ -415,7 +438,7 @@ experiments/set_walk/same_states.py  each main path on file on its own states ->
 experiments/set_walk/new_strings.py  strings of the main paths found, compared with everything stored
 experiments/set_walk/cover_enum.py   every reduced partition with a quick bound; reach (section 8)
 experiments/set_walk/loops_as_rows.py  section 9
-tests/test_set_walk.py               19 tests
+tests/test_set_walk.py               22 tests
 
 python experiments/set_walk/rewalk.py ROUTE                 # the three tools on the set of one main path
 python experiments/set_walk/cuts.py ROUTE COST              # every walk of COST that cuts a fewest-row partition

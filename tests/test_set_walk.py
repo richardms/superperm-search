@@ -84,6 +84,29 @@ def test_walk_on_rows_returns_a_checked_walk():
     assert set(k.cycles) == set(S)
 
 
+def test_ring_cut_keeps_a_walk_that_splits_a_ring_row():
+    from rewalk import _ring_terms
+
+    # The five-row ring plus two singletons and the open path both have seven rows and six links.
+    ring = partition_of("66666")
+    pair = partition_of("1[213]1", "5612437")
+    path = partition_of("3666632", "4561237")
+    assert sorted(cycles("66666") + lay("1[213]1", N, "5612437").cycles) == sorted(
+        lay("3666632", N, "4561237").cycles)
+
+    def links_of(rows):
+        return {(run[-1], q) for (_, run), (q, _) in zip(rows, rows[1:])}
+
+    links = links_of(ring + ring[:1])
+    assert links <= links_of(path)
+    for rows, edges, violates in [(ring + pair, links | links_of(pair), True), (path, links_of(path), False)]:
+        # Evaluate the cut for the original ring on each selection of row and link variables.
+        by_entry = {p: (run, int((p, run) in rows)) for p, run in ring}
+        after = {a: (q, "321", int((a, q) in edges)) for a, q in links}
+        terms = _ring_terms(ring[0][0], by_entry, after, set())
+        assert (sum(terms) > len(terms) - 1) == violates
+
+
 def test_shortest_join():
     k = lay("6[4321]6", N, 0)
     from superperm.kernel import tables
@@ -199,6 +222,23 @@ def test_each_known_walk_on_its_own_states():
     assert (two["bound"], two["cost"], two["walks"], two["verdict"]) == (10, 11, [], "no cheaper walk")
 
 
+def test_joining_rows_does_not_always_reach_the_minimum():
+    import json
+    from collections import Counter
+
+    data = ROOT / "data" / "set_walk"
+    minima = {tuple(cycles(x["route"])): x["least_rows"]
+              for x in map(json.loads, (data / "sets_with_a_finish.jsonl").read_text().splitlines())}
+    counts = Counter()
+    for x in map(json.loads, (data / "same_states.jsonl").read_text().splitlines()):
+        part = partition_of(x["route"])
+        n = len(joined(part))
+        assert n == x["rows_joined"]
+        counts[len(part) - n, n - minima[tuple(cycles(x["route"]))]] += 1
+    # (rows saved by joining, rows still above the minimum), section 4
+    assert counts == {(0, 0): 51, (1, 0): 15, (0, 1): 56, (0, 2): 19, (1, 1): 16, (1, 2): 4}
+
+
 def test_a_mirror_image_of_a_walk_on_file_is_not_a_new_walk():
     from run_cuts import summary
     from superperm.routes import mirror
@@ -244,6 +284,14 @@ def test_every_reduced_partition_is_listed_and_the_quick_bound_is_a_lower_bound(
         assert listed[blocks(run for _, run in part)] <= 2
     assert blocks(run for _, run in partition_of(egan)) in listed
 
+
+
+def test_six_letter_join_cannot_improve_the_160_cycle_chains():
+    # Cost <= 31 leaves room for a six-letter join only at 28 rows, with every other join of length three.
+    for unit in ("46366663", "64466662", "66366661"):
+        route = unit * 4
+        assert cost_of(route) == 32 and len(cycles(route)) == 160
+        assert fewest_links(cycles(route), 28, most=1, seconds=120, threads=1)["status"] == "infeasible"
 
 
 def test_symmetric_closed_chains_walked_freely():

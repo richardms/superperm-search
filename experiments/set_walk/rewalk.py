@@ -1,11 +1,11 @@
 """The best main path through a given set of 1-cycles ("set first, walk second").
 
-A finish (the loops that bring in every 1-cycle off the main path) depends only on WHICH 1-cycles the main path
-visits, not on their order or on the joins.  The length is 5908 - value / 5 with
+A finish depends on which 1-cycles the main path visits and must avoid its forbidden loops (including the
+2-cycle of each singleton row).  The length is 5908 - value / 5 with
 
     value = 1-cycles - 5 * cost,      cost = rows + (letters of every join beyond three),
 
-so a main path of lower cost through the same set would turn every known finish of that set into a shorter
+so a main path of lower cost through the same set would turn every compatible finish of that set into a shorter
 string.  Nothing is assumed about the walk: rows of 1 to 6 of any hopping symbol, any joins, any start and end.
 
 Exact tools, each a proof when it says no:
@@ -431,14 +431,24 @@ def shortest_join(x: int, e: int):
     return None
 
 
-def walk_on_rows(cycles, rows_total: int, seconds: float = 600.0, threads: int = 4, rounds: int = 200):
-    """The cheapest main path over all partitions into exactly `rows_total` rows, rings forbidden one at a time.
+def _ring_terms(p, by_entry, after, seen):
+    """Variables that together close this ring. The same joins can survive a change of rows."""
+    ring = []
+    while p not in seen:
+        seen.add(p)
+        run, row = by_entry[p]
+        p, _, link = after[run[-1]]
+        ring.extend((row, link))
+    return ring
 
-    Returns (answer, walk, facts): answer "walk" with walk = (start permutation as text, route), laid again and
-    checked; "links" if the pieces cannot be put in a row with joins of at most six letters (then only
-    facts["links"] is given); "time" if the rounds or the seconds ran out.  The walk has the fewest links that are
-    not three-letter joins; its pieces are put in the order that costs the fewest letters.  facts["links"] is that
-    fewest number, exact for this number of rows (no rings), not only a bound.
+
+def walk_on_rows(cycles, rows_total: int, seconds: float = 600.0, threads: int = 4, rounds: int = 200):
+    """Minimise the number of breaks between chains of three-letter joins for exactly rows_total rows.
+
+    On success facts["links"] is the minimum number of breaks without rings, a lower bound on extra letters.
+    Try joining the pieces of one optimum with joins of at most six letters (all orders up to eight pieces,
+    one order above eight). Return "walk" with a checked witness, "links" if that attempt fails, or "time"
+    without a bound if the solve does not finish. A witness attains the cost bound only if every break costs one.
     """
     cyc, w1i, nxt = _graph()
     t0 = time.time()
@@ -449,13 +459,13 @@ def walk_on_rows(cycles, rows_total: int, seconds: float = 600.0, threads: int =
         r = _solve_quietly(s)
         if r != 0:
             break
-        by_entry = {p: run for i, (p, run) in enumerate(rows) if y[i].solution_value() > 0.5}
+        by_entry = {p: (run, y[i]) for i, (p, run) in enumerate(rows) if y[i].solution_value() > 0.5}
         after = {p: (q, code, v) for v, p, q, code in links if v.solution_value() > 0.5}
         pieces, seen = [], set()
         for p0 in [p for p, v in first.items() if v.solution_value() > 0.5]:
             p, text = p0, ""
             while True:
-                run = by_entry[p]
+                run, _ = by_entry[p]
                 seen.add(p)
                 if run[-1] not in after:
                     pieces.append((p0, text + f"{len(run)}", int(w1i[run[-1]])))
@@ -466,18 +476,14 @@ def walk_on_rows(cycles, rows_total: int, seconds: float = 600.0, threads: int =
         for p0 in by_entry:
             if p0 in seen:
                 continue
-            ring, p = [], p0
-            while p not in seen:
-                seen.add(p)
-                p, code, v = after[by_entry[p][-1]]
-                ring.append(v)
+            ring = _ring_terms(p0, by_entry, after, seen)
             s.Add(sum(ring) <= len(ring) - 1)
             rings += 1
         facts["rings_cut"] += rings
         if rings:
             continue
         facts["links"] = len(pieces) - 1
-        best = None                              # the order of the pieces that costs the fewest letters
+        best = None                              # best of the orders tried
         for order in itertools.permutations(range(len(pieces))) if len(pieces) <= 8 else [tuple(range(len(pieces)))]:
             text, extra, ok = "", 0, True
             for a, b in zip(order, order[1:]):
@@ -490,7 +496,7 @@ def walk_on_rows(cycles, rows_total: int, seconds: float = 600.0, threads: int =
             if ok and (best is None or extra < best[0]):
                 best = (extra, pieces[order[0]][0], text + pieces[order[-1]][1])
         facts["seconds"] = round(time.time() - t0, 1)
-        if best is None:                         # some piece can only be reached by writing a whole permutation
+        if best is None:
             return "links", None, facts
         k = lay(best[2], N, best[1])
         assert k is not None and set(k.cycles) == {int(c) for c in cycles}, "the walk does not visit the set"
