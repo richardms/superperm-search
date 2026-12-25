@@ -96,6 +96,7 @@ def test_stored_higher_powers():
     assert len(rows) == 234 and all(r["result"] == "dead" for r in rows)
     assert sorted({r["copies"] for r in rows}) == [3, 5] and sum(r["value"] == 20 for r in rows) == 84
     assert sorted({t["copies"] for t in table}) == list(range(3, 26))
+    assert all(t["rows"] == [6, 5, 4, 3, 2] for t in table)
     assert all(t["listed"] == 0 for t in table if t["copies"] >= 6)
     found, hist, nodes = grow(5, 15, 15, ["321", "4321"], [6, 4, 3], join_codes("all4"))
     mine = {r["route"] for r in rows if r["copies"] == 5}
@@ -121,3 +122,19 @@ def test_stored_squares_with_three_letter_joins():
     pure = {json.loads(x)["route"]: json.loads(x)["rows"] for x in gzip.open(DATA / "verdicts_squares.jsonl.gz", "rt")}
     plain = {r["route"] for r in rows if not any(j in r["unit"] for j in ("[312]", "[231]", "[132]", "[213]"))}
     assert {t for t, n in pure.items() if n <= 56} == plain and len(plain) == 1041
+
+
+def test_distinct_value_20_passes():
+    names = ("squares", "squares_rows_of_5", "squares_three_letter_joins", "three_and_more_copies")
+    passes = []
+    for name in names:
+        path = DATA / f"verdicts_{name}.jsonl.gz"
+        if not path.exists():
+            pytest.skip(f"missing {path.name}")
+        with gzip.open(path, "rt") as lines:
+            passes.append({r["route"] for r in map(json.loads, lines) if r["value"] == 20})
+    squares, with_fives, other_joins, higher = passes
+    extra = with_fives - squares
+    assert len(extra) == 2 and all("5" in text and len(lay(text, 7, 0).rows) == 60 for text in extra)
+    assert not other_joins
+    assert len(squares | with_fives | higher) == 330
