@@ -196,7 +196,7 @@ def grow(mode, kmax, vmin, textC, joins=("321", "4321"), rows=(6, 4, 3), part=0,
     EJ, ER = np.array([idx[j] for j in end_joins], np.int32), np.array(list(end_rows), np.int32)
     assert not set(joins) & set(end_joins) and not set(rows) & set(end_rows)
     t = tables(N)
-    CH = parts.Chains(textC)
+    CH = parts.Chains(textC, mirrored=mode == 2)
     key = {m.tobytes(): i for i, m in enumerate(CH.mask)}
     words = (t.n_cycles + 63) // 64
 

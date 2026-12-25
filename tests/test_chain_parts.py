@@ -180,7 +180,10 @@ def test_stored_verdicts_and_counts():
         for key, n in c["results"].items():
             by_result[[w for w in key.split(", ") if w in ("works", "dead", "open")][0]] += n
         assert by_result == seen[run]
-    # the only runs with a finish are those of the palindromes of value 12 and 7 with a mirror pair of 3-cycles
+    # the only runs with a finish are those of the palindromes of value 12 and 7 with a mirror pair of 3-cycles,
+    # and the record's main paths with one join a letter longer (loops only, no chain)
     assert {run for run, n in works.items() if n} <= {"pair_palindromes_3cycle_value12_long",
                                                       "pair_palindromes_3cycle_value12_harvest",
-                                                      "pair_palindromes_3cycle_value7_long"}
+                                                      "pair_palindromes_3cycle_value7_long",
+                                                      "one_change_value10_loops_only"}
+    assert works["one_change_value10_loops_only"] == 39
