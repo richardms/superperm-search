@@ -71,3 +71,32 @@ def test_parts_together_are_the_whole_list():
 def test_text_of_a_closed_chain():
     unit, text, beyond = texts([("321", 6), ("4321", 4), ("321", 3)], 2)
     assert (unit, text, beyond) == ("6[4321]43", "43" + "6[4321]43" + "6", 1)
+
+
+DATA = ROOT / "data" / "long_rings"
+
+
+@pytest.mark.skipif(not (DATA / "verdicts_half_turn.jsonl.gz").exists(), reason="data file not there")
+def test_stored_half_turn_chains_are_all_dead():
+    counts = json.load(open(DATA / "counts_half_turn.json"))
+    rows = [json.loads(x) for x in gzip.open(DATA / "verdicts_half_turn.jsonl.gz", "rt")]
+    assert (counts["k"], counts["mmax"], counts["joins"], counts["rows"]) == (2, 37, ["321", "4321"], [6, 4, 3])
+    assert sum(a for _, _, a, _ in counts["counts"]) == 381841 and sum(b for _, _, _, b in counts["counts"]) == 3792
+    assert len(rows) == 3792 and {r["result"] for r in rows} == {"dead"} and max(r["rows"] for r in rows) == 74
+    assert all(("source" in r) == (r["rows"] <= 48) and (r["tool"] == "settle") == (r["rows"] >= 50) for r in rows)
+    assert sorted({r["value"] for r in rows}) == [10, 15, 20, 25]
+    assert sum(r["value"] == 15 for r in rows) == 1610            # value 10 with a [4321] join: cut there
+    for r in rows[::97]:                                             # cut open, a chain is the main path given
+        path = lay(r["route"], 7, 0)
+        m = len(pairs(r["unit"]))
+        assert path is not None and len(path.rows) == r["rows"] == 2 * m and path.score == r["value"]
+        assert r["value"] == r["chain_value"] + 5 * ("[4321]" in r["unit"])
+        assert r["route"].replace("[4321]", "").count("") - 1 == 2 * m
+
+
+@pytest.mark.skipif(not (DATA / "verdicts_third_turn.jsonl.gz").exists(), reason="data file not there")
+def test_stored_third_turn_chains():
+    counts = json.load(open(DATA / "counts_third_turn.json"))
+    assert counts["counts"] == [[33, 15, 1, 1], [45, 15, 3, 3], [57, 15, 8, 0], [69, 15, 16, 0], [75, 15, 40, 0]]
+    rows = [json.loads(x) for x in gzip.open(DATA / "verdicts_third_turn.jsonl.gz", "rt")]
+    assert len(rows) == 4 and all(r["result"] == "dead" and r["k"] == 3 for r in rows)

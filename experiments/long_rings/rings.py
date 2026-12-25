@@ -36,7 +36,7 @@ from lister import loop_tables  # noqa: E402
 from superperm.routes import _perm, join_table  # noqa: E402
 
 N = 7
-SPLIT = 5
+SPLIT = 12
 
 
 def renamings():

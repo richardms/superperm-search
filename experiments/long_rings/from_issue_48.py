@@ -62,6 +62,6 @@ if __name__ == "__main__":
                 key = (r["k"], canon(r["unit"]))
                 if r["first_test"] and key in known and known[key][0] in ("dead", "works"):
                     fh.write(json.dumps({"route": r["route"], "rows": r["rows"], "value": r["value"],
-                                         "result": known[key][0], "tool": "issue 48", "source": known[key][1]}) + "\n")
+                                         "result": known[key][0], "tool": "stored", "source": known[key][1]}) + "\n")
                     n += 1
     print(n, "verdicts from issue 48")
