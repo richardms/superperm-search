@@ -220,31 +220,31 @@
   ]
  },
  "pairs_values_add_up_to_26": {
-  "what": "two closed chains tied by loops, no main path: the second chain moved by every symmetry; T = V1 + V2 - 6 for a cut at a three-letter join, 5 more at a four-letter join",
+  "what": "two closed chains tied by loops, no main path: every different structure once (two ways to lay the pair that one of the 10,080 symmetries maps to each other are one structure); T = V1 + V2 - 6 for a cut at a three-letter join, 5 more at a four-letter join",
   "pairs_of_chains": 1773,
   "pairs_that_fit": 27,
-  "placements": 381,
-  "placements_sharing_one_cycle": 0,
-  "fail_the_first_test": 381,
+  "structures": 105,
+  "structures_sharing_one_cycle": 0,
+  "fail_the_first_test": 105,
   "leave_the_shared_cycle_from_one_permutation": 0,
   "dead": 0,
   "open": 0,
   "works": 0
  },
  "pairs_values_10_and_11": {
-  "what": "two closed chains tied by loops, no main path: the second chain moved by every symmetry; T = V1 + V2 - 6 for a cut at a three-letter join, 5 more at a four-letter join",
+  "what": "two closed chains tied by loops, no main path: every different structure once (two ways to lay the pair that one of the 10,080 symmetries maps to each other are one structure); T = V1 + V2 - 6 for a cut at a three-letter join, 5 more at a four-letter join",
   "pairs_of_chains": 430738,
   "pairs_that_fit": 11815,
-  "placements": 26064,
-  "placements_sharing_one_cycle": 614,
-  "fail_the_first_test": 25693,
-  "leave_the_shared_cycle_from_one_permutation": 359,
-  "dead": 12,
+  "structures": 21129,
+  "structures_sharing_one_cycle": 550,
+  "fail_the_first_test": 20785,
+  "leave_the_shared_cycle_from_one_permutation": 338,
+  "dead": 6,
   "open": 0,
   "works": 0
  },
  "alone_with_loops": {
-  "what": "each chain whose value is a multiple of 5 cut open at a three-letter join and finished with loops alone: T = V, and 5 more for the same finish cut at a [4321] join of the chain; settle with 100,000 steps, then the SAT finisher for 60 s; the chains of the catalogue that stay open after the search were decided in 3.13",
+  "what": "each chain whose value is a multiple of 5 cut open at a three-letter join and finished with loops alone: T = V, and 5 more for the same finish cut at a [4321] join of the chain; settle with 100,000 steps, then the SAT finisher for 60 s, and for 600 s on the 18 chains that were still open; the chains of the catalogue that stay open after the search were decided in 3.13",
   "by_value": [
    {
     "chain_value": 15,
@@ -263,8 +263,8 @@
     "strands_a_1_cycle": 1780,
     "dead_by_search": 686,
     "dead_in_3_13": 7,
-    "dead_by_the_SAT_finisher": 306,
-    "open": 18,
+    "dead_by_the_SAT_finisher": 317,
+    "open": 7,
     "works": 0,
     "not_run": 0
    }
@@ -273,8 +273,8 @@
   "strands_a_1_cycle": 1781,
   "dead_by_search": 686,
   "dead_in_3_13": 9,
-  "dead_by_the_SAT_finisher": 306,
-  "open": 18,
+  "dead_by_the_SAT_finisher": 317,
+  "open": 7,
   "works": 0,
   "not_run": 0
  },
