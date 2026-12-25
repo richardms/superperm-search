@@ -17,7 +17,8 @@ pairs   the main path must be a palindrome.  Every choice of at most MOST mirror
         holds inside that family only.  `chains=` puts one or two other closed chains in place of those two (a
         chain of value V adds V - 6; the second chain of a pair is a placement of the chain or of its mirror image).
 harvest as pairs, but every one of the SEEDS search orders is tried and every different string is written.
-any     the cases of a `pairs` run for ANY finish, symmetric or not.
+any     the cases of a `pairs` run for ANY finish, symmetric or not. Ambiguous starts in the pairs file
+        are [start, orientation], where 0 is the given chain and 1 its mirror image.
 
 A case that works is built as a string and checked; the line then carries the loops and the string.
 """
@@ -122,7 +123,7 @@ def pair_cases(D, K: int, targets, most: int, chains):
 
 
 def describe(chosen) -> list:
-    return [[c[0].text, int(c[0].items[c[1]][2].start), int(c[0].items[c[2]][2].start), c[3]] for c in chosen]
+    return [[ch.text, ch.reference(a), ch.reference(b), kind] for ch, a, b, kind in chosen]
 
 
 def pairs(out: str, cap: float, seeds: int, targets, most: int, bars: int, files, harvest: bool = False,
@@ -200,7 +201,7 @@ def any_finish(out: str, cap: float, sat: float, files) -> dict:
                         by_text[text] = parts.Chains(text, mirrored=True)
                     CH = by_text[text]
                     for s in (a, b):
-                        item = CH.items[CH.by_start[s]]
+                        item = CH.items[CH.resolve(s)]
                         (touch if kind == "touching" else floats).append(item)
                         walks.append(item[2])
                 pr = parts.tree_problem(kM, touch, floats)

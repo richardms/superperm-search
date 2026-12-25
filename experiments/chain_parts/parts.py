@@ -77,7 +77,32 @@ class Chains:
         self.walks: dict[bytes, list[int]] = {}
         for i, m in enumerate(self.mask):
             self.walks.setdefault(m.tobytes(), []).append(i)
-        self.by_start = {int(k.start): i for i, (cyc, ex, k) in enumerate(self.items)}
+        # In a mirrored catalogue a start may identify two distinct walks.
+        self.by_start = {}
+        self.ambiguous = {}
+        for i, (_, _, walk) in enumerate(self.items):
+            start = int(walk.start)
+            if start in self.by_start:
+                self.ambiguous[start] = (self.by_start.pop(start), i)
+            else:
+                self.by_start[start] = i
+
+    def reference(self, i):
+        """Keep scalar starts when unique. Otherwise distinguish original (0) and mirror (1)."""
+        start = int(self.items[i][2].start)
+        if start in self.ambiguous:
+            return [start, self.ambiguous[start].index(i)]
+        return start
+
+    def resolve(self, ref):
+        if isinstance(ref, list):
+            start, side = ref
+            if side not in (0, 1):
+                raise ValueError("invalid chain orientation")
+            return self.ambiguous[start][side]
+        if ref in self.ambiguous:
+            raise ValueError(f"ambiguous chain start {ref}, regenerate the pairs file with orientations")
+        return self.by_start[ref]
 
 
 def touching(kM, CH: Chains) -> np.ndarray:

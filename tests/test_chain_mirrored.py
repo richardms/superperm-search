@@ -46,3 +46,24 @@ def test_strings_of_the_one_change_run():
     for r in rows:
         assert len(r["string"]) == r["length"] == 5906 and is_superpermutation(r["string"], 7)
         assert r["value"] == 10 and r["T"] == 10 and r["change"] == "join"
+
+
+def test_mirrored_pair_replay():
+    ch = parts.Chains(FREE_24, mirrored=True)
+    for i in range(len(ch.items)):
+        assert ch.resolve(json.loads(json.dumps(ch.reference(i)))) == i
+
+    route = "666646664466646666"
+    data, _ = cv.setup(route)
+    ((_, chosen, _),) = cv.pair_cases(data, 10, [10], 1, (ch,))
+    ((_, a, b, _),) = chosen
+    ((_, left, right, _),) = json.loads(json.dumps(cv.describe(chosen)))
+    assert left == [896, 0]
+    assert (ch.resolve(left), ch.resolve(right)) == (a, b)
+    assert ch.resolve([896, 1]) != a
+    try:
+        ch.resolve(896)
+    except ValueError as exc:
+        assert "ambiguous" in str(exc)
+    else:
+        raise AssertionError("legacy start silently picked one of two walks")
