@@ -54,7 +54,7 @@
   }
  },
  "n7_strict_value12_to_24_rows": {
-  "what": "record's make, value 12 with at most 24 rows; T = 0 (5,908); 2e7 steps and 40 s of the SAT finisher leave every passing case open",
+  "what": "record's make, value 12 with at most 24 rows; T = 0 (5,908); of 164 passing cases, 2 are dead and 162 are open at 2e5 steps of the search (the archive is this run); 4e7 steps on three of the open cases and 40 s of the SAT finisher on six decided none",
   "main_paths": 115,
   "results": {
    "dead": 2,
@@ -137,11 +137,12 @@
   }
  },
  "n7_pairs_value14_19_to_44_rows": {
-  "what": "palindromes of value 14 and 19 with at most 44 rows, a mirror pair of crossed loops, finish in mirror pairs; T = -10 and -5 (5,910 and 5,909)",
+  "what": "palindromes of value 14 and 19 with up to 45 rows (44 in the run key is a historical label), a mirror pair of crossed loops, finish in mirror pairs; T = -10 and -5 (5,910 and 5,909)",
   "main_paths": 129,
   "results": {
    "dead": 468
   },
+  "max_rows": 45,
   "palindromes_listed": {
    "pal14_k16.jsonl.counts.json": 10,
    "pal14_k22.jsonl.counts.json": 685

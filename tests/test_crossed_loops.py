@@ -84,6 +84,23 @@ def test_stored_strings_are_valid_and_are_no_trees():
         assert sizes != {4}
 
 
+def test_wider_includes_the_stored_six_symbol_crossings():
+    # Codex, pull request 121: at n = 6 the crossed loop brings two new 1-cycles, not three
+    for record in stored_strings():
+        if "crossing_loop" not in record:
+            continue
+        path = lay(record["route"], 6, 0)
+        t = tables(6)
+        root = set(path.cycles)
+        q = record["crossing_loop"]
+        expected = set(t.tc_cycles[q]) - root
+        assert len(expected) == 2
+        matches = [(new, on, barred) for loop, new, on, barred in crossed.wider_cases(path, 6) if loop == q]
+        ((new, on, barred),) = matches
+        assert set(new) == expected
+        assert crossed.wider_problem(on, barred, q, new, 6) is not None
+
+
 def order_rule(n, text):
     """-> (the loops that the rule lets through, those that the walk lets through)"""
     t = tables(n)
@@ -120,6 +137,52 @@ def test_one_walk_when_the_order_along_the_walk_is_the_order_around_the_loop():
     for n, text, n_good in ((6, "55", 2), (6, "5535", 3), (7, "66664666466466646666", 0), (7, MIDDLE, 14)):
         by_rule, good = order_rule(n, text)
         assert by_rule == good and len(good) == n_good
+
+
+def test_resume_preserves_recorded_crossings_and_fills_gaps(tmp_path):
+    # Codex, pull request 122
+    route = "6666466646664664466466646664636663666466646646664664666466446646666"
+    inp, out = tmp_path / "in.jsonl", tmp_path / "out.jsonl"
+    inp.write_text(json.dumps(dict(route=route, rows=67, value=27)) + "\n")
+    expected = crossed.strict(route, 1000, 0)
+    assert len(expected) == 15
+    # Preserve a saved open verdict even if a new search could decide it.
+    saved = dict(expected[1], result="open")
+    out.write_text(json.dumps(saved))
+    args = ["crossed.py", "strict", str(inp), str(out), "1000", "0"]
+    crossed.main(args)
+    complete = out.read_text()
+    assert list(map(json.loads, complete.splitlines())) == [saved, expected[0], *expected[2:]]
+    crossed.main(args)
+    assert out.read_text() == complete
+
+
+def test_resume_detects_missing_wider_cover(tmp_path):
+    # Codex, pull request 122
+    inp, out = tmp_path / "in.jsonl", tmp_path / "out.jsonl"
+    inp.write_text("")
+    partial = json.dumps(dict(route="66", counts={"cover, not one walk": 1})) + "\n"
+    out.write_text(partial)
+    with np.testing.assert_raises_regex(ValueError, "incomplete wider output"):
+        crossed.main(["crossed.py", "wider", str(inp), str(out), "1000", "0"])
+    assert out.read_text() == partial
+
+
+def test_resume_of_the_interleaved_run(tmp_path):
+    # a main path of value 22 with three pairs that pass the first test: a counts line and three lines
+    route = "6666466646666[4321]6666466466646664664666466646366646666"
+    inp, out = tmp_path / "in.jsonl", tmp_path / "out.jsonl"
+    inp.write_text(json.dumps(dict(route=route, rows=50, value=22)) + "\n")
+    args = ["crossed.py", "twice", str(inp), str(out), "1000", "0"]
+    crossed.main(args)
+    complete = out.read_text()
+    rows = list(map(json.loads, complete.splitlines()))
+    assert rows[0]["counts"] == {"dead": 3} and [r["result"] for r in rows[1:]] == ["dead"] * 3
+    crossed.main(args)                                        # nothing left to do
+    assert out.read_text() == complete
+    out.write_text("".join(x + "\n" for x in complete.splitlines()[:3]))
+    with np.testing.assert_raises_regex(ValueError, "incomplete twice output"):
+        crossed.main(args)
 
 
 def test_two_loops_that_meet_twice_are_one_walk_when_they_alternate():
@@ -196,9 +259,15 @@ def test_counts_are_the_tallies_of_the_stored_verdicts():
     tally = collections.defaultdict(collections.Counter)
     cases = collections.defaultdict(collections.Counter)
     routes = collections.defaultdict(set)
+    # the checks of the pairs run and of value 12 are Codex's, pull request 120
+    pair_run = "n7_pairs_value14_19_to_44_rows"
+    pair_rows = collections.Counter()
     with gzip.open(DATA / "verdicts.jsonl.gz", "rt") as fh:
         for x in fh:
             d = json.loads(x)
+            if d["run"] == pair_run:
+                assert len(lay(d["route"], 7, 0).rows) == d["rows"]
+                pair_rows[d["rows"]] += 1
             routes[d["run"]].add(d["route"])
             if "counts" in d:
                 tally[d["run"]].update(d["counts"])
@@ -215,7 +284,11 @@ def test_counts_are_the_tallies_of_the_stored_verdicts():
             if "interleaved" in run:
                 rest = {k: v for k, v in c["results"].items() if k != "first test"}
                 assert dict(cases[run]) == rest, run
-    # nothing works anywhere at n = 7
+    assert max(pair_rows) == COUNTS[pair_run]["max_rows"] == 45
+    assert pair_rows[45] == 1
+    short = tally["n7_strict_value12_to_24_rows"]
+    assert (short["dead"], short["open"]) == (2, 162)
+    # no finish in any stored run at n = 7
     assert not any("works" in c for c in tally.values())
     assert COUNTS["n7_strict_value32_to_80_rows"]["listing"]["kept"] == 0
     assert COUNTS["n7_interleaved_value32_to_80_rows"]["listing"]["kept"] == 0
