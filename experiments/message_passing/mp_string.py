@@ -32,7 +32,8 @@ if __name__ == "__main__":
     found = [x for x in open(log) if x.startswith("FOUND")]
     if not found:
         raise SystemExit("no FOUND line")
-    rows_used = [int(w) for w in found[-1].split()[1:] if w.isdigit()]
+    line = found[-1].split(")", 1)[1] if "(" in found[-1] else found[-1][len("FOUND"):]
+    rows_used = [int(w) for w in line.split()]
     loops, s = string_of(text, rows_used)
     print(text, len(loops), "loops:", f"a string of {len(s)} letters" if s else "NO STRING")
     if s and len(sys.argv) > 3:

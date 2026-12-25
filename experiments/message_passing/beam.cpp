@@ -142,7 +142,7 @@ int main(int argc, char** argv) {
     next.clear(); unordered_set<u64> seen; double mean = 0;
     for (State& s : cur) {
       int leftHere = (U - 5 * s.placed) / 5;
-      if (leftHere <= exactAt) {
+      if (exactAt > 0 && leftHere <= exactAt) {
         State t = s; xnodes = 0; xsol.clear(); for (int l = 0; l < L; l++) if (t.st[l] == 2) t.st[l] = 0;
         int r = xrec(t.comp, t.st, U - 5 * s.placed); xtries++; xopen += r < 0;
         if (r == 1) { printf("FOUND (exact from %d loops left, %ld nodes, level %d, %.0f s)", leftHere, xnodes, lev, now() - t0); for (int l = 0; l < L; l++) if (s.st[l] == 1) printf(" %d", l); for (int l : xsol) printf(" %d", l); printf("\n"); return 0; }
