@@ -70,7 +70,7 @@ def changes(text: str):
                     yield "join", text_of(rows[:i] + [(d, j2)] + rows[i + 1:])
     for i in range(n + 1):
         for d2 in ROWS:
-            for j2 in JOINS if 0 < i < n else ["321"]:
+            for j2 in JOINS if i < n else ["321"]:
                 yield "in", text_of(rows[:i] + [(d2, j2)] + rows[i:])     # the new row, then its join
             if i == n:
                 for j2 in JOINS[1:]:                                       # a new last row after another join
