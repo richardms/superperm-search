@@ -1,5 +1,7 @@
 """The lister of main paths that walk one unit several times in a row (issue 105)."""
+import gzip
 import itertools
+import json
 import sys
 from pathlib import Path
 
@@ -11,9 +13,11 @@ sys.path.insert(0, str(ROOT / "experiments" / "powers"))
 
 pytest.importorskip("numba")
 
-from powers import grow, tag  # noqa: E402
+from powers import grow, join_codes, tag  # noqa: E402
 from superperm.forest import settle  # noqa: E402
 from superperm.routes import lay  # noqa: E402
+
+DATA = ROOT / "data" / "powers"
 
 
 def by_hand(r, most, vmin, joins, rows, connectors):
@@ -55,3 +59,54 @@ def test_first_test_is_a_proof():
     assert len(bad) > 10
     for unit, con, text, value, nrows, good in bad[:: max(1, len(bad) // 25)]:
         assert settle(text, 7, 0, 1000)[0] == "dead"
+
+
+def test_join_words():
+    assert join_codes("321,4321") == ["321", "4321"] and len(join_codes("all3")) == 5 and len(join_codes("all4")) == 28
+    assert join_codes("all3,4321") == join_codes("all3") + ["4321"] and "1234" not in join_codes("all4")
+
+
+@pytest.mark.skipif(not (DATA / "verdicts_squares.jsonl.gz").exists(), reason="data file not there")
+def test_stored_squares():
+    rows = [json.loads(x) for x in gzip.open(DATA / "verdicts_squares.jsonl.gz", "rt")]
+    counts = json.load(open(DATA / "counts_squares.json"))
+    assert sum(b for _, _, a, b in counts["counts"]) == len(rows) == 4010
+    assert all(r["route"] == r["unit"] + tag(r["connectors"][0]) + r["unit"] and r["copies"] == 2 for r in rows)
+    assert all(r["result"] == "dead" for r in rows)                       # no square can be finished
+    assert sum(r["value"] == 20 for r in rows) == 244 and sum(r["value"] == 25 for r in rows) == 2
+    found, hist, nodes = grow(2, 23, 15, ["321", "4321"], [6, 4, 3], join_codes("all4"))   # the short end again
+    assert {text for _, _, text, _, _, _ in found} == {r["route"] for r in rows if r["rows"] <= 46}
+    for r in [r for r in rows if r["tool"] == "settle" and r["steps"] <= 2000][::300]:
+        assert lay(r["route"], 7, 0).score == r["value"] and settle(r["route"], 7, 0, 100_000)[0] == "dead"
+
+
+@pytest.mark.skipif(not (DATA / "verdicts_squares.jsonl.gz").exists(), reason="data file not there")
+def test_every_cut_chain_of_issue_103_is_a_square():
+    """two listers, one family: a closed chain with a half turn, cut at a join, is a square"""
+    squares = {json.loads(x)["route"] for x in gzip.open(DATA / "verdicts_squares.jsonl.gz", "rt")}
+    chains = [json.loads(x) for x in gzip.open(ROOT / "data" / "long_rings" / "verdicts_half_turn.jsonl.gz", "rt")]
+    cut = {r["route"] for r in chains if r["value"] >= 15}
+    assert len(cut) == 1617 and cut <= squares
+
+
+@pytest.mark.skipif(not (DATA / "verdicts_three_and_more_copies.jsonl.gz").exists(), reason="data file not there")
+def test_stored_higher_powers():
+    rows = [json.loads(x) for x in gzip.open(DATA / "verdicts_three_and_more_copies.jsonl.gz", "rt")]
+    table = json.load(open(DATA / "counts_three_and_more_copies.json"))
+    assert len(rows) == 234 and all(r["result"] == "dead" for r in rows)
+    assert sorted({r["copies"] for r in rows}) == [3, 5] and sum(r["value"] == 20 for r in rows) == 84
+    assert sorted({t["copies"] for t in table}) == list(range(3, 26))
+    assert all(t["listed"] == 0 for t in table if t["copies"] >= 6)
+    found, hist, nodes = grow(5, 15, 15, ["321", "4321"], [6, 4, 3], join_codes("all4"))
+    mine = {r["route"] for r in rows if r["copies"] == 5}
+    assert {text for _, _, text, _, _, _ in found} <= mine and len(found) == 112
+
+
+@pytest.mark.skipif(not (DATA / "verdicts_squares_rows_of_5.jsonl.gz").exists(), reason="data file not there")
+def test_stored_squares_with_rows_of_5():
+    rows = [json.loads(x) for x in gzip.open(DATA / "verdicts_squares_rows_of_5.jsonl.gz", "rt")]
+    counts = json.load(open(DATA / "counts_squares_rows_of_5.json"))
+    assert sum(b for _, _, a, b in counts["counts"]) == len(rows) == 4405 and counts["rows"] == [6, 5, 4, 3]
+    assert all(r["result"] == "dead" for r in rows) and sum("5" in r["unit"] for r in rows) == 994
+    pure = {json.loads(x)["route"]: json.loads(x)["rows"] for x in gzip.open(DATA / "verdicts_squares.jsonl.gz", "rt")}
+    assert {t for t, n in pure.items() if n <= 68} == {r["route"] for r in rows if "5" not in r["unit"]}

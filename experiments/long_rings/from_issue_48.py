@@ -2,8 +2,9 @@
 
     python experiments/long_rings/from_issue_48.py OUT.jsonl PART.jsonl [PART.jsonl ...]
 
-A chain is looked up in data/sym_chains/chains_all4_m24.jsonl.gz, its CP-SAT file and the SAT finisher's file
-data/sat_finish/two_fold_chains.jsonl by its unit, up to the row it is walked from and up to its mirror image.
+A chain is looked up in data/sym_chains/chains_all4_m24.jsonl.gz, its CP-SAT file, the files of the five-fold
+chains and the SAT finisher's file data/sat_finish/two_fold_chains.jsonl by its unit, up to the row it is walked
+from and up to its mirror image.
 Writes one line (route, rows, value, result, tool, source) for every chain of the parts that passes the first test
 and has a verdict there.
 """
@@ -38,7 +39,10 @@ def canon(unit):
 def verdicts():
     """{(order, canonical unit): (result, file)}; a proof of the CP-SAT file replaces an "open" of the first file"""
     out = {}
-    for name, opener in (("chains_all4_m24.jsonl.gz", gzip.open), ("chains_all4_m24_cp.jsonl", open)):
+    for name, opener in (("chains_all4_m24.jsonl.gz", gzip.open), ("chains_all4_m24_cp.jsonl", open),
+                         ("chains_all4_m24_fivefold.jsonl.gz", gzip.open),
+                         ("chains_all4_m20_fivefold_low.jsonl.gz", gzip.open),
+                         ("chains_all4_m20_fivefold_low_cp.jsonl", open)):
         for line in opener(STORED / name, "rt"):
             r = json.loads(line)
             key = (r["k"], canon(r["unit"]))
