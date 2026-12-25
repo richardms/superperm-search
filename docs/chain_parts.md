@@ -105,7 +105,7 @@ Rows 6/4/3 and joins 321 and [4321] throughout. "First test": every 1-cycle off 
 | value 12 to 37 rows (246) | one pair of 3-cycles | 10 | | 2,801 | 2,539 have no mirror-symmetric finish; the other 262 are in the table below: structures A and B |
 | value 12 with 38 to 60 rows (108,292) | one pair of 3-cycles | 10 | 891,620 | 9,068 | no mirror-symmetric finish |
 | 60 more of value 12 to 37 rows, with rows of 5 or another three-letter join | one pair of 3-cycles | 10 | 3,076 | 940 | 706 no mirror-symmetric finish; 234 open at 2e6 steps, all on the ten 26-row palindromes; with 2e7 steps 222 of those are dead too and 12 stay open |
-| value 7 to 25 rows (370) | one pair of 3-cycles | 5 | | | no string yet: the 866 passing cases of 9 to 15 rows are all open at 2e5 steps; of 951 runs with one symbol barred on the 24- and 25-row palindromes (1e6 steps) 642 are dead in their family and 309 open (state at 12:03 UTC on 25 Dec) |
+| value 7 to 25 rows (370) | one pair of 3-cycles | 5 | | | no string yet: the 866 passing cases of 9 to 15 rows are all open at 2e5 steps; of 951 runs with one symbol barred on the 24- and 25-row palindromes (1e6 steps) 642 are dead in their family and 309 open (state at 12:21 UTC on 25 Dec) |
 | value 1 to 27 rows (8,574 with a pair) | one pair of 16-row chains | 5 | 25,476 | 1,271 | no mirror-symmetric finish (1,246 within 2e5 steps, the other 25 within 2e7) |
 | value 24 to 61 rows (8) | two pairs of 3-cycles | 20 | 100 | 0 | |
 | value 19 to 61 rows (6,083 with a pair) | two pairs of 3-cycles | 15 | 295,236 | 988 | no mirror-symmetric finish, and no finish of any kind (second pass with the general search) |
@@ -122,6 +122,8 @@ On the palindromes of value 12 with 38 to 60 rows every passing case is dead wit
 | two symbols barred | 1,310 | 0 | 1,310 | 0 |
 
 ("dead" with a barred symbol holds inside that family only.) The two runs that work with one symbol barred are structure A; of the four that work without one, two are structure A again and two are structure B.
+
+At the 5,907 level (palindromes of value 7 with one pair of 3-cycles, the line "value 7 to 25 rows" of the table) only samples were run beyond 25 rows. On 60 palindromes of 36 rows 3,674 placements fit: 1,474 fail the first test, 2,164 are dead and 36 stay open at 2e5 steps, all on one palindrome; with 3e6 steps and two orders 34 of those are dead and 2 stay open. A first pass on the palindromes of 26 rows was stopped after 26 palindromes, with 742 cases dead and 1,838 open at 2e5 steps. So at 26 rows the search decides little and at 36 rows nearly everything is dead. No string of 5,907 with two whole 3-cycles is known.
 
 ### 3.3 Two 16-row chains without a main path
 
@@ -445,6 +447,7 @@ To find structure A again (about a minute):
 
 ## 7 Not done
 
+- A string of 5,907 with a mirror pair of 3-cycles: the palindromes of value 7 with 26 to 35 rows (4,902 with 26 to 33 rows) were run in samples only (3.2), and on the short ones the search leaves nearly every case open.
 - Main paths without a symmetry and two or more 3-cycles: no finisher of ours decides them at these lengths ([the wall](path_pieces.md)).
 - Other makes of main path (rows of 5, other joins, end parts as in the record) were tried for a mirror pair of 3-cycles only (3.2).
 - Chains hung on chains. Closed chains of small cost that are no repeated unit (61 chains of value 4 with 11 and 13 rows in the census of 12 Dec), and the chains of 3.12 beside main paths that are no palindromes.
