@@ -39,3 +39,83 @@ for limit in (36, 40):
         hits = group & passed.keys()
         print(limit, len(group), len(hits), sum(passed[t] == "open" for t in hits))
 ```
+
+## Closed chains account for 18 more paths
+
+The [value-15 list in #109](https://github.com/richardms/superperm-search/blob/69c5c099a1fd2854250d1c8cc0f8fca9eecb16e1/docs/every_path.md#32-value-15-or-more-up-to-40-rows) leaves 11,547 representatives undecided in that run. The palindrome and repeated-unit results account for 54. Comparing the remaining 11,493 with [chains alone with loops in #112](https://github.com/richardms/superperm-search/issues/112#issuecomment-8070738345) accounts for another **18**. This leaves **11,475** without a verdict across these archives, counting each path and its reverse once. Of these, 11,151 were untried in #109 and 324 timed out there. All 13 unresolved palindromes common to the two lists above remain in the count.
+
+| Rows | Matching paths | Already ruled out | Still open |
+|---:|---:|---:|---:|
+| 32 | 8 | 3 | 5 |
+| 36 | 16 | 15 | 1 |
+
+All 24 matches were untried in #109. Nine negative verdicts come from direct search and nine from the archived SAT results. The six open paths come from five chains because one chain has two distinct cuts. These are **existing decisions** for unrestricted whole-2-cycle finishes at length 5,905. The raw tables and the 5,904 count are unchanged.
+
+A stored chain closes by 321. Cutting it at a [4321] join instead puts the old closing 321 inside the path and removes one excess join letter. Its value rises from 10 to 15. Start at the entry after the new cut. The same rotation classes and exit permutations occur in cyclic order, including the final exit, so the same whole loops are forbidden. The finish problem depends only on the classes already present and the allowed loops. Renaming the start or reversing the string preserves existence of a finish. No symmetry of the finish is required.
+
+Run this check with NumPy from the root of the [research snapshot](https://github.com/richardms/superperm-search/tree/69c5c099a1fd2854250d1c8cc0f8fca9eecb16e1). It reads only the chain-alone results from #112, independently of the replay of main paths beside chains.
+
+```python
+import gzip
+import json
+from collections import Counter
+from superperm.routes import join_table, lay, mirror, parse, unparse
+
+
+def read(name):
+    with gzip.open("data/" + name + ".jsonl.gz", "rt") as f:
+        yield from map(json.loads, f)
+
+
+def key(text):
+    return min(text, mirror(text))
+
+
+pending = {r["route"]: r for r in read("every_path/verdicts_value15_to_40_rows")
+           if r["value"] == 15 and r["result"] == "open"}
+assert len(pending) == 11547 and all(t == key(t) for t in pending)
+for name in ("long_palindromes/verdicts_pure", "powers/verdicts_squares",
+             "powers/verdicts_three_and_more_copies"):
+    for r in read(name):
+        if r["value"] == 15 and r["rows"] <= 40 and r["result"] == "dead":
+            pending.pop(key(r["route"]), None)
+assert len(pending) == 11493
+
+
+def exits(k):
+    return set(k.exits2) | set(k.joins) | {k.end}
+
+
+matches = {}
+for r in read("chain_parts/closed_chains_verdicts"):
+    if r["run"] != "alone_with_loops":
+        continue
+    text = r["chain"]
+    rows = parse(text)
+    rows[-1] = (rows[-1][0], "321")
+    for i, (length, join) in enumerate(rows):
+        if r["value"] + 5 * (len(join) - 3) != 15:
+            continue
+        cut = unparse(rows[i+1:] + rows[:i] + [(length, "")])
+        t = key(cut)
+        if t not in pending:
+            continue
+        a = lay(text)
+        b = lay(cut, 7, a.entries[(i+1) % len(rows)])
+        assert a.closes and a.score == 10 and join == "4321" and b.score == 15
+        assert join_table(7, join)[b.end] == b.start
+        assert set(a.cycles) == set(b.cycles) and exits(a) == exits(b)
+        assert a.forbidden == b.forbidden and pending[t]["tool"] == "none"
+        assert t not in matches or matches[t] == r
+        matches[t] = r
+
+assert Counter((r["rows"], r["result"]) for r in matches.values()) == {
+    (32, "dead"): 3, (36, "dead"): 15, (32, "open"): 5, (36, "open"): 1}
+dead = {t for t, r in matches.items() if r["result"] == "dead"}
+assert Counter(matches[t]["tool"] for t in dead) == {"settle": 9, "sat": 9}
+assert len({r["chain"] for r in matches.values() if r["result"] == "open"}) == 5
+left = pending.keys() - dead
+assert Counter(pending[t]["tool"] for t in left) == {"none": 11151, "sat": 324}
+assert sum(t == mirror(t) for t in left) == 13
+print(len(left))
+```
