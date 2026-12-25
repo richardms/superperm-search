@@ -239,11 +239,11 @@ bound is one below the cost on file (for the other 24 the bound is the cost on f
 cuts a fewest-row partition is excluded already).
 
 It ran in passes on 24 December, the later ones with the list beginning from the rows of the main paths on file
-(`known=` of `ring_partitions`), three or four sets at a time on four cores, and was stopped at 22:25 UTC. 10 of
-the 48 sets are answered in full: 7 record sets and 3 sets of value 10. For 5 more the list of partitions was
+(`known=` of `ring_partitions`), three or four sets at a time on four cores, and was stopped at 22:39 UTC. 11 of
+the 48 sets are answered in full: 8 record sets and 3 sets of value 10. For 4 more the list of partitions was
 ended by its time limit (20 to 40 minutes a set); what was found up to then is in the table. 33 sets were not
-done. The published JSONL at this stage contains the 10 completed lists. The five partial counts below are
-progress reports only. None of the 38 unfinished sets counts as a completed list.
+done. The published JSONL at this stage contains the 11 completed lists. The four partial counts below are
+progress reports only. None of the 37 unfinished sets counts as a completed list.
 
 | kind of set | 1-cycles | cost on file | fewest rows | partitions at the bound | sets of cuts that keep the bound, with 1 / 2 / 3 more rows | walks of the bound's cost | of them on file + mirror images of walks on file | answer |
 |---|---|---|---|---|---|---|---|---|
@@ -254,7 +254,7 @@ progress reports only. None of the 38 unfinished sets counts as a completed list
 | record | 375 | 72 | 67 | 15 | 16 / 4 / 0 | 2 | 2 + 0 | **only the walks on file** |
 | record | 375 | 72 | 67 | 81 | 7 / 0 / 0 | 2 | 2 + 0 | **only the walks on file** |
 | record | 375 | 72 | 67 | 6 | 4 / 0 / 0 | 2 | 2 + 0 | **only the walks on file** |
-| record | 380 | 73 | 67 | 48 or more | 32 / 0 / 0 | 0 | 0 + 0 | list not complete |
+| record | 380 | 73 | 67 | 96 | 64 / 0 / 0 | 0 | 0 + 0 | **no walk of the record's cost** on a fewest-row partition |
 | record | 380 | 73 | 68 | 145 or more | 65 / 14 / 0 | 4 | 4 + 0 | list not complete |
 | record | 380 | 73 | 68 | 8 or more | 3 / 0 / 0 | 1 | 1 + 0 | list not complete |
 | record | 385 | 74 | 68 | 9 or more | 4 / 0 / 0 | 0 | 0 + 0 | list not complete |
@@ -264,10 +264,11 @@ progress reports only. None of the 38 unfinished sets counts as a completed list
 | value 10 | 380 | 74 | 68 | 15 | 16 / 4 / 0 | 0 | 0 + 0 | **no walk of value 15** |
 
 In 7 record sets answered in full the walks of the record's cost that cut a fewest-row partition are exactly the
-walks on file (11 in all). In the 3 sets of value 10 answered in full no walk reaches the bound, so no walk of
-value 15 cuts a fewest-row partition there. In the lists that were ended early the partitions found up to then
-gave only walks on file and, in the set of 360, the mirror image of one of them (it goes through the same
-1-cycles, and its strings are known strings read backwards). **No new main path came out of any list.**
+walks on file (11 in all). In 1 more, where the walks on file have more than the fewest rows, no walk of the
+record's cost cuts a fewest-row partition at all. In the 3 sets of value 10 answered in full no walk reaches the
+bound, so no walk of value 15 cuts a fewest-row partition there. In the lists that were ended early the partitions
+found up to then gave only walks on file and, in the set of 360, the mirror image of one of them (it goes through
+the same 1-cycles, and its strings are known strings read backwards). **No new main path came out of any list.**
 
 Among the cuts checked, some keep the bound (up to two more rows), but none of those yielded a single path.
 An incomplete list leaves the unexamined partitions open.
@@ -276,6 +277,31 @@ To go on: start `run_cuts.py` again (sets already in the data file are skipped; 
 "open" to try that set again with larger limits `SET_WALK_SECONDS`, `SET_WALK_BUDGET`). Beginning the list with
 the rows of the main paths on file matters: without it the set of 355 gave the partition of one of its two walks
 on file and then ran out of time looking for the other, with it all 51 partitions were listed in four minutes.
+
+### 6.5 The symmetric closed chains of issue 48
+
+`data/sym_chains/symmetric_strings.jsonl` stores each of its chains as a unit and a number of copies, not as a main
+path, so the run above did not see them. `chains_free_walk.py` cuts each chain at its closing join, lays it as a main
+path and searches every main path of lower cost through the same 1-cycles, from every start, with joins of up to five
+letters (`rewalk.search`; no search ran out of steps). The file has 56 cut chains, strings of 5,907 to 5,926, on 10
+to 160 1-cycles.
+
+- For 54 the cut chain is the cheapest walk through its 1-cycles. In 47 of them it already has the fewest rows the
+  set can be cut into and no join beyond three letters. Among the others are the three strings of 5,907: the
+  three-fold `66646665[4213]` (135 1-cycles, cost 26, fewest rows 24: no walk of cost 24 or 25) and the four-fold
+  `66666[4321]` and `66666[4312]` (120 1-cycles, cost 23, fewest rows 20: no walk of cost 20, 21 or 22).
+- For the two five-fold chains of 5,924 (`112433` and `113342`, 30 rows) there is a walk of 25 rows through the same
+  1-cycles. It is `11633` and `11336` five times: the two five-fold chains of 5,919 that are on file already. So the
+  strings of 5,924 and of 5,919 are two walks through one set, and nothing new comes out.
+
+The five-letter limit needs one extra check. For the three 160-cycle sets (units `46366663`, `64466662`,
+`66366661`), the cost is 32 and the fewest rows is 28. A cheaper walk using a six-letter join must have
+exactly 28 rows, one such join and 26 three-letter joins. Even allowing rings, `fewest_links(S, 28, most=1)`
+is infeasible for each set. This rules out that possibility. For every other chain with no improvement,
+the budget above the fewest rows is at most two at the cheaper target. Both improved walks already attain
+the minimum row count.
+
+Data: `data/set_walk/symmetric_chains.jsonl`.
 
 ## 7. Cross-checks
 
@@ -308,9 +334,11 @@ way of section 5 with the shared rows fixed. The same lists on 13 small and medi
 16 partitions, shared rows fixed after the first partition and after the third), and a test keeps it so.
 
 <!-- overlap -->
-The 10 sets completed in section 6.4 contain 14 main paths on file. The 11 record paths already have the
-fewest rows. Each of the other 3 (value 10) cuts one row of a fewest-row partition. On these sets both checks
-find the same 11 record walks and no walk at the bound for the other 3.
+The 11 sets completed in section 6.4 contain 19 main paths on file. Of these, 11 record paths already have
+the fewest rows and the 3 value-10 paths each cut one row of a fewest-row partition. On those 14 paths both
+checks find the same 11 record walks and no walk at the bound for the other 3. The remaining 5 record paths
+are on the set of 380 with b = 67. Even after joining, each has 68 rows. Their own states are covered by
+section 6.3 and fall outside the family tested in section 6.4.
 
 Codex pointed out in a comment on issue 99 that three pairs of the 24 record sets are images of each other (read
 backwards and renamed: lines 11 and 14, 15 and 18, 59 and 65 of `data/cross_finish/every_finish_5905.jsonl`), so
@@ -410,7 +438,7 @@ experiments/set_walk/same_states.py  each main path on file on its own states ->
 experiments/set_walk/new_strings.py  strings of the main paths found, compared with everything stored
 experiments/set_walk/cover_enum.py   every reduced partition with a quick bound; reach (section 8)
 experiments/set_walk/loops_as_rows.py  section 9
-tests/test_set_walk.py               20 tests
+tests/test_set_walk.py               22 tests
 
 python experiments/set_walk/rewalk.py ROUTE                 # the three tools on the set of one main path
 python experiments/set_walk/cuts.py ROUTE COST              # every walk of COST that cuts a fewest-row partition
