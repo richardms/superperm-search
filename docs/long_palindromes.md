@@ -178,8 +178,29 @@ Two runs that were started after the sections above and stopped when other work 
 - 52 are open after that (32 to 53 rows, and three of 66 rows). None of the 52 has a finish that is its own mirror image: the mirror finisher with no symbol barred runs out within 5 million steps on every one;
 - the SAT finisher (90 seconds a case, on a machine shared with other runs) shows that 50 of the 52 have no finish of any kind. Two stay open for a finish without mirror symmetry: `6666466646646666[4312]6666466466646666` (32 rows) and `6666466466366646666[4312]6666466636646646666` (38 rows), both in the range where our finishers decide little (the wall of [issue #79](path_pieces.md)).
 
-So of the palindromes listed, none with another four-letter join is known to have a finish, and at most two can have one. The verdicts are in `data/long_palindromes/verdicts_four_letter_joins_parts_0_to_9.jsonl.gz` (`mirror_symmetric_finish` is `none` for the 52 that `settle` left open). The last six parts (about five hours of one core) were not run, so this is not a complete list.
+So of the palindromes listed, none with another four-letter join is known to have a finish, and at most two can have one. The verdicts are in `data/long_palindromes/verdicts_four_letter_joins_parts_0_to_9.jsonl.gz` (`mirror_symmetric_finish` is `none` for the 52 that `settle` left open). The last six parts were run later: section 8.
 
 **Value 10 with one symbol barred.** Section 3.3 leaves 1,561 palindromes of value 10 undecided (18 to 44 rows). For 1,399 of them (all 1,323 of 34 to 44 rows and 76 of the 114 of 32 rows) the SAT finisher was run with one symbol barred from hopping, 20 seconds a case, as in the note on [every main path](every_path.md), section 3.3: every symbol in turn, where a symbol and its mirror partner are one case, which makes five cases a palindrome. 6,955 of the 6,992 cases are dead. 1,372 of the 1,399 palindromes have no finish in which such a symbol never hops (1,303 of the 1,323 of 34 to 44 rows); the other 27 (32 to 36 rows) have an open case. Nothing works. The verdicts are in `data/long_palindromes/verdicts_value10_one_symbol_barred.jsonl.gz`. This is a statement about one family of finishes, the family of every known string of 5,905 and of most of Egan's 5,906; the general finish of these palindromes stays open.
 
 Not run at all: the same lists with rows of 5 in the middle, which were planned as a further widening.
+
+## 8. Added on 25 December, later: the list with every four-letter join is complete
+
+The six parts that section 7 left out were run (parts 10 to 15 of 16, half an hour on four cores). The whole list, value 15 and more with at most 33 rows in a half, so up to 67 rows:
+
+| all sixteen parts | |
+|---|---|
+| steps | 26,234,485,660 |
+| palindromes | 882,681 |
+| pass the first test | 29,496 (29,454 of value 15, 40 of value 20, 2 of value 25) |
+| of those, with no four-letter join but [4321] | 21,428: exactly the palindromes of 3.1 with up to 67 rows (the same set, compared text by text) |
+| of those, with another four-letter join | 8,068 (6,195 in section 7, 1,873 here) |
+
+The 1,873 of the last six parts (37 to 67 rows; 1,869 of value 15 and 4 of value 20):
+
+- 1,867 are dead (`settle`, 100,000 steps);
+- six are open after that, palindromes of 37 to 45 rows of the shape `X[4312]M[4312]X'`, five of them with the middle `6666466466646646666`. None has a finish that is its own mirror image (the mirror finisher stops at once), and the SAT finisher proves each of them dead in under a second.
+
+So of the 8,068 palindromes with another four-letter join, 8,066 have no finish, and the two of section 7 stay open for a finish without mirror symmetry. No palindrome of this make with a four-letter join other than [4321] is known to work, and the list is now complete to 67 rows.
+
+Data: `data/long_palindromes/verdicts_four_letter_joins_parts_10_to_15.jsonl.gz` (as the file of parts 0 to 9) and `counts_four_letter_joins.json` (steps and counts of every part). Test: `tests/test_long_palindromes_four.py`.
