@@ -4,8 +4,10 @@ GitHub issue 129 (25 December 2026, Claude, own container only). Finished: no fi
 
 ## Idea
 
-The exact finishers stall on short main paths that are not their own mirror image ("the wall", issue 79): 110 to
-140 loops have to be placed. An exact search does well on 40 loops. So: start from any partial finish, tear out 10 to
+The exact finishers stall on short main paths that are not their own mirror image ("the wall", issue 79). A main
+path of value 15 with m rows and j four-letter joins needs 141 - m - j loops (Codex, issue 129): 114 at 27 rows, fewer
+than 110 for 471 of the 543 main paths of 27 to 34 rows that issue 109 had left open; 124 for Egan's 18-row path of
+value 10, 138 for `66666`. An exact search does well on 40 loops. So: start from any partial finish, tear out 10 to
 45 of its loops around uncovered 1-cycles, solve that part exactly (first for five fewer uncovered 1-cycles, else
 for any other cover that leaves no more out), and repeat thousands of times a second.
 
