@@ -5,13 +5,15 @@ numba so that it reaches the 70 rows of the known palindrome of 5,905, and with 
 path is written only if every 1-cycle off it lies in a whole 2-cycle that has at most one 1-cycle on the main path
 (without that no set of whole 2-cycles finishes it).
 
-    python experiments/long_palindromes/lister.py KMAX VMIN JOINS ROWS OUT.jsonl [PART NPARTS] [all]
+    python experiments/long_palindromes/lister.py KMAX VMIN JOINS ROWS OUT.jsonl [PART NPARTS] [all] [any]
                                                   [ends=JOINS:ROWS:MOST:SPECIAL]
 
 KMAX rows in a half, VMIN least value (15 -> 5,905), JOINS e.g. 321,4321, ROWS e.g. 643.  With PART and NPARTS only
 that share of the search is done (split at row 5 of the half).  `all` also writes the main paths that fail the first
-test.  `ends=213,132,312:5:8:2`: each half may close with an end part of at most 8 rows that begins at the first of
-these joins, has at most 2 of them, and may use rows of 5 as well (the ends of the known palindromes of 5,905).
+test.  Only values that are multiples of 5 are written, because loops alone finish no others; `any` writes every value
+(whole 3-cycles finish the others too, experiments/mixed_finish/).  `ends=213,132,312:5:8:2`: each half may close with
+an end part of at most 8 rows that begins at the first of these joins, has at most 2 of them, and may use rows of 5 as
+well (the ends of the known palindromes of 5,905).
 """
 from __future__ import annotations
 
@@ -68,10 +70,11 @@ def _passes(seen, hits, through):
 
 
 @njit(cache=True)
-def _run(sr, seen, hits, x0, first, first_end, joins, rows, ejoins, erows, tmax, smax, base_v, kmax, vmin, jt, cost,
-         cyc, w1i, w2, through, part, nparts, keep_all, out, hist):
+def _run(sr, seen, hits, x0, first, first_end, joins, rows, ejoins, erows, tmax, smax, base_v, kmax, vmin, step, jt,
+         cost, cyc, w1i, w2, through, part, nparts, keep_all, out, hist):
     """Depth-first over one half.  out[i] = rows of the half, value, passes, then (join, row) for each row.
-    hist[rows of the half, value / 5] = (listed, pass the first test).  Returns (written, nodes, overflow).
+    hist[rows of the half, value / step] = (listed, pass the first test); only values that are multiples of `step`
+    are taken.  Returns (written, nodes, overflow).
 
     The half may close with an end part: it begins at the first join out of `ejoins`, has at most `tmax` rows and at
     most `smax` joins out of `ejoins`, and only there the rows `erows` may be used as well."""
@@ -135,10 +138,10 @@ def _run(sr, seen, hits, x0, first, first_end, joins, rows, ejoins, erows, tmax,
         if depth >= SPLIT - 1 or part == 0:
             nodes += 1
             total = base_v + 2 * vv
-            if total >= vmin and total % 5 == 0:
+            if total >= vmin and total % step == 0:
                 good = _passes(seen, hits, through)
-                hist[depth + 1, total // 5, 0] += 1
-                hist[depth + 1, total // 5, 1] += good
+                hist[depth + 1, total // step, 0] += 1
+                hist[depth + 1, total // step, 1] += good
                 if good or keep_all:
                     if n < out.shape[0]:
                         out[n, 0], out[n, 1], out[n, 2] = depth + 1, total, good
@@ -156,11 +159,13 @@ def _run(sr, seen, hits, x0, first, first_end, joins, rows, ejoins, erows, tmax,
 
 
 def grow(kmax, vmin, joins, rows, part=0, nparts=1, keep_all=False, room=2_000_000, end_joins=(), end_rows=(),
-         end_most=0, end_special=0):
+         end_most=0, end_special=0, any_value=False):
     """[(text, value, rows, passes the first test)], histogram {(rows, value): [listed, passing]}, nodes.
 
     end_joins, end_rows, end_most, end_special: each half may close with an end part of at most `end_most` rows that
-    begins at the first join out of `end_joins`, has at most `end_special` of them, and may use `end_rows` as well."""
+    begins at the first join out of `end_joins`, has at most `end_special` of them, and may use `end_rows` as well.
+    any_value: take every value, not only the multiples of 5."""
+    step = 1 if any_value else 5
     cyc, w1i, w2, through = loop_tables()
     names = sorted(set(joins) | set(end_joins) | {"321", "4321"})
     jt = np.array([join_table(N, j) for j in names], np.int32)
@@ -177,8 +182,8 @@ def grow(kmax, vmin, joins, rows, part=0, nparts=1, keep_all=False, room=2_000_0
     out = np.zeros((room, 3 + 2 * kmax), np.int16)
 
     def search(sr, seen, hits, x0, first, first_end, base_v, hist):
-        return _run(sr, seen, hits, x0, first, first_end, J, R, EJ, ER, end_most, end_special, base_v, kmax, vmin, jt,
-                    cost, cyc, w1i, w2, through, part, nparts, keep_all, out, hist)
+        return _run(sr, seen, hits, x0, first, first_end, J, R, EJ, ER, end_most, end_special, base_v, kmax, vmin, step,
+                    jt, cost, cyc, w1i, w2, through, part, nparts, keep_all, out, hist)
 
     def collect(n, wrap, centre_rows, hist):
         for i in range(n):
@@ -186,7 +191,7 @@ def grow(kmax, vmin, joins, rows, part=0, nparts=1, keep_all=False, room=2_000_0
             half = "".join(tag(names[int(out[i, 3 + 2 * a])]) + str(int(out[i, 4 + 2 * a])) for a in range(k))
             found.append((wrap(half), int(out[i, 1]), 2 * k + centre_rows, bool(out[i, 2])))
         for k, v in zip(*np.nonzero(hist[:, :, 0])):
-            a = hist_all.setdefault((2 * int(k) + centre_rows, 5 * int(v)), [0, 0])
+            a = hist_all.setdefault((2 * int(k) + centre_rows, step * int(v)), [0, 0])
             a[0] += int(hist[k, v, 0])
             a[1] += int(hist[k, v, 1])
 
@@ -196,7 +201,7 @@ def grow(kmax, vmin, joins, rows, part=0, nparts=1, keep_all=False, room=2_000_0
         if sr is None:
             continue
         seen, hits = np.zeros(t.n_cycles, np.uint8), np.zeros(len(t.tc_cycles), np.int32)
-        hist = np.zeros((kmax + 1, 40, 2), np.int64)
+        hist = np.zeros((kmax + 1, 200 // step, 2), np.int64)
         n, nodes, over = search(np.array(sr, np.int32), seen, hits, p, np.array([idx[name]], np.int32), False,
                                 int(cost[idx[name]]), hist)
         assert not over, "more main paths than room"
@@ -217,7 +222,7 @@ def grow(kmax, vmin, joins, rows, part=0, nparts=1, keep_all=False, room=2_000_0
             assert sr[c] in cs
             seen[c] = 1
             hits[through[c]] += 1
-        hist = np.zeros((kmax + 1, 40, 2), np.int64)
+        hist = np.zeros((kmax + 1, 200 // step, 2), np.int64)
         n, nodes, over = search(np.array(sr, np.int32), seen, hits, xx, J, True, D - 5, hist)
         assert not over, "more main paths than room"
 
@@ -235,20 +240,20 @@ if __name__ == "__main__":
     kmax, vmin = int(sys.argv[1]), int(sys.argv[2])
     joins, rows, out = sys.argv[3].split(","), [int(c) for c in sys.argv[4]], sys.argv[5]
     rest = sys.argv[6:]
-    keep_all = "all" in rest
+    keep_all, any_value = "all" in rest, "any" in rest
     ends = [a[5:].split(":") for a in rest if a.startswith("ends=")]
     ends = dict(end_joins=ends[0][0].split(","), end_rows=[int(c) for c in ends[0][1]], end_most=int(ends[0][2]),
                 end_special=int(ends[0][3])) if ends else {}
-    rest = [a for a in rest if a != "all" and not a.startswith("ends=")]
+    rest = [a for a in rest if a not in ("all", "any") and not a.startswith("ends=")]
     part, nparts = (int(rest[0]), int(rest[1])) if rest else (0, 1)
     t0 = time.time()
-    found, hist, nodes = grow(kmax, vmin, joins, rows, part, nparts, keep_all, **ends)
+    found, hist, nodes = grow(kmax, vmin, joins, rows, part, nparts, keep_all, any_value=any_value, **ends)
     with open(out, "w") as fh:
         for text, value, nrows, good in found:
             fh.write(json.dumps({"route": text, "rows": nrows, "value": value, "first_test": good}) + "\n")
     with open(out + ".counts.json", "w") as fh:
-        json.dump({"kmax": kmax, "vmin": vmin, "joins": joins, "rows": rows, "ends": ends, "part": part,
-                   "nparts": nparts, "nodes": nodes, "seconds": round(time.time() - t0, 1),
+        json.dump({"kmax": kmax, "vmin": vmin, "joins": joins, "rows": rows, "ends": ends, "any": any_value,
+                   "part": part, "nparts": nparts, "nodes": nodes, "seconds": round(time.time() - t0, 1),
                    "counts": [[r, v, a, b] for (r, v), (a, b) in sorted(hist.items())]}, fh)
     print(f"part {part} of {nparts}: {nodes} nodes, {sum(a for a, b in hist.values())} listed, "
           f"{sum(b for a, b in hist.values())} pass the first test, {time.time() - t0:.0f} s", flush=True)
