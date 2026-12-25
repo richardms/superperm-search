@@ -581,15 +581,22 @@ _packed_walked = {}
 def packed_has(run, r, m, sequence):
     """Is this class sequence among the packed main paths of the run at the target?  The first class of a main
     path is the class of its start mark, so only the packed lines from the seven marks of that class are walked."""
+    sequence = tuple(sequence)
+    digest = sequence_digest(sequence)
     first = sequence[0]
     for shift in range(7):
         start = first[shift:] + first[:shift]
         key = run, r, m, start
         if key not in _packed_walked:
-            _packed_walked[key] = {tuple(classes_of(walk(word, start=start)[0]))
-                                   for r2, m2, word in packed_by_start(run).get(start, ()) if (r2, m2) == (r, m)}
-        if tuple(sequence) in _packed_walked[key]:
-            return True
+            bucket = defaultdict(list)
+            for r2, m2, word in packed_by_start(run).get(start, ()):
+                if (r2, m2) == (r, m):
+                    bucket[sequence_digest(classes_of(walk(word, start=start)[0]))].append(word)
+            _packed_walked[key] = bucket
+        # Use the digest only as an index. Confirm the full sequence even on a collision.
+        for word in _packed_walked[key].get(digest, ()):
+            if tuple(classes_of(walk(word, start=start)[0])) == sequence:
+                return True
     return False
 
 
@@ -753,6 +760,7 @@ def check_saved(verbose=True, packed_all=False):
         if in_pack:
             assert not orbit_maps and row["mains_with_forest"] == row["leads"] == "0", row["run"]
             assert len(saved) == int(row["mains_with_seven_eligible"]), (row["run"], r, len(saved))
+            assert len(saved) <= int(row["complete_mains"]), (row["run"], r, len(saved), row["complete_mains"])
             packed_total += len(saved)
             packed_types.add((t, h, y))
             if not packed_all:

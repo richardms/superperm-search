@@ -422,13 +422,23 @@ def test_one_row_class_set_and_its_packed_main_paths(sc, monkeypatch):
     assert sc.check_saved(verbose=False) == 0
 
 
+def test_packed_lookup_confirms_digest_matches(sc, monkeypatch):
+    run = "1_1_0_r0"
+    r, m, start, word = sc.read_packed()[run][0]
+    sequence = sc.classes_of(sc.walk(word, start=start)[0])
+    monkeypatch.setattr(sc, "_packed_walked", {})
+    monkeypatch.setattr(sc, "sequence_digest", lambda seq: b"collision")
+    assert sc.packed_has(run, r, m, sequence)
+    assert not sc.packed_has(run, r, m, sequence[:-1] + sequence[:1])
+
+
 def test_packed_main_paths_are_pinned_and_counted(sc, monkeypatch):
     """What the checker refuses: another packed text, a count in the table that differs from the packed lines,
     a packed row that claims a forest, and a run that is in both files."""
     first = next(row for row in sc.read_runs() if row["saved_main_paths"] == "seven_eligible_packed")
     count = int(first["mains_with_seven_eligible"])
     for change in ({"mains_with_seven_eligible": str(count - 1)}, {"mains_with_seven_eligible": str(count + 1)},
-                   {"mains_with_forest": "1"}, {"leads": "1"}):
+                   {"complete_mains": str(count - 1)}, {"mains_with_forest": "1"}, {"leads": "1"}):
         with monkeypatch.context() as m:
             packed_only(sc, m, change)
             with pytest.raises(AssertionError):
