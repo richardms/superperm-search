@@ -118,13 +118,31 @@ def test_the_first_string_is_found_again(chains):
 
 
 def test_palindromes_with_chains_are_listed(chains):
-    found, hist, nodes, tot = pal_chain.grow(pal_chain.MODES["touch"], 13, 13, CHAIN16)
+    old = (0, 6, 4)                                # the first lists had no middle row of two 1-cycles
+    found, hist, nodes, tot = pal_chain.grow(pal_chain.MODES["touch"], 13, 13, CHAIN16, centres=old)
     assert (nodes, sum(a for a, b in hist.values()), int(tot[0]), int(tot[1])) == (1232, 8, 14, 2)
-    found, hist, nodes, tot = pal_chain.grow(pal_chain.MODES["pair"], 12, 6, CHAIN16)
+    found, hist, nodes, tot = pal_chain.grow(pal_chain.MODES["pair"], 12, 6, CHAIN16, centres=old)
     assert (nodes, sum(a for a, b in hist.values()), int(tot[0]), int(tot[1])) == (6509, 255, 281, 76)
-    found, hist, nodes, tot = pal_chain.grow(pal_chain.MODES["pair"], 12, 7, CYCLE3)
+    found, hist, nodes, tot = pal_chain.grow(pal_chain.MODES["pair"], 12, 7, CYCLE3, centres=old)
     assert (nodes, sum(a for a, b in hist.values()), int(tot[0]), int(tot[1])) == (5353, 375, 30368, 8710)
     assert "66664666466466646666" in {text for text, value, rows, left in found if value == 12}
+    every, hist, nodes, tot = pal_chain.grow(pal_chain.MODES["pair"], 12, 7, CYCLE3)
+    assert (nodes, sum(a for a, b in hist.values()), int(tot[0]), int(tot[1])) == (6525, 464, 37108, 10732)
+    two, hist, nodes, tot = pal_chain.grow(pal_chain.MODES["pair"], 12, 7, CYCLE3, centres=(2,))
+    assert len(two) == 89 and set(two) == set(every) - set(found)
+    assert "666466626664666" in {text for text, value, rows, left in two}
+
+
+def test_same_palindromes_as_the_lister_with_end_parts():
+    sys.path.insert(0, str(ROOT / "experiments" / "long_palindromes"))
+    import lister
+    ends = dict(end_joins=["213", "132", "312", "231"], end_rows=[5], end_most=12, end_special=4)
+    for kmax, e in ((18, ends), (20, {})):
+        f1, h1, n1 = lister.grow(kmax, 15, ["321", "4321"], [6, 4, 3], keep_all=True, **e)
+        f2, h2, n2, tot = pal_chain.grow(pal_chain.MODES["pair"], kmax, 15, CYCLE3, **e)
+        assert n1 == n2 and {k: v[0] for k, v in h1.items()} == {k: v[0] for k, v in h2.items()}
+        assert {x[0] for x in f2} <= {x[0] for x in f1}
+    assert len(f1) > 0
 
 
 def test_two_chains_without_a_main_path():
