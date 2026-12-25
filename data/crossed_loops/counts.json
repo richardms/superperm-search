@@ -292,6 +292,94 @@
    "open": 102
   }
  },
+ "n7_symmetric_pairs_value22_27_to_61_rows": {
+  "what": "palindromes of value 22 and 27 with at most 61 rows (41), a loop that meets the path twice and its mirror image as an interleaved pair, finish in mirror pairs, no symbol barred, 2e5 steps; T = 10 and 15 (5,906 and 5,905)",
+  "palindromes": 41,
+  "palindromes_with_a_pair": 12,
+  "main_paths": 1,
+  "not_one_walk": 187,
+  "fail_the_first_test": 43,
+  "results": {
+   "dead": 7
+  }
+ },
+ "n7_symmetric_wider_value17_to_45_rows": {
+  "what": "the wider form of a loop and its mirror image as an interleaved pair: the loop has at most two 1-cycles on the palindrome and brings four of the others (the strict form is the case with two on the path), every cover found is walked; finish in mirror pairs, no symbol barred, 2e5 steps and up to four orders; palindromes of value 17 with at most 45 rows; T = 5 (5,907)",
+  "palindromes": 239,
+  "palindromes_with_a_pair": 190,
+  "cases": 262473,
+  "cases_by_result": {
+   "no mirror-symmetric finish": 74788,
+   "fail the first test": 187685
+  }
+ },
+ "n7_symmetric_wider_value17_46_to_61_rows": {
+  "what": "the wider form of a loop and its mirror image as an interleaved pair: the loop has at most two 1-cycles on the palindrome and brings four of the others (the strict form is the case with two on the path), every cover found is walked; finish in mirror pairs, no symbol barred, 2e5 steps and up to four orders; palindromes of value 17 with 46 to 61 rows; T = 5 (5,907)",
+  "palindromes": 33075,
+  "palindromes_with_a_pair": 8212,
+  "cases": 4064198,
+  "cases_by_result": {
+   "no mirror-symmetric finish": 1623916,
+   "fail the first test": 2440282
+  }
+ },
+ "n7_symmetric_wider_value22_27_to_61_rows": {
+  "what": "the wider form of a loop and its mirror image as an interleaved pair: the loop has at most two 1-cycles on the palindrome and brings four of the others (the strict form is the case with two on the path), every cover found is walked; finish in mirror pairs, no symbol barred, 2e5 steps and up to four orders; palindromes of value 22 and 27 with at most 61 rows; T = 10 and 15 (5,906 and 5,905)",
+  "palindromes": 41,
+  "palindromes_with_a_pair": 12,
+  "cases": 4657,
+  "cases_by_result": {
+   "no mirror-symmetric finish": 625,
+   "fail the first test": 4032
+  }
+ },
+ "n7_symmetric_pairs_value7_to_19_rows": {
+  "what": "the 54 palindromes of value 7 with at most 19 rows (T = -5, the 5,909 level), a loop that meets the path twice and its mirror image as an interleaved pair, finish in mirror pairs, 2e5 steps and one order, with no, one and two symbols barred from hopping (one run a case and family; dead with a barred symbol holds inside the family only). Counts only.",
+  "palindromes": 54,
+  "palindromes_with_a_pair": 54,
+  "not_one_walk": 1983,
+  "fail_the_first_test": 30,
+  "runs_by_result": {
+   "no symbol barred": {
+    "dead": 4,
+    "open": 216,
+    "works": 0
+   },
+   "one symbol barred": {
+    "dead": 129,
+    "open": 567,
+    "works": 0
+   },
+   "two symbols barred": {
+    "dead": 889,
+    "open": 319,
+    "works": 0
+   }
+  }
+ },
+ "n7_symmetric_pairs_value12_open_cases": {
+  "what": "the 102 cases of n7_symmetric_pairs_value12_17_to_45_rows that 2e5 steps left open (16 palindromes of value 12), run again: with no symbol barred, 5e6 steps and six orders (dead there = no mirror-symmetric finish), and with one symbol barred from hopping, three families, 2e6 steps and three orders each (dead there holds inside the family only). The lines are in open_cases_value12.jsonl.gz, one a run, with the 53 cases of these palindromes that the first pass had refuted already.",
+  "palindromes": 16,
+  "cases": 102,
+  "no_symbol_barred": {
+   "dead": 56,
+   "open": 45,
+   "works": 1
+  },
+  "one_symbol_barred": {
+   "dead": 86,
+   "open": 15,
+   "works": 1
+  },
+  "open_in_both": 15,
+  "open_without_a_bar_and_dead_in_the_three_families": 30,
+  "open_by_rows": {
+   "20": 10,
+   "24": 25,
+   "26": 10
+  },
+  "lines": 619
+ },
  "n6_value2_to_4_rows": {
   "what": "n = 6, every main path of value 2 with at most 4 rows; 875 letters",
   "main_paths": 10,

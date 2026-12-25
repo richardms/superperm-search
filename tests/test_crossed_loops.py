@@ -117,6 +117,70 @@ def test_the_strings_at_n7_that_are_no_trees():
         assert {size for size, level in read_back.read(w, 7)["excursions"]} != {5}
 
 
+def test_a_loop_and_its_mirror_image_in_the_wider_form():
+    import cross_mirror
+    from mirror import setup
+
+    text = "66663664666466466646636666"                     # the palindrome of the string of 5,908
+    D, why = setup(text)
+    t = tables(7)
+    root = np.zeros(t.n_cycles, bool)
+    root[lay(text, 7, 0).cycles] = True
+    cases = list(cross_mirror.pair_cases(D))
+    strict = [(q, q2) for q, q2, pr in cases if not isinstance(pr, str)]
+    assert (124, 627) in strict and len(strict) == 13
+    assert collections.Counter(pr for q, q2, pr in cases if isinstance(pr, str)) == {"not one walk": 45}
+    seen = collections.Counter()
+    wide = set()
+    for q, q2, new, pr in cross_mirror.wider_cases(D):
+        on_path = int(root[t.tc_cycles[q]].sum())
+        assert on_path <= 2 and len(new) == 4 and int(D["sq"][q]) == q2 and not root[list(new)].any()
+        assert set(new) <= set(int(c) for c in t.tc_cycles[q])
+        assert not set(new) & {int(D["sr"][c]) for c in new}   # the image brings four others
+        seen[on_path, pr if isinstance(pr, str) else "search"] += 1
+        if on_path == 2 and not isinstance(pr, str):
+            wide.add((q, q2))
+    # with two 1-cycles on the palindrome the wider form is the strict form before the walk rule: 13 + 45 pairs
+    assert set(strict) <= wide and len(wide) == 58
+    assert seen == {(2, "search"): 58, (1, "search"): 355, (0, "search"): 3006, (0, "first"): 39}
+    # the stored counts of the wider runs: no cover at all, nothing open
+    for run in ("n7_symmetric_wider_value17_to_45_rows", "n7_symmetric_wider_value17_46_to_61_rows",
+                "n7_symmetric_wider_value22_27_to_61_rows"):
+        c = COUNTS[run]
+        assert set(c["cases_by_result"]) == {"fail the first test", "no mirror-symmetric finish"}
+        assert sum(c["cases_by_result"].values()) == c["cases"]
+    assert COUNTS["n7_symmetric_wider_value17_46_to_61_rows"]["palindromes"] == 33075
+    assert not any(r["works"] for r in COUNTS["n7_symmetric_pairs_value7_to_19_rows"]["runs_by_result"].values())
+
+
+def test_the_longer_searches_on_the_open_cases():
+    c = COUNTS["n7_symmetric_pairs_value12_open_cases"]
+    first = COUNTS["n7_symmetric_pairs_value12_17_to_45_rows"]
+    assert c["cases"] == first["results"]["open"] == 102
+    assert c["no_symbol_barred"] == {"dead": 56, "open": 45, "works": 1}
+    assert c["one_symbol_barred"] == {"dead": 86, "open": 15, "works": 1}
+    assert c["open_in_both"] + c["open_without_a_bar_and_dead_in_the_three_families"] == 45
+    assert sum(c["open_by_rows"].values()) == 45
+    lines = [json.loads(x) for x in gzip.open(DATA / "open_cases_value12.jsonl.gz", "rt")]
+    assert len(lines) == c["lines"]
+    key = lambda d: (d["route"], tuple(d["loops_met_twice"]))   # noqa: E731
+    free = {key(d): d for d in lines if d["search"] == "no symbol barred"}
+    assert len(free) == 155 and all(d["barred"] == [] for d in free.values())
+    assert collections.Counter(d["result"] for d in free.values() if d["first_pass"] == "open") == c["no_symbol_barred"]
+    # a case that the first pass refuted is refuted again
+    assert all(d["result"] == "dead" for d in free.values() if d["first_pass"] == "dead")
+    # both searches find the stored string and no other case
+    works = {key(d) for d in lines if d["result"] == "works"}
+    stored = [json.loads(x) for x in (DATA / "strings_n7.jsonl").read_text().splitlines()]
+    assert works == {(s["route"], tuple(s["loops_met_twice"])) for s in stored} and len(stored) == 1
+    barred = collections.defaultdict(list)
+    for d in lines:
+        if d["search"] == "one symbol barred":
+            barred[key(d)].append(d)
+    assert set(barred) == set(free)
+    assert all(len(v) == 3 or any(d["result"] == "works" for d in v) for v in barred.values())
+
+
 def test_wider_includes_the_stored_six_symbol_crossings():
     # Codex, pull request 121: at n = 6 the crossed loop brings two new 1-cycles, not three
     for record in stored_strings():
