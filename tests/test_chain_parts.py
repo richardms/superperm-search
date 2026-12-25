@@ -121,6 +121,9 @@ def test_independent_walks_of_the_two_stored_pairs():
             assert word and len(word) == 5906 and is_superpermutation(word, 7)
             mixed.append(renamed(word))
         assert mixed[0] != mixed[1] and mixed[0] == renamed(mixed[1][::-1])
+        stored = rows[digits, (first[0], second[1])]
+        assert renamed(stored["string"]) == mixed[0]
+        assert sorted(stored["loops"]) == sorted(a["loops"])
         assert hashlib.sha256(min(mixed).encode()).hexdigest()[:16] == expected
 
 
@@ -198,7 +201,7 @@ def test_stored_verdicts_and_counts():
         r = json.loads(x)
         seen[r["run"]][r["result"]] += 1
         works[r["run"]] += r["result"] == "works"
-    assert set(seen) == set(counts)
+    assert set(seen) <= set(counts)          # a run whose cases all fail the first test has counts and no line
     for run, c in counts.items():
         assert c["cases"] == sum(seen[run].values())
         by_result = collections.Counter()
