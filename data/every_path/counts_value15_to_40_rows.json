@@ -1,0 +1,199 @@
+{
+ "mmax": 40,
+ "vmin": 15,
+ "joins": [
+  "321",
+  "4321"
+ ],
+ "rows": [
+  6,
+  4,
+  3
+ ],
+ "gain": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  5,
+  5,
+  6,
+  7,
+  7,
+  7,
+  8,
+  9,
+  9,
+  9,
+  10,
+  10,
+  10,
+  11,
+  12,
+  12,
+  12,
+  13,
+  14,
+  14,
+  14,
+  15,
+  15,
+  15,
+  16,
+  17,
+  17,
+  17,
+  18,
+  18,
+  18,
+  18,
+  19,
+  19,
+  20
+ ],
+ "nodes": 26878188,
+ "seconds": 6.6,
+ "parts": 1,
+ "by_rows_and_value": [
+  {
+   "rows": 27,
+   "value": 15,
+   "listed": 5,
+   "first_test": 5,
+   "kept": 3,
+   "palindromes": 1,
+   "open": 3
+  },
+  {
+   "rows": 29,
+   "value": 15,
+   "listed": 21,
+   "first_test": 21,
+   "kept": 11,
+   "palindromes": 1,
+   "open": 11
+  },
+  {
+   "rows": 30,
+   "value": 15,
+   "listed": 32,
+   "first_test": 20,
+   "kept": 10,
+   "palindromes": 0,
+   "open": 10
+  },
+  {
+   "rows": 31,
+   "value": 15,
+   "listed": 116,
+   "first_test": 94,
+   "kept": 49,
+   "palindromes": 4,
+   "open": 49
+  },
+  {
+   "rows": 32,
+   "value": 15,
+   "listed": 333,
+   "first_test": 184,
+   "kept": 93,
+   "palindromes": 2,
+   "open": 93
+  },
+  {
+   "rows": 33,
+   "value": 15,
+   "listed": 794,
+   "first_test": 537,
+   "kept": 272,
+   "palindromes": 7,
+   "open": 272
+  },
+  {
+   "rows": 34,
+   "value": 15,
+   "listed": 2212,
+   "first_test": 1160,
+   "kept": 580,
+   "palindromes": 0,
+   "dead": 459,
+   "open": 121
+  },
+  {
+   "rows": 35,
+   "value": 15,
+   "listed": 5228,
+   "first_test": 2955,
+   "kept": 1484,
+   "palindromes": 13,
+   "dead": 351,
+   "open": 1133
+  },
+  {
+   "rows": 36,
+   "value": 15,
+   "listed": 12395,
+   "first_test": 5608,
+   "kept": 2807,
+   "palindromes": 6,
+   "open": 2807
+  },
+  {
+   "rows": 37,
+   "value": 15,
+   "listed": 30091,
+   "first_test": 13702,
+   "kept": 6864,
+   "palindromes": 26,
+   "open": 6864
+  },
+  {
+   "rows": 38,
+   "value": 15,
+   "listed": 65906,
+   "first_test": 24774,
+   "kept": 12393,
+   "palindromes": 12,
+   "dead": 12306,
+   "open": 87
+  },
+  {
+   "rows": 39,
+   "value": 15,
+   "listed": 155162,
+   "first_test": 57001,
+   "kept": 28518,
+   "palindromes": 35,
+   "dead": 28467,
+   "open": 51
+  },
+  {
+   "rows": 40,
+   "value": 15,
+   "listed": 331027,
+   "first_test": 103383,
+   "kept": 51706,
+   "palindromes": 29,
+   "dead": 51660,
+   "open": 46
+  },
+  {
+   "rows": 40,
+   "value": 20,
+   "listed": 6,
+   "first_test": 4,
+   "kept": 2,
+   "palindromes": 0,
+   "dead": 2
+  }
+ ],
+ "listed": 603328,
+ "first_test": 209448,
+ "kept": 104792,
+ "palindromes": 136,
+ "dead": 93245,
+ "works": 0,
+ "open": 11547
+}

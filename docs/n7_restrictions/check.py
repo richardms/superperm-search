@@ -1,4 +1,4 @@
-"""Check the tables, including the 23 December 2026 group-37 completion, and reproduce the small local searches.
+"""Check the 21 December 2026 tables and reproduce the small local searches.
 
 Use Python 3.10+ with assertions enabled. Optional C++ replays are
 documented in README.md. These tests do not establish the global minimum.
@@ -92,7 +92,7 @@ def check_tables():
             positions = [a for a in range(1, r) if ceiling(a) + ceiling(r - a) >= G + 15]
             assert min(positions) == (3 if G >= 3 else 2)
     assert {r for stage, r, _, _, G, _ in counts if stage == 7 and G == 4} == {74, 83, 95}
-    print("Mixed (21 December): 173 profiles, 755 options, 3 profiles requiring a four on the companion")
+    print("Mixed: 173 profiles, 755 options, 3 profiles requiring a four on the companion")
 
     rows = table("all_complete.csv")
     opened, groups, seen = set(), set(), set()
@@ -130,10 +130,10 @@ def check_tables():
                     scheduled.add((5904 - d, X, B))
     assert seen == scheduled
     assert opened == ({(5903, X, B) for X in (0, 1) for B in range(3)} |
-                      {(5904, X, B) for X, n in enumerate((9, 6, 4)) for B in range(n)})
-    assert len(groups) == 48
+                      {(5904, X, B) for X, n in enumerate((9, 10, 4)) for B in range(n)})
+    assert len(groups) == 47
     receipts = table("group_results.csv")
-    assert len(receipts) == 48 and {s["completed_group"] for s in receipts} == groups
+    assert len(receipts) == 47 and {s["completed_group"] for s in receipts} == groups
     passing = Counter()
     for s in receipts:
         cases = [a for a in rows if a["completed_group"] == s["completed_group"]]
@@ -158,7 +158,7 @@ def check_tables():
         assert {b for L, y, b in seen | boundary if L == 5904 and y == x} == set(range(top + 1))
     assert all(int(a["paths"]) > 0 and 0 <= int(a["max_union"]) < 232 for a in extra)
     assert sum(int(a["paths"]) for a in extra) == 48
-    print("All complete: 205 excluded in the queue, 7 outside it, 25 open across both lengths")
+    print("All complete: 201 excluded in the queue, 7 outside it, 29 open across both lengths")
 
 
 def check_replay(executable):
@@ -322,7 +322,7 @@ def check_stage7_peaks():
     ends = {(a, target - a) for a in range(target - 14, 15)}
     assert {a for a, _ in ends} == set(range(5, 15))
     assert min(max(a, b) for a, b in ends) == 10
-    print("Stage 7 G=4 (21 December): side scores 5..14, larger peak 10..14 (recorded search)")
+    print("Stage 7 G=4: side scores 5..14, larger peak 10..14 (recorded search)")
 
 
 def check_mixed_replay(executable, *, peaks=False, sample=False):
