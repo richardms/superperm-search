@@ -1,0 +1,126 @@
+"""Checks for experiments/long_palindromes (issue 102): the compiled lister of mirror-symmetric main paths."""
+from __future__ import annotations
+
+import gzip
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+pytest.importorskip("numba")
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "experiments" / "long_palindromes"))
+sys.path.insert(0, str(ROOT / "experiments" / "mirror_finish"))
+
+import list_paths  # noqa: E402
+import lister  # noqa: E402
+
+from superperm.forest import settle  # noqa: E402
+from superperm.routes import lay, mirror, parse  # noqa: E402
+
+PURE = (["321", "4321"], [6, 4, 3])
+OTHER = ["213", "132", "312"]
+KNOWN = "4666446666[4321]6666466636666[4321]666646646666[4321]666646646666[4321]6666366646666[4321]6666446664"
+DATA = ROOT / "data" / "long_palindromes"
+
+
+def python_list(kmax, vmin, joins, rows):
+    out = []
+    nodes = list_paths.grow(kmax, vmin, joins, rows, lambda text, total: out.append((text, total)))
+    return sorted(out), nodes
+
+
+def test_same_lists_as_the_python_lister():
+    for kmax, vmin, joins, rows in [(9, 5, *PURE), (12, 10, *PURE), (6, 0, ["321", "4321", "4312"], [6, 5, 4, 3, 2]),
+                                    (6, 5, ["321", "312", "231", "132", "213"], [6, 5, 4, 3])]:
+        old, nodes_old = python_list(kmax, vmin, joins, rows)
+        new, hist, nodes = lister.grow(kmax, vmin, joins, rows, keep_all=True)
+        assert old == sorted((text, value) for text, value, _, _ in new) and nodes == nodes_old
+        assert sum(a for a, b in hist.values()) == len(old)
+        for text, value, rows_, _ in new[:50]:
+            L = lay(text, 7, 0)
+            assert (len(L.rows), int(L.score)) == (rows_, value) and mirror(text) == text
+        parts = [p for i in range(3) for p in lister.grow(kmax, vmin, joins, rows, i, 3, keep_all=True)[0]]
+        assert sorted(parts) == sorted(new)
+
+
+def test_the_first_test_is_a_proof():
+    new, hist, _ = lister.grow(10, 5, *PURE, keep_all=True)
+    failing = [text for text, _, _, good in new if not good]
+    assert failing and len(failing) == sum(a - b for a, b in hist.values())
+    for text in failing[:60]:                          # no whole 2-cycle for some 1-cycle: the finisher needs no step
+        assert settle(text, 7, 0, 1000)[::2] == ("dead", 0)
+    passing = [text for text, _, _, good in new if good]
+    assert any(settle(text, 7, 0, 1000)[2] > 0 for text in passing[:60])
+
+
+def _right_half(text):
+    rows = parse(text)
+    k = len(rows) // 2
+    return [(rows[i - 1][1], rows[i][0]) for i in range(len(rows) - k, len(rows))]       # (join before the row, row)
+
+
+def _in_family(text, most, special):
+    half = _right_half(text)
+    first = next((i for i, (j, d) in enumerate(half) if j in OTHER), None)
+    if first is None:
+        return all(d != 5 for j, d in half)
+    return (all(d != 5 for j, d in half[:first]) and len(half) - first <= most
+            and sum(j in OTHER for j, d in half) <= special)
+
+
+def test_end_parts_against_the_wide_python_list():
+    wide, _ = python_list(7, 5, PURE[0] + OTHER, [6, 5, 4, 3])
+    sizes = []
+    for most, special in [(7, 7), (3, 1), (5, 2), (2, 2)]:
+        want = [t for t in wide if _in_family(t[0], most, special)]
+        new = lister.grow(7, 5, *PURE, keep_all=True, end_joins=OTHER, end_rows=[5], end_most=most,
+                          end_special=special)[0]
+        assert want == sorted((text, value) for text, value, _, _ in new)
+        sizes.append(len(want))
+    assert sizes[0] > sizes[2] > sizes[1] > 0 and len(wide) > sizes[0]
+
+
+def test_the_known_palindrome_is_of_the_pure_kind_and_can_be_finished():
+    assert mirror(KNOWN) == KNOWN and _in_family(KNOWN, 0, 0)
+    assert {d for d, j in parse(KNOWN)} == {6, 4, 3} and {j for d, j in parse(KNOWN) if j} == {"321", "4321"}
+    sys.path.insert(0, str(ROOT / "experiments" / "long_palindromes"))
+    from decide import one
+    r = one(({"route": KNOWN, "rows": 70, "value": 15}, 100_000, 0))
+    assert (r["result"], r["length"]) == ("works", 5905)
+
+
+@pytest.mark.skipif(not (DATA / "verdicts_pure.jsonl.gz").exists(), reason="data file not there")
+def test_stored_verdicts_of_the_pure_list():
+    rows = [json.loads(x) for x in gzip.open(DATA / "verdicts_pure.jsonl.gz", "rt")]
+    works = [r for r in rows if r["result"] == "works"]
+    assert [r["route"] for r in works] == [KNOWN] and works[0]["length"] == 5905
+    assert all(r["result"] == "dead" for r in rows if r["rows"] >= 56 and r["route"] != KNOWN)
+    still = [r for r in rows if r["result"] == "open"]          # the undecided short ones of issues 82 and 94
+    assert len(still) == 14 and all(r["value"] == 15 and r["rows"] <= 37 for r in still)
+    counts = json.load(open(DATA / "counts_pure.json"))
+    assert sum(b for rows_, value, a, b in counts["counts"]) == len(rows)
+
+
+@pytest.mark.skipif(not (DATA / "verdicts_ends.jsonl.gz").exists(), reason="data file not there")
+def test_with_end_parts_exactly_the_known_palindromes_of_5905_can_be_finished():
+    rows = [json.loads(x) for x in gzip.open(DATA / "verdicts_ends.jsonl.gz", "rt")]
+    works = {r["route"] for r in rows if r["result"] == "works"}
+    known = {json.loads(x)["route"] for x in open(ROOT / "data" / "cross_finish" / "every_finish_5905.jsonl")}
+    assert len(known) == 91 and works == {t for t in known if mirror(t) == t} and len(works) == 13 and KNOWN in works
+    assert all(_in_family(t, 7, 2) for t in works)               # the known ends: at most 7 rows, 2 other joins
+    pure = {r["route"]: r["result"] for r in gzip.open(DATA / "verdicts_pure.jsonl.gz", "rt").read().splitlines()
+            for r in [json.loads(r)]}
+    here = {r["route"]: r["result"] for r in rows}
+    assert all(here[t] == res for t, res in pure.items())        # the wider list contains the first one
+    still = sorted(t for t, res in here.items() if res == "open")
+    assert still == sorted(t for t, res in pure.items() if res == "open")
+    sat = {r["route"]: r["result"] for r in map(json.loads, gzip.open(
+        ROOT / "data" / "sat_finish" / "mirror_value15_any_finish.jsonl.gz", "rt"))}
+    pairs = [r for r in map(json.loads, gzip.open(ROOT / "data" / "mirror_finish" / "verdicts.jsonl.gz", "rt"))
+             if r["route"] in still]
+    assert len(still) == 14 and all(sat[t] == "open" for t in still)      # the ones issue 82 left open
+    assert {r["route"] for r in pairs} == set(still) and all(r["result"] == "dead" for r in pairs)
+
