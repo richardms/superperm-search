@@ -56,7 +56,7 @@
   }
  },
  "floating_palindromes_3cycle_value16_sat": {
-  "what": "the cases the line above left open, SAT finisher for 30 s",
+  "what": "the 536 open cases from the first search, SAT finisher with longer retries after the first 30 s",
   "cases": 536,
   "results": {
    "T 15, dead, by sat": 536

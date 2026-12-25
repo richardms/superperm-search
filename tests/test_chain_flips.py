@@ -9,7 +9,7 @@ for sub in ("experiments/chain_parts", "experiments/sat_finish", "experiments/cr
         sys.path.insert(0, str(ROOT / sub))
 
 import chain_flips  # noqa: E402
-from superperm.corpus import canonical  # noqa: E402
+from superperm.corpus import canonical, relabel_from_start  # noqa: E402
 from superperm.evaluator import is_superpermutation  # noqa: E402
 
 CHAINS = ROOT / "data" / "chain_parts"
@@ -41,6 +41,15 @@ def test_flip_relatives_of_the_six_strings():
         assert len(d["loops"]) == len(seed["loops"])
     # thirteen classes in all: a string and its mirror image, renamed, count once
     assert len({canonical(d["string"]) for d in recs + stored}) == 13
+
+    def symmetric(w):
+        return relabel_from_start(w) == relabel_from_start(w[::-1])
+
+    assert sum(symmetric(d["string"]) for d in recs) == 4
+    for d in stored:
+        seed = recs[d["flipped_from"]]
+        assert symmetric(d["string"]) == (d["loops_changed"] == 8 and symmetric(seed["string"]))
+    assert sum(symmetric(d["string"]) for d in stored) == 2
 
 
 def test_a_floating_chain_is_brought_by_one_loop():
