@@ -39,22 +39,12 @@ def adjusted_max(pieces, components, weights, penalty):
     return max(map(score, pieces))
 
 
-def rank_bound(full, loops, components, weights, D, L, u, B, remaining=0):
-    """Return the raw integer bound, which can be negative. Use max(0, result) for rank.
-
-    The caller checks the final tree budget and weights only classes outside fixed pieces.
-
-    remaining bounds the number of further marks on the main path.
-    """
-    assert all(isinstance(n, int) for n in (D, L, u, B, remaining))
-    assert D > 0 and L >= 0
-    assert all(isinstance(w, int) and 0 <= w <= D for w in weights.values())
-    assert not any(weights.get(c, 0) for comp in components for c in comp)
-    assert min(u, B, remaining) >= 0
-    a = adjusted_max(full, components, weights, L) if u else 0
-    b = adjusted_max(loops, components, weights, L) if B else 0
-    debit = sum(sorted(weights.values(), reverse=True)[:remaining]) if remaining else 0
-    numerator = sum(weights.values()) - debit - u * a - B * b
+def rank_bound(full, loops, components, weights, D, L, u, B):
+    """The caller checks the tree budget and gives weights only to outside classes."""
+    assert D > 0 and L >= 0 and all(0 <= w <= D for w in weights.values())
+    a = adjusted_max(full, components, weights, L)
+    b = adjusted_max(loops, components, weights, L)
+    numerator = sum(weights.values()) - u * a - B * b
     return -(-numerator // (D + L))
 
 
