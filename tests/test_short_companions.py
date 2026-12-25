@@ -180,11 +180,11 @@ def test_saved_main_paths_have_no_lead(sc):
 
 
 def test_runs_are_options_of_the_report(sc):
-    """Every run is an option of mixed_options.csv with the right score, and the thirteen profiles that the
+    """Every run is an option of mixed_options.csv with the right score, and the sixteen profiles that the
     note calls empty, and no others, have every one of their options searched or settled by nesting."""
     profiles = sc.check_profiles(verbose=False)
-    empty = {(92, 10), (91, 11), (90, 12), (89, 13), (88, 14), (84, 6), (83, 7), (83, 10), (82, 11), (82, 14),
-             (81, 9), (81, 12), (80, 7)}
+    empty = {(92, 10), (91, 11), (90, 12), (89, 13), (88, 14), (87, 12), (86, 13), (85, 14), (84, 6), (83, 7),
+             (83, 10), (82, 11), (82, 14), (81, 9), (81, 12), (80, 7)}
     assert {profile for profile, (options, searched) in profiles.items() if options == searched} == empty
     assert all(profiles[profile][0] > 0 for profile in empty)
     assert profiles[82, 8] == (3, 2)          # the 15-row companion with 12 holes is still open there
@@ -244,7 +244,8 @@ def test_options_settled_by_nesting(sc, monkeypatch):
     that all four readings contain.  The two options of the 14-row companion with main paths of 82 and 83 rows
     have no run of their own and are settled by the second run beside the ordinary 13-row companion, which
     every 14-row reading contains.  Ten options of three types follow from the two runs beside the four-row
-    class set.  The 15-row type with 12 holes is searched in 18 of its 20 class sets; the other two contain the
+    class set, and seven of three more types from the run beside the one-row class set.  The 15-row type with
+    12 holes is searched in 18 of its 20 class sets; the other two contain the
     ordinary 13-row companion, one of them the 14-row companion as well, so its six options with main paths
     of 76 to 81 rows are settled, and at 82 rows only seven of its 24 readings are.  Without the 14-row runs
     their six other options are settled in the same way, by the first 13-row run.  Without the 16-row runs
@@ -255,9 +256,12 @@ def test_options_settled_by_nesting(sc, monkeypatch):
     nested = sc.settled_by_nesting(partly)
     four_row = [(5, 1, 1, 89, 2), (6, 7, 0, 88, 3), (6, 7, 0, 89, 2), (7, 8, 0, 88, 2), (7, 8, 0, 89, 1)]
     four_row_b = [(5, 1, 1, 90, 1), (5, 1, 1, 91, 0), (6, 7, 0, 90, 1), (6, 7, 0, 91, 0), (7, 8, 0, 90, 0)]
+    one_row = ([(2, 2, 0, r, 95 - r) for r in (85, 86, 87)] + [(6, 6, 0, r, 91 - r) for r in (85, 86, 87)]
+               + [(12, 12, 0, 85, 0)])
     fifteen = [(15, 12, 0, r, 82 - r) for r in range(76, 82)]
     older = [(14, 11, 0, 82, 1), (14, 11, 0, 83, 0)] + [(16, 13, 0, r, 81 - r) for r in range(76, 82)]
-    assert sorted(nested) == sorted(four_row + four_row_b + fifteen + older)
+    assert sorted(nested) == sorted(four_row + four_row_b + one_row + fifteen + older)
+    assert all(nested[key] == dict.fromkeys(range({2: 4, 6: 4, 12: 23}[key[0]]), "1_1_0_r0") for key in one_row)
     assert all(nested[key] == dict.fromkeys(range(4), "15_12_0_r2" if key[0] == 16 else "13_10_0_r0_b") for key in older)
     assert all(nested[key] == dict.fromkeys(range({5: 2, 6: 4, 7: 16}[key[0]]), "4_0_1_r0") for key in four_row)
     assert all(nested[key] == dict.fromkeys(range({5: 2, 6: 4, 7: 16}[key[0]]), "4_0_1_r0_b") for key in four_row_b)
@@ -373,6 +377,77 @@ def test_no_short_companion_with_a_four_is_left(sc, monkeypatch):
     assert not via & set(sc.settled_by_nesting())
 
 
+def packed_only(sc, monkeypatch, change=None):
+    """The checker on the rows of the packed run alone, optionally with one field of its first row changed."""
+    rows = [dict(row) for row in sc.read_runs() if row["saved_main_paths"] == "seven_eligible_packed"]
+    if change:
+        rows[0].update(change)
+    monkeypatch.setattr(sc, "read_runs", lambda: rows)
+    monkeypatch.setattr(sc, "read_mains", lambda: {})
+    return rows
+
+
+def test_one_row_class_set_and_its_packed_main_paths(sc, monkeypatch):
+    """The run beside the one-row class set has too many main paths with seven or more eligible supports for
+    the text file.  They are in a gzip file whose unpacked text is pinned.  The checker counts all of them
+    against the table and tests every 200th like any saved main path."""
+    real = sc.read_runs()
+    rows = [row for row in real if row["run"] == "1_1_0_r0"]
+    assert sorted((row["main_rows"], row["main_marks"], row["pure_loops"]) for row in rows) == [
+        ("85", "458", "11"), ("86", "463", "10"), ("87", "468", "9")]
+    assert all(row["word"] == "5[231]" and row["bounds"] == "chain" and row["start_marks"] == "all"
+               and row["parts"] == "5040" and row["saved_main_paths"] == "seven_eligible_packed" for row in rows)
+    assert [row["run"] for row in real if row["saved_main_paths"] == "seven_eligible_packed"] == ["1_1_0_r0"] * 3
+    assert all(row["mains_with_forest"] == row["leads"] == "0" for row in rows)
+    packed = sc.read_packed()
+    assert set(packed) == {"1_1_0_r0"} and "1_1_0_r0" not in sc.read_mains()
+    for row in rows:
+        target = int(row["main_rows"]), int(row["main_marks"])
+        assert sum(1 for x in packed["1_1_0_r0"] if x[:2] == target) == int(row["mains_with_seven_eligible"]) > 0
+    assert len(set(packed["1_1_0_r0"])) == len(packed["1_1_0_r0"])
+    # the class set: five classes, in every reading of the three types that the run settles by nesting
+    small = frozenset(sc.classes_of(sc.walk("5[231]", closed=True)[0]))
+    assert len(small) == 5 and tuple(sc.listed_readings(1, 1, 0)) == ("5[231]",)
+    for typ, readings in (((2, 2, 0), 4), ((6, 6, 0), 4), ((12, 12, 0), 23)):
+        words = sc.listed_readings(*typ)
+        assert len(words) == readings
+        assert all(sc.relabellings_into(small, frozenset(sc.classes_of(sc.walk(word, closed=True)[0]))) for word in words)
+    # a packed main path is found by its class sequence, and its reverse is not there under the direction rule
+    r, m, start, word = packed["1_1_0_r0"][0]
+    sequence = tuple(sc.classes_of(sc.walk(word, start=start)[0]))
+    assert sc.packed_has("1_1_0_r0", r, m, sequence)
+    assert not sc.packed_has("1_1_0_r0", r, m, sequence[1:] + sequence[:1])
+    # the rows of the packed run alone pass, and the test re-walks a sample of them
+    packed_only(sc, monkeypatch)
+    assert sc.check_saved(verbose=False) == 0
+
+
+def test_packed_main_paths_are_pinned_and_counted(sc, monkeypatch):
+    """What the checker refuses: another packed text, a count in the table that differs from the packed lines,
+    a packed row that claims a forest, and a run that is in both files."""
+    first = next(row for row in sc.read_runs() if row["saved_main_paths"] == "seven_eligible_packed")
+    count = int(first["mains_with_seven_eligible"])
+    for change in ({"mains_with_seven_eligible": str(count - 1)}, {"mains_with_seven_eligible": str(count + 1)},
+                   {"mains_with_forest": "1"}, {"leads": "1"}):
+        with monkeypatch.context() as m:
+            packed_only(sc, m, change)
+            with pytest.raises(AssertionError):
+                sc.check_saved(verbose=False)
+    with monkeypatch.context() as m:
+        packed_only(sc, m)
+        r, m2, start, word = sc.read_packed()["1_1_0_r0"][0]
+        m.setattr(sc, "read_mains", lambda: {"1_1_0_r0": [(r, m2, start, word)]})
+        with pytest.raises(AssertionError, match="packed or in the text file"):
+            sc.check_saved(verbose=False)
+    with monkeypatch.context() as m:
+        m.setattr(sc, "PACKED_SHA256", "0" * 64)
+        sc.read_packed.cache_clear()
+        with pytest.raises(AssertionError, match="not the pinned ones"):
+            sc.read_packed()
+    sc.read_packed.cache_clear()
+    assert set(sc.read_packed()) == {"1_1_0_r0"}
+
+
 def test_open_types_that_would_follow_by_nesting(sc):
     """The note's table of open cases: every reading of the companion of 7 rows and 8 holes contains a reading
     of the companion of 6 rows and 7 holes, both 5-row readings with a four contain the 4-row companion, and
@@ -411,7 +486,13 @@ def test_nested_companions_have_nested_lists(sc):
     assert all(targets > 0 for _, _, targets, _ in pairs)
     # Two ten-row readings with ten holes lie inside the searched 11-row readings.  Their lists are shortened and
     # no 11-row main path has seven eligible supports, so nothing is compared line by line: only the counts are.
-    assert {(a, b) for a, b, _, compared in pairs if not compared} == {("10_10_0_r0", "11_11_0_r2"), ("10_10_0_r1", "11_11_0_r0")}
+    assert {(a, b) for a, b, _, compared in pairs if not compared and not a.startswith("1_1_0")} == {
+        ("10_10_0_r0", "11_11_0_r2"), ("10_10_0_r1", "11_11_0_r0")}
+    # The one-row class set lies inside every searched reading of 10 and 11 rows with as many holes.  The
+    # 11-row lists are complete, and each of their main paths with seven or more eligible supports beside the
+    # one-row class set must be in its packed list: ONE_ROW_COMPARED main paths, found by two other searches.
+    one_row = {b: compared for a, b, _, compared in pairs if a == "1_1_0_r0"}
+    assert one_row == {"10_10_0_r0": 0, "10_10_0_r1": 0, "10_10_0_r2": 0, "11_11_0_r0": 1171, "11_11_0_r2": 1180}
 
 
 def test_independent_sets_are_certificates(sc):
