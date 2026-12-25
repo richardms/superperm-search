@@ -56,11 +56,10 @@
   }
  },
  "floating_palindromes_3cycle_value16_sat": {
-  "what": "the cases the line above left open, SAT finisher for 30 s",
+  "what": "the 536 open cases from the first search, SAT finisher with longer retries after the first 30 s",
   "cases": 536,
   "results": {
-   "T 15, dead, by sat": 490,
-   "T 15, open, by sat": 46
+   "T 15, dead, by sat": 536
   }
  },
  "pair_palindromes_16row_chain": {
@@ -469,11 +468,11 @@
  },
  "beside_pairs_of_gaining_chains": {
   "what": "two gaining closed chains (up to 36 rows, not two 16-row chains) laid without meeting, one placement of every class, and every main path of the value that makes T = 20 or T = 15 beside them, any make",
-  "cases": 1493,
+  "cases": 6229,
   "results": {
-   "T 15, dead, by search": 1493
+   "T 15, dead, by search": 6229
   },
-  "fail_the_first_test": 533835
+  "fail_the_first_test": 868277
  },
  "beside_larger_chains_T20": {
   "what": "one closed chain of 38 to 114 rows that gains (unit of at most 22 rows) and every main path of the value that makes T = 20 and fits beside it, up to the rows of the note, any make",
@@ -481,7 +480,50 @@
   "results": {
    "T 20, dead, by search": 368
   },
-  "fail_the_first_test": 174098
+  "fail_the_first_test": 3734706
+ },
+ "one_change_value10_loops_only": {
+  "what": "the main paths of value 10 one change away from the 91 known main paths of 5,905, loops only; T = 10",
+  "cases": 2682,
+  "results": {
+   "dead, by sat": 74,
+   "dead, by settle": 2569,
+   "works, by sat": 39
+  }
+ },
+ "one_change_value11_3cycle_touching": {
+  "what": "the main paths of value 11 one change away from the 91 known main paths, one whole 3-cycle sharing one 1-cycle with the path, any finish; T = 10",
+  "cases": 592,
+  "results": {
+   "T 10, dead, by search": 592
+  },
+  "fail_the_first_test": 4818
+ },
+ "one_change_value11_3cycle_floating": {
+  "what": "the same 1,071 main paths of value 11, one whole 3-cycle tied on by loops, any finish; T = 10",
+  "cases": 12250,
+  "results": {
+   "T 10, dead, by sat": 2088,
+   "T 10, dead, by search": 10162
+  },
+  "fail_the_first_test": 21546
+ },
+ "one_change_value12_two_3cycles": {
+  "what": "the 182 main paths of value 12 one change away from the 91 known main paths, two whole 3-cycles (touching or tied on by loops), any finish; T = 10",
+  "cases": 2652,
+  "results": {
+   "T 10, dead, by search": 2652
+  },
+  "fail_the_first_test": 75960
+ },
+ "pair_palindromes_cost2_chains": {
+  "what": "palindromes of value 14, 19, 24 to 60 rows, a mirror pair of a closed chain of value 4 (it costs 2 in place of a loop; 10, 12 or 24 rows), finish in mirror pairs, 2e5 steps; T = 10, 15, 20",
+  "cases": 126,
+  "results": {
+   "T 10, dead, by pairs": 103,
+   "T 15, dead, by pairs": 23
+  },
+  "fail_the_first_test": 21511
  },
  "beside_big_chains_T15": {
   "what": "one closed chain of 21 to 36 rows that gains (value 7 and more) and every main path of the value that makes T = 15 and fits beside it, any finish",
@@ -503,5 +545,11 @@
   "cases": 0,
   "results": {},
   "fail_the_first_test": 51096
+ },
+ "pair_palindromes_free_chains": {
+  "what": "palindromes of value 10, 15, 20 to 60 rows, a mirror pair of a closed chain of value 6 (free in place of a loop; ten chains of 22 to 26 rows, three of which fit anywhere at a level); T = 10, 15",
+  "cases": 0,
+  "results": {},
+  "fail_the_first_test": 353
  }
 }

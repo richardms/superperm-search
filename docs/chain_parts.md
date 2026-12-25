@@ -8,11 +8,13 @@ Every string we had stored is a main path with whole 2-cycles (loops) hung on it
 
 - **Six new strings of 5,906 that are not a main path with loops.** Each is a palindromic main path of value 12 with two whole 3-cycles in place of two loops, one the mirror image of the other, and loops for the rest (section 2). There are two structures with three strings each: in one the 3-cycles share a 1-cycle with the main path; in the other they share nothing with it and are tied on by loops only. Read back without the tools that built them, each has two excursions over 29 1-cycles; in the census of 12 Dec every hung part of every stored string covered five.
 - **The accounting is simple.** A closed chain of value V in place of a loop changes the total by V − 6 (section 1). A whole 3-cycle costs 1, the 16-row chain `4666`×4 gains 2. So main paths whose value is no multiple of 5 become usable: 12 − 1 − 1 = 10 is a string of 5,906.
-- **Nothing at 5,905 or 5,904.** Every case of those two levels that we could list fails the first test or is proved dead, except 46 cases of one floating 3-cycle beside a palindrome of value 16, which the SAT finisher left open at 30 seconds (section 3). Where an outcome reads "no mirror-symmetric finish", only finishes in mirror pairs are excluded; a finish of any kind is excluded only where the table says so. Complete lists: palindromes to 75 rows with a mirror pair of 3-cycles, to 61 rows with one chain or with two pairs, to 49 rows with a pair of the 16-row chain; every main path of value 13 to 32 rows and of value 16 to 36 rows with one touching chain; two 16-row chains without a main path; half-turn rings as the centre; one to six 16-row chains within the limits in 3.6.
+- **Nothing at 5,905 or 5,904.** Every case of those two levels that we could list fails the first test or is proved dead (section 3). That now includes the 46 cases of one floating 3-cycle beside a palindrome of value 16 that the SAT finisher had left open at 30 seconds: with 300 seconds 44 are dead, and the last two took about eight minutes each. Where an outcome reads "no mirror-symmetric finish", only finishes in mirror pairs are excluded; a finish of any kind is excluded only where the table says so. Complete lists: palindromes to 75 rows with a mirror pair of 3-cycles, to 61 rows with one chain or with two pairs, to 49 rows with a pair of the 16-row chain; every main path of value 13 to 32 rows and of value 16 to 36 rows with one touching chain; two 16-row chains without a main path; half-turn rings as the centre; one to six 16-row chains within the limits in 3.6.
 - **No finish with a 16-row chain was found in these runs.** It gains 2 and six of them fit together, which with a main path of value 8 would be 5,904. But no main path of value 4 or more fits beside six, and beside one to five every main path within the row and join limits in 3.6 is dead. Even at the 5,907 level a mirror pair of them cannot be finished beside any of 8,574 palindromes (3.7).
 - **The larger chains that gain do not work either** (3.8): of the 86 closed chains of 21 to 36 rows with value 7 and more, 86 were run with every main path that fits beside them at the 5,905 level (459,445 main paths): nothing works, all dead. Two of them, of 33 and 35 rows, have value 15, so that a main path of value 6 would do.
 - **Two chains of value 15 fit together** (3.9), and a main path of value 2 beside them would be the 5,904 level. But they leave 6 to 40 1-cycles that no loop can bring, and every main path of value 2 to 14 rows fails the first test.
-- **The record's main paths changed in one place** (3.11): 9,634 main paths one change away from the 91 known ones. None gives 5,905, with loops only (value 15), with one 3-cycle (value 16) or with two (value 17).
+- **Other pairs of gaining chains, and chains of up to 114 rows** (3.9, 3.10): 874,506 main paths beside 9,206 placements of a pair of chains, at both levels, and nothing works. With units of up to 22 rows there are 2,518 gaining chains, of up to 114 rows and value 32; beside the 2,431 of more than 36 rows 3,735,074 main paths fit at the 5,904 level, and nothing works.
+- **The record's main paths changed in one place** (3.11): 9,634 main paths one change away from the 91 known ones. None gives 5,905, with loops only (value 15), with one 3-cycle (value 16) or with two (value 17). At the 5,906 level the 3-cycles give nothing either; 39 main paths of value 10 work with loops, and they are the record with one join a letter longer (14 strings, recorded, not new in substance).
+- **Chains that cost little** (3.12): ten closed chains of up to 26 rows have value 6 and are free in place of a loop, eleven have value 4 and cost 2. In mirror pairs on palindromes to 60 rows nothing works at 5,906, 5,905 or 5,904, and no free chain fits beside any of the 91 known main paths.
 - **A lesson about the mirror search.** On short main paths it needs 1e5 to 2e7 steps to find a finish. The first passes here stopped at 5e5 steps and found nothing, even at the easy levels; "open" after a short pass says nothing.
 
 ## 1 The parts and the accounting
@@ -86,7 +88,7 @@ Rows 6/4/3 and joins 321 and [4321] throughout. "First test": every 1-cycle off 
 | palindromes of value 16, 21 to 61 rows (8,556 / 986) | 3-cycle touching | 15, 20 | 17,904 | 732 (12 at T = 20) | all dead |
 | palindromes of value 13, 18 to 61 rows | 16-row chain floating | 15, 20 | 135,505 | 1,920 (9 at T = 20) | all dead |
 | palindromes of value 21 to 61 rows | 3-cycle floating | 20 | 32,372 | 552 | all dead |
-| palindromes of value 16 to 61 rows | 3-cycle floating | 15 | 320,744 | 17,662 | 17,126 dead by the search; of the other 536 the SAT finisher proved 490 dead and left 46 open at 30 s |
+| palindromes of value 16 to 61 rows | 3-cycle floating | 15 | 320,744 | 17,662 | 17,126 dead by the search; the other 536 are dead by the SAT finisher (490 within 30 seconds, 44 more within 300 seconds, the last two after about eight minutes each) |
 
 ### 3.2 A palindrome with mirror pairs of chains, finish in mirror pairs
 
@@ -100,7 +102,7 @@ Rows 6/4/3 and joins 321 and [4321] throughout. "First test": every 1-cycle off 
 | value 17, 22 to 47 rows, rows of 5 and every three-letter join anywhere | one pair of 3-cycles | 15, 20 | 32,956 (1,714 palindromes with a pair) | 2,662 | no mirror-symmetric finish, and no finish of any kind (second pass with the general search) |
 | value 12 to 37 rows (246) | one pair of 3-cycles | 10 | | 2,801 | 2,539 have no mirror-symmetric finish; the other 262 are in the table below: structures A and B |
 | 60 more of value 12 to 37 rows, with rows of 5 or another three-letter join | one pair of 3-cycles | 10 | 3,076 | 940 | 706 no mirror-symmetric finish; 234 open at 2e6 steps, all on the ten 26-row palindromes; with 2e7 steps 222 of those are dead too and 12 stay open |
-| value 7 to 25 rows (370) | one pair of 3-cycles | 5 | | | no string yet: the 866 passing cases of 9 to 15 rows are all open at 2e5 steps; of 951 runs with one symbol barred on the 24- and 25-row palindromes (1e6 steps) 642 are dead in their family and 309 open (state at 08:59 UTC on 25 Dec) |
+| value 7 to 25 rows (370) | one pair of 3-cycles | 5 | | | no string yet: the 866 passing cases of 9 to 15 rows are all open at 2e5 steps; of 951 runs with one symbol barred on the 24- and 25-row palindromes (1e6 steps) 642 are dead in their family and 309 open (state at 10:07 UTC on 25 Dec) |
 | value 1 to 27 rows (8,574 with a pair) | one pair of 16-row chains | 5 | 25,476 | 1,271 | no mirror-symmetric finish (1,246 within 2e5 steps, the other 25 within 2e7) |
 | value 24 to 61 rows (8) | two pairs of 3-cycles | 20 | 100 | 0 | |
 | value 19 to 61 rows (6,083 with a pair) | two pairs of 3-cycles | 15 | 295,236 | 988 | no mirror-symmetric finish, and no finish of any kind (second pass with the general search) |
@@ -287,12 +289,14 @@ Every other pair of chains of the table, laid without meeting (one placement of 
 | 9 and 8 | 15 | 10 | 22 | 70 | 9,767 | 9,728 | 39 |  |
 | 9 and 7 | 20 | 16 | 34 | 44 | 0 |  |  |  |
 | 9 and 7 | 15 | 11 | 24 | 44 | 3,540 | 3,539 | 1 |  |
-| 8 and 8 | 20 | 16 | 34 | 2,580 | 2,050 | 2,050 |  |  |
-| 8 and 8 | 15 | 11 | 24 | 2,579 | 228,619 | 227,889 | 730 |  |
-| 8 and 7 | 20 | 17 | 36 | 395 | 309 | 309 |  |  |
-| 8 and 7 | 15 | 12 | 26 | 394 | 45,411 | 45,388 | 23 |  |
+| 8 and 8 | 20 | 16 | 34 | 2,590 | 2,056 | 2,056 |  |  |
+| 8 and 8 | 15 | 11 | 24 | 2,590 | 231,298 | 230,553 | 745 |  |
+| 8 and 7 | 20 | 17 | 36 | 1,116 | 2,484 | 2,484 |  |  |
+| 8 and 7 | 15 | 12 | 26 | 1,116 | 256,403 | 252,318 | 4,085 |  |
+| 7 and 7 | 20 | 18 | 38 | 525 | 439 | 439 |  |  |
+| 7 and 7 | 15 | 13 | 28 | 525 | 122,525 | 121,866 | 659 |  |
 
-The table totals 535,690 main paths for 6,692 combinations of placement and level. Its 1,493 search failures agree with the archived verdicts. The first-test column sums to 534,197, but `counts.json` records 533,835 for `beside_pairs_of_gaining_chains`. The discrepancy of 362 needs the per-placement totals to resolve. The archive has no individual lines for first-test failures. The pairs of two chains of value 8 and below were still running at 08:59 UTC on 25 Dec.
+874,506 main paths beside 9,206 placements of a pair and a level; nothing works, nothing open.
 
 ### 3.10 A larger catalogue: chains of up to 114 rows
 
@@ -302,6 +306,7 @@ With units of up to 22 rows and any number of turns the ring lister gives 2,518 
 
 | value of the chain | chains | rows of the chain | value of the main path | rows up to | main paths that fit | fail the first test | dead | open |
 |---|---|---|---|---|---|---|---|---|
+| 32 | 2 | 84 | -6 | 5 | 3,557,864 | 3,557,864 |  |  |
 | 24 | 10 | 76 to 88 | 2 | 8 | 96,960 | 96,960 |  |  |
 | 21 | 2 | 63 | 5 | 12 | 2,922 | 2,922 |  |  |
 | 20 | 28 | 70 to 110 | 6 | 12 | 3,858 | 3,858 |  |  |
@@ -310,9 +315,11 @@ With units of up to 22 rows and any number of turns the ring lister gives 2,518 
 | 15 | 47 | 45 to 105 | 11 | 24 | 14,760 | 14,760 |  |  |
 | 14 | 10 | 40 to 44 | 12 | 26 | 15,292 | 15,292 |  |  |
 | 12 | 449 | 38 to 114 | 14 | 30 | 1,592 | 1,592 |  |  |
-| 10 | 29 | 38 to 42 | 16 | 34 | 2,768 | 2,768 |  |  |
+| 10 | 204 | 38 to 110 | 16 | 34 | 3,720 | 3,720 |  |  |
+| 9 | 255 | 39 to 63 | 17 | 36 | 1,356 | 1,356 |  |  |
+| 8 | 1346 | 38 to 88 | 18 | 38 | 436 | 436 |  |  |
 
-174,466 main paths beside 653 of the 2,431 chains of more than 36 rows; the others were still to run at 08:59 UTC on 25 Dec. Nothing works, nothing open.
+3,735,074 main paths beside 2,431 of the 2,431 chains of more than 36 rows. Nothing works, nothing open.
 
 ### 3.11 The known main paths of 5,905 changed in one place
 
@@ -325,22 +332,65 @@ The record's main paths have value 15 and 62 to 74 rows, and nothing above looks
 | 16 | 458 | one 3-cycle tied on by loops | 17,426 placements | 8,326 fail the first test, 9,100 dead |
 | 17 | 130 | two 3-cycles, each touching or tied on by loops, any finish | 51,096 pairs | all fail the first test |
 
-So no main path one change away from the record's gives a string of 5,905, with loops or with 3-cycles. (Values 10, 11 and 12, the 5,906 level, were not run: 2,682, 1,071 and 182 main paths.)
+So no main path one change away from the record's gives a string of 5,905, with loops or with 3-cycles. The same at the 5,906 level (T = 10):
+
+| value | main paths | with | cases | outcome |
+|---|---|---|---|---|
+| 10 | 2,682 | loops only | 2,682 | 2,643 dead, 39 work |
+| 11 | 1,071 | one 3-cycle sharing a 1-cycle with the path | 5,410 placements | 4,818 fail the first test, 592 dead |
+| 11 | 1,071 | one 3-cycle tied on by loops | 33,796 placements | 21,546 fail the first test, 12,250 dead |
+| 12 | 182 | two 3-cycles, each touching or tied on by loops, any finish | 78,612 pairs | 75,960 fail the first test, 2,652 dead |
+
+The 39 that work are 14 different strings of 5,906 (`data/chain_parts/strings_one_change_5906.jsonl`). None is among the 5,254 stored strings, but they are not new in substance: each is a main path of the record with one join a letter longer, it walks exactly the 2-cycles of a stored string of 5,905 (0 apart in the measure of the [census](structure_census.md)), and it is 1 to 6 walked 2-cycles from the nearest stored string of 5,906. So a 3-cycle does not help near the record at either level.
+
+### 3.12 Chains that cost little
+
+A closed chain of value 6 in place of a loop leaves the total as it is, and one of value 4 costs 2. Neither gains, but both are other shapes: a palindrome of value 15 with a mirror pair of free chains would be a string of 5,905 of a new kind, and one of value 14 with a mirror pair of chains of value 4 a string of 5,906. The ring lister gives these closed chains that are a unit of at most 14 rows walked two or more times, up to turn and mirror image, with at most 26 rows:
+
+| value | rows | chains |
+|---|---|---|
+| 6 | 22 | `6646644664666466446646` |
+| 6 | 24 | `664666346646664666346646`, `666366636663666366636663` |
+| 6 | 26 | seven, one with two four-letter joins |
+| 4 | 10 | `6663666636` |
+| 4 | 12 | `664664664664` |
+| 4 | 24 | four |
+| 4 | 26 | five, two with two four-letter joins |
+
+(Value 5: only the whole 3-cycle, below 35 rows.) Not every chain is its own mirror image, so `Chains(text, mirrored=True)` and `chain_verdicts.py pairs ... chains=TEXT` pair a placement with a placement of the mirror image of the chain.
+
+Mirror pairs on palindromes of up to 60 rows (30 in a half; the value that makes T = 10, 15 or 20), finish in mirror pairs:
+
+| value | chain | palindromes with a pair | placements of a pair | that reach a level (T = 10 / 15 / 20) | fail the first test | dead |
+|---|---|---|---|---|---|---|
+| 6 | `6646644664666466446646` | 178 | 190 | 129 / 29 / 0 | 158 |  |
+| 6 | `664666346646664666346646` | 158 | 167 | 67 / 100 / 0 | 167 |  |
+| 6 | `66466636666[4321]6666466636666[4321]66` | 24 | 28 | 7 / 21 / 0 | 28 |  |
+| 6 | `66466644466466646664446646` | 1 | 1 | 0 / 0 / 0 | 0 |  |
+| 4 | `6663666636` | 9,540 | 18,548 | 12,511 / 6,030 / 7 | 18,430 | 118 |
+| 4 | `664664664664` | 2,301 | 3,120 | 2,005 / 1,080 / 0 | 3,077 | 8 |
+| 4 | `664666466363664666466363` | 4 | 4 | 4 / 0 / 0 | 4 |  |
+
+The other 6 chains of value 6 and 8 of value 4 have no mirror pair beside any palindrome of the lists (490,047 palindromes of value 10, 15, 20, ... for the free chains; 40,056 of value 14, 19, 24, ... for the chains of value 4). Nothing works and nothing is open: 21,864 placements fail the first test and 126 are dead in the mirror search.
+
+None of the free chains fits beside any of the 91 known main paths of 5,905: no placement leaves the main path alone or shares just one 1-cycle with it. The chains of value 4 do fit there (the 10-row chain in 1,526 floating and 224 touching placements, the 12-row chain in 784 floating ones), but with a main path of value 15 they give T = 13, which is no level.
 
 ## 4 Reading of the results
 
 - The 3-cycle is the part that works. It costs 1, so two of them need a main path of value 12 for 5,906 and of value 17 for 5,905. Main paths of value 12 exist from 20 rows and those are easy to finish; the shortest of value 17 has 31 rows, and none of the 7,098 passing cases on palindromes of value 17 has any finish.
 - The 16-row chain gains 2 but takes 88 1-cycles in a rigid shape. Beside a main path almost nothing passes the first test, six of them leave no room for a main path of value 4, and what passes is refuted quickly, also at the 5,907 level (3.6, 3.7). We have no string with a 16-row chain at any length.
 - So the new strings widen the stock at 5,906 (and show that the census rule "every hung part is a whole 2-cycle" is not a law), but in this make they do not open a way to 5,905.
+- What stops everything else is the first test. A closed chain takes many 1-cycles in a rigid shape, and beside it, or beside it and a main path, some 1-cycle is left that no loop can reach. That holds for the chains that gain (3.6 to 3.10), for those that are free or cheap (3.12), and near the record's own main paths (3.11): of the millions of placements listed, a few thousand pass the first test and none of those has a finish.
+- All of this keeps the rule that a hung part meets the rest in one 1-cycle. Loops that are crossed three times, which reach the 1-cycles no hanging loop can, are [issue 117](https://github.com/richardms/superperm-search/issues/117).
 
 ## 5 Tools
 
 | file | does |
 |---|---|
-| `parts.py` | `Chains(text)`: every placement of a closed chain; `touching`, `floating`; `tree_problem` (any finish, floating chains as one vertex); `chain_pairs`, `pair_problem`, `lift` (finish in pairs under a symmetry); `build` (the string); `actions`, `stabiliser`, `involutions` (the 10,080 symmetries on 1-cycles) |
+| `parts.py` | `Chains(text)`: every placement of a closed chain (`mirrored=True`: and of its mirror image); `touching`, `floating`; `tree_problem` (any finish, floating chains as one vertex); `chain_pairs`, `pair_problem`, `lift` (finish in pairs under a symmetry); `build` (the string); `actions`, `stabiliser`, `involutions` (the 10,080 symmetries on 1-cycles) |
 | `pal_chain.py MODE KMAX VMIN CHAIN OUT` | compiled list of the palindromes of value VMIN, VMIN + 5, ... with at least one placement of the chain left (`touch`, `float`, `pair`) |
 | `paths_of_value.py VALUE MMAX OUT` | every main path of one value, no symmetry asked (from `every_path/allpaths.py`) |
-| `chain_verdicts.py one\|pairs\|harvest\|any ...` | verdicts: one chain with any finish; mirror pairs with a finish in mirror pairs (optionally with barred symbols); every search order; the cases of a pairs run for any finish |
+| `chain_verdicts.py one\|pairs\|harvest\|any ...` | verdicts: one chain with any finish; mirror pairs with a finish in mirror pairs (optionally with barred symbols; `chains=TEXT[,TEXT]` for other chains than the 16-row chain and the 3-cycle); every search order; the cases of a pairs run for any finish |
 | `two_chains.py CHAIN` | two chains without a main path: packing facts, classes, verdicts, centre loops |
 | `ring_centre.py RINGS OUT ...` | a ring as the centre with swapped pairs of chains |
 | `beside.py NCHAINS VALUE MMAX OUT` | the chains laid first: classes of sets of pairwise disjoint placements, every main path of one value that fits beside a set (`free_paths`, with the bound table `gtable`), the finish problem of any set of walks (`problem`), verdicts; `beside.py only NCHAINS NTHREE OUT` for chains and 3-cycles without a main path |
@@ -355,6 +405,7 @@ To find structure A again (about a minute):
 ## 6 Data
 
 - `strings.jsonl`: the strings, with their make.
+- `strings_one_change_5906.jsonl`: the 14 strings of 3.11 (the record's main paths with one join a letter longer; not new in substance).
 - `verdicts.jsonl.gz`: one line for every case that passed the first test, in every run above (`run` names the run; `chain_start` and `starts` are the permutations the chains' walks start from, as `parts.Chains(text).by_start`). The lines come from the first versions of these tools, which were scripts outside the repository; the tools here were checked against them (same cases and verdicts on the 20-row palindrome, on the 63 smallest rings and on the 14 classes of two chains, and the same counts of the lister on three runs).
 - `counts.json`: the totals of every run, checked against the lines by the tests. For the runs of `beside.py` (3.6, 3.8) the cases that fail the first test are counted there (`fail_the_first_test`) and have no line.
 
@@ -362,7 +413,7 @@ To find structure A again (about a minute):
 
 - Main paths without a symmetry and two or more 3-cycles: no finisher of ours decides them at these lengths ([the wall](path_pieces.md)).
 - Other makes of main path (rows of 5, other joins, end parts as in the record) were tried for a mirror pair of 3-cycles only (3.2).
-- Chains hung on chains, and the closed chains that cost 2 (61 of 11 and 13 rows in the census of 12 Dec).
+- Chains hung on chains. Closed chains of small cost that are no repeated unit (61 chains of value 4 with 11 and 13 rows in the census of 12 Dec), and the chains of 3.12 beside main paths that are no palindromes.
 - Three and more different gaining chains together, pairs with a chain of more than 36 rows, and the chains of 3.10 at the 5,905 level.
 - Main paths of small value beyond the rows given in 3.9 and 3.10 (a main path of value 2 or less can be long; the room is the only limit).
 - One 3-cycle tied on by loops beside the main paths of value 16 that are no palindromes: most cases need the SAT finisher (about 45 cases a main path, 1,388 main paths to 36 rows).

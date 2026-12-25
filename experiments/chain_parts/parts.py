@@ -34,7 +34,7 @@ for p in (ROOT, HERE.parent / "mirror_finish", HERE.parent / "sat_finish"):
 
 from superperm.evaluator import is_superpermutation            # noqa: E402
 from superperm.kernel import tables                            # noqa: E402
-from superperm.routes import _perm, join_table, lay, route_to_string  # noqa: E402
+from superperm.routes import _perm, join_table, lay, mirror, route_to_string  # noqa: E402
 from mirror import search_pairs                                # noqa: E402
 
 
@@ -48,18 +48,21 @@ class Chains:
 
     items[i] = (1-cycles, exit permutations, laid walk); mask[i] = its 1-cycles as flags; tcs[i] = the 2-cycles its
     exits belong to (no loop may use them); walks[mask bytes] = the placements on that set of 1-cycles (a whole
-    3-cycle has two: its 30 1-cycles can be walked as five rows of six in two ways)."""
+    3-cycle has two: its 30 1-cycles can be walked as five rows of six in two ways).  `mirrored` adds the placements
+    of the mirror image of the text after those of the text; nothing is added when the mirror image is a turn of
+    the text itself (the 16-row chain, the whole 3-cycle)."""
 
-    def __init__(self, text: str, n: int = 7):
+    def __init__(self, text: str, n: int = 7, mirrored: bool = False):
         self.text, self.n = text, n
         t = tables(n)
         found = {}
-        for s in range(t.n_perms):
-            k = lay(text, n, s)
-            if k is None or not k.closes:
-                continue
-            ex = exits_of(k)
-            found.setdefault(frozenset(ex), (np.array(sorted(k.cycles)), np.array(sorted(ex)), k))
+        for tx in (text, mirror(text)) if mirrored else (text,):
+            for s in range(t.n_perms):
+                k = lay(tx, n, s)
+                if k is None or not k.closes:
+                    continue
+                ex = exits_of(k)
+                found.setdefault(frozenset(ex), (np.array(sorted(k.cycles)), np.array(sorted(ex)), k))
         self.items = list(found.values())
         if not self.items:
             raise ValueError("not a closed chain: " + text)
