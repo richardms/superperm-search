@@ -53,6 +53,7 @@ def test_the_maps_of_the_corpus_main_path(corpus_group):
 
 
 def test_six_maps_exactly_24_finishes_and_none_with_eight(corpus_group):
+    pytest.importorskip("numba")
     rows, names, lmaps = corpus_group
     six = pick(rows, names, ["1234675", "1234756", "1432567r", "1432675r", "1432756r"])
     r = orbits.invariant_finishes(CORPUS, six)
@@ -76,6 +77,7 @@ def test_a_map_that_keeps_a_1_cycle_in_place_is_refused(corpus_group):
 
 
 def test_two_whole_3_cycles_with_four_maps():
+    pytest.importorskip("numba")
     rows, names = orbits.group(TWO)
     names = [name(nm) for nm in names]
     assert len(rows) == 8
@@ -145,6 +147,7 @@ def test_different_finishes_and_their_strings(corpus_group):
 
 
 def test_runs_with_two_maps():
+    pytest.importorskip("numba")
     R = lines("two_maps.jsonl.gz")
     assert len(R) == 1160
     tally = collections.Counter((r["map"], r["result"]) for r in R)
