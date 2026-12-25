@@ -2,6 +2,7 @@
 
     python experiments/chain_parts/chain_verdicts.py one touch|float CHAIN OUT.jsonl CAP SAT_SECONDS IN.jsonl...
     python experiments/chain_parts/chain_verdicts.py pairs OUT.jsonl CAP SEEDS TARGETS MOST BARS IN.jsonl...
+                                                           [chains=TEXT[,TEXT]]
     python experiments/chain_parts/chain_verdicts.py harvest OUT.jsonl CAP SEEDS TARGETS MOST BARS IN.jsonl...
     python experiments/chain_parts/chain_verdicts.py any OUT.jsonl CAP SAT_SECONDS PAIRS_OUT.jsonl...
 
@@ -13,7 +14,8 @@ pairs   the main path must be a palindrome.  Every choice of at most MOST mirror
         `4666`x4 adds 2 a chain, a whole 3-cycle takes 1) that brings the total to one of TARGETS (10,15,20),
         finished with loops in mirror pairs.  BARS as in the mirror finisher: 0 no symbol barred from hopping (every
         mirror-symmetric finish), 1 one symbol that the mirror map keeps, 2 two symbols.  "dead" with BARS above 0
-        holds inside that family only.
+        holds inside that family only.  `chains=` puts one or two other closed chains in place of those two (a
+        chain of value V adds V - 6; the second chain of a pair is a placement of the chain or of its mirror image).
 harvest as pairs, but every one of the SEEDS search orders is tried and every different string is written.
 any     the cases of a `pairs` run for ANY finish, symmetric or not.
 
@@ -40,7 +42,6 @@ from mirror import kept_symbols, search_pairs, setup          # noqa: E402
 from superperm.kernel import tables                           # noqa: E402
 from superperm.routes import lay                              # noqa: E402
 
-SHORT = {"4666466646664666": 2, "66666": -1}                  # what one chain adds to the total
 
 
 def read_routes(files) -> dict:
@@ -102,15 +103,16 @@ def pair_cases(D, K: int, targets, most: int, chains):
     R[kR.cycles] = True
     is_exit = np.zeros(t.n_perms, bool)
     is_exit[parts.exits_of(kR)] = True
-    CA, CB = chains
-    combos = [(i, j) for i in range(most + 1) for j in range(most + 1)
-              if 0 < i + j <= most and K + 2 * i * SHORT[CA.text] + 2 * j * SHORT[CB.text] in targets]
+    CA, CB = chains if len(chains) == 2 else (chains[0], None)
+    ga, gb = CA.value - 6, (CB.value - 6 if CB is not None else 0)       # what one chain adds to the total
+    combos = [(i, j) for i in range(most + 1) for j in range(most + 1 if CB is not None else 1)
+              if 0 < i + j <= most and K + 2 * i * ga + 2 * j * gb in targets]
     if not combos:
         return
     pa = parts.chain_pairs(CA, R, is_exit, s1, s2) if any(i for i, j in combos) else []
     pb = parts.chain_pairs(CB, R, is_exit, s1, s2) if any(j for i, j in combos) else []
     for i, j in combos:
-        T = K + 2 * i * SHORT[CA.text] + 2 * j * SHORT[CB.text]
+        T = K + 2 * i * ga + 2 * j * gb
         for sa in itertools.combinations(pa, i):
             for sb in itertools.combinations(pb, j):
                 chosen = list(sa) + list(sb)
@@ -123,10 +125,13 @@ def describe(chosen) -> list:
     return [[c[0].text, int(c[0].items[c[1]][2].start), int(c[0].items[c[2]][2].start), c[3]] for c in chosen]
 
 
-def pairs(out: str, cap: float, seeds: int, targets, most: int, bars: int, files, harvest: bool = False) -> dict:
-    """harvest: do not stop at the first finish of a case; try every seed and write every different string"""
+def pairs(out: str, cap: float, seeds: int, targets, most: int, bars: int, files, harvest: bool = False,
+          chain_texts=("4666466646664666", "66666")) -> dict:
+    """harvest: do not stop at the first finish of a case; try every seed and write every different string.
+    chain_texts: one or two closed chains in place of those two (the second placement of a pair may be a
+    placement of the chain's mirror image)."""
     t = tables(7)
-    chains = (parts.Chains("4666466646664666"), parts.Chains("66666"))
+    chains = tuple(parts.Chains(x, mirrored=True) for x in chain_texts)
     lo = int(min(int(x[0]) for x in t.tc_names))
     routes = read_routes(files)
     tot = collections.Counter()
@@ -191,7 +196,9 @@ def any_finish(out: str, cap: float, sat: float, files) -> dict:
                 kM = lay(r["route"], 7, 0)
                 touch, floats, walks = [], [], []
                 for text, a, b, kind in r["chains"]:
-                    CH = by_text.setdefault(text, parts.Chains(text))
+                    if text not in by_text:
+                        by_text[text] = parts.Chains(text, mirrored=True)
+                    CH = by_text[text]
                     for s in (a, b):
                         item = CH.items[CH.by_start[s]]
                         (touch if kind == "touching" else floats).append(item)
@@ -220,8 +227,10 @@ if __name__ == "__main__":
     if a[1] == "one":
         tot = one(a[2], a[3], a[4], float(a[5]), float(a[6]), a[7:])
     elif a[1] in ("pairs", "harvest"):
-        tot = pairs(a[2], float(a[3]), int(a[4]), [int(x) for x in a[5].split(",")], int(a[6]), int(a[7]), a[8:],
-                    harvest=a[1] == "harvest")
+        own = [x[7:].split(",") for x in a[8:] if x.startswith("chains=")]
+        tot = pairs(a[2], float(a[3]), int(a[4]), [int(x) for x in a[5].split(",")], int(a[6]), int(a[7]),
+                    [x for x in a[8:] if not x.startswith("chains=")], harvest=a[1] == "harvest",
+                    **(dict(chain_texts=tuple(own[0])) if own else {}))
     else:
         tot = any_finish(a[2], float(a[3]), float(a[4]), a[5:])
     print("done", dict(sorted(tot.items())), f"{time.time() - t0:.1f} s", flush=True)
