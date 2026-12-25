@@ -1,0 +1,103 @@
+--- a/experiments/chain_parts/chain_beside.py
++++ b/experiments/chain_parts/chain_beside.py
+@@ -18,6 +18,8 @@
+ `again` takes the chains of old OUT.summary files with their settings and runs only the main paths that share a
+ 1-cycle with the chain (every main path with `all=1`).  It was written to replay the runs made before 25 Dec
+ 16:00, when the compiled test counted a shared 1-cycle twice and could discard a loop hung there.
++A restart matches the chain, target, path value, row limit, make and replay scope. Different settings can
++cover the same path, so keep their counts separate. Use fresh output to retry with new search budgets.
+ 
+ `fit` lists, for every two chains whose values add up to one of SUM, the placements of the second (moved by each
+ of the 10,080 symmetries, its mirror image included) that share no 1-cycle with the first or exactly one.
+@@ -264,6 +266,28 @@
+         yield d, dict(tot), lines
+ 
+ 
++def pending_replays(todo, completed, part, nparts, only_shared):
++    """Keep the original shard assignment even on restart and run each requested setting once."""
++    def key(d):
++        return d["chain"], d["T"], d["K"], d["mmax"], d.get("make") or "wide"
++
++    done = set()
++    for d in completed:
++        # Older replay summaries omit the scope. Check coverage from the actual verdict counts.
++        if d.get("only_shared", only_shared) != only_shared:
++            continue
++        t = d["totals"]
++        tested = sum(t.get(k, 0) for k in ("fails the first test", "dead", "open", "works"))
++        expected = t.get("sharing a 1-cycle", 0) if only_shared else t["main paths"]
++        if tested == expected:
++            done.add(key(d))
++    for i, d in enumerate(todo):
++        job = key(d)
++        if i % nparts == part and job not in done:
++            done.add(job)
++            yield d
++
++
+ if __name__ == "__main__":
+     mode = sys.argv[1]
+     args = [a for a in sys.argv[2:] if "=" not in a]
+@@ -300,23 +324,23 @@
+         if nparts > 1:
+             out = out.replace(".jsonl", "_s%d.jsonl" % part)
+         todo = [json.loads(x) for f in args[1:] for x in open(f)]
+-        done = set()
+-        if Path(out + ".summary").exists():
+-            done = {(d["chain"], d["T"]) for d in map(json.loads, open(out + ".summary"))}
+-        for i, d in enumerate(todo):
+-            if i % nparts != part or (d["chain"], d["T"]) in done:
+-                continue
++        summary = Path(out + ".summary")
++        completed = map(json.loads, summary.read_text().splitlines()) if summary.exists() else ()
++        only_shared = opt.get("all") != "1"
++        for d in pending_replays(todo, completed, part, nparts, only_shared):
+             t0, make = time.time(), d.get("make") or "wide"
+-            tot, lines = beside_one(d["chain"], d["K"], d["mmax"], make, cap, sat, only_shared=opt.get("all") != "1")
++            tot, lines = beside_one(d["chain"], d["K"], d["mmax"], make, cap, sat, only_shared=only_shared)
+             assert tot["main paths"] == d["totals"]["main paths"], (d["chain"], tot, d["totals"])
+             with open(out, "a") as fh:
+                 for line in lines:
+                     if line["result"] == "works":
+                         print("WORKS", json.dumps(line), flush=True)
+-                    fh.write(json.dumps(dict(line, T=d["T"], make=make)) + "\n")
++                    row = dict(line, T=d["T"], make=make, mmax=d["mmax"], only_shared=only_shared)
++                    fh.write(json.dumps(row) + "\n")
+             with open(out + ".summary", "a") as fh:
+                 fh.write(json.dumps(dict(chain=d["chain"], chain_value=d["chain_value"], K=d["K"], mmax=d["mmax"],
+-                                         T=d["T"], make=make, totals=tot, before=d["totals"],
++                                         T=d["T"], make=make, only_shared=only_shared,
++                                         totals=tot, before=d["totals"],
+                                          seconds=round(time.time() - t0, 1))) + "\n")
+     elif mode == "fit":
+         chains = [json.loads(x) for x in open(args[0])]
+--- a/tests/test_chain_closed_list.py
++++ b/tests/test_chain_closed_list.py
+@@ -164,6 +164,27 @@
+     assert all(lay(d["route"], 7, 0).score == 15 for d in lines)
+ 
+ 
++def test_replay_restart_keeps_distinct_settings():
++    pending = chain_beside.pending_replays
++    old = dict(chain=SHORT, T=20, K=15, mmax=34, make="record",
++               totals={"main paths": 7820, "sharing a 1-cycle": 460, "fails the first test": 460})
++    longer = dict(old, mmax=40)
++    wide = dict(old, make="wide")
++    todo = [old, longer, wide, longer]
++    assert list(pending(todo, [old], 0, 1, True)) == [longer, wide]
++    assert list(pending(todo, [old], 1, 2, True)) == [longer]
++    assert list(pending([old], [old], 0, 1, False)) == [old]
++    legacy_full = dict(old, totals={"main paths": 7820, "sharing a 1-cycle": 460,
++                                    "fails the first test": 7802, "dead": 17, "open": 1})
++    assert list(pending([old], [legacy_full], 0, 1, False)) == []
++    full = dict(legacy_full, only_shared=False)
++    assert list(pending([old], [full], 0, 1, False)) == []
++    assert list(pending([old], [full], 0, 1, True)) == [old]
++    partial = dict(old, totals={"main paths": 7820, "sharing a 1-cycle": 460, "fails the first test": 459})
++    for scope in (True, False):
++        assert list(pending([old], [partial], 0, 1, scope)) == [old]
++
++
+ def test_two_chains_and_no_main_path():
+     chains = [d for d in stored() if d["chain_value"] == 13]
+     assert len(chains) == 3
