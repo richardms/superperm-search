@@ -15,6 +15,7 @@ In short:
 - **Nothing at 5,904.** The wider list holds 7,768 palindromes of value 20 and 1,949 of value 25. 45 of them pass the first test, and the finisher needs at most 40 steps to prove each dead.
 - **Longer lists of this kind would add next to nothing.** The share that passes the first test falls from 67% at 40 rows to 0.2% at 74, and the number that pass is past its peak (6,339 at 64 rows, 3,574 at 74): long main paths of this kind leave 1-cycles that no whole 2-cycle can bring in.
 - 14 short main paths of value 15 (27 to 37 rows) stay undecided, the same ones as in issues 82 and 94.
+- **One step down, at 5,906, it is the same.** 2,358,915 palindromes of value 10; 62,834 pass the first test; from 46 rows up all 57,105 are proved dead. Four short ones (18 to 26 rows) are known main paths of 5,906, and 1,561 of 18 to 44 rows are not decided.
 
 Words as in `docs/route_training_set.md` and `docs/mirror_finish.md`: a row is 1 to 6 consecutive 1-cycles of one 2-cycle, rows are joined by steps of three or more letters, the value of a main path is its 1-cycles less 5 x (rows + letters of joins beyond three), and a main path of value V with a finish (a set of whole 2-cycles that brings in every other 1-cycle) is a string of 5908 - V / 5 letters. A main path is its own mirror image if `superperm.routes.mirror(text) == text`; this note calls it a palindrome.
 
@@ -104,6 +105,25 @@ These are exactly the 13 of the 91 known main paths of 5,905 that are their own 
 
 Besides the 72 short main paths of 3.1, 15 more (37 to 44 rows) were left open by `settle` after ten million steps; the SAT finisher proved all 15 dead in 94 seconds together.
 
+### 3.3 Value 10: main paths of 5,906
+
+The same list as 3.1 with value 10 let in (`lister.py 37 10 321,4321 643`): 24,547,937,839 steps, 130 minutes of one core. The palindromes of value 10 alone:
+
+| rows | main paths | pass the first test | proved dead | can be finished | not decided |
+|---|---:|---:|---:|---:|---:|
+| 18 to 29 | 73 | 69 | 1 | 4 | 64 |
+| 30 to 37 | 952 | 754 | 143 | 0 | 611 |
+| 38 to 45 | 8,932 | 4,906 | 4,020 | 0 | 886 |
+| 46 to 59 | 235,730 | 36,931 | 36,931 | 0 | 0 |
+| 60 to 74 | 2,113,228 | 20,174 | 20,174 | 0 | 0 |
+| all | 2,358,915 | 62,834 | 61,269 | 4 | 1,561 |
+
+- **From 46 rows up every palindrome of value 10 is dead**: 57,105 pass the first test and none can be finished. 8,355 of the verdicts are those of issue 94 (its list went to 55 rows), the rest is `settle` with 100,000 steps; the 114 that it left open went to `settle` with ten million steps (96 dead) and then to the SAT finisher (the last 18, of 46 to 52 rows, dead in 38 seconds together).
+- The four that can be finished are known main paths of 5,906 with a finish on file (`data/mirror_finish/verdicts.jsonl.gz`): `666466646646664666` (18 rows), `666366466646646664663666` and `666646646636636646646666` (24 rows), `66466466466644666466466466` (26 rows).
+- 1,561 of 18 to 44 rows are not decided: `settle` stopped at 100,000 steps and nothing longer was run on them. For 1,146 of them the mirror-pair search of issues 70 and 86 has proved that no finish is its own mirror image; for any finish they are behind the wall that every earlier issue met at these lengths.
+
+So at value 10 the picture is the same as at value 15, one step down: what can be finished is short (18 to 26 rows here), and the long palindromes of the record's make are all dead, although 57,105 of them pass the first test.
+
 ## 4. What this says
 
 - The 13 known palindromes of 5,905 are one middle with different ends, and no other middle of this kind works: not shorter, not longer up to 75 rows, and not with any end part of up to 12 rows. So the record's family is not a sample from a larger family of mirror-symmetric main paths of the same make. A second family would have to differ in kind: not its own mirror image, or with other joins of four letters, or with rows of 5 or the other joins in its middle.
@@ -126,6 +146,7 @@ Besides the 72 short main paths of 3.1, 15 more (37 to 44 rows) were left open b
 - Only main paths that are their own mirror image, with a join or the middle of a row of 6, 4 or 2 in the centre.
 - Only the rows and joins named with each list. A palindrome of 5,905 that needs a row of 5 or one of the other joins outside its end parts, or another join of four letters, is not on these lists.
 - Finishes are sets of whole 2-cycles, as in all published strings of 5,905.
+- 1,561 palindromes of value 10 (18 to 44 rows) are not decided (3.3).
 - 14 short main paths of value 15 (27 to 37 rows) are not decided. They are the ones that issue 82 left open after 10 or 15 minutes of the SAT finisher each (`data/sat_finish/mirror_value15_any_finish.jsonl.gz`); none of them has a finish that is its own mirror image (`data/mirror_finish/verdicts.jsonl.gz`).
 
 ## 6. Files and commands
@@ -141,6 +162,8 @@ python decide.py decided.jsonl 4 1e7 0 pure_p*.jsonl                            
 python collect.py pure ../../data/long_palindromes decided.jsonl pure_p0.jsonl pure_p1.jsonl pure_p2.jsonl pure_p3.jsonl
 python summary.py decided.jsonl pure_p*.jsonl.counts.json
 python lister.py 37 15 321,4321 643 ends_p0.jsonl 0 4 ends=213,132,312,231:5:12:4              # with end parts
+python lister.py 37 10 321,4321 643 ten_p0.jsonl 0 16                                          # value 10 and more
+python collect.py pure_value10 ../../data/long_palindromes decided.jsonl ten_p*.jsonl value=10
 ```
 
 Needs numba; `decide.py` needs PySAT only when it is given seconds for the SAT finisher.

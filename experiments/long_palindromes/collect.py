@@ -5,7 +5,8 @@
 
 Writes OUT_DIR/counts_NAME.json and OUT_DIR/verdicts_NAME.jsonl.gz (one line for every main path that passes the first
 test: route, rows, value, result, tool, steps; for "works" also the loops of one finish and the length of the string;
-for the closed chains of experiments/long_rings also the unit, the order of the renaming and the chain's value).
+for the closed chains of experiments/long_rings also the unit, the order of the renaming and the chain's value;
+for the repeated units of experiments/powers the unit, the number of copies and the joins between them).
 A main path that is "open" in one file of verdicts and decided in another keeps the decided one; of two decided
 ones the first file counts.  `source` names the file of a verdict that is not from this folder's `decide.py`.
 With value=V only the main paths of value V are kept (a list for value 10 and more also holds the list for 15).
@@ -27,7 +28,8 @@ if __name__ == "__main__":
     listed = {}
     for f in parts:
         c = json.load(open(f + ".counts.json"))
-        key = {k: c[k] for k in ("k", "mmax", "kmax", "vmin", "joins", "rows", "ends", "nparts") if k in c}
+        key = {k: c[k] for k in ("k", "copies", "mmax", "kmax", "vmin", "joins", "rows", "connectors", "ends",
+                                 "nparts") if k in c}
         assert head in (None, key), "parts of different lists"
         head = key
         nodes += c["nodes"]
@@ -60,11 +62,12 @@ if __name__ == "__main__":
                    "nodes": nodes, "core_seconds": round(seconds),
                    "counts": [[rows, value, counts[rows, value, 0], counts[rows, value, 1]] for rows, value in table]},
                   fh)
-    keep = ("unit", "k", "route", "rows", "value", "chain_value", "result", "tool", "steps", "conflicts", "source",
-            "loops", "length")
+    keep = ("unit", "k", "copies", "connectors", "route", "rows", "value", "chain_value", "result", "tool", "steps",
+            "conflicts", "source", "loops", "length")
     with gzip.open(out / f"verdicts_{name}.jsonl.gz", "wt") as fh:
         for r in sorted(best.values(), key=lambda r: (r["rows"], -r["value"], r["route"])):
-            r = {**{k: v for k, v in listed[r["route"]].items() if k in ("unit", "k", "chain_value")}, **r}
+            more = ("unit", "k", "copies", "connectors", "chain_value")
+            r = {**{k: v for k, v in listed[r["route"]].items() if k in more}, **r}
             fh.write(json.dumps({k: r[k] for k in keep if r.get(k) is not None}) + "\n")
     print(name, "listed", sum(counts[r, v, 0] for r, v in table), "pass the first test", len(best),
           dict(collections.Counter(r["result"] for r in best.values())))

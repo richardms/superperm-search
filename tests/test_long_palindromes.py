@@ -124,3 +124,26 @@ def test_with_end_parts_exactly_the_known_palindromes_of_5905_can_be_finished():
     assert len(still) == 14 and all(sat[t] == "open" for t in still)      # the ones issue 82 left open
     assert {r["route"] for r in pairs} == set(still) and all(r["result"] == "dead" for r in pairs)
 
+
+
+SHORT_5906 = ["666466646646664666", "666366466646646664663666", "666646646636636646646666",
+              "66466466466644666466466466"]
+
+
+@pytest.mark.skipif(not (DATA / "verdicts_pure_value10.jsonl.gz").exists(), reason="data file not there")
+def test_stored_verdicts_of_the_value_10_list():
+    rows = [json.loads(x) for x in gzip.open(DATA / "verdicts_pure_value10.jsonl.gz", "rt")]
+    counts = json.load(open(DATA / "counts_pure_value10.json"))
+    assert counts["only_value"] == 10 and sum(b for _, _, a, b in counts["counts"]) == len(rows) == 62_834
+    assert all(r["value"] == 10 and mirror(r["route"]) == r["route"] and lay(r["route"], 7, 0).score == 10
+               for r in rows[::97])
+    assert sorted(r["route"] for r in rows if r["result"] == "works") == sorted(SHORT_5906)
+    known = {r["route"] for r in map(json.loads, gzip.open(ROOT / "data" / "mirror_finish" / "verdicts.jsonl.gz", "rt"))
+             if r["result"] == "works"}
+    assert set(SHORT_5906) <= known                              # main paths of 5,906 with a finish on file
+    assert all(r["result"] == "dead" for r in rows if r["rows"] >= 46)
+    assert max(r["rows"] for r in rows if r["result"] == "open") == 44
+    found, hist, nodes = lister.grow(15, 10, *PURE)              # the short end of the list, made again
+    assert {t for t, value, _, _ in found if value == 10} == {r["route"] for r in rows if r["rows"] <= 31}
+    for r in [r for r in rows if r["result"] == "dead" and r.get("tool") == "settle" and r["steps"] <= 2000][::2500]:
+        assert settle(r["route"], 7, 0, 100_000)[0] == "dead"
