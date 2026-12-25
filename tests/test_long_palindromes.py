@@ -4,6 +4,7 @@ from __future__ import annotations
 import gzip
 import importlib.util
 import json
+import subprocess
 import sys
 from collections import Counter
 from pathlib import Path
@@ -112,6 +113,27 @@ def _central_twos(rows):
 
 
 @pytest.mark.skipif(not (DATA / "verdicts_pure.jsonl.gz").exists(), reason="data file not there")
+def test_the_collector_wants_every_part_once(tmp_path):
+    # A part without a passing main path leaves only its number to tell that it was given twice.
+    collect = ROOT / "experiments" / "long_palindromes" / "collect.py"
+    (tmp_path / "decided.jsonl").write_text("")
+    for name, part in [("p0", 0), ("p1", 1), ("again", 0)]:
+        (tmp_path / f"{name}.jsonl").write_text("")
+        (tmp_path / f"{name}.jsonl.counts.json").write_text(json.dumps(dict(
+            kmax=3, vmin=5, joins=["321"], rows=[6, 4, 3], ends={}, part=part, nparts=2, nodes=7, seconds=1.0,
+            counts=[[6, 5, 1, 0]])))
+
+    def run(*names):
+        return subprocess.run([sys.executable, str(collect), "few", "out", "decided.jsonl",
+                               *(f"{name}.jsonl" for name in names)], cwd=tmp_path, capture_output=True, text=True)
+
+    assert run("p1", "p0").returncode == 0
+    assert json.load(open(tmp_path / "out" / "counts_few.json"))["counts"] == [[6, 5, 2, 0]]
+    for names in [("p0", "again"), ("p0",), ("p0", "p1", "again")]:
+        r = run(*names)
+        assert r.returncode != 0 and "exactly once" in r.stderr
+
+
 def test_stored_verdicts_of_the_pure_list():
     rows = [json.loads(x) for x in gzip.open(DATA / "verdicts_pure.jsonl.gz", "rt")]
     works = [r for r in rows if r["result"] == "works"]

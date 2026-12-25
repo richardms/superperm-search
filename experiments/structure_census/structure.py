@@ -9,6 +9,7 @@ Two strings are compared under the 5,040 renamings of the symbols and both direc
 `shared[i, j]` is the largest number of walked 2-cycles the two can be made to have in common.
 
 usage: structure.py STRING_FILE [STRING_FILE]     prints the walked 2-cycles of each string and what they share
+       each file: strings of seven symbols, one per line (other words on a line are ignored)
 """
 from __future__ import annotations
 
@@ -87,10 +88,17 @@ def classes(S: np.ndarray, sizes: np.ndarray, apart: int | None = None, part: fl
     return label
 
 
+def strings_in(files) -> list[str]:
+    """The strings of seven symbols in these files: every word of more than 5,000 digits, wherever it stands on its
+    line (a harvest line of tsp_chain/hv_an.py begins with the length and a distance)."""
+    ws = [w for f in files for line in open(f) for w in line.split() if len(w) > 5000 and w.isdigit()]
+    if not ws:
+        raise SystemExit("no string of seven symbols in these files")
+    return ws
+
+
 if __name__ == "__main__":
-    ws = []
-    for f in sys.argv[1:]:
-        ws += [line.split()[0] for line in open(f) if line.strip() and line[0].isdigit()]
+    ws = strings_in(sys.argv[1:])
     X = np.array([walked(w) for w in ws])
     S = shared(X)
     for i, w in enumerate(ws):

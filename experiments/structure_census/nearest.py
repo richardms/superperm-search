@@ -14,7 +14,7 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from structure import shared, walked  # noqa: E402
+from structure import shared, strings_in, walked  # noqa: E402
 
 STORE = HERE.parents[1] / "data" / "structure_census" / "walked.npz"
 
@@ -34,9 +34,6 @@ def nearest(strings, store=STORE) -> list[dict]:
 
 
 if __name__ == "__main__":
-    ws = []
-    for f in sys.argv[1:]:
-        ws += [x.split()[0] for x in open(f) if x.strip() and x.split()[0].isdigit() and len(x.split()[0]) > 5000]
-    for r in nearest(ws):
+    for r in nearest(strings_in(sys.argv[1:])):
         print(f"{r['length']:,} letters, {r['walked']} walked 2-cycles: {r['apart']} apart from a stored string of "
               f"{r['nearest_length']:,} ({r['nearest_source']}, {r['nearest']})")

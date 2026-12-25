@@ -70,6 +70,19 @@ def test_rings_are_found_and_cut():
     assert r["result"] == "works" and r["chosen"] == [0, 1, 2]
 
 
+def test_a_restart_skips_only_what_was_run_in_the_same_mode(tmp_path):
+    from sat_list import to_do
+
+    src, out = tmp_path / "in.jsonl", tmp_path / "out.jsonl"
+    src.write_text("".join(json.dumps(dict(route=r)) + "\n" for r in ("666", "6666", "666", "66666")))
+    assert to_do(src, out, "full") == ["666", "6666", "66666"]
+    # no finish that is its own mirror image does not exclude the others
+    out.write_text(json.dumps(dict(route="666", mode="pairs", result="dead")) + "\n"
+                   + json.dumps(dict(route="6666", mode="full", result="dead")) + "\n")
+    assert to_do(src, out, "full") == ["666", "66666"]
+    assert to_do(src, out, "pairs") == ["6666", "66666"]
+
+
 def test_stored_table():
     rows = [json.loads(x) for x in open(ROOT / "data" / "sat_finish" / "first_tests.jsonl")]
     assert len(rows) == 7 and all(r["sat_cuts"] == 0 for r in rows if r["sat_result"] == "dead")
