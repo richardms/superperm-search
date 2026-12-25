@@ -2,6 +2,7 @@
 import json
 import unittest
 from copy import deepcopy
+from unittest import mock
 
 from docs.n7_restrictions import check_current as current
 from docs.n7_restrictions.fixed_peaks import audit
@@ -74,15 +75,46 @@ class CurrentOptions(unittest.TestCase):
                 current.check_short_targets(earlier[0] | (direct - {target}),
                                             earlier[1] | (nested - {target}))
 
+    def test_last_search_requires_all_eight_targets(self):
+        direct, nested = current.LAST_DIRECT, current.LAST_NESTED
+        self.assertEqual((len(direct), len(nested)), (3, 5))
+        # It comes after the second 13-row run and the other four searches.
+        earlier = (set(range(37)) | current.SECOND_DIRECT | current.QUEUE_DIRECT,
+                   set(range(37, 43)) | current.SECOND_NESTED | current.QUEUE_NESTED)
+        current.check_short_targets(earlier[0] | direct, earlier[1] | nested)
+        for target in direct | nested:
+            with self.subTest(target=target), self.assertRaises(AssertionError):
+                current.check_short_targets(earlier[0] | (direct - {target}),
+                                            earlier[1] | (nested - {target}))
+
+    def test_reported_lead_excludes_nothing(self):
+        # A searched target does not exclude its option if a row reports a
+        # lead there. The 92-row target of the last search is the only
+        # option of profile (92, 10).
+        options = current.read_options()
+        rows = current.short.read_runs()
+        for i, row in enumerate(rows):
+            spoiled = rows[:i] + [dict(row, leads="1")] + rows[i+1:]
+            with mock.patch.object(current.short, "read_runs", return_value=spoiled), \
+                    self.assertRaisesRegex(AssertionError, "reports a lead",
+                                           msg=(row["run"], row["main_rows"])):
+                current.short_options(options)
+        last = [dict(row, leads="1") if (row["run"], row["main_rows"]) == ("4_0_1_r0_b", "92")
+                else row for row in rows]
+        if last != rows:
+            with mock.patch.object(current.short, "read_runs", return_value=last), \
+                    self.assertRaisesRegex(AssertionError, "reports a lead"):
+                current.reconcile()
+
     def test_distinct_evidence_and_exchange_partners(self):
         rows, fixed, peaks, remaining, reported = current.reconcile()
         self.assertEqual(set(rows), fixed | peaks | remaining)
         runs = {row["run"] for row in current.short.read_runs()}
-        second, queue = "13_10_0_r0_b" in runs, "4_0_1_r0" in runs
-        self.assertEqual(current.size(remaining),
-                         (684, 160) if queue else (703, 164) if second else (708, 166))
-        self.assertEqual(current.size(remaining - reported.keys()),
-                         (332, 111) if queue else (351, 120) if second else (356, 122))
+        second, queue, last = "13_10_0_r0_b" in runs, "4_0_1_r0" in runs, "4_0_1_r0_b" in runs
+        self.assertEqual(current.size(remaining), (676, 157) if last else (684, 160) if queue
+                         else (703, 164) if second else (708, 166))
+        self.assertEqual(current.size(remaining - reported.keys()), (324, 108) if last else (332, 111) if queue
+                         else (351, 120) if second else (356, 122))
         self.assertTrue(all(o.x == o.y == 0 for o in reported))
         self.assertEqual({(o.r, o.G, o.t, o.B) for o in remaining
                           if o.x == o.y == 0 and o.four_on_main() in remaining},
