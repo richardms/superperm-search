@@ -71,8 +71,10 @@ strings of 5,908 in `data/corpus` and `data/known`.  They are in `data/rule_fini
 
 - **Other known finishes.**  The best single rule explains 70% of the 600 1-cycles of the known 5,907
   (`data/known/5907-jupiter.txt`, main path of four whole 3-cycles), so that string is this kind of rule with
-  exceptions.  It explains only 32 to 42% of Egan's seven 5,906 main paths (first finish of each), which is
-  no rule at all.
+  exceptions.  For the first finish of each of Egan's seven 5,906 main paths, the best rule
+  explains 31.5% to 41.0% of off-path 1-cycles. Only hops different from both s and b count.
+  For `666646646636636646646666`, allowing f(6) = 6 gave 250 matches out of 590. The best
+  legal table gives 242.
 - **A whole 3-cycle fits the rule.**  `66666` (30 1-cycles, value 5) is a union of six rule sets when f
   swaps the two symbols that can hop in it and sends the symbol after s to one of them.  But a swapped pair
   makes 24 rings, the 3-cycle breaks one, and 23 stay.  `rulefit.py 66666`: 10 fitting (s, side) pairs, no
@@ -92,18 +94,19 @@ strings of 5,908 in `data/corpus` and `data/known`.  They are in `data/rule_fini
 - **Why rows of five do not chain.**  A row of five entered at a1…a7 is a rule set only if a5 = s and
   f(a6) = a7.  After it, a three-letter join reaches another rule set only when f swaps a6 and a7, and that
   set is the other half of the same ring (worked out from the join tables by hand; in agreement, `55` fits
-  no rule, `5[132]5` and `5[213]5` fit rules but give no string, and the other two joins collide).  So the
-  plain rule cannot string several rings on one main path with three-letter joins: on its own it gives
-  5,908 and no better.
+  no rule, `5[132]5` and `5[213]5` fit rules but give no string, and the other two joins collide).  This rules out
+  joining several rings by such rows alone. The best string found with the plain rule has length
+  5,908. The census gives no bound for paths outside the listed ranges.
 
 ## 4. What this suggests
 
 The good short finishes are not random covers, and the 5,907 is a rule with exceptions.  The next step is to
 read those exceptions (the 30% of the 5,907 that the plain rule misses) as a second line of the rule, for
-example a table that also looks at the order of two more symbols.  A rule of that kind that fits a main path
-of value 10 would give a 5,906 with no search for loops; whether one exists is open.
+example a table that also looks at the order of two more symbols.  A rule of that kind would give a 5,906 if it covers the off-path 1-cycles
+of a value-10 path and every loop attaches back to that path. Whether one exists is open.
 
 ## Not covered
 
-Rules that look at more than one neighbour of s; main paths with four-letter joins in the census; the 206
-short main paths of value 10 themselves, which stay undecided.
+Rules that look at more than one neighbour of s; main paths with four-letter joins in the census; general finishes
+of the 206 short paths of value 10. The census tests only the plain rule. For example,
+`666646664466646666` has a known finish even though it fits no such rule.

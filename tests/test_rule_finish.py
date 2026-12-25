@@ -31,6 +31,23 @@ def test_rule_explains_the_5908_string():
     assert len(seen) == 6
 
 
+def test_best_rule_excludes_illegal_hops():
+    from read_rules import best_rule, parents
+
+    path = ROOT / "data/corpus/strings_5906.txt"
+    for line in path.read_text().splitlines():
+        text, loops = decode(line, 7)
+        if text == "666646646636636646646666":
+            break
+    else:
+        raise AssertionError("missing 5,906 control")
+    par = parents(text, loops)
+    agree, still, _, table = best_rule(par)
+    assert (agree, len(par)) == (242, 590)
+    assert set(table) == set(range(7)) - {still}
+    assert all(x not in (still, b) for b, x in table.items())
+
+
 def test_rule_strings_for_one_row():
     from rulefit import rule_strings
 
