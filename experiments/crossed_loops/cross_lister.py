@@ -1,14 +1,17 @@
 """Every main path that a loop crossed three times could complete (issue 117; compiled).
 
     python experiments/crossed_loops/cross_lister.py MMAX VMIN JOINS ROWS OUT.jsonl [PART NPARTS] [wider]
+                                                     [stranded=N]
 
 The main paths are those of `experiments/every_path/allpaths.py` (rows ROWS, joins JOINS, at most MMAX rows, value
 VMIN or more, the same cut by the largest value that m more rows can add), but only those whose number of 1-cycles
 fits a finish with one loop crossed three times (value 2 above a multiple of 5), and without the first test on the
 bare path.  A main path is kept when at most three 1-cycles off the path are stranded (no whole 2-cycle through
 them with at most one 1-cycle on the path) and one 2-cycle with exactly three 1-cycles on the path (`wider`: at
-most three) holds all the stranded ones.  OUT: route, rows, value, stranded; OUT.counts.json: by rows and value
-the main paths of the right value, those kept, and those with 0, 1, 2 and 3 stranded 1-cycles.
+most three) holds all the stranded ones.  With `stranded=N` (N above 3, for two interleaved loops, which bring
+eight 1-cycles) every main path with at most N stranded 1-cycles is kept.  OUT: route, rows, value, stranded;
+OUT.counts.json: by rows and value the main paths of the right value, those kept, and those with 0, 1, 2, 3 and
+more (up to N) stranded 1-cycles.
 """
 from __future__ import annotations
 
@@ -33,7 +36,8 @@ SPLIT = 8
 
 
 @njit(cache=True)
-def _run3(joins, rows, mmax, vmin, gain, jt, cost, cyc, w1i, w2, through, members, part, nparts, out, hist, wider):
+def _run3(joins, rows, mmax, vmin, gain, jt, cost, cyc, w1i, w2, through, members, part, nparts, out, hist, wider,
+          smax):
     nj, nr = len(joins), len(rows)
     nc, nq = through.shape[0], members.shape[0]
     seen = np.zeros(nc, np.uint8)
@@ -47,7 +51,7 @@ def _run3(joins, rows, mmax, vmin, gain, jt, cost, cyc, w1i, w2, through, member
     laid = np.zeros((mmax + 1, 6), np.int32)
     jsel = np.zeros(mmax + 1, np.int32)
     dsel = np.zeros(mmax + 1, np.int32)
-    S = np.zeros(4, np.int32)
+    S = np.zeros(smax + 1, np.int32)
     depth, n, nodes, split, over = 0, 0, 0, 0, False
     xs[0], vs[0], ps[0], ji[0], di[0] = 0, 0, 0, 0, -1
     while depth >= 0:
@@ -103,13 +107,15 @@ def _run3(joins, rows, mmax, vmin, gain, jt, cost, cyc, w1i, w2, through, member
                                 alive = True
                                 break
                         if not alive:
-                            if ns < 4:
+                            if ns <= smax:
                                 S[ns] = c
                             ns += 1
-                            if ns > 3:
+                            if ns > smax:
                                 break
                 good = False
-                if ns <= 3:
+                if smax > 3:
+                    good = ns <= smax
+                elif ns <= 3:
                     if ns == 0:
                         for q in range(nq):
                             if hits[q] == 3 or (wider and hits[q] < 3):
@@ -137,6 +143,8 @@ def _run3(joins, rows, mmax, vmin, gain, jt, cost, cyc, w1i, w2, through, member
                     hist[m, vv - vmin, 1] += good
                     if ns <= 3:
                         hist[m, vv - vmin, 2 + ns] += 1
+                    elif ns <= smax:
+                        hist[m, vv - vmin, 6] += 1
                 if good and out.shape[0]:
                     if n < out.shape[0]:
                         out[n, 0], out[n, 1], out[n, 2] = m, vv, ns
@@ -151,15 +159,16 @@ def _run3(joins, rows, mmax, vmin, gain, jt, cost, cyc, w1i, w2, through, member
     return n, nodes, over
 
 
-def grow(mmax, vmin, joins, rows, part=0, nparts=1, room=2_000_000, gain=None, wider=False):
-    """-> ([(text, value, rows, stranded)], {(rows, value): [listed, kept, stranded 0, 1, 2, 3]}, nodes, gain)"""
+def grow(mmax, vmin, joins, rows, part=0, nparts=1, room=2_000_000, gain=None, wider=False, stranded=3):
+    """-> ([(text, value, rows, stranded)], {(rows, value): [listed, kept, stranded 0, 1, 2, 3, 4 and more]},
+    nodes, gain).  stranded above 3: every main path with at most that many stranded 1-cycles is kept."""
     names, ji, jt, cost, cyc, w1i, w2, through = allpaths.tables(joins)
     gain = gain or allpaths.gains(joins, rows, mmax)
     members = ktables(7).tc_cycles.astype(np.int32)
     out = np.zeros((room, 3 + 2 * mmax), np.int16)
-    hist = np.zeros((mmax + 1, 64, 6), np.int64)
+    hist = np.zeros((mmax + 1, 64, 7), np.int64)
     n, nodes, over = _run3(ji, np.array(sorted(rows, reverse=True), np.int32), mmax, vmin, np.array(gain, np.int32),
-                           jt, cost, cyc, w1i, w2, through, members, part, nparts, out, hist, wider)
+                           jt, cost, cyc, w1i, w2, through, members, part, nparts, out, hist, wider, stranded)
     assert not over, "more main paths than room"
     found = []
     for i in range(n):
@@ -174,17 +183,19 @@ def grow(mmax, vmin, joins, rows, part=0, nparts=1, room=2_000_000, gain=None, w
 if __name__ == "__main__":
     mmax, vmin = int(sys.argv[1]), int(sys.argv[2])
     joins, rows, outp = join_codes(sys.argv[3]), [int(c) for c in sys.argv[4]], sys.argv[5]
-    rest = [a for a in sys.argv[6:] if a != "wider"]
+    rest = [a for a in sys.argv[6:] if a != "wider" and "=" not in a]
+    smax = max([int(a.split("=")[1]) for a in sys.argv[6:] if a.startswith("stranded=")] + [3])
     part, nparts = (int(rest[0]), int(rest[1])) if len(rest) > 1 else (0, 1)
     t0 = time.time()
-    found, hist, nodes, gain = grow(mmax, vmin, joins, rows, part, nparts, wider="wider" in sys.argv[6:])
+    found, hist, nodes, gain = grow(mmax, vmin, joins, rows, part, nparts, wider="wider" in sys.argv[6:],
+                                    stranded=smax)
     with open(outp, "w") as fh:
         for text, value, nrows, ns in found:
             fh.write(json.dumps({"route": text, "rows": nrows, "value": value, "stranded": ns}) + "\n")
     json.dump({"mmax": mmax, "vmin": vmin, "joins": joins, "rows": rows, "part": part, "nparts": nparts,
-               "wider": "wider" in sys.argv[6:],
+               "wider": "wider" in sys.argv[6:], "stranded": smax,
                "nodes": int(nodes), "seconds": round(time.time() - t0, 1), "gain": gain,
-               "counts (rows, value, listed, kept, stranded 0, 1, 2, 3)":
+               "counts (rows, value, listed, kept, stranded 0, 1, 2, 3, 4 to the limit)":
                    [[m, v, *a] for (m, v), a in sorted(hist.items())]},
               open(outp + ".counts.json", "w"))
     print(f"part {part} of {nparts}: {nodes} nodes, {sum(a[0] for a in hist.values())} of the right value, "

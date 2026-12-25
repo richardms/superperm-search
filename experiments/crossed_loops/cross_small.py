@@ -1,11 +1,12 @@
 """Loops crossed three times at small n (issue 117): is the structure real, and what can it reach?
 
-    python experiments/crossed_loops/cross_small.py N K MMAX [wide|record] [max=M] [out=FILE.json]
+    python experiments/crossed_loops/cross_small.py N K MMAX [wide|record] [twice] [max=M] [out=FILE.json]
 
 Every main path of value exactly K with at most MMAX rows at n = N (from one start; rows n-1, n-2, n-3 and every
 join of three and four letters for `wide`, rows n-1, n-3, n-4 with 321 and [4321] for `record`), then
 `crossed.strict`: every loop that crosses it three times in one walk, and the ordinary finish for the rest.
-A string that comes out is checked by the evaluator.
+A string that comes out is checked by the evaluator.  `twice`: `crossed.interleaved` in its place, two loops that
+each meet the main path twice.
 
 At n = 6 a tree has length 872 + (4 - T) / 4 with T the value of the main path, and one crossed loop takes 10:
 T = K - 10.  So K = 2 is 875 letters, K = 6 is 874, K = 10 is 873 and K = 14 would be 872.
@@ -137,13 +138,26 @@ def main_paths(n, K, mmax, joins, rows, cap=3_000_000):
     return out, nodes
 
 
-def run(n: int, K: int, mmax: int, name: str = "wide", most: int | None = None, cap: float = 2e5, sat: float = 20.0):
-    """-> dict: the main paths, the outcomes of every crossing loop, the main paths with a string"""
+def run(n: int, K: int, mmax: int, name: str = "wide", most: int | None = None, cap: float = 2e5, sat: float = 20.0,
+        twice: bool = False):
+    """-> dict: the main paths, the outcomes of every crossing loop (twice: of every pair of interleaved loops),
+    the main paths with a string"""
     joins, rows = make(n, name)
     paths, nodes = main_paths(n, K, mmax, joins, rows)
     tot, works = {}, []
     for text in paths[:most]:
         first = True
+        if twice:
+            cnt, lines = crossed.interleaved(text, cap, sat, n)
+            for k, v in cnt.items():
+                tot[k] = tot.get(k, 0) + v
+            for line in lines:
+                if line["result"] == "works" and first:
+                    if not is_superpermutation(line["string"], n):
+                        raise AssertionError("a string that is no superpermutation: " + text)
+                    works.append(line)
+                    first = False
+            continue
         lines = crossed.strict(text, cap, sat, n)
         tot["not one walk"] = tot.get("not one walk", 0) + lines[0]["not_one_walk"]
         for line in lines:
@@ -153,15 +167,16 @@ def run(n: int, K: int, mmax: int, name: str = "wide", most: int | None = None, 
                     raise AssertionError("a string that is no superpermutation: " + text)
                 works.append(line)
                 first = False
-    return dict(n=n, K=K, mmax=mmax, make=name, main_paths=len(paths), nodes=int(nodes), counts=tot, works=works)
+    return dict(n=n, K=K, mmax=mmax, make=name, twice=twice, main_paths=len(paths), nodes=int(nodes), counts=tot,
+                works=works)
 
 
 if __name__ == "__main__":
     N, K, MMAX = int(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3])
-    name = sys.argv[4] if len(sys.argv) > 4 and "=" not in sys.argv[4] else "wide"
+    name = "record" if "record" in sys.argv[4:] else "wide"
     opt = dict(a.split("=") for a in sys.argv[4:] if "=" in a)
     t0 = time.time()
-    res = run(N, K, MMAX, name, int(opt["max"]) if "max" in opt else None)
+    res = run(N, K, MMAX, name, int(opt["max"]) if "max" in opt else None, twice="twice" in sys.argv[4:])
     print(f"n = {N}, value {K}, to {MMAX} rows, {name}: {res['main_paths']} main paths, {res['counts']}, "
           f"{len(res['works'])} with a string, {time.time() - t0:.0f} s", flush=True)
     for line in res["works"][:3]:

@@ -2,6 +2,7 @@
 
     python experiments/crossed_loops/crossed.py strict IN.jsonl OUT.jsonl CAP SAT_SECONDS [PART NPARTS] [max=N]
     python experiments/crossed_loops/crossed.py wider  IN.jsonl OUT.jsonl CAP SAT_SECONDS [PART NPARTS] [max=N]
+    python experiments/crossed_loops/crossed.py twice  IN.jsonl OUT.jsonl CAP SAT_SECONDS [PART NPARTS] [max=N]
 
 IN: lines with "route", "rows", "value" (main paths; the value 2 above a multiple of 5 for a level at n = 7).
 
@@ -23,6 +24,10 @@ wider   the three 1-cycles that Z does not bring may also be brought by ordinary
         holds all stranded 1-cycles.  The finish problem is the ordinary one with the three new 1-cycles on the
         structure; a cover that the solver finds is walked, and counts only if the walk is one walk through every
         permutation.  One line per main path (counts) and one per cover found.
+twice   two loops that each meet the main path in two 1-cycles and leave it alternately (`interleaved_cases`;
+        found by Codex, pull request 119).  Either alone cuts a closed walk off, the two together are one walk.
+        The same 12, and eight new 1-cycles in place of three.  One line per main path (counts) and one per
+        case that passes the first test.
 """
 from __future__ import annotations
 
@@ -202,6 +207,83 @@ def wider(text: str, cap: float = 2e5, sat: float = 30.0, n: int = 7, start: int
     return cnt, lines
 
 
+def twice_loops(kM, n: int = 7):
+    """-> ([(2-cycle, first and second place along the walk where it leaves the path, its new 1-cycles)] for every
+    2-cycle with exactly two 1-cycles on the laid path, the path's 1-cycles as flags, its exits, its walk)"""
+    t = tables(n)
+    root = np.zeros(t.n_cycles, bool)
+    root[kM.cycles] = True
+    ex = parts.exits_of(kM)
+    barred = set(int(q) for q in t.tc[np.array(ex)])
+    base = path_walk(kM, n)
+    pos, cur, i = {}, kM.start, 0
+    while True:
+        pos[cur] = i
+        if cur == kM.end:
+            break
+        cur, i = int(base[cur]), i + 1
+    out = []
+    for q in np.flatnonzero(root[t.tc_cycles].sum(axis=1) == 2):
+        if int(q) in barred:
+            continue
+        a, b = sorted(pos[int(e)] for e in t.tc_exits[q] if root[t.cyc[e]])
+        out.append((int(q), a, b, frozenset(int(c) for c in t.tc_cycles[q] if not root[c])))
+    return out, root, ex, base
+
+
+def interleaved_cases(kM, n: int = 7):
+    """(Z1, Z2, problem or None) for every pair of 2-cycles that each meet the path twice, share no new 1-cycle,
+    leave the path alternately (Z1, Z2, Z1, Z2 along the walk: each alone cuts a closed walk off, together they
+    are one walk) and bring every stranded 1-cycle between them"""
+    t, thr = tables(n), through(n)
+    loops, root, ex, base = twice_loops(kM, n)
+    barred = np.zeros(len(t.tc_cycles), bool)
+    barred[t.tc[np.array(ex)]] = True
+    hits = root[t.tc_cycles].sum(axis=1)
+    alive = ((hits[thr] <= 1) & ~barred[thr]).any(axis=1)
+    S = frozenset(int(c) for c in np.flatnonzero(~root & ~alive))
+    rows = t.tc_cycles
+    for i, (q1, a1, b1, new1) in enumerate(loops):
+        for q2, a2, b2, new2 in loops[i + 1:]:
+            if not (a1 < a2 < b1 < b2 or a2 < a1 < b2 < b1) or new1 & new2 or not S <= (new1 | new2):
+                continue
+            on = root.copy()
+            on[list(new1 | new2)] = True
+            ok = (on[rows].sum(axis=1) <= 1) & ~barred
+            ok[[q1, q2]] = False
+            use = np.flatnonzero(ok)
+            cover = np.zeros(t.n_cycles, bool)
+            cover[rows[use].ravel()] = True
+            if not cover[~on].all() or (t.n_cycles - int(on.sum())) % (n - 2):
+                yield q1, q2, None
+            else:
+                yield q1, q2, (rows[use].astype(np.int32), use, on)
+
+
+def interleaved(text: str, cap: float = 2e5, sat: float = 30.0, n: int = 7, start: int = 0):
+    """two interleaved loops in place of one crossed three times (the same 12, eight new 1-cycles):
+    -> (counts of the outcomes, the lines of the cases that pass the first test)"""
+    kM = lay(text, n, start)
+    head = dict(route=text, rows=len(kM.rows), value=int(kM.score), T=int(kM.score) - 2 * (n - 1))
+    cnt, lines = {}, []
+    for q1, q2, pr in interleaved_cases(kM, n):
+        if pr is None:
+            res = "first test"
+        else:
+            hm, use, on = pr
+            res, chosen, tool, steps = parts.decide(hm, on, cap, sat, 1)
+            line = dict(head, loops_met_twice=[q1, q2], result=res, tool=tool, steps=int(steps))
+            if res == "works":
+                loops = sorted(int(use[o]) for o in chosen) + [q1, q2]
+                w = parts.build(text, [], loops, n, start)
+                line.update(loops=loops, length=len(w) if w else None, string=w)
+                if not w:
+                    line["result"] = res = "cover, not one walk"
+            lines.append(line)
+        cnt[res] = cnt.get(res, 0) + 1
+    return cnt, lines
+
+
 def main(argv):
     mode, inp, outp, cap, sat = argv[1], argv[2], argv[3], float(argv[4]), float(argv[5])
     rest = [a for a in argv[6:] if not a.startswith("max=")]
@@ -225,12 +307,13 @@ def main(argv):
                 if line["result"] == "works":
                     print("WORKS", line["length"], line["route"], line["crossing_loop"], flush=True)
         else:
-            cnt, lines = wider(r["route"], cap, sat)
+            cnt, lines = wider(r["route"], cap, sat) if mode == "wider" else interleaved(r["route"], cap, sat)
             for k, v in cnt.items():
                 tot[k] = tot.get(k, 0) + v
             for line in lines:
                 if line["result"] == "works":
-                    print("WORKS", line["length"], line["route"], line["crossed_loop"], line["new"], flush=True)
+                    print("WORKS", line["length"], line["route"], line.get("crossed_loop", line.get("loops_met_twice")),
+                          flush=True)
             lines = [dict(route=r["route"], rows=r["rows"], value=r["value"], T=r["value"] - 12, counts=cnt)] + lines
         with open(outp, "a") as fh:
             for line in lines:

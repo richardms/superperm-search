@@ -1,4 +1,5 @@
-"""Loops crossed three times (issue 117): the n = 6 strings, the order rule, the lists and the stored counts."""
+"""Loops crossed three times and interleaved pairs (issue 117): the n = 6 strings, the two rules for one walk,
+the lists and the stored counts."""
 import collections
 import gzip
 import json
@@ -25,6 +26,7 @@ from superperm.routes import _perm, lay  # noqa: E402
 DATA = ROOT / "data" / "crossed_loops"
 COUNTS = json.loads((DATA / "counts.json").read_text())
 # the middle that every known main path of 5,905 shares (58 rows, value 15)
+PAIRS_CHECKED = 13_654                                        # pairs of loops that meet twice, on the four main paths
 MIDDLE = "6666[4321]6666466636666[4321]666646646666[4321]666646646666[4321]6666366646666[4321]6666"
 
 
@@ -38,9 +40,23 @@ def test_a_crossed_loop_gives_strings_at_n6():
     assert res["main_paths"] == want["main_paths"] == 10
     assert res["counts"] == want["results"] == {"not one walk": 40, "works": 16, "no crossing loop": 3}
     assert len(res["works"]) == want["main_paths_with_a_string"] == 7
-    stored = stored_strings()
+    stored = [s for s in stored_strings() if "crossing_loop" in s]
     assert [w["route"] for w in res["works"]] == [s["route"] for s in stored]
     assert res["works"][0]["string"] == stored[0]["string"] and stored[0]["route"] == "55"
+
+
+def test_two_interleaved_loops_give_strings_at_n6():
+    res = cross_small.run(6, 2, 4, twice=True)
+    want = COUNTS["n6_interleaved_value2_to_4_rows"]
+    assert res["main_paths"] == want["main_paths"] == 10
+    assert res["counts"] == want["results"] == {"works": 240}
+    assert len(res["works"]) == want["main_paths_with_a_string"] == 10
+    stored = [s for s in stored_strings() if "loops_met_twice" in s]
+    assert [(w["route"], w["loops_met_twice"]) for w in res["works"]] == [(s["route"], s["loops_met_twice"])
+                                                                           for s in stored]
+    first = res["works"][0]
+    assert first["route"] == "55" and first["loops_met_twice"] == [4, 18] and first["length"] == 875
+    assert first["string"] == stored[0]["string"]
 
 
 def test_stored_strings_are_valid_and_are_no_trees():
@@ -61,7 +77,8 @@ def test_stored_strings_are_valid_and_are_no_trees():
         breaks = visits - t.n_cycles
         assert steps[1] + steps[2] + steps[3] + steps[4] == 719
         assert len(w) == 720 + 120 + 6 - 2 + breaks + steps[3] + 2 * steps[4]
-        assert breaks == len(s["loops"]) + 2                   # every loop one break, the crossed loop three
+        # every loop one break; the crossed loop three, the two loops of an interleaved pair two each
+        assert breaks == len(s["loops"]) + 2
         # a main path with loops reads as excursions of four 1-cycles each; this string does not
         sizes = {size for size, level in read_back.read(w, 6)["excursions"]}
         assert sizes != {4}
@@ -105,6 +122,27 @@ def test_one_walk_when_the_order_along_the_walk_is_the_order_around_the_loop():
         assert by_rule == good and len(good) == n_good
 
 
+def test_two_loops_that_meet_twice_are_one_walk_when_they_alternate():
+    pairs = 0
+    for n, text, n_good in ((6, "55", 20), (6, "5535", None), (7, "66664666466466646666", None), (7, MIDDLE, None)):
+        t = tables(n)
+        kM = lay(text, n, 0)
+        loops, root, ex, base = crossed.twice_loops(kM, n)
+        good = 0
+        for i, (q1, a1, b1, new1) in enumerate(loops):
+            for q2, a2, b2, new2 in loops[i + 1:]:
+                if new1 & new2:
+                    continue
+                pairs += 1
+                alternate = a1 < a2 < b1 < b2 or a2 < a1 < b2 < b1
+                assert crossed.one_walk(kM, base, [q1, q2], 2 * (t.tc_cycles.shape[1] - 2), n) == alternate
+                good += alternate
+            assert not crossed.one_walk(kM, base, [q1], t.tc_cycles.shape[1] - 2, n)       # never alone
+        assert n_good is None or good == n_good
+        assert good == sum(1 for _ in crossed.interleaved_cases(kM, n))         # no 1-cycle is stranded here
+    assert pairs == PAIRS_CHECKED
+
+
 def test_the_largest_values_at_n6():
     joins, rows = cross_small.make(6, "wide")
     assert cross_small.main_paths(6, 8, 20, joins, rows)[0] == COUNTS["n6_largest_value"]["value8"]
@@ -132,8 +170,31 @@ def test_the_list_of_value_22_and_its_first_verdicts():
         assert all(ln["T"] == 10 and ln["value"] == 22 for ln in lines)
 
 
+def test_the_interleaved_list_of_value_22_and_its_first_verdicts():
+    found = cross_lister.grow(50, 22, ["321", "4321"], [6, 4, 3], stranded=8)[0]
+    want = COUNTS["n7_interleaved_value22_to_50_rows"]
+    assert len(found) == want["listing"]["kept"] == want["main_paths"] == 1295
+    stored, cases = {}, collections.defaultdict(list)
+    with gzip.open(DATA / "verdicts.jsonl.gz", "rt") as fh:
+        for x in fh:
+            d = json.loads(x)
+            if d["run"] == "n7_interleaved_value22_to_50_rows":
+                if "counts" in d:
+                    stored[d["route"]] = d["counts"]
+                else:
+                    cases[d["route"]].append((d["loops_met_twice"], d["result"]))
+    assert set(stored) == {f[0] for f in found}
+    assert sum(1 for c in stored.values() if c) == want["main_paths_with_a_pair"] == 297
+    for text in sorted(text for text, c in stored.items() if c)[:3]:
+        cnt, lines = crossed.interleaved(text, 2e5, 30.0)
+        assert cnt == stored[text]
+        assert [(ln["loops_met_twice"], ln["result"]) for ln in lines] == cases[text]
+        assert all(ln["T"] == 10 and ln["value"] == 22 for ln in lines)
+
+
 def test_counts_are_the_tallies_of_the_stored_verdicts():
     tally = collections.defaultdict(collections.Counter)
+    cases = collections.defaultdict(collections.Counter)
     routes = collections.defaultdict(set)
     with gzip.open(DATA / "verdicts.jsonl.gz", "rt") as fh:
         for x in fh:
@@ -141,6 +202,8 @@ def test_counts_are_the_tallies_of_the_stored_verdicts():
             routes[d["run"]].add(d["route"])
             if "counts" in d:
                 tally[d["run"]].update(d["counts"])
+            elif "interleaved" in d["run"]:
+                cases[d["run"]][d["result"]] += 1             # also in the counts of its main path
             elif "wider" in d["run"]:
                 tally[d["run"]]["covers found"] += 1
             else:
@@ -149,6 +212,10 @@ def test_counts_are_the_tallies_of_the_stored_verdicts():
         if run.startswith("n7") and "results" in c:
             assert dict(tally[run]) == c["results"], run
             assert len(routes[run]) == c["main_paths"], run
+            if "interleaved" in run:
+                rest = {k: v for k, v in c["results"].items() if k != "first test"}
+                assert dict(cases[run]) == rest, run
     # nothing works anywhere at n = 7
     assert not any("works" in c for c in tally.values())
     assert COUNTS["n7_strict_value32_to_80_rows"]["listing"]["kept"] == 0
+    assert COUNTS["n7_interleaved_value32_to_80_rows"]["listing"]["kept"] == 0

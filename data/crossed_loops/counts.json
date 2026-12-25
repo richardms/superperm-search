@@ -198,6 +198,87 @@
    "stranded 1 to 3": 0
   }
  },
+ "n7_interleaved_value27_to_72_rows": {
+  "what": "record's make, value 27 with at most 72 rows and at most eight stranded 1-cycles, two interleaved loops that each meet the path twice; T = 15",
+  "main_paths": 16673,
+  "main_paths_with_a_pair": 26,
+  "results": {
+   "dead": 176,
+   "first test": 1128
+  },
+  "listing": {
+   "mmax": 72,
+   "vmin": 27,
+   "joins": [
+    "321",
+    "4321"
+   ],
+   "rows": [
+    6,
+    4,
+    3
+   ],
+   "stranded": 8,
+   "nodes": 2796063521,
+   "listed": 791998,
+   "kept": 16673,
+   "stranded 0": 2,
+   "stranded 1 to 3": 224,
+   "stranded 4 to the limit": 16447
+  }
+ },
+ "n7_interleaved_value22_to_50_rows": {
+  "what": "record's make, value 22 with at most 50 rows and at most eight stranded 1-cycles, two interleaved loops that each meet the path twice; T = 10",
+  "main_paths": 1295,
+  "main_paths_with_a_pair": 297,
+  "results": {
+   "dead": 55117,
+   "first test": 39524
+  },
+  "listing": {
+   "mmax": 50,
+   "vmin": 22,
+   "joins": [
+    "321",
+    "4321"
+   ],
+   "rows": [
+    6,
+    4,
+    3
+   ],
+   "stranded": 8,
+   "nodes": 691612,
+   "listed": 1373,
+   "kept": 1295,
+   "stranded 0": 107,
+   "stranded 1 to 3": 522,
+   "stranded 4 to the limit": 666
+  }
+ },
+ "n7_interleaved_value32_to_80_rows": {
+  "what": "record's make, value 32 with at most 80 rows; T = 20: no main path has at most eight stranded 1-cycles",
+  "listing": {
+   "mmax": 80,
+   "vmin": 32,
+   "joins": [
+    "321",
+    "4321"
+   ],
+   "rows": [
+    6,
+    4,
+    3
+   ],
+   "stranded": 8,
+   "nodes": 122486077,
+   "listed": 3428,
+   "kept": 0,
+   "stranded 0": 0,
+   "stranded 1 to 3": 0,
+   "stranded 4 to the limit": 0
+  }
+ },
  "n6_value2_to_4_rows": {
   "what": "n = 6, every main path of value 2 with at most 4 rows; 875 letters",
   "main_paths": 10,
@@ -250,5 +331,35 @@
    "5553553555[4321]5553553555"
   ],
   "value9": 0
+ },
+ "n6_interleaved_value2_to_4_rows": {
+  "what": "n = 6, every main path of value 2 with at most 4 rows, two interleaved loops; 875 letters",
+  "main_paths": 10,
+  "nodes": 94,
+  "results": {
+   "works": 240
+  },
+  "main_paths_with_a_string": 10
+ },
+ "n6_interleaved_value2_to_12_rows": {
+  "what": "n = 6, every main path of value 2 with at most 12 rows, two interleaved loops; 875 letters",
+  "main_paths": 5618,
+  "nodes": 754445,
+  "results": {
+   "works": 11197,
+   "dead": 82565,
+   "first test": 35658
+  },
+  "main_paths_with_a_string": 1505
+ },
+ "n6_interleaved_value6_to_23_rows": {
+  "what": "n = 6, every main path of value 6 with at most 23 rows, two interleaved loops; 874 letters",
+  "main_paths": 228,
+  "nodes": 626969558,
+  "results": {
+   "first test": 12,
+   "dead": 9
+  },
+  "main_paths_with_a_string": 0
  }
 }
