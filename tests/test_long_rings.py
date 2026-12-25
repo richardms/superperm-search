@@ -100,3 +100,13 @@ def test_stored_third_turn_chains():
     assert counts["counts"] == [[33, 15, 1, 1], [45, 15, 3, 3], [57, 15, 8, 0], [69, 15, 16, 0], [75, 15, 40, 0]]
     rows = [json.loads(x) for x in gzip.open(DATA / "verdicts_third_turn.jsonl.gz", "rt")]
     assert len(rows) == 4 and all(r["result"] == "dead" and r["k"] == 3 for r in rows)
+
+
+def test_units_of_any_value():
+    """step 1 (`any` on the command line, issue 112): units whose value is no multiple of 5 are listed too"""
+    five, c5, n5 = grow(2, 16, 3, ["321", "4321"], [6, 4, 3], keep_all=True)
+    every, c1, n1 = grow(2, 16, 3, ["321", "4321"], [6, 4, 3], keep_all=True, step=1)
+    assert n5 == n1 == 27164 and (len(five), len(every)) == (2, 63)
+    assert {x for x in every if (x[4] // 2) % 5 == 0} == set(five)
+    assert c5 == {(32, 10): [2, 2]} and c1[(16, 8)] == [1, 1] and c1[(26, 6)] == [12, 10]
+    assert "6646664666466646" in {text for unit, text, *rest in every}        # the 16-row chain `4666`x4

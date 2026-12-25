@@ -2,14 +2,14 @@
 
 Issue [#109](https://github.com/richardms/superperm-search/issues/109). Tools in `experiments/every_path/`, data in `data/every_path/`, tests in `tests/test_every_path.py`.
 
-The lists of [long palindromes](long_palindromes.md), [closed chains with a turn](long_rings.md) and [repeated units](powers.md) reach 74 or 75 rows by imposing symmetry or repetition. This note assumes none. It lists every main path of the record's make (rows of 6, 4 and 3 consecutive 1-cycles, joins 321 and [4321]) as far as a full list is practical, and tests every main path on the list.
+The lists of [long palindromes](long_palindromes.md), [closed chains with a turn](long_rings.md) and [repeated units](powers.md) reach 74 or 75 rows by imposing symmetry or repetition. This note assumes none. It lists every main path of the record's make (rows of 6, 4 and 3 consecutive 1-cycles, joins 321 and [4321]) as far as a full list is practical, and reports which main paths were tested.
 
 ## In short
 
 - **A full list is practical where main paths of high value are rare.** The shortest main path of value 15 has 27 rows, the shortest of value 20 has 40. Up to 40 rows there are 603,328 main paths of value 15 or more, up to 58 rows 49,138,234 of value 20 or more (both reading directions counted).
 - **No whole-2-cycle finish giving 5,904 letters on a listed path through 58 rows.** 164,070 different main paths of value 20 or 25 pass the first test; the exact finishers prove every one dead, 97 in 100 within ten steps. For this make it is a second count, with separate programs, of a part of a published result (section 4).
-- **Value 15 or more, 34 to 40 rows:** being decided as this is written (section 3.2). Of 33,000 main paths decided so far none can be finished.
-- **Value 15, 27 to 33 rows stays open for the general finish:** 438 main paths pass the first test. At least ten already have unrestricted negative verdicts (section 3.3). Of the 438, 424 have no finish in which one symbol never hops, which is the build of every known string of 5,905.
+- **Value 15, 38 to 40 rows remains open.** Of 92,617 representatives of value 15, this run ruled out 92,433 and timed out on 184. Three timeouts have earlier negative verdicts (section 3.2). At 34 to 37 rows the run tried 954 of 11,735 representatives, ruling out 810 and leaving 144 open.
+- **Value 15, 27 to 33 rows stays open for the general finish:** 438 main paths pass the first test. At least ten already have unrestricted negative verdicts (section 3.3). Of the 438, 435 have no finish in which one symbol never hops, which is the build of every known string of 5,905.
 - **A wider make gains nothing in value.** With every join of three letters and rows of 5 allowed as well, the largest value for a given number of rows is the same at every length tried (to 48 rows); only the number of main paths grows.
 
 ## 1 What is listed
@@ -72,7 +72,7 @@ The share that passes the first test falls from two in three at 40 rows to 8% at
 
 ### 3.2 Value 15 or more, up to 40 rows
 
-26,884,539 steps, 603,328 main paths listed, 209,448 pass the first test: 104,792 different main paths, 136 of them palindromes. At 40 rows, six listed texts have value 20. Four pass and form two mirror pairs, both already ruled out in section 3.1. Thus value 15 alone accounts for 603,322 listed texts, 209,444 passes and 104,790 representatives.
+26,878,188 steps, 603,328 main paths listed, 209,448 pass the first test: 104,792 different main paths, 136 of them palindromes. At 40 rows, six listed texts have value 20. Four pass and form two mirror pairs, both already ruled out in section 3.1. Thus value 15 alone accounts for 603,322 listed texts, 209,444 passes and 104,790 representatives.
 
 | rows | listed | pass the first test | different | verdicts |
 |---|---|---|---|---|
@@ -83,21 +83,23 @@ The share that passes the first test falls from two in three at 40 rows to 8% at
 | 31 | 116 | 94 | 49 | see 3.3 |
 | 32 | 333 | 184 | 93 | see 3.3 |
 | 33 | 794 | 537 | 272 | see 3.3 |
-| 34 | 2,212 | 1,160 | 580 | running |
-| 35 | 5,228 | 2,955 | 1,484 | running |
-| 36 | 12,395 | 5,608 | 2,807 | running |
-| 37 | 30,091 | 13,702 | 6,864 | running |
-| 38 | 65,906 | 24,774 | 12,393 | running |
-| 39 | 155,162 | 57,001 | 28,518 | running |
-| 40 | 331,033 | 103,387 | 51,708 | running |
+| 34 | 2,212 | 1,160 | 580 | 459 dead, 121 open (60 s) |
+| 35 | 5,228 | 2,955 | 1,484 | 374 tried: 351 dead, 23 open (60 s) |
+| 36 | 12,395 | 5,608 | 2,807 | not tried |
+| 37 | 30,091 | 13,702 | 6,864 | not tried |
+| 38 | 65,906 | 24,774 | 12,393 | 12,306 dead, 87 open (30 s) |
+| 39 | 155,162 | 57,001 | 28,518 | 28,467 dead, 51 open (30 s) |
+| 40 | 331,033 | 103,387 | 51,708 | 51,662 dead, 46 open (30 s) |
 
-**State on 25 December, 03:45 UTC: the verdicts are being worked out** (`settle` with 1,000 steps, then the SAT finisher; about a fifth to one second of one core for each main path of 38 to 40 rows). 33,000 of the 104,792 are decided and none of them can be finished. This section and the data file are completed when the runs end.
+Verdicts: `settle` with 1,000 steps, then the SAT finisher with the time limit in brackets. **This run ruled out 93,245 representatives across both values** (43,956 by `settle`, 49,289 by the SAT finisher), **328 were tried and are open, 11,219 were not tried.** At 38 to 40 rows a main path takes a fifth to one second of one core and 2 in 1,000 stay open; the machine was shared with other runs, so the 30 seconds were often less. At 34 and 35 rows a proof takes about 10 seconds and 144 of 954 stay open at 60 seconds, which is the wall of [issue #79](path_pieces.md) from above; the 36- and 37-row main paths (9,671) would take about 40 hours of one core and were left. `data/every_path/verdicts_value15_to_40_rows.jsonl.gz` has a line for every main path (`tool` is `none` where it was not tried).
+
+For value 15 alone the run ruled out 93,243 paths. Compare the 11,547 other paths by route up to reversal against the unrestricted whole-loop verdicts for [palindromes](long_palindromes.md) and [powers](powers.md). **54 already have negative verdicts** (50 untried here and four timeouts, one at 35 rows and three at 38). This leaves 11,493 without a decision in these lists, including 181 at 38 to 40 rows. These are overlaps with earlier work. The table and archived verdicts above describe this run alone.
 
 ### 3.3 The shortest ones with one symbol barred
 
 The 438 representatives of 27 to 33 rows include at least ten already ruled out for any whole-2-cycle finish. Five occur in the first list of [#102](long_palindromes.md) and six in the higher powers of [#105](powers.md), with one in both (compare texts up to reversal). The general search remains incomplete. The separate test below bars one symbol from hopping, as in every known string of 5,905 ([issue #72](never_hop.md)). It allows 20 seconds per case.
 
-Under mirror renaming, 423 paths need seven symbol choices each, 13 need five and two need six. Of these 3,038 cases, 3,019 are reported dead. **424 of the 438 main paths have no finish in which a symbol never hops.** The other 14 (two of 27 rows, three of 29, two of 30, six of 31, one of 33) have one or two open cases each; they are being run with 400 seconds a case.
+After a second pass with 400 seconds for the cases the first left open, 3,035 of the 3,038 cases are dead. **435 of the 438 main paths have no finish in which a symbol never hops.** Three cases stay open: `666466646664664666466646666` with symbol 4 barred, `666646664664666466466646666` with symbol 3 and `66664666466466644666466646666` with symbol 3 (27, 27 and 29 rows). The verdicts are in `data/every_path/verdicts_value15_27_to_33_rows_one_symbol_barred.jsonl.gz`.
 
 ### 3.4 A wider make
 
