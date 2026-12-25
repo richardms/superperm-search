@@ -6,9 +6,9 @@ Every string we had stored is a main path with whole 2-cycles (loops) hung on it
 
 ## In short
 
-- **Four new strings of 5,906 that are not a main path with loops.** Each is a palindromic main path of value 12 with a mirror pair of whole 3-cycles in place of two loops, and loops for the rest (section 2). In two of them the 3-cycles share a 1-cycle with the main path; in the other two they share nothing with it and are tied on by loops only. Read back without the tools that built them, each has two excursions over 29 1-cycles; in the census of 12 Dec every hung part of every stored string covered five.
+- **Six new strings of 5,906 that are not a main path with loops.** Each is a palindromic main path of value 12 with two whole 3-cycles in place of two loops, one the mirror image of the other, and loops for the rest (section 2). There are two structures with three strings each: in one the 3-cycles share a 1-cycle with the main path; in the other they share nothing with it and are tied on by loops only. Read back without the tools that built them, each has two excursions over 29 1-cycles; in the census of 12 Dec every hung part of every stored string covered five.
 - **The accounting is simple.** A closed chain of value V in place of a loop changes the total by V − 6 (section 1). A whole 3-cycle costs 1, the 16-row chain `4666`×4 gains 2. So main paths whose value is no multiple of 5 become usable: 12 − 1 − 1 = 10 is a string of 5,906.
-- **Nothing at 5,905 or 5,904.** Every case of those two levels that we could list is proved dead or fails the first test, with a handful left open (section 3). Complete lists: palindromes to 75 rows with a mirror pair of 3-cycles, to 61 rows with one chain or with two pairs, to 49 rows with a pair of the 16-row chain; every main path of value 13 to 32 rows and of value 16 to 36 rows with one touching chain; two 16-row chains without a main path; half-turn rings as the centre; one to six 16-row chains with every main path that fits beside them.
+- **Nothing at 5,905 or 5,904.** Every case of those two levels that we could list fails the first test or is proved dead, except 46 cases of one floating 3-cycle beside a palindrome of value 16, which the SAT finisher left open at 30 seconds (section 3). Where an outcome reads "no mirror-symmetric finish", only finishes in mirror pairs are excluded; a finish of any kind is excluded only where the table says so. Complete lists: palindromes to 75 rows with a mirror pair of 3-cycles, to 61 rows with one chain or with two pairs, to 49 rows with a pair of the 16-row chain; every main path of value 13 to 32 rows and of value 16 to 36 rows with one touching chain; two 16-row chains without a main path; half-turn rings as the centre; one to six 16-row chains with every main path that fits beside them.
 - **The 16-row chain does not work anywhere.** It gains 2 and six of them fit together, which with a main path of value 8 would be 5,904. But no main path of value 4 or more fits beside six, and beside one to five every main path that fits is dead (3.6). Even at the 5,907 level a mirror pair of them cannot be finished beside any of 8,574 palindromes (3.7).
 - **The larger chains that gain do not work either** (3.8): of the 86 closed chains of 21 to 36 rows with value 7 and more, 86 were run with every main path that fits beside them at the 5,905 level (459,445 main paths): nothing works, all dead. Two of them, of 33 and 35 rows, have value 15, so that a main path of value 6 would do.
 - **Two chains of value 15 fit together** (3.9), and a main path of value 2 beside them would be the 5,904 level. But they leave 6 to 40 1-cycles that no loop can bring, and every main path of value 2 to 14 rows fails the first test.
@@ -45,19 +45,21 @@ Two facts limit what symmetric finishes can exist (both used to drop cases witho
 - A symmetry of order two without a fixed 1-cycle that keeps two separate parts in place (two chains, or a chain and the main path) allows no finish that it maps to itself. In such a finish the string of loops that ties the two parts together would be kept in place loop by loop; its first loop holds exactly one 1-cycle of the first part, and that 1-cycle would then be kept.
 - A symmetry that swaps two chains, with no main path between them, needs a *centre loop* that it keeps: the middle of the string of loops between the two chains, a loop whose six 1-cycles are three swapped pairs. `two_chains.py` tries every centre.
 
-## 2 The four strings
+## 2 The strings
 
-All four are a palindrome of value 12 with a mirror pair of whole 3-cycles and loops in mirror pairs: T = 12 − 1 − 1 = 10, length 5,906. They are in `data/chain_parts/strings.jsonl` with the main path, the two walks of the 3-cycles (the permutation each starts from), the loops and the string.
+All six are a palindrome of value 12 with two whole 3-cycles, one the mirror image of the other, and loops in mirror pairs: T = 12 − 1 − 1 = 10, length 5,906. They are in `data/chain_parts/strings.jsonl` with the main path, the two walks of the 3-cycles (the permutation each starts from), the loops and the string.
 
 | | structure A | structure B |
 |---|---|---|
 | main path | `66664666466466646666` (20 rows, 112 1-cycles) | `666646646664466646646666` (24 rows, 132 1-cycles) |
 | the two 3-cycles | touching: each shares one 1-cycle with the main path | floating: tied on by loops only |
 | loops | 110 | 106 |
-| strings | 2 | 2 |
+| strings | 3 | 3 |
 | found by the mirror-pair search | with symbol 5 barred from hopping, 164,912 steps | with no symbol barred, 16,810,822 steps |
 
-In each structure the two strings use the same two 3-cycles, walked the two possible ways (section 1), with different loops. Finishes are rare: the search without a barred symbol finds the same finish of structure A again (after 1,289,053 steps), and of 20 search orders of 500,000 steps with symbol 5 barred only the first finishes.
+Within a structure the strings use the same two 3-cycles and **the same loops**; only the walks of the 3-cycles differ. A 3-cycle can be walked in two ways (section 1) and the two are chosen independently, which gives four strings. In two of them the walks are mirror images of each other: those strings are their own mirror images up to renaming, and they are what the mirror-pair search found. The other two are mirror images of each other, so they are one more different string per structure. (An earlier version of this note said the two strings of a structure had different loops. That was wrong; the Codex check of pull request 114 found it and the third string, which it pins by hash: `0dbd2a415b0afe46` for A and `44ac546bd0164dce` for B.)
+
+Finishes are rare: the search without a barred symbol finds the same finish of structure A again (after 1,289,053 steps), and of 20 search orders of 500,000 steps with symbol 5 barred only the first finishes.
 
 Checks (`tests/test_chain_parts.py` repeats the first four):
 
@@ -65,7 +67,7 @@ Checks (`tests/test_chain_parts.py` repeats the first four):
 - `parts.build` makes the same string again from the stored main path, walks and loops;
 - `read_back.py` reads a string without any of these tools: an excursion leaves a permutation by a step that is not its plain rotation and comes back at that rotation. Structure A reads as a main line of 112 1-cycles, 110 excursions over five 1-cycles and 2 excursions over 29; structure B as 132, 106 and 2. In B the two large excursions sit four levels deep (main line, loop, loop, loop, 3-cycle);
 - the search of structure A is repeated in the tests and gives the stored loops after the same 164,912 steps;
-- none of the four is among the stored strings (5,248 canonical strings at the time). By the measure of [the census](structure_census.md) (walked 2-cycles not shared with the nearest stored string, under the best renaming and direction) the strings of A are 58 and 52 from the nearest of the 528 stored strings of 5,906 and those of B 56 and 62; A and B are 78 to 86 apart; the two strings of one structure are 10 apart.
+- none of the six is among the stored strings (5,248 canonical strings at the time). By the measure of [the census](structure_census.md) (walked 2-cycles not shared with the nearest stored string, under the best renaming and direction) the strings of A are 58 and 52 from the nearest of the 528 stored strings of 5,906 and those of B 56 and 62; A and B are 78 to 86 apart; the two mirror-symmetric strings of one structure are 10 apart, and the third is 5 from each of them.
 
 The main path of structure A is as short as a main path of value 12 can be: 12 is the largest value that 20 rows can have ([every main path](every_path.md), section 2).
 
@@ -97,7 +99,7 @@ Rows 6/4/3 and joins 321 and [4321] throughout. "First test": every 1-cycle off 
 | value 17, 22 to 47 rows, rows of 5 and every three-letter join anywhere | one pair of 3-cycles | 15, 20 | 32,956 (1,714 palindromes with a pair) | 2,662 | no mirror-symmetric finish |
 | value 12 to 37 rows (246) | one pair of 3-cycles | 10 | | 2,801 | 2,539 have no mirror-symmetric finish; the other 262 are in the table below: structures A and B |
 | 60 more of value 12 to 37 rows, with rows of 5 or another three-letter join | one pair of 3-cycles | 10 | 3,076 | 940 | 706 no mirror-symmetric finish; 234 open at 2e6 steps, all on the ten 26-row palindromes; with 2e7 steps 222 of those are dead too and 12 stay open |
-| value 7 to 25 rows (370) | one pair of 3-cycles | 5 | | | no string yet: the 866 passing cases of 9 to 15 rows are all open at 2e5 steps; of 951 runs with one symbol barred on the 24- and 25-row palindromes (1e6 steps) 642 are dead in their family and 309 open (state at 08:25 UTC on 25 Dec) |
+| value 7 to 25 rows (370) | one pair of 3-cycles | 5 | | | no string yet: the 866 passing cases of 9 to 15 rows are all open at 2e5 steps; of 951 runs with one symbol barred on the 24- and 25-row palindromes (1e6 steps) 642 are dead in their family and 309 open (state at 08:29 UTC on 25 Dec) |
 | value 1 to 27 rows (8,574 with a pair) | one pair of 16-row chains | 5 | 25,476 | 1,271 | no mirror-symmetric finish (1,246 within 2e5 steps, the other 25 within 2e7) |
 | value 24 to 61 rows (8) | two pairs of 3-cycles | 20 | 100 | 0 | |
 | value 19 to 61 rows (6,083 with a pair) | two pairs of 3-cycles | 15 | 295,236 | 988 | no mirror-symmetric finish, and no finish of any kind (second pass with the general search) |
