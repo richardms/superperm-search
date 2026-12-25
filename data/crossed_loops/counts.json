@@ -1,0 +1,255 @@
+{
+ "n7_strict_value27_to_72_rows": {
+  "what": "record's make, value 27 with at most 72 rows; T = 15",
+  "main_paths": 18,
+  "results": {
+   "dead": 24,
+   "first test": 304
+  },
+  "listing": {
+   "mmax": 72,
+   "vmin": 27,
+   "joins": [
+    "321",
+    "4321"
+   ],
+   "rows": [
+    6,
+    4,
+    3
+   ],
+   "wider": false,
+   "nodes": 2796063521,
+   "listed": 791998,
+   "kept": 18,
+   "stranded 0": 2,
+   "stranded 1 to 3": 224
+  }
+ },
+ "n7_strict_value22_to_50_rows": {
+  "what": "record's make, value 22 with at most 50 rows; T = 10",
+  "main_paths": 267,
+  "results": {
+   "dead": 858,
+   "first test": 1652
+  },
+  "listing": {
+   "mmax": 50,
+   "vmin": 22,
+   "joins": [
+    "321",
+    "4321"
+   ],
+   "rows": [
+    6,
+    4,
+    3
+   ],
+   "wider": false,
+   "nodes": 691612,
+   "listed": 1373,
+   "kept": 267,
+   "stranded 0": 107,
+   "stranded 1 to 3": 522
+  }
+ },
+ "n7_strict_value12_to_24_rows": {
+  "what": "record's make, value 12 with at most 24 rows; T = 0 (5,908); of 164 passing cases, 2 are dead and 162 remain open after reported retries. The archive records the initial search only",
+  "main_paths": 115,
+  "results": {
+   "dead": 2,
+   "first test": 6,
+   "no crossing loop": 42,
+   "open": 162
+  },
+  "listing": {
+   "mmax": 24,
+   "vmin": 12,
+   "joins": [
+    "321",
+    "4321"
+   ],
+   "rows": [
+    6,
+    4,
+    3
+   ],
+   "wider": false,
+   "nodes": 4012,
+   "listed": 117,
+   "kept": 115,
+   "stranded 0": 111,
+   "stranded 1 to 3": 6
+  }
+ },
+ "n7_wider_value27_to_72_rows": {
+  "what": "record's make, value 27 with at most 72 rows, the crossed loop may cross loops too; T = 15",
+  "main_paths": 26,
+  "results": {
+   "dead": 3498,
+   "first test": 3112
+  },
+  "listing": {
+   "mmax": 72,
+   "vmin": 27,
+   "joins": [
+    "321",
+    "4321"
+   ],
+   "rows": [
+    6,
+    4,
+    3
+   ],
+   "wider": true,
+   "nodes": 2796063521,
+   "listed": 791998,
+   "kept": 26,
+   "stranded 0": 2,
+   "stranded 1 to 3": 224
+  }
+ },
+ "n7_wider_value22_to_50_rows": {
+  "what": "record's make, value 22 with at most 50 rows, the crossed loop may cross loops too; T = 10",
+  "main_paths": 325,
+  "results": {
+   "dead": 533994,
+   "first test": 121972
+  },
+  "listing": {
+   "mmax": 50,
+   "vmin": 22,
+   "joins": [
+    "321",
+    "4321"
+   ],
+   "rows": [
+    6,
+    4,
+    3
+   ],
+   "wider": true,
+   "nodes": 691612,
+   "listed": 1373,
+   "kept": 325,
+   "stranded 0": 107,
+   "stranded 1 to 3": 522
+  }
+ },
+ "n7_pairs_value14_19_to_44_rows": {
+  "max_rows": 45,
+  "what": "palindromes of value 14 and 19 with up to 45 rows (44 in the run key is a historical label), a mirror pair of crossed loops, finish in mirror pairs; T = -10 and -5 (5,910 and 5,909)",
+  "main_paths": 129,
+  "results": {
+   "dead": 468
+  },
+  "palindromes_listed": {
+   "pal14_k16.jsonl.counts.json": 10,
+   "pal14_k22.jsonl.counts.json": 685
+  },
+  "log": "done {'dead': 468, 'first': 2828, 'palindromes': 685} 8 s"
+ },
+ "n7_one_change_value17": {
+  "what": "the 130 main paths of value 17 one change away from the known main paths of 5,905; T = 5 (5,907)",
+  "main_paths": 130,
+  "results": {
+   "first test": 2880
+  }
+ },
+ "n7_one_change_value12": {
+  "what": "the 182 main paths of value 12 one change away from the known main paths of 5,905; T = 0 (5,908)",
+  "main_paths": 182,
+  "results": {
+   "dead": 249,
+   "first test": 3934
+  }
+ },
+ "n7_one_change_value17_wider": {
+  "what": "the same 130 main paths, wider form",
+  "main_paths": 130,
+  "results": {}
+ },
+ "n7_one_change_value12_wider": {
+  "what": "the same 182 main paths, wider form",
+  "main_paths": 182,
+  "results": {
+   "dead": 37818,
+   "first test": 11391
+  }
+ },
+ "n7_strict_value32_to_80_rows": {
+  "what": "record's make, value 32 with at most 80 rows; T = 20: no main path is kept",
+  "listing": {
+   "mmax": 80,
+   "vmin": 32,
+   "joins": [
+    "321",
+    "4321"
+   ],
+   "rows": [
+    6,
+    4,
+    3
+   ],
+   "wider": false,
+   "nodes": 122486077,
+   "listed": 3428,
+   "kept": 0,
+   "stranded 0": 0,
+   "stranded 1 to 3": 0
+  }
+ },
+ "n6_value2_to_4_rows": {
+  "what": "n = 6, every main path of value 2 with at most 4 rows; 875 letters",
+  "main_paths": 10,
+  "nodes": 94,
+  "results": {
+   "not one walk": 40,
+   "works": 16,
+   "no crossing loop": 3
+  },
+  "main_paths_with_a_string": 7
+ },
+ "n6_value2_to_12_rows": {
+  "what": "n = 6, every main path of value 2 with at most 12 rows; 875 letters",
+  "main_paths": 5618,
+  "nodes": 754445,
+  "results": {
+   "not one walk": 107004,
+   "works": 1998,
+   "no crossing loop": 755,
+   "dead": 6730,
+   "first test": 9970
+  },
+  "main_paths_with_a_string": 979
+ },
+ "n6_value6_to_23_rows": {
+  "what": "n = 6, every main path of value 6 with at most 23 rows; 874 letters",
+  "main_paths": 228,
+  "nodes": 626969558,
+  "results": {
+   "not one walk": 4880,
+   "no crossing loop": 94,
+   "first test": 540,
+   "dead": 2
+  },
+  "main_paths_with_a_string": 0
+ },
+ "n6_value8_to_20_rows": {
+  "what": "n = 6, the one main path of value 8 (20 rows); no level: the count of 1-cycles does not fit",
+  "main_paths": 1,
+  "nodes": 5579609,
+  "results": {
+   "not one walk": 20,
+   "first test": 4
+  },
+  "main_paths_with_a_string": 0
+ },
+ "n6_largest_value": {
+  "what": "n = 6, rows 5/4/3 and every join of three and four letters: the largest value of a main path is 8; none of value 9 with at most 27 rows (it cannot have more), 1,550,410,258 nodes",
+  "value8": [
+   "5553553555[4321]5553553555"
+  ],
+  "value9": 0
+ }
+}
