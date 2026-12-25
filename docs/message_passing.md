@@ -40,17 +40,22 @@ nearest stored string (`structure_census/nearest.py`). It is in `data/message_pa
 settings with seed 2 ended one loop short. None of our earlier finishers without a symmetry (random repair, issue 47;
 SAT, issue 82; tear-out and solve, issue 129) had finished a short main path from nothing.
 
-**Egan's 18-row main path `666466646646664666`** (124 loops to place; 144 finishes stored: 2 mirror-symmetric ones
-and 142 reached from them by four-loop flips, issue 73). Populations of up to 4,000 end one or two loops short (5 or
-10 of 620 1-cycles uncovered). When the last 12 to 40 loops are handed to an exact search, every partial finish still
-kept is proved dead. Following the 144 known finishes step by step (`KNOWN`) shows why:
+**Egan's 18-row main path `666466646646664666`** needs 124 loops. The 144 reference finishes used here
+can be reconstructed from two [mirror finishes](../data/mirror_finish/strings_mirror.jsonl) and the 142
+[issue 73 strings](../data/cross_finish/strings_new.jsonl.gz) for this path. The latter are labelled as
+74 from flips, 62 from crossing and six from region searches. The [83 strings published by Egan](../data/known/egan_7_5906_all83.txt)
+contain 52 on this path, including both mirror examples. Adding the other 50 gives 194 distinct finishes in
+these files. Neither count establishes completeness.
+
+Populations of up to 4,000 end one or two loops short (5 or 10 of 620 1-cycles uncovered). When the last 12 to 40
+loops are handed to an exact search, every partial finish still kept is proved dead. Following the 144 reference finishes step by step (`KNOWN`) shows why:
 
 - at the third step the messages give the chance 1.000 to a loop that 2 of the 144 use and 0.000 to one that 143 use.
   Softer prices (e^-1 to e^-4) leave them just as sure of themselves: at e^-2 they give 1.000 and 0.037 to two loops
-  that 114 and 128 of the known finishes use. The messages freeze, a known failure of belief propagation on problems
+  that 114 and 128 of the 144 reference finishes use. The messages freeze, a known failure of belief propagation on problems
   with hard constraints and few solutions;
 - branching on the part with the fewest usable loops (8 children at most, partial finishes with a part that no loop
-  can reach dropped) and using the estimate only to rank, the step at which the last partial finish of a known finish
+  can reach dropped) and using the estimate only to rank, the step at which the last match to the reference set
   is dropped:
 
 | kept | ranking | seed | step (of 124) |
