@@ -422,6 +422,67 @@
   "results": {},
   "fail_the_first_test": 10020
  },
+ "one_change_value15_loops_only": {
+  "what": "the main paths of value 15 one change away from the 91 known main paths of 5,905, loops only; T = 15",
+  "cases": 292,
+  "results": {
+   "dead, by settle": 292
+  }
+ },
+ "one_change_value16_3cycle_floating": {
+  "what": "the main paths of value 16 one change away from the 91 known main paths, one whole 3-cycle tied on by loops, any finish; T = 15",
+  "cases": 9100,
+  "results": {
+   "T 15, dead, by sat": 1920,
+   "T 15, dead, by search": 7180
+  },
+  "fail_the_first_test": 8326
+ },
+ "pair_palindromes_3cycle_value17_end_parts_any_finish": {
+  "what": "the different passing cases of the end-parts lists, any finish",
+  "cases": 22292,
+  "results": {
+   "T 15, dead, by search": 22292
+  }
+ },
+ "pair_palindromes_3cycle_value17_wide_make_any_finish": {
+  "what": "the passing cases of the lists with rows of 5 and every three-letter join, any finish",
+  "cases": 2662,
+  "results": {
+   "T 15, dead, by search": 2662
+  }
+ },
+ "middle_row_2_pair_3cycle_value17_any_finish": {
+  "what": "the passing cases of the palindromes with a middle row of two 1-cycles, any finish",
+  "cases": 18,
+  "results": {
+   "T 15, dead, by search": 18
+  }
+ },
+ "beside_big_chains_T20": {
+  "what": "one closed chain of 21 to 36 rows that gains (value 7 and more) and every main path of the value that makes T = 20 and fits beside it, any make",
+  "cases": 25,
+  "results": {
+   "T 20, dead, by search": 25
+  },
+  "fail_the_first_test": 27279
+ },
+ "beside_pairs_of_gaining_chains": {
+  "what": "two gaining closed chains (up to 36 rows, not two 16-row chains) laid without meeting, one placement of every class, and every main path of the value that makes T = 20 or T = 15 beside them, any make",
+  "cases": 1493,
+  "results": {
+   "T 15, dead, by search": 1493
+  },
+  "fail_the_first_test": 533835
+ },
+ "beside_larger_chains_T20": {
+  "what": "one closed chain of 38 to 114 rows that gains (unit of at most 22 rows) and every main path of the value that makes T = 20 and fits beside it, up to the rows of the note, any make",
+  "cases": 368,
+  "results": {
+   "T 20, dead, by search": 368
+  },
+  "fail_the_first_test": 174098
+ },
  "beside_big_chains_T15": {
   "what": "one closed chain of 21 to 36 rows that gains (value 7 and more) and every main path of the value that makes T = 15 and fits beside it, any finish",
   "cases": 33264,
@@ -430,5 +491,17 @@
    "T 15, dead, by search": 32557
   },
   "fail_the_first_test": 426181
+ },
+ "one_change_value16_3cycle_touching": {
+  "what": "the same 458 main paths of value 16, one whole 3-cycle sharing one 1-cycle with the path; T = 15",
+  "cases": 0,
+  "results": {},
+  "fail_the_first_test": 1836
+ },
+ "one_change_value17_two_3cycles": {
+  "what": "the 130 main paths of value 17 one change away from the 91 known main paths, two whole 3-cycles (touching or tied on by loops), any finish; T = 15",
+  "cases": 0,
+  "results": {},
+  "fail_the_first_test": 51096
  }
 }
