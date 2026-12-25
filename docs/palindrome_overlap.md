@@ -145,3 +145,27 @@ assert sum(t == mirror(t) for t in remaining) == 13
 assert len(remaining & matches.keys()) == 4
 print(len(remaining))
 ```
+
+## Short paths for the finishing experiments
+
+The [repair search in #129](https://github.com/richardms/superperm-search/issues/129) and [message passing in #130](https://github.com/richardms/superperm-search/issues/130) target 27–34 rows. The pinned comparison leaves **543** such paths before later solver passes. Of these, 422 have 27–33 rows and 121 have 34. This is a baseline for comparing runs. It does not say how many still need work after unpublished passes.
+
+For a value-15 path with `m` rows and `j` joins of type [4321], the score formula gives `15 + 5(m + j)` visited rotation classes. Each whole 2-cycle attaches at one class and adds five. Covering all 720 therefore requires exactly **141 − m − j** whole loops. For example, `664664666466646646666[4321]6666466646666` visits 190 classes and needs 106 loops. The loop count is necessary for a finish and gives no guarantee that one exists.
+
+| Required loops | 106 | 107 | 108 | 109 | 110 | 111 | 112 | 113 | 114 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Paths | 23 | 101 | 273 | 74 | 48 | 10 | 11 | 0 | 3 |
+
+Continue with the same `remaining` set. For a later pass, compare its route keys up to reversal and remove only completed, unrestricted decisions. A stalled repair or an exhausted beam leaves the path open.
+
+```python
+short = [t for t in remaining if 27 <= len(parse(t)) <= 34]
+assert len(short) == 543 and sum(len(parse(t)) == 34 for t in short) == 121
+budgets = Counter()
+for t in short:
+    k = lay(t)
+    loops = 141 - len(parse(t)) - t.count("[4321]")
+    assert k.score == 15 and len(set(k.cycles)) + 5 * loops == 720
+    budgets[loops] += 1
+assert budgets == {106: 23, 107: 101, 108: 273, 109: 74, 110: 48, 111: 10, 112: 11, 114: 3}
+```
