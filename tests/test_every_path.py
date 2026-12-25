@@ -83,7 +83,7 @@ def test_every_listed_palindrome_is_in_the_list():
     with gzip.open(ROOT / "data" / "long_palindromes" / "verdicts_pure.jsonl.gz", "rt") as fh:
         pal = [json.loads(x) for x in fh]
     short = [r["route"] for r in pal if r["rows"] <= 36 and "2" not in r["route"].replace("[4321]", "")]
-    assert short and all(t in found for t in short)
+    assert len(short) == 34 and all(t in found for t in short)
     for text in list(found)[::97]:
         assert mirror(text) in found
     assert sum(1 for t in found if mirror(t) == t) == len(short)
@@ -107,6 +107,8 @@ def test_stored_list_of_value_20():
     assert (head["dead"], head["works"], head["open"]) == (164070, 0, 0)
     assert len(lines) == 164070 and {r["result"] for r in lines} == {"dead"}
     assert min(r["rows"] for r in lines) == 40 and sum(r["value"] == 25 for r in lines) == 1
+    at_40 = [r for r in lines if r["rows"] == 40]
+    assert len(at_40) == 2 and all(r["value"] == 20 and not r["palindrome"] for r in at_40)
     assert head["gain"][27] == 15 and head["gain"][40] == 20 and head["gain"][54] == 25
     # the short end again, with the lister
     again = {min(t, mirror(t)) for t, _, _, good in allpaths.grow(47, 20, *PURE)[0] if good}
@@ -118,3 +120,22 @@ def test_stored_list_of_value_20():
     for r in lines[::9001]:
         assert mirror(r["route"]) >= r["route"]
         assert settle(r["route"], 7, 0, 100_000)[0] == "dead"
+
+
+def test_complete_part_numbers(tmp_path):
+    from experiments.every_path.collect import collect
+
+    # Zero passes leave no mirror pairs to reveal a missing part.
+    kept = tmp_path / "kept.jsonl"
+    kept.write_text("")
+    files = []
+    for i, part in enumerate((0, 1, 0, 2)):
+        path = tmp_path / f"counts{i}.json"
+        path.write_text(json.dumps(dict(part=part, nparts=2, mmax=8, vmin=5, joins=["321"], rows=[6, 4, 3],
+                                        gain=[0, 1, 2, 3, 4, 5, 5, 5, 6], nodes=1, seconds=1, counts=[[8, 5, 1, 0]])))
+        files.append(path)
+    head, lines = collect([], kept, [files[1], files[0]])
+    assert head["listed"] == 2 and not lines
+    for other in files[2:]:
+        with pytest.raises(ValueError, match="part number"):
+            collect([], kept, [files[0], other])
