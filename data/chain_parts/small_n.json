@@ -1,0 +1,47 @@
+{
+ "n6_value1_one_3cycle": {
+  "what": "n = 6, every main path of value 1 with at most 6 rows, one whole 3-cycle in place of a loop, any finish; 873 letters",
+  "main_paths": 261,
+  "results": {
+   "works": 9748,
+   "dead": 2330,
+   "first test": 968
+  },
+  "main_paths_with_a_string": 257,
+  "lengths": [
+   873
+  ]
+ },
+ "n6_value2_two_3cycles": {
+  "what": "n = 6, every main path of value 2 with at most 6 rows, two whole 3-cycles, any finish; 873 letters",
+  "main_paths": 80,
+  "results": {
+   "dead": 12540,
+   "works": 7788,
+   "first test": 6076
+  },
+  "main_paths_with_a_string": 75,
+  "lengths": [
+   873
+  ]
+ },
+ "n6_value5_one_3cycle": {
+  "what": "n = 6, every main path of value 5 with at most 24 rows, one whole 3-cycle, any finish; 872 letters",
+  "main_paths": 1441,
+  "results": {
+   "first test": 1468,
+   "dead": 30
+  },
+  "main_paths_with_a_string": 0,
+  "lengths": []
+ },
+ "n6_value6_two_3cycles": {
+  "what": "n = 6, every main path of value 6 with at most 22 rows, two whole 3-cycles, any finish; 872 letters",
+  "main_paths": 206,
+  "results": {
+   "first test": 72
+  },
+  "main_paths_with_a_string": 0,
+  "lengths": []
+ }
+}
