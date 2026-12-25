@@ -173,14 +173,17 @@ def test_stored_verdicts_and_counts():
         r = json.loads(x)
         seen[r["run"]][r["result"]] += 1
         works[r["run"]] += r["result"] == "works"
-    assert set(seen) == set(counts)
+    assert set(seen) <= set(counts)          # a run whose cases all fail the first test has counts and no line
     for run, c in counts.items():
         assert c["cases"] == sum(seen[run].values())
         by_result = collections.Counter()
         for key, n in c["results"].items():
             by_result[[w for w in key.split(", ") if w in ("works", "dead", "open")][0]] += n
         assert by_result == seen[run]
-    # the only runs with a finish are those of the palindromes of value 12 and 7 with a mirror pair of 3-cycles
+    # the only runs with a finish are those of the palindromes of value 12 and 7 with a mirror pair of 3-cycles,
+    # and the record's main paths with one join a letter longer (loops only, no chain)
     assert {run for run, n in works.items() if n} <= {"pair_palindromes_3cycle_value12_long",
                                                       "pair_palindromes_3cycle_value12_harvest",
-                                                      "pair_palindromes_3cycle_value7_long"}
+                                                      "pair_palindromes_3cycle_value7_long",
+                                                      "one_change_value10_loops_only"}
+    assert works["one_change_value10_loops_only"] == 39

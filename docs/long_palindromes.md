@@ -23,7 +23,7 @@ Words as in `docs/route_training_set.md` and `docs/mirror_finish.md`: a row is 1
 
 It is the search of `experiments/mirror_finish/list_paths.py`, written for numba:
 
-- The lister tries a central join (321 or [4321]) or a central row of 6, 4 or 2. The row choices for the halves do not restrict that central row. One half grows outwards, refusing a 1-cycle if it or its mirror image is already used. The results apply only to these centres.
+- The lister tries a central row of 6, 4 or 2, or a join fixed by reversal. The first list uses 321 and [4321] as central joins. Sections 7 and 8 also allow other self-mirroring four-letter joins, including [4312]. The row choices for the halves do not restrict that central row. One half grows outwards, refusing a 1-cycle if it or its mirror image is already used. The results apply only to these centres.
 - A branch is left when even rows of 6 on every row that is left could not bring the value to the least value asked for.
 - Every main path whose value is a multiple of 5 and at least that value is counted, at every length up to KMAX rows in a half (so up to 2 x KMAX rows with a join in the centre and 2 x KMAX + 1 with a row in the centre).
 - **The first test is inside.** A whole 2-cycle can bring in 1-cycles only if at most one of its six 1-cycles is on the main path. If some 1-cycle off the main path lies in no such 2-cycle, nothing finishes the main path. Only main paths that pass are written out.
@@ -178,8 +178,31 @@ Two runs that were started after the sections above and stopped when other work 
 - 52 are open after that (32 to 53 rows, and three of 66 rows). None of the 52 has a finish that is its own mirror image: the mirror finisher with no symbol barred runs out within 5 million steps on every one;
 - the SAT finisher (90 seconds a case, on a machine shared with other runs) shows that 50 of the 52 have no finish of any kind. Two stay open for a finish without mirror symmetry: `6666466646646666[4312]6666466466646666` (32 rows) and `6666466466366646666[4312]6666466636646646666` (38 rows), both in the range where our finishers decide little (the wall of [issue #79](path_pieces.md)).
 
-So of the palindromes listed, none with another four-letter join is known to have a finish, and at most two can have one. The verdicts are in `data/long_palindromes/verdicts_four_letter_joins_parts_0_to_9.jsonl.gz` (`mirror_symmetric_finish` is `none` for the 52 that `settle` left open). The last six parts (about five hours of one core) were not run, so this is not a complete list.
+So of the palindromes listed, none with another four-letter join is known to have a finish, and at most two can have one. The verdicts are in `data/long_palindromes/verdicts_four_letter_joins_parts_0_to_9.jsonl.gz` (`mirror_symmetric_finish` is `none` for the 52 that `settle` left open). The last six parts were run later: section 8.
 
 **Value 10 with one symbol barred.** Of the 1,561 open paths in section 3.3, 1,399 have results here. They include all 1,323 of 34 to 44 rows and 76 of the 114 of 32 rows. The SAT finisher had 20 seconds per case. Identifying each symbol with its mirror partner leaves five choices per palindrome. Of 6,995 expected cases, 6,955 are dead, 37 timed out and three are absent from the archive.
 
 The file supports **1,371** complete negative verdicts in this family, including 1,303 at 34 to 44 rows. Another 27 paths have at least one timeout. For the remaining 32-row path `66664466366466644666466366446666`, the mirror renaming is `1326547`. Only symbols 1 and 2 have recorded results, both dead. Symbols 4, 5 and 7 are missing. The general finish remains open for all 1,561 paths. The barred family includes every known string of 5,905 and most of Egan's 5,906 (see [every main path](every_path.md), section 3.3).
+
+Not run at all: the same lists with rows of 5 in the middle, which were planned as a further widening.
+
+## 8. Added on 25 December, later: the list with every four-letter join is complete
+
+The six parts that section 7 left out were run (parts 10 to 15 of 16, half an hour on four cores). The whole list covers values divisible by five from 15 upwards, with up to 33 rows of 6, 4 or 3 in each half and the centres of section 1. Of the 8,068 passing paths with another four-letter join, 454 have a central row of 2.
+
+| all sixteen parts | |
+|---|---|
+| steps | 26,234,485,660 |
+| palindromes | 882,681 |
+| pass the first test | 29,496 (29,454 of value 15, 40 of value 20, 2 of value 25) |
+| of those, with no four-letter join but [4321] | 21,428: exactly the palindromes of 3.1 with up to 67 rows (the same set, compared text by text) |
+| of those, with another four-letter join | 8,068 (6,195 in section 7, 1,873 here) |
+
+The 1,873 of the last six parts (37 to 67 rows; 1,869 of value 15 and 4 of value 20):
+
+- 1,867 are dead (`settle`, 100,000 steps);
+- six are open after that, palindromes of 37 to 45 rows of the shape `X[4312]M[4312]X'`, five of them with the middle `6666466466646646666`. None has a finish that is its own mirror image (the mirror finisher stops at once), and the SAT finisher proves each of them dead in under a second.
+
+So of the 8,068 palindromes with another four-letter join, 8,066 have no finish, and the two of section 7 stay open for a finish without mirror symmetry. No palindrome of this make with a four-letter join other than [4321] is known to work, and the list is now complete to 67 rows.
+
+Data: `data/long_palindromes/verdicts_four_letter_joins_parts_10_to_15.jsonl.gz` (as the file of parts 0 to 9) and `counts_four_letter_joins.json` (steps and counts of every part). Test: `tests/test_long_palindromes_four.py`.

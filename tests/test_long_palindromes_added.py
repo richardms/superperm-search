@@ -1,4 +1,4 @@
-"""The two later runs of docs/long_palindromes.md, section 7 (issue 102)."""
+"""The two later runs of docs/long_palindromes.md, sections 7 and 8 (issue 102)."""
 import collections
 import gzip
 import json
@@ -24,6 +24,20 @@ def test_palindromes_with_other_four_letter_joins():
     assert (min(r["rows"] for r in second), sum(r["rows"] == 66 for r in second)) == (32, 3)
     assert sorted(r["rows"] for r in second if r["result"] == "open") == [32, 38]
     assert collections.Counter(r["value"] for r in rows) == {15: 6194, 20: 1}
+
+
+def test_centres_with_other_four_letter_joins():
+    from superperm.routes import parse
+
+    rows = lines("verdicts_four_letter_joins_parts_0_to_9.jsonl.gz")
+    rows += lines("verdicts_four_letter_joins_parts_10_to_15.jsonl.gz")
+    centres = collections.Counter()
+    for r in rows:
+        path = parse(r["route"])
+        half = len(path) // 2
+        centres[path[half][0] if len(path) % 2 else path[half - 1][1]] += 1
+    assert centres[2] == 454
+    assert centres["4312"] == 2110
 
 
 def test_value_10_with_one_symbol_barred():
