@@ -1,18 +1,22 @@
 """Main paths that share all but one stretch with a given main path (compiled).
 
-    python experiments/mixed_finish/neighbours.py PATHS.jsonl OUT.jsonl VMIN OLD NEW [PART NPARTS] [all]
+    python experiments/mixed_finish/neighbours.py PATHS.jsonl OUT.jsonl VMIN OLD NEW [PART NPARTS] [all] [--record]
 
 Up to OLD consecutive rows of a given main path are taken out, anywhere, its ends included, and any other rows (6, 5,
 4, 3) with any joins of three letters or [4321] are put in their place, up to NEW rows, such that the rest of the main
 path stays where it is, no 1-cycle is walked twice and the whole has value VMIN or more.  At an end the new stretch
 has no second end to meet.  PATHS: lines with route.
 
+With --record only rows of 6, 4 and 3 and joins 321 and [4321] are tried for the replacement. The unchanged
+part of the given path can still include other rows such as a central 2. Keep outputs from different settings
+separate and check rows and joins in OUT.counts.json before combining parts.
+
 OUT: one line for every different text (a text and its mirror image count once) that passes the first test (every
 1-cycle off the path lies in a loop that meets the path at most once; mixed_run.py says why this is also the first
 test with whole 3-cycles) and every number b of whole 3-cycles that would make it a string of 5,905 or 5,904 letters:
 route, value, rows, count (b), and the given main path and the first row that was taken out (`source`, `at`).  With
 `all` the texts that fail are written too, with first_test false.  OUT.counts.json: for every (rows, value) the
-different texts listed and passing.  The given main paths themselves are left out.
+different texts listed and passing.  The given main paths in this part are left out.
 
 Why values that are no multiples of 5 count: a whole 3-cycle hung on the path costs 1 (mixed.py), so a main path of
 value 16 with one 3-cycle is a string of 5,905 like one of value 15 with loops alone.
@@ -289,6 +293,10 @@ def around(texts, vmin, old, new, everything=False, halve=True):
 
 if __name__ == "__main__":
     args = [a for a in sys.argv[1:] if a != "all"]
+    if "--record" in args:
+        args.remove("--record")
+        JOINS = ["321", "4321"]
+        ROWS = [6, 4, 3]
     paths, out, vmin, old, new = args[0], args[1], *map(int, args[2:5])
     part, nparts = (int(args[5]), int(args[6])) if len(args) > 5 else (0, 1)
     texts = [json.loads(x)["route"] for x in open(paths)][part::nparts]
