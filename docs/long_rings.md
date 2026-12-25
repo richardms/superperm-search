@@ -2,7 +2,7 @@
 
 Work for [issue #103](https://github.com/richardms/superperm-search/issues/103), 25 December 2026.
 
-A main path can be symmetric in two ways. Read backwards it can be a renaming of itself: a palindrome. Those of the record's kind are listed up to 75 rows in `docs/long_palindromes.md`. Or it can be a closed chain of rows that a renaming of the symbols turns by a part of its length: a unit of M rows walked K times, each time with the symbols renamed once more. Cut open at one of its joins such a chain is a main path, and the renaming maps its set of 1-cycles to itself.
+We compare two types of symmetry. Read backwards it can be a renaming of itself: a palindrome. Those of the record's kind are listed up to 75 rows in `docs/long_palindromes.md`. Or it can be a closed chain of rows that a renaming of the symbols turns by a part of its length: a unit of M rows walked K times, each time with the symbols renamed once more. Cut open at one of its joins such a chain is a main path, and the renaming maps its set of 1-cycles to itself.
 
 [Issue 48](https://github.com/richardms/superperm-search/issues/48) listed every such chain whose unit has at most 24 rows, with all joins: 48 rows for a half turn (K = 2), 72 for a third turn, 96 for a quarter turn. The known main paths of 5,905 have 62 to 74 rows. This note lists the half-turn chains of the record's kind up to 74 rows and the third-turn chains at 75 rows, and tests every one.
 
@@ -11,7 +11,7 @@ In short:
 - **No half-turn chain of the record's kind can be finished.** With rows of 6, 4, 3 and the joins 321 and [4321] there are 381,841 closed chains with a half turn, a value of 10 or more and at most 74 rows (counting a chain and its mirror image as two). 3,792 pass the first test, and every one is proved dead: 315 by issue 48 and the SAT finisher (up to 48 rows), 3,477 by `settle` here (50 to 74 rows), nearly all within a few steps.
 - Of the 3,792, 1,610 have a [4321] join and would be main paths of 5,905 when cut there; 2,175 would be main paths of 5,906; 7 have value 20 or 25.
 - **No third-turn chain of 75 rows passes the first test** (40 chains). With issue 48 that closes the third turn up to 75 rows.
-- As with the palindromes, the first test decides the long chains: at 74 rows 156 of 185,673 pass it.
+- At 74 rows 158 of 185,706 chains pass the first test (156 of 185,673 at value 10 and two of 33 at value 20).
 
 Words as in `docs/long_palindromes.md`. The value of a closed chain counts every join, the closing one too. Cut open at a join of L letters, the chain is a main path of the chain's value plus 5 x (L - 3). So a closed chain of value 10 with a [4321] join is a main path of value 15, a string of 5,905; without one it is a main path of value 10, a string of 5,906.
 
@@ -65,8 +65,8 @@ The four that pass the first test (33 and 45 rows) are in issue 48's list and de
 
 ## 4. What this says
 
-- A main path can be symmetric as a palindrome or as a closed chain with a turn. For the record's rows and joins both kinds are now listed in full at the lengths where the known main paths of 5,905 live (62 to 74 rows), and the only symmetric main paths that can be finished are the 13 known palindromes. There is no second family of 5,905 with a symmetry of the main path and this make.
-- The share that passes the first test falls with the length as it does for the palindromes (50 to 60 rows: 11%; 62 to 74 rows: 0.5%; 74 rows: 0.08%), and what passes dies at once in `settle`. Nothing here comes close to a finish: none of the 3,477 new chains needed more than 43,051 steps.
+- For the listed half turns through 74 rows and third turns through 75 rows, no chain in the tables has a finish. In the same 62 to 74 row range as the known paths of 5,905, section 3.1 of [the palindrome report](long_palindromes.md) gives one finishable path. Its wider list with extra end parts gives 13, including that one. These searches do not cover every possible symmetry.
+- In the half-turn table the share passing the first test falls from 11% at 50 to 60 rows to 0.5% at 62 to 74 rows (0.09% at 74 alone). None of the 3,477 new chains needed more than 43,051 steps.
 - A chain with a half turn has a renaming that moves every 1-cycle, so a finish with the same symmetry could have been searched on a problem of half the size (`experiments/group_finish`). It was not needed: `settle` left nothing open.
 
 ## 5. Limits
