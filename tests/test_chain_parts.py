@@ -173,7 +173,7 @@ def test_stored_verdicts_and_counts():
         r = json.loads(x)
         seen[r["run"]][r["result"]] += 1
         works[r["run"]] += r["result"] == "works"
-    assert set(seen) == set(counts)
+    assert set(seen) <= set(counts)          # a run whose cases all fail the first test has counts and no line
     for run, c in counts.items():
         assert c["cases"] == sum(seen[run].values())
         by_result = collections.Counter()

@@ -94,11 +94,11 @@
  },
  "pair_palindromes_3cycle_value12_long": {
   "what": "the open cases of the line above, 2e7 steps, with no, one or two symbols barred from hopping",
-  "cases": 2266,
+  "cases": 2358,
   "results": {
-   "T 10, 0 barred, dead": 158,
-   "T 10, 0 barred, open": 10,
-   "T 10, 0 barred, works": 2,
+   "T 10, 0 barred, dead": 200,
+   "T 10, 0 barred, open": 58,
+   "T 10, 0 barred, works": 4,
    "T 10, 1 barred, dead": 778,
    "T 10, 1 barred, open": 6,
    "T 10, 1 barred, works": 2,
@@ -136,18 +136,92 @@
  },
  "pair_palindromes_3cycle_value12_harvest": {
   "what": "the 20-row palindrome of value 12 with a mirror pair of whole 3-cycles, one symbol barred, 20 search orders of 5e5 steps",
-  "cases": 160,
+  "cases": 228,
   "results": {
-   "T 10, dead, by pairs": 113,
-   "T 10, open, by pairs": 47
+   "T 10, dead, by pairs": 152,
+   "T 10, open, by pairs": 74,
+   "T 10, works, by pairs": 2
   }
  },
  "pair_palindromes_3cycle_value7_long": {
   "what": "palindromes of value 7 with 24 and 25 rows, a mirror pair of whole 3-cycles, one symbol barred, 1e6 steps; T = 5",
-  "cases": 763,
+  "cases": 951,
   "results": {
-   "T 5, 1 barred, dead, by pairs": 536,
-   "T 5, 1 barred, open, by pairs": 227
+   "T 5, 1 barred, dead, by pairs": 642,
+   "T 5, 1 barred, open, by pairs": 309
+  }
+ },
+ "pair_palindromes_3cycle_value17_62_to_75_rows": {
+  "what": "palindromes of value 17, 22, 27 with 62 to 75 rows, a mirror pair of whole 3-cycles, finish in mirror pairs",
+  "cases": 3368,
+  "results": {
+   "T 15, dead, by pairs": 3368
+  }
+ },
+ "pair_palindromes_3cycle_value17_end_parts": {
+  "what": "palindromes of value 17, 22, 27 to 75 rows with the end parts of the record's make, a mirror pair of whole 3-cycles, finish in mirror pairs",
+  "cases": 22452,
+  "results": {
+   "T 15, dead, by pairs": 22452
+  }
+ },
+ "pair_palindromes_3cycle_value12_wider_make": {
+  "what": "60 palindromes of value 12 with rows of 5 or other three-letter joins, a mirror pair of whole 3-cycles, no symbol barred, 2e6 steps",
+  "cases": 940,
+  "results": {
+   "T 10, dead, by pairs": 706,
+   "T 10, open, by pairs": 234
+  }
+ },
+ "pair_palindromes_3cycle_value12_wider_make_barred": {
+  "what": "the same, one symbol barred",
+  "cases": 2820,
+  "results": {
+   "T 10, dead, by pairs": 2820
+  }
+ },
+ "pair_palindromes_3cycle_value12_wider_make_long": {
+  "what": "the open cases of the wider make, no symbol barred, 2e7 steps",
+  "cases": 234,
+  "results": {
+   "T 10, 0 barred, dead, by pairs": 222,
+   "T 10, 0 barred, open, by pairs": 12
+  }
+ },
+ "pair_palindromes_3cycle_value17_wide_make": {
+  "what": "palindromes of value 17 and 22 to 47 rows with rows of 5 and every three-letter join anywhere, a mirror pair of whole 3-cycles, no symbol barred",
+  "cases": 2662,
+  "results": {
+   "T 15, dead, by pairs": 2662
+  }
+ },
+ "mixed_pairs_palindromes_value8": {
+  "what": "palindromes of value 8 and 13 to 49 rows with a pair of 16-row chains and a pair of whole 3-cycles",
+  "cases": 10,
+  "results": {
+   "T 10, dead, by pairs": 10
+  }
+ },
+ "middle_row_2_pair_3cycle_value17": {
+  "what": "palindromes with a middle row of two 1-cycles, value 17 to 61 rows, a mirror pair of whole 3-cycles",
+  "cases": 18,
+  "results": {
+   "T 15, dead, by pairs": 18
+  }
+ },
+ "middle_row_2_floating_16row_chain": {
+  "what": "palindromes with a middle row of two 1-cycles, value 13 and 23 to 61 rows, the 16-row chain floating, any finish",
+  "cases": 343,
+  "results": {
+   "T 15, dead, by sat": 2,
+   "T 15, dead, by search": 341
+  }
+ },
+ "middle_row_2_floating_3cycle_value21": {
+  "what": "palindromes with a middle row of two 1-cycles, value 21 to 61 rows, a whole 3-cycle floating, any finish",
+  "cases": 150,
+  "results": {
+   "T 20, dead, by search": 150
   }
  },
  "two_16row_chains": {
@@ -188,5 +262,173 @@
    "T 5, dead, by pairs": 25005,
    "T 5, open, by pairs": 186
   }
+ },
+ "pair_palindromes_3cycle_value17_62_to_75_rows_any_finish": {
+  "what": "the passing cases of the 62 to 75 rows lists, any finish",
+  "cases": 3368,
+  "results": {
+   "T 15, dead, by search": 3368
+  }
+ },
+ "pair_palindromes_16row_chain_value1": {
+  "what": "palindromes of value 1 to 27 rows, a mirror pair of 16-row chains, finish in mirror pairs, 2e5 steps; T = 5",
+  "cases": 1271,
+  "results": {
+   "T 5, dead, by pairs": 1246,
+   "T 5, open, by pairs": 25
+  }
+ },
+ "pair_palindromes_16row_chain_value1_long": {
+  "what": "the open cases of the line above, 2e7 steps",
+  "cases": 25,
+  "results": {
+   "T 5, 0 barred, dead, by pairs": 25
+  }
+ },
+ "beside_6_chains_value8": {
+  "what": "6 placements of the 16-row chain and every main path of value 8 to 40 rows that fits beside them (free or touching), any finish; T = 20",
+  "cases": 0,
+  "results": {},
+  "fail_the_first_test": 0
+ },
+ "beside_6_chains_value3": {
+  "what": "6 placements of the 16-row chain and every main path of value 3 to 40 rows that fits beside them (free or touching), any finish; T = 15",
+  "cases": 0,
+  "results": {},
+  "fail_the_first_test": 12
+ },
+ "beside_5_chains_value10": {
+  "what": "5 placements of the 16-row chain and every main path of value 10 to 40 rows that fits beside them (free or touching), any finish; T = 20",
+  "cases": 8,
+  "results": {
+   "T 20, dead, by search": 8
+  },
+  "fail_the_first_test": 12
+ },
+ "beside_5_chains_value5": {
+  "what": "5 placements of the 16-row chain and every main path of value 5 to 24 rows that fits beside them (free or touching), any finish; T = 15",
+  "cases": 1164,
+  "results": {
+   "T 15, dead, by search": 1164
+  },
+  "fail_the_first_test": 20722
+ },
+ "beside_5_chains_value0": {
+  "what": "5 placements of the 16-row chain and every main path of value 0 to 12 rows that fits beside them (free or touching), any finish; T = 10",
+  "cases": 30464,
+  "results": {
+   "T 10, dead, by search": 30464
+  },
+  "fail_the_first_test": 758459
+ },
+ "beside_4_chains_value12": {
+  "what": "4 placements of the 16-row chain and every main path of value 12 to 36 rows that fits beside them (free or touching), any finish; T = 20",
+  "cases": 0,
+  "results": {},
+  "fail_the_first_test": 13170
+ },
+ "beside_4_chains_value7": {
+  "what": "4 placements of the 16-row chain and every main path of value 7 to 22 rows that fits beside them (free or touching), any finish; T = 15",
+  "cases": 1772,
+  "results": {
+   "T 15, dead, by search": 1772
+  },
+  "fail_the_first_test": 286614
+ },
+ "beside_3_chains_value14": {
+  "what": "3 placements of the 16-row chain and every main path of value 14 to 36 rows that fits beside them (free or touching), any finish; T = 20",
+  "cases": 8,
+  "results": {
+   "T 20, dead, by search": 8
+  },
+  "fail_the_first_test": 94385
+ },
+ "beside_3_chains_value9": {
+  "what": "3 placements of the 16-row chain and every main path of value 9 to 22 rows that fits beside them (free or touching), any finish; T = 15",
+  "cases": 4126,
+  "results": {
+   "T 15, dead, by search": 4126
+  },
+  "fail_the_first_test": 216033
+ },
+ "beside_2_chains_value16": {
+  "what": "2 placements of the 16-row chain and every main path of value 16 to 36 rows that fits beside them (free or touching), any finish; T = 20",
+  "cases": 30,
+  "results": {
+   "T 20, dead, by search": 30
+  },
+  "fail_the_first_test": 18184
+ },
+ "beside_2_chains_value11": {
+  "what": "2 placements of the 16-row chain and every main path of value 11 to 23 rows that fits beside them (free or touching), any finish; T = 15",
+  "cases": 3699,
+  "results": {
+   "T 15, dead, by search": 3699
+  },
+  "fail_the_first_test": 31884
+ },
+ "beside_1_chains_value18": {
+  "what": "1 placements of the 16-row chain and every main path of value 18 to 38 rows that fits beside them (free or touching), any finish; T = 20",
+  "cases": 144,
+  "results": {
+   "T 20, dead, by search": 144
+  },
+  "fail_the_first_test": 3360
+ },
+ "beside_1_chains_value13": {
+  "what": "1 placements of the 16-row chain and every main path of value 13 to 25 rows that fits beside them (free or touching), any finish; T = 15",
+  "cases": 1132,
+  "results": {
+   "T 15, dead, by sat": 255,
+   "T 15, dead, by search": 877
+  },
+  "fail_the_first_test": 2524
+ },
+ "chains_only_5_chains_1_3cycles": {
+  "what": "5 placements of the 16-row chain and 1 whole 3-cycles tied by loops, no main path, any finish; T = 15",
+  "cases": 8,
+  "results": {
+   "T 15, dead, by search": 8
+  },
+  "fail_the_first_test": 34
+ },
+ "chains_only_3_chains_2_3cycles": {
+  "what": "3 placements of the 16-row chain and 2 whole 3-cycles tied by loops, no main path, any finish; T = 10",
+  "cases": 4056,
+  "results": {
+   "T 10, dead, by search": 4056
+  },
+  "fail_the_first_test": 22528
+ },
+ "chains_only_2_chains_0_3cycles": {
+  "what": "2 placements of the 16-row chain and 0 whole 3-cycles tied by loops, no main path, any finish; T = 10",
+  "cases": 12,
+  "results": {
+   "T 10, dead, by sat": 1,
+   "T 10, dead, by search": 5,
+   "T 10, open, by sat": 6
+  },
+  "fail_the_first_test": 1
+ },
+ "beside_two_33row_chains_value2": {
+  "what": "two closed chains of value 15 with 33 rows that do not meet (both classes) and every main path of value 2 to 14 rows that fits beside them, any make; T = 20",
+  "cases": 0,
+  "results": {},
+  "fail_the_first_test": 205452
+ },
+ "beside_two_35row_chains_value2": {
+  "what": "two closed chains of value 15 with 35 rows that do not meet (both classes) and every main path of value 2 to 14 rows that fits beside them, any make; T = 20",
+  "cases": 0,
+  "results": {},
+  "fail_the_first_test": 10020
+ },
+ "beside_big_chains_T15": {
+  "what": "one closed chain of 21 to 36 rows that gains (value 7 and more) and every main path of the value that makes T = 15 and fits beside it, any finish",
+  "cases": 33264,
+  "results": {
+   "T 15, dead, by sat": 707,
+   "T 15, dead, by search": 32557
+  },
+  "fail_the_first_test": 426181
  }
 }
