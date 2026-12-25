@@ -953,6 +953,7 @@ def check_profiles(verbose=True):
 
     An option is a companion type with its number of pure loops.  The runs cover it when the table has rows for
     that type and those main rows beside every reading of the type, up to relabelling (target_gaps).
+    For direct exclusions this ledger requires zero forests and zero leads on every reading.
     The runs of a partly searched type cover no option.  An option without runs of its own is also settled when
     every reading of its type contains a searched companion (settled_by_nesting).  A run at a main length
     where its own type has no option must be the searched companion of an option settled that way, whether
@@ -975,6 +976,8 @@ def check_profiles(verbose=True):
         if (t, h, y, r, b) not in keys:
             sources_only.add((row["run"], r))
         elif not partial:
+            if row["mains_with_forest"] != "0" or row["leads"] != "0":
+                raise AssertionError((row["run"], r, b, "direct exclusion requires zero forests and zero leads"))
             covered[t, h, y, r, b] = 3 * m - 16 * r
     partly = {}
     nested = settled_by_nesting(partly)
