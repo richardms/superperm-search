@@ -18,7 +18,7 @@ A string made of a main path with R rows on M 1-cycles and B = (720 - M) / 5 who
 - M - R + 6 B shifts of two,
 - R - 1 heavier shifts, one for each join.
 
-So the number of shifts of three and four, the scale of the issue, is the number of rows less one. The known strings on it:
+These counts treat each join as one step. When a 132 or 213 join passes through a repeated permutation, the observed steps are a one-letter shift and a two-letter shift. To recover the counts above, subtract one from each of those two columns and add one to the shifts of three for each such repeat. The corrected number of heavier steps is R - 1. The six-symbol census below uses the same convention.
 
 | String | Rows | 1-cycles on the main path | Whole 2-cycles |
 |---|---:|---:|---:|
@@ -26,10 +26,11 @@ So the number of shifts of three and four, the scale of the issue, is the number
 | Egan 5,906, 7 main paths | 18 to 26 | 100 to 140 (14 to 19%) | 116 to 124 |
 | 5,907 `jupiter` | 20 | 120 (17%) | 120 |
 | 5,905, 91 main paths | 62 to 74 | 350 to 410 (49 to 57%) | 62 to 74 |
+| 5,906, 70 extensions below | 68 to 76 | 375 to 415 (52 to 58%) | 61 to 69 |
 | Pantone-type 5,907 (our rebuild) | 141 | 715 (99%) | 1 |
 | Standard 5,913 | 120 | 720 | 0 |
 
-The line for the Pantone-type string comes from its step counts alone (596 shifts of two, 123 of three, 1 of four, 16 repeats), with each repeat read as a join 132 or 213: the counts fit a main path of 141 rows with one whole 2-cycle. Nothing is known between 74 and 141 rows at 5,907 or below.
+The line for the Pantone-type string comes from its step counts alone (596 shifts of two, 123 of three, 1 of four, 16 repeats), with each repeat read as a join 132 or 213: the counts fit a main path of 141 rows with one whole 2-cycle. The new 5,906 strings include 16 paths of 75 rows and eight of 76. These results leave the interval from 77 to 140 rows unresolved.
 
 ## Six symbols: the census (`census6.py`)
 
@@ -78,9 +79,9 @@ So the family stops where the known list stops. Ends that are long and not a lon
 
 The same extension with total value -5 gives strings one letter longer. With up to 5 more rows and the five joins of three letters there are 57,605 extensions, and 70 work. With up to 4 more rows and all 28 joins there are 37,973, and the same 70 work. Their strings were written out and checked (`build_strings.py`): 70 different strings of 5,906, on main paths of 68 to 76 rows.
 
-These are record-type strings of 5,906: the main path is a known 5,905 main path with a short tail that loses 5. They share most of their rows with the record, so they are close relatives of it, but they are a different kind from the 5,906 strings we had, which all come from Egan's seven main paths of 18 to 26 rows. None of them is among the 86 strings of `data/corpus/strings_5906.txt` or the 120 strings of 5,906 in `data/tsp_chain/`.
+Each of these 70 strings extends a known 5,905 main path with a short tail that loses 5. Their paths are longer than Egan's seven main paths of 18 to 26 rows. Similar step profiles already occur in the annealer data. The 116 strings of length 5,906 in `harvest_from_5905.txt.gz` have 64 to 68 three-letter shifts and five four-letter shifts. Step counts alone do not establish how a string was constructed. None of the 70 new strings is among the 86 strings of `data/corpus/strings_5906.txt` or the 120 strings of 5,906 in `data/tsp_chain/`.
 
-They do not extend further either: the 60 longest of the 70 were extended by up to 4 rows of value 0, 1,169 ways, all dead (`walk.py`).
+The original `walk.py` run tried 1,169 value-neutral extensions of the 60 longest paths, adding up to four rows with three-letter joins. None worked.
 
 ## Why the family stops there (`usable.py`)
 
@@ -96,7 +97,7 @@ A whole 2-cycle can be hung on the tree only if at most one of its six 1-cycles 
 | six symbols, three whole 3-cycles | 60 of 120 | 54 | 15 | 3.6 |
 | six symbols `553553[132]452555` | 52 of 120 | 54 | 17 | 3.2 |
 
-On the record 18 of the 330 off-path 1-cycles have exactly one usable 2-cycle. If the 1-cycles of a main path were spread at random, a path on 54% of them would leave about one usable 2-cycle for each off-path 1-cycle; the record's path is arranged far better than that (3.3 on average), and it is still the tightest of all the working main paths. This is a description, not a proof, but it says why a few more rows are enough to kill every finish.
+On the record 18 of the 330 off-path 1-cycles have exactly one usable 2-cycle. If the 1-cycles of a main path were spread at random, a path on 54% of them would leave about one usable 2-cycle for each off-path 1-cycle. The record's path is arranged far better than that (3.3 on average), but some working paths have even less choice. For example, one of the new 76-row paths has 168 usable 2-cycles for 61 needed, against 188 for 66 on the record. These ratios suggest why extensions are difficult. They cannot rule out a finish.
 
 At the other end a string needs almost no 2-cycles, so the argument does not apply there. What it suggests is that the stretch between about 60% and nearly 100% is hard for any string of this kind: the off-path 1-cycles must be exactly the five-sets of a few 2-cycles that the main path avoids.
 
