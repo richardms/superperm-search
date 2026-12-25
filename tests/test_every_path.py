@@ -118,3 +118,39 @@ def test_stored_list_of_value_20():
     for r in lines[::9001]:
         assert mirror(r["route"]) >= r["route"]
         assert settle(r["route"], 7, 0, 100_000)[0] == "dead"
+
+
+def test_stored_list_of_value_15():
+    """Every main path of value 15 or more with at most 40 rows: none can be finished so far (38 to 40 rows are
+    decided but for 184, the shorter ones mostly not)."""
+    from superperm.forest import settle
+    head, lines = stored("value15_to_40_rows")
+    assert (head["mmax"], head["vmin"], head["joins"], head["rows"]) == (40, 15, ["321", "4321"], [6, 4, 3])
+    assert (head["listed"], head["first_test"], head["kept"], head["palindromes"]) == (603328, 209448, 104792, 136)
+    assert (head["dead"], head["works"], head["open"]) == (93245, 0, 11547)
+    assert len(lines) == 104792 and min(r["rows"] for r in lines) == 27 and head["nodes"] == 26878188
+    assert [(r["rows"], r["result"]) for r in lines if r["value"] != 15] == [(40, "dead")] * 2      # two of value 20
+    by = {}
+    for r in lines:
+        by.setdefault(r["rows"], {}).setdefault((r["result"], r["tool"] == "none"), []).append(r)
+    count = {m: {k: len(v) for k, v in d.items()} for m, d in by.items()}
+    assert count[40] == {("dead", False): 51662, ("open", False): 46}
+    assert count[39] == {("dead", False): 28467, ("open", False): 51}
+    assert count[38] == {("dead", False): 12306, ("open", False): 87}
+    assert count[34] == {("dead", False): 459, ("open", False): 121}
+    assert count[35] == {("dead", False): 351, ("open", False): 23, ("open", True): 1110}
+    assert all(set(count[m]) == {("open", True)} for m in (27, 29, 30, 31, 32, 33, 36, 37))
+    assert sum(sum(d.values()) for m, d in count.items() if m <= 33) == 438
+    # the short end again, with the lister
+    again = {min(t, mirror(t)) for t, _, _, good in allpaths.grow(32, 15, *PURE)[0] if good}
+    assert again == {r["route"] for r in lines if r["rows"] <= 32} and len(again) == 166
+    dead = [r for r in lines if r["result"] == "dead" and r["tool"] == "settle"]
+    for r in dead[::4001]:
+        assert mirror(r["route"]) >= r["route"]
+        assert settle(r["route"], 7, 0, 100_000)[0] == "dead"
+    # the shortest ones with one symbol barred from hopping: three cases are open
+    with gzip.open(DATA / "verdicts_value15_27_to_33_rows_one_symbol_barred.jsonl.gz", "rt") as fh:
+        barred = [json.loads(x) for x in fh]
+    assert len(barred) == 3038 and {r["route"] for r in barred} == {r["route"] for r in lines if r["rows"] <= 33}
+    assert sorted((r["rows"], r["never_hop"]) for r in barred if r["result"] != "dead") == [(27, [3]), (27, [4]),
+                                                                                           (29, [3])]
