@@ -26,10 +26,13 @@ def cp_settle(text: str, n: int = 7, seconds: float = 60.0, workers: int = 4, st
               seed: int = 0, symmetry=None):
     """-> ("works", loops, seconds) / ("dead", None, seconds) / ("open", None, seconds) at the time limit.
 
+    A route that visits a 1-cycle twice is dead, as in `settle`.
     An explicit depth must cover every possible tree, so infeasibility remains conclusive.
     symmetry: a chain from symforest.setup.  Then only answers that its relabelling maps to themselves count;
     this is the whole problem with the symmetry added as equalities, an independent check of symforest.solve."""
     t, k = tables(n), lay(text, n, start)
+    if k is None:
+        return "dead", None, 0.0
     nr, nb = t.n_cycles, n - 2
     on = np.zeros(nr, bool)
     on[k.cycles] = True

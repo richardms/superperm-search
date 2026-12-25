@@ -30,3 +30,9 @@ class SymmetryValidation(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "at least 4"):
             cp_settle("444", 5, max_depth=1)
         self.assertEqual(cp_settle("444", 5, workers=1)[0], "works")
+
+    @unittest.skipUnless(importlib.util.find_spec("ortools"), "requires OR-Tools")
+    def test_a_route_that_visits_a_1_cycle_twice_is_dead(self):
+        from experiments.sym_chains.cp_route import cp_settle
+
+        self.assertEqual(cp_settle("5" * 25, 6), ("dead", None, 0.0))
