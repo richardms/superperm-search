@@ -9,10 +9,10 @@ a tree, and the value of a main path fixes the length (value 10: 5,906; 15: 5,90
 
 | Question | Answer |
 |---|---|
-| How far are the known strings of 5,905 from being their own mirror image? | On the 26 known main paths that are mirror-symmetric as sets of 1-cycles: 10 loops of 62 to 74 |
+| How far are the known strings of 5,905 from being their own mirror image? | On each of the 26 mirror-symmetric sets of 1-cycles, two finishes have defect 10 and two have defect 26 |
 | Can the defect be smaller on those main paths? | No. 8 or 9 unpaired loops: no finish (proved in under a second each); 10: a string of 5,905 |
-| Does a search for "mirror-symmetric except for 10 loops" find anything on shorter main paths? | No. The solver is not faster with the defect than without it (5 of 5 test cases out of time) |
-| New lists in the record's family: mirror-symmetric main paths with `[4321]` joins away from the centre, up to 55 rows | 50,851 main paths that no earlier list had |
+| Does a search for "mirror-symmetric except for 10 loops" find anything on shorter main paths? | All five tests timed out with and without the counter. Relative speed is undetermined |
+| New mirror-symmetric paths with at least one `[4321]` join, up to 55 rows | 50,851 paths, including 9,301 with only a central four-letter join |
 | ... of value 20 (would be 5,904) | 10, none has any finish |
 | ... of value 15 (would be 5,905) | 15,220, none has any finish |
 | ... of value 10 (5,906) | 35,621: none has a finish that is its own mirror image; 35,567 have no finish at all; 54 (36 to 44 rows) ran out of time at one minute |
@@ -62,12 +62,12 @@ and DEFECT 9 are dead on all 26 with no tree cut, in at most half a second each;
 5,905 with exactly 10 unpaired loops on all 26. On the record's main path of the tests DEFECT 0 is dead too,
 and 12 works like 10.
 
-So 10 is the smallest defect these main paths allow, and the known strings have it.
+So 10 is the minimum on each of these 26 main paths. Two of the four finishes attain it on each path.
 
-## 3. Does the defect help on shorter main paths? No
+## 3. Does the defect help on shorter main paths?
 
 A search inside the near-symmetric family could have been easier than the search for any finish, as the
-mirror pairing is (it is what makes Egan's strings of 5,906 findable). It is not.
+mirror pairing is (it is what makes Egan's strings of 5,906 findable). These five trials timed out in both modes.
 
 | Main paths | Limit | Result |
 |---|---|---|
@@ -75,9 +75,8 @@ mirror pairing is (it is what makes Egan's strings of 5,906 findable). It is not
 | two main paths of value 10 from the sample below (34 and 36 rows), DEFECT 10 | 60 s | both out of time |
 
 (`data/near_mirror/defect_10_on_shorter_main_paths.jsonl`.) These are five cases only; I stopped the two
-passes after them, because the same solver without the counter runs out of time on the same five. The
-counter does not cut the problem down the way pairing does: a problem in pairs has half the loops, while
-here every loop stays, and the solver has to find out where the defect sits.
+passes after them, because the same solver without the counter runs out of time on the same five. A problem
+in pairs has half the loops, while here every loop stays, and the solver has to find out where the defect sits.
 
 ## 4. A sample of the listed main paths of 5,906 for any finish
 
@@ -93,19 +92,23 @@ random in three bands of rows (40 each of 30 to 32, 34 to 36 and 38 to 40 rows),
 | 30 to 36 | 80 | 52 (23 by the search, 29 by the solver) | 28 |
 
 No finish. From about 38 rows on, a listed main path of value 10 without a mirror-symmetric finish has, in
-this sample, no finish at all. Below that the solver cannot say.
+this sample, no finish at all. Of the 80 shorter paths, 28 remain undecided.
 
-## 5. New lists: `[4321]` joins away from the centre
+## 5. New lists with at least one `[4321]` join
 
-All 91 known main paths of 5,905 have five `[4321]` joins, and the earlier lists of mirror-symmetric main
-paths allowed a four-letter join only at the centre. So I listed the family with them anywhere:
+All 91 known main paths of 5,905 have five `[4321]` joins, and here the generator allows
+these joins anywhere, including away from the centre:
 
     python3 experiments/mirror_finish/list_paths.py 27 10 321,4321 OUT 643
 
-Rows of 6, 4 and 3, joins 321 and `[4321]`, palindromes with up to 27 rows in a half (up to 55 rows), value
-10 or more: 138,936 main paths in 173 seconds (value 10: 110,298; value 15: 28,574; value 20: 64). Of them
-50,851 are in no earlier list (`data/near_mirror/paths_four_letter_joins_to_55_rows.jsonl.gz`); the verdicts
-are in `verdicts_four_letter_joins.jsonl.gz`.
+The command grows up to 27 rows per half with lengths 6, 4 and 3. It tries a central join or a
+central row of 6, 4 or 2 separately. It generated 138,936 palindromes of value at least 10 in 173
+seconds (110,298 of value 10, 28,574 of value 15 and 64 of value 20).
+
+Keep the 51,598 route texts containing `[4321]`. Removing the 747 already in the earlier mirror lists
+leaves 50,851 in `data/near_mirror/paths_four_letter_joins_to_55_rows.jsonl.gz`, with results in
+`verdicts_four_letter_joins.jsonl.gz`. Of these, 9,301 have just one such join, necessarily central,
+and 41,550 have one or more away from the centre. A central row of 2 occurs on 842 paths.
 
 | Value | New main paths | Rows | `[4321]` joins | Result |
 |---|---|---|---|---|
@@ -117,26 +120,38 @@ are in `verdicts_four_letter_joins.jsonl.gz`.
 are `mirror_finish/run_list.py` with no barred symbol at 3 million steps (the longest proof took 2.1
 million). All solver proofs here needed no tree cut.
 
-The limits of this list are the ones in the command: other rows (5, 2, 1), other joins (312, 231, the other
-four-letter joins, the `[213]` and `[132]` of the record's ends) and longer halves are outside. The known
-main paths of 5,905 are outside as well: they have 62 to 74 rows. One of them is of exactly this family, a
-palindrome of 70 rows with rows of 6, 4 and 3 and five `[4321]` joins (the first line of
-`known_5905_smallest_defect.jsonl`); the other twelve palindromes among them have joins `[213]`, `[132]` or
-312 and rows of 5 as well. So this does not rule out a relative of the record in general. It says that the
-record's own simple family is empty at 5,904 and 5,905 up to 55 rows, 15 rows short of its known member.
-Listing it to 70 rows is out of reach here (the list grows about 2.5 times per extra row of the half), and
-long palindromic main paths are what the published search behind the record covered (Teodorescu: 20 million
-palindromic kernels of 29 to 81 rows).
+**Earlier entries matter.** Of the 705 earlier value-15 paths matching this filter, the two
+`mirror_value15_*any_finish.jsonl.gz` archives in `data/sat_finish/` rule out 703. Two timed out
+for unrestricted finishes and are already counted among the 18 open paths in issue 82:
+
+- 32 rows, `6666466646646666[4321]6666466466646666`
+- 35 rows, `6666466646666[4321]666646666[4321]6666466646666`
+
+Thus the two passes together rule out 15,923 of 15,925 matching value-15 paths.
+
+For issue 102, require every row, including the centre, to have length 6, 4 or 3. All 842 central twos
+are in the new value-15 list. Removing them leaves 14,378 new paths. All 705 earlier entries still qualify,
+so **15,081 of 15,083** are ruled out and the two above remain open. All 10 new value-20 paths qualify.
+These figures require at least one `[4321]` join. A search that also allows paths with only 321 joins must
+account for those separately.
+
+The 70-row
+palindrome on the first line of `known_5905_smallest_defect.jsonl` lies beyond the length limit.
+It has five `[4321]` joins. The other twelve palindromic texts among the known paths use at least
+one other join code. The earlier estimate of about 2.5 times as many paths for each additional
+row per half makes enumeration to 70 rows expensive.
+
+These figures say nothing about paths with no `[4321]` join, other join codes, other row choices
+or longer halves.
 
 ## 6. What it means
 
-1. The record is a mirror-symmetric object with one asymmetric place of 10 loops, and that is the least
-   its main paths allow. A search for new strings of 5,905 should not ask for full mirror symmetry of the
-   finish (issue 70 showed there is none) and gains nothing from asking for a small defect (section 3).
-2. The proved empty region around the record is larger by 50,851 main paths, 15,230 of them at values that
-   would equal or beat it.
-3. For variety the positive result of the day is elsewhere: finishes with a larger symmetry group on
-   symmetric main paths of 5,907 (`docs/group_finish.md`, issue 95).
+1. A defect of 10 is attainable and minimal on the 26 known mirror-symmetric class sets. The five
+   timeouts give no general restriction on other paths or verdict on the counter's usefulness.
+2. Of the 50,851 new paths, **50,797 have no finish of any kind**, including all 15,230 that
+   would equal or beat the record. The remaining 54 are excluded only in mirror pairs. Their
+   unrestricted searches timed out.
+3. See [issue 95](group_finish.md) for larger symmetry groups on main paths of 5,907.
 
 ## Files
 
