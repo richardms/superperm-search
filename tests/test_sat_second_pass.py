@@ -1,5 +1,5 @@
 """Issues 48, 70, 75, 79, 82: the clause-learning finisher with minutes of time (docs/sat_finish_second_pass.md).
-The tests of the data files run everywhere; the ones that call the solver are skipped without PySAT."""
+The tests of the data files run everywhere; building formulas needs Numba, and solving them also needs PySAT."""
 import collections
 import gzip
 import importlib.util
@@ -55,13 +55,34 @@ def test_both_two_fold_chains_are_dead_for_two_solvers():
     for text, value in ((CHAIN_15, 15), (CHAIN_10, 10)):
         L = lay(text, 7, 0)
         assert len(L.rows) == 38 and L.score == value and mirror(text) != text
-    # the chain written from its unit boundary and the chain cut at a four-letter join leave the same number
-    # of 1-cycles off the path
-    assert len(lay("364666466646666[4321]6666364666466646666[4321]6666", 7, 0).cycles) == len(lay(CHAIN_15, 7, 0).cycles) == 210
+    # Align the open path with the permutation immediately after the first four-letter join.
+    chain = lay("364666466646666[4321]6666" * 2)
+    cut = lay(CHAIN_15, start=chain.entries[15])
+    assert chain.closes and chain.score == 10 and len(chain.cycles) == 210
+    assert set(cut.cycles) == set(chain.cycles) and cut.forbidden == chain.forbidden
+    assert lay(CHAIN_10).closes
+
+
+def test_initial_formula_already_excludes_two_loop_rings():
+    pytest.importorskip("numba")
+    import satfin
+    for text, expected in ((CHAIN_15, 1032), (CHAIN_10, 940)):
+        hm, on, _ = satfin.full(text)
+        clauses, hang, brings, _, _ = satfin.clauses(hm, on)
+        # A pair bringing disjoint classes cannot conflict by exact coverage alone.
+        rings = set()
+        for clause in clauses:
+            if len(clause) == 2 and max(clause) < 0:
+                a, b = sorted(-v - 1 for v in clause)
+                if set(brings[a]).isdisjoint(brings[b]):
+                    assert hang[a] in brings[b] and hang[b] in brings[a]
+                    rings.add((a, b))
+        assert len(rings) == expected
 
 
 @needs_solver
 def test_a_quick_proof_again():
+    pytest.importorskip("numba")
     import satfin
     # a mirror-symmetric main path of value 15 with 31 rows: no finish of any kind, proved in seconds
     text = "5666466646646664666466466646665"
@@ -81,6 +102,7 @@ def test_value15_mirror_paths_any_finish():
     assert all(r["cuts"] == 0 for r in proofs) and max(r["seconds"] for r in proofs) == 433.0
     undecided = [r for r in listed if r["result"] == "open"]
     assert collections.Counter(r["rows"] for r in undecided) == V15_UNDECIDED_ROWS and len(undecided) == V15_UNDECIDED
+    assert collections.Counter(r["limit_seconds"] for r in listed if r["tool"] == "solver") == {600: 229, 900: 9}
     assert min(r["rows"] for r in listed) == 27 and [r["route"] for r in listed if r["rows"] == 27] == [SHORTEST_15]
     for r in rows[::25]:
         L = lay(r["route"], 7, 0)
@@ -129,7 +151,15 @@ def test_set_symmetries():
     table, names = symmetries.maps()
     assert table.shape == (10080, 720)
     order = lambda text: len(symmetries.symmetries(text, table, names))  # noqa: E731
-    assert order("66666") == 20 and order("66666[4321]66666[4321]66666[4321]66666") == 48
+    corpus = "66666[4321]66666[4321]66666[4321]66666"
+    assert order("66666") == 20 and order(corpus) == 48
+    # Issue 95. Two commuting involutions, the second with reversal, act freely on the 720 classes.
+    group = [table[names.index(key)] for key in [("1234567", 0), ("1234576", 0), ("1432567", 1), ("1432576", 1)]]
+    on = set(lay(corpus).cycles)
+    assert len(on) == 120 and all(set(g[list(on)]) == on for g in group)
+    orbits = {frozenset(g[c] for g in group) for c in range(720) if c not in on}
+    assert len(orbits) == 150 and all(len(o) == 4 for o in orbits)
+    assert (group[1][group[2]] == group[3]).all()
     assert symmetries.symmetries(SHORTEST_15, table, names) == [("1234567", 0), ("1635427", 1)]
     assert order("6646646646663[213]66[132]366646646664664666466466") == 1          # a step-up main path
     rows = read(MIRROR / "set_symmetries.jsonl")
@@ -148,8 +178,13 @@ def test_set_symmetries():
     assert summary["text_not_palindrome_but_set_mirror_symmetric"] == {"known 5,905": 13, "pieces": 12}
 
 
+def mirror_renaming(text):
+    # Reversal must rename the starting permutation 1234567 to the reversed end.
+    from superperm.perms import all_perms
+    return [int(z) + 1 for z in all_perms(7)[lay(text).end][::-1]]
+
+
 def test_value15_one_barred_symbol():
-    from mirror import setup
     rows = read(DATA / "mirror_value15_one_bar.jsonl")
     assert len(rows) == 122 and len({r["route"] for r in rows}) == 24
     assert all(r["result"] == "dead" and r["cuts"] == 0 and len(r["never_hop"]) == 1 for r in rows)
@@ -161,9 +196,9 @@ def test_value15_one_barred_symbol():
     for r in rows:
         by_route[r["route"]].add(r["never_hop"][0])
     for text, barred in by_route.items():
-        rel = [int(ch) for ch in setup(text, 7)[0]["relabel"]]
+        rel = mirror_renaming(text)
         assert barred == {z for z in range(1, 8) if z <= rel[z - 1]}
-    assert setup(SHORTEST_15, 7)[0]["relabel"] == "1635427"          # symbol 3 is kept
+    assert mirror_renaming(SHORTEST_15) == [1, 6, 3, 5, 4, 2, 7]          # symbol 3 is kept
     # the 24 are the 18 undecided main paths and six that the solver proved dead late
     undecided = {t for t, r in any_finish.items() if r["result"] == "open" and not r.get("row_of_2")}
     assert undecided <= set(by_route) and len(undecided) == V15_UNDECIDED
@@ -172,6 +207,7 @@ def test_value15_one_barred_symbol():
 
 @needs_solver
 def test_a_barred_case_again():
+    pytest.importorskip("numba")
     import satfin
     hm, on, _ = satfin.full(SHORTEST_15, (6,))                         # symbol 7 never hops
     r = satfin.sat_finish(hm, on, 120)
@@ -192,12 +228,14 @@ def test_value10_mirror_pairs():
     for g in groups.values():
         assert len({frozenset(lay(r["route"], 7, 0).cycles) for r in g}) == 1 and len({r["result"] for r in g}) == 1
     assert sum(len(g) == 2 for g in groups.values()) == 7
+    assert collections.Counter(g[0]["result"] for g in groups.values()) == {"dead": 12, "works": 2, "open": 25}
     # every finish is a checked string of 5,906 that is its own mirror image
     works = [r for r in rows if r["result"] == "works" and "string" in r]
     assert sorted(r["route"] for r in works) == V10_WORKS
     for r in works:
         w = build_string(r["route"], r["loops"], 7, 0)
         assert w == r["string"] and len(w) == 5906 and is_superpermutation(w, 7)
+        assert w.translate(str.maketrans(w[:7], w[-7:][::-1])) == w[::-1]
 
 
 def test_rows_of_2():
@@ -231,6 +269,16 @@ def test_step_ups():
         "666466466644666466466646664664[312]6[132]36666"]
     assert all(r["rows"] == 36 for r in rows if r["result"] == "open")
 
+    # Two unrun texts have full negative verdicts in the mirror pass. A third is open in both.
+    other = {r["route"]: r["result"] for r in read(DATA / "mirror_value15_any_finish.jsonl.gz") if not r.get("row_of_2")}
+    remaining = undecided - {r["route"] for r in rows if r["result"] == "dead"}
+    shared = remaining & other.keys()
+    assert len(shared) == 3
+    excluded = {t for t in shared if other[t] == "dead"}
+    assert excluded == {"5666466646646664666466466646665", "6666466644666466646664466646666"}
+    assert len(remaining - excluded) == 79
+    assert len((remaining - excluded) | {t for t in other if other[t] == "open"}) == 96
+
 
 def test_step_ups_with_one_barred_symbol():
     rows = read(DATA / "step_up_one_bar.jsonl.gz")
@@ -239,7 +287,11 @@ def test_step_ups_with_one_barred_symbol():
     per = collections.Counter(r["route"] for r in rows)
     assert set(per) == undecided - dead and len(per) == 81 and len(rows) == 561
     assert collections.Counter(per.values()) == {7: 78, 5: 3}
-    assert all(per[t] == (5 if mirror(t) == t else 7) for t in per)
+    for t in per:
+        symbols = set(range(1, 8))
+        if mirror(t) == t:
+            symbols = {z for z, image in enumerate(mirror_renaming(t), 1) if z <= image}
+        assert {r["never_hop"][0] for r in rows if r["route"] == t} == symbols
     assert all(r["result"] == "dead" and r["cuts"] == 0 for r in rows)
 
 
@@ -247,15 +299,15 @@ def test_barred_pieces():
     rows = read(DATA / "pieces_value10_one_bar.jsonl.gz")
     ours = {(r["route"], r["never_hop"][0]): r["result"] for r in read(ROOT / "data" / "path_pieces" / "value10_barred.jsonl.gz")}
     assert len(ours) == 1757 and collections.Counter(ours.values()) == {"dead": 1036, "open": 721}
+    assert len({(r["route"], r["never_hop"][0]) for r in rows}) == PIECES_RUN
     assert len(rows) == PIECES_RUN and all(r["result"] == "dead" for r in rows)
     assert collections.Counter(ours[(r["route"], r["never_hop"][0])] for r in rows) == PIECES_AGAINST_OURS
 
 
 def test_a_barred_symbol_does_not_find_egans_finishes():
     """Section 8: Egan's 24-row main path has 8 published strings, all with symbol 5 never hopping."""
-    from mirror import setup
     rows = read(DATA / "egan_24_rows_one_bar.jsonl")
     text = "666646646636636646646666"
     assert all(r["route"] == text and r["limit_seconds"] == 240 and r["cuts"] == 0 for r in rows)
     assert {r["never_hop"][0]: r["result"] for r in rows} == {1: "open", 2: "dead", 3: "open", 5: "open", 7: "dead"}
-    assert setup(text, 7)[0]["relabel"] == "1462537"                  # 2 and 4, 3 and 6 are swapped
+    assert mirror_renaming(text) == [1, 4, 6, 2, 5, 3, 7]                  # 2 and 4, 3 and 6 are swapped
