@@ -110,3 +110,14 @@ def test_stored_squares_with_rows_of_5():
     assert all(r["result"] == "dead" for r in rows) and sum("5" in r["unit"] for r in rows) == 994
     pure = {json.loads(x)["route"]: json.loads(x)["rows"] for x in gzip.open(DATA / "verdicts_squares.jsonl.gz", "rt")}
     assert {t for t, n in pure.items() if n <= 68} == {r["route"] for r in rows if "5" not in r["unit"]}
+
+
+@pytest.mark.skipif(not (DATA / "verdicts_squares_three_letter_joins.jsonl.gz").exists(), reason="data file not there")
+def test_stored_squares_with_three_letter_joins():
+    rows = [json.loads(x) for x in gzip.open(DATA / "verdicts_squares_three_letter_joins.jsonl.gz", "rt")]
+    counts = json.load(open(DATA / "counts_squares_three_letter_joins.json"))
+    assert sum(b for _, _, a, b in counts["counts"]) == len(rows) == 3739 and len(counts["joins"]) == 6
+    assert all(r["result"] == "dead" for r in rows)
+    pure = {json.loads(x)["route"]: json.loads(x)["rows"] for x in gzip.open(DATA / "verdicts_squares.jsonl.gz", "rt")}
+    plain = {r["route"] for r in rows if not any(j in r["unit"] for j in ("[312]", "[231]", "[132]", "[213]"))}
+    assert {t for t, n in pure.items() if n <= 56} == plain and len(plain) == 1041

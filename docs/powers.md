@@ -10,6 +10,7 @@ In short:
 
 - **No square can be finished.** With units of up to 37 rows (rows of 6, 4, 3, joins 321 and [4321] inside the unit, any of the 28 joins of three or four letters between the two copies) there are 617,597 squares of value 15 and more, up to 74 rows. 4,010 pass the first test and every one of them is proved dead.
 - **With rows of 5 it is the same**: units of up to 34 rows, 239,781 squares up to 68 rows, 4,405 pass the first test, all dead.
+- **With every join of three letters in the unit too**: units of up to 28 rows, 23,629 squares up to 56 rows, 3,739 pass the first test, all dead.
 - **Three and more copies** (3 to 25 copies, every join and every row length from 6 to 2, up to 75 rows; with three copies and every join only up to 57 rows): 234 main paths pass the first test, all dead. All but one are closed chains of issue 48, cut open, and the last one is a palindrome of issue 102.
 - **5,904 and 5,903 on paper.** The first list holds 24,972 squares of value 20 and 240 of value 25. 244 and 2 of them pass the first test, more than in any list before, and the exact finisher needs at most 8 steps to prove each one dead. Units walked five times give 114 main paths of value 20; 84 pass the first test and are dead within 5 steps.
 - **A square is mostly a closed chain in disguise.** The second copy is the first one with the symbols renamed. In 69% of the squares that renaming is its own inverse, and then the square is a closed chain with a half turn (issue 103), cut at one of its joins. The first test passes 8.9% of those and 1.4% to 4.1% of the others. Of the 4,010 squares that pass, 3,657 are of that kind, among them every one of value 20 and 25, and 17 more are palindromes. So the list adds 336 main paths that pass the first test and are neither. All are dead.
@@ -106,7 +107,21 @@ Rows of 6, 5, 4, 3 in the unit, joins 321 and [4321] inside, any join between th
 
 3,411 of the 4,405 are in the list of 3.1; 994 have a row of 5. Two of 38 rows (`5664666466466646666[4321]5664666466466646666` and its mirror image) needed the SAT finisher.
 
-### 3.3 Three and more copies
+### 3.3 Squares with every join of three letters in the unit
+
+Rows of 6, 4, 3, the joins 321, 312, 231, [132], [213] and [4321] inside the unit, any join between the copies, units of up to 28 rows: 16,055,876,380 steps, 58 minutes of one core.
+
+| rows | value | squares | pass the first test | proved dead | can be finished |
+|---|---:|---:|---:|---:|---:|
+| 36 to 44 | 15 | 287 | 115 | 115 | 0 |
+| 46 to 50 | 15 | 3,204 | 831 | 831 | 0 |
+| 52 to 56 | 15 | 20,024 | 2,793 | 2,793 | 0 |
+| 52 to 56 | 20 | 114 | 0 | 0 | 0 |
+| all | | 23,629 | 3,739 | 3,739 | 0 |
+
+1,041 of the 3,739 are in the list of 3.1; 2,698 have one of the other joins of three letters in the unit. Six needed the SAT finisher (36, 38 and 50 rows). This list stops at 56 rows because the search grows three times with every row of the unit; the record's other joins sit in its ends, and a square would have them at the ends of both copies.
+
+### 3.4 Three and more copies
 
 Every join of three or four letters in the unit and between the copies, rows of 6, 5, 4, 3, 2, units of up to 75 / R rows for R copies (so up to 75 rows), except three copies:
 
@@ -130,7 +145,7 @@ Not one main path of three or more copies passes the first test without a symmet
 
 ## 5. Limits
 
-- The unit's rows and joins are the ones named with each list. Squares whose unit has a join other than 321 and [4321], or a row of 2, are not listed; three copies with every join stop at 57 rows.
+- The unit's rows and joins are the ones named with each list. Squares whose unit has a join of four letters other than [4321], or a row of 2, are not listed; with the other joins of three letters the squares stop at 56 rows, with rows of 5 at 68; three copies with every join stop at 57 rows.
 - Only whole copies. A main path that walks the unit two and a half times, or has extra rows before the first copy or after the last, is not on these lists (the record's own middle has a stretch of that kind: `666646646666[4321]` twice, with 6666 before and after). For units of up to 24 rows the search of 11 December has those broken copies, from 57 rows up; for longer units nobody has listed them.
 - 26 and more copies (units of one or two rows) were not listed.
 - Finishes are sets of whole 2-cycles, as in all published strings of 5,905.
@@ -138,7 +153,7 @@ Not one main path of three or more copies passes the first test without a symmet
 ## 6. Files and commands
 
 - `experiments/powers/powers.py` (the lister), `stored.py` (proofs that earlier issues already have), `gather.py` (several small lists into one table). Deciding and collecting: `experiments/long_palindromes/decide.py` and `collect.py`.
-- `data/powers/counts_squares.json`, `verdicts_squares.jsonl.gz` (3.1), `counts_squares_rows_of_5.json`, `verdicts_squares_rows_of_5.jsonl.gz` (3.2), `counts_three_and_more_copies.json`, `verdicts_three_and_more_copies.jsonl.gz` (3.3). A verdict line has the unit, the number of copies, the joins between them, the main path, rows, value, result, tool and steps.
+- `data/powers/counts_squares.json`, `verdicts_squares.jsonl.gz` (3.1), `counts_squares_rows_of_5.json`, `verdicts_squares_rows_of_5.jsonl.gz` (3.2), `counts_squares_three_letter_joins.json`, `verdicts_squares_three_letter_joins.jsonl.gz` (3.3), `counts_three_and_more_copies.json`, `verdicts_three_and_more_copies.jsonl.gz` (3.4). A verdict line has the unit, the number of copies, the joins between them, the main path, rows, value, result, tool and steps.
 - `tests/test_powers.py`.
 
 ```
