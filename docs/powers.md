@@ -4,6 +4,8 @@ Work for [issue #105](https://github.com/richardms/superperm-search/issues/105),
 
 Every complete list we have near the record's length is a list of symmetric main paths: palindromes ([#94](https://github.com/richardms/superperm-search/issues/94), [#102](https://github.com/richardms/superperm-search/issues/102)) and closed chains with a turn ([#48](https://github.com/richardms/superperm-search/issues/48), [#103](https://github.com/richardms/superperm-search/issues/103)). Both make a long main path out of one piece of half its length. There is one more way to do that, and it asks for no symmetry: **walk the same unit of rows again.** The text of the main path is a unit U, a join J, and the same rows and joins once more from wherever J leads: U J U, a square. With more copies it is U J U J' U and so on, and the joins between the copies may differ.
 
+An earlier search of this project had the same idea for short units. On 11 December it listed stretches of at least 57 rows cut from a repeated unit of up to 24 rows (any unit) or up to 34 rows (mirror-symmetric units only), with the joins 321 and [4321] throughout: 20,440 main paths, none with a finish (`experiments/periodic/` in the project files, `results/SUMMARY.md` there; not in this repository). This note adds what that search names as not covered: units of 25 to 37 rows, which give nearly all squares of the record's length, and other joins between the copies.
+
 In short:
 
 - **No square can be finished.** With units of up to 37 rows (rows of 6, 4, 3, joins 321 and [4321] inside the unit, any of the 28 joins of three or four letters between the two copies) there are 617,597 squares of value 15 and more, up to 74 rows. 4,010 pass the first test and every one of them is proved dead.
@@ -129,7 +131,7 @@ Not one main path of three or more copies passes the first test without a symmet
 ## 5. Limits
 
 - The unit's rows and joins are the ones named with each list. Squares whose unit has a join other than 321 and [4321], or a row of 2, are not listed; three copies with every join stop at 57 rows.
-- Only whole copies. A main path that walks the unit two and a half times, or has extra rows before the first copy or after the last, is not on these lists (the record's own middle has a stretch of that kind: `666646646666[4321]` twice, with 6666 before and after).
+- Only whole copies. A main path that walks the unit two and a half times, or has extra rows before the first copy or after the last, is not on these lists (the record's own middle has a stretch of that kind: `666646646666[4321]` twice, with 6666 before and after). For units of up to 24 rows the search of 11 December has those broken copies, from 57 rows up; for longer units nobody has listed them.
 - 26 and more copies (units of one or two rows) were not listed.
 - Finishes are sets of whole 2-cycles, as in all published strings of 5,905.
 
