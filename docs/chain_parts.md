@@ -1,6 +1,6 @@
 # Closed chains of rows in place of loops
 
-Issue [#112](https://github.com/richardms/superperm-search/issues/112). Tools in `experiments/chain_parts/`, data in `data/chain_parts/`, tests in `tests/test_chain_parts.py`, `tests/test_chain_beside.py` and `tests/test_chain_one_change.py`.
+Issue [#112](https://github.com/richardms/superperm-search/issues/112). Tools in `experiments/chain_parts/`, data in `data/chain_parts/`, tests in `tests/test_chain_parts.py`, `tests/test_chain_beside.py`, `tests/test_chain_one_change.py`, `tests/test_chain_cut_open.py` and `tests/test_chain_flips.py`.
 
 Every string we had stored is a main path with whole 2-cycles (loops) hung on it. This note is about finishes in which some of the loops are replaced by a larger closed part: a closed chain of rows.
 
@@ -8,6 +8,7 @@ Every string we had stored is a main path with whole 2-cycles (loops) hung on it
 
 - **Six new strings of 5,906 that are not a main path with loops.** Each is a palindromic main path of value 12 with two whole 3-cycles in place of two loops, one the mirror image of the other, and loops for the rest (section 2). There are two structures with three strings each: in one the 3-cycles share a 1-cycle with the main path; in the other they share nothing with it and are tied on by loops only. Read back without the tools that built them, each has two excursions over 29 1-cycles; in the census of 12 Dec every hung part of every stored string covered five.
 - **The accounting is simple.** A closed chain of value V in place of a loop changes the total by V − 6 (section 1). A whole 3-cycle costs 1, the 16-row chain `4666`×4 gains 2. So main paths whose value is no multiple of 5 become usable: 12 − 1 − 1 = 10 is a string of 5,906.
+- **Seven more by four-loop flips** (3.15). The structure with floating 3-cycles has two places where four loops can be exchanged for four others; that gives seven more strings of 5,906, near relatives of the three. The structure with touching 3-cycles does not flip at all.
 - **Nothing at 5,905 or 5,904.** Every case of those two levels that we could list fails the first test or is proved dead (section 3). That now includes the 46 cases of one floating 3-cycle beside a palindrome of value 16 that the SAT finisher had left open at 30 seconds: with 300 seconds 44 are dead, and the last two took about eight minutes each. Where an outcome reads "no mirror-symmetric finish", only finishes in mirror pairs are excluded; a finish of any kind is excluded only where the table says so. Complete lists: palindromes to 75 rows with a mirror pair of 3-cycles, to 61 rows with one chain or with two pairs, to 49 rows with a pair of the 16-row chain; every main path of value 13 to 32 rows and of value 16 to 36 rows with one touching chain; two 16-row chains without a main path; half-turn rings as the centre; one to six 16-row chains with every main path that fits beside them.
 - **The 16-row chain does not work anywhere.** It gains 2 and six of them fit together, which with a main path of value 8 would be 5,904. But no main path of value 4 or more fits beside six, and beside one to five every main path that fits is dead (3.6). Even at the 5,907 level a mirror pair of them cannot be finished beside any of 8,574 palindromes (3.7).
 - **The larger chains that gain do not work either** (3.8): of the 86 closed chains of 21 to 36 rows with value 7 and more, 86 were run with every main path that fits beside them at the 5,905 level (459,445 main paths): nothing works, all dead. Two of them, of 33 and 35 rows, have value 15, so that a main path of value 6 would do.
@@ -41,7 +42,7 @@ A chain sits beside the rest in one of two ways.
 - **Touching**: it shares exactly one 1-cycle with the main path and leaves that 1-cycle from another permutation than the main path does. Chain and main path are then one connected part.
 - **Floating**: it shares nothing with the main path (or with another chain). It is then tied on by a loop, as every 1-cycle off the main path is. For the finish a floating chain is *one vertex*: exactly one loop brings it, that loop holds exactly one of its 1-cycles, and other loops that hold one of its 1-cycles hang on it. So the finish problem is the usual one (choose loops that form a tree on the vertices) with the chain's 1-cycles drawn into one vertex, and the existing finishers (`settle`, the mirror-pair search, the SAT finisher) work unchanged. A loop that would hold two 1-cycles of one vertex is left out. With F floating chains the loops number (1-cycles off the structure + F) / 5.
 
-Checked at n = 6 (`tests/test_chain_parts.py`): the main path `5` with the closed chain `5555` floating beside it gives strings of 873, the record length there.
+Checked at n = 6 (`tests/test_chain_parts.py`): the main path `5` with the closed chain `5555` floating beside it gives strings of 873 letters, one more than the shortest known there (T = 0 at n = 6; section 3.14 has the full count).
 
 **Mirror pairs.** For a palindrome the mirror map (reversal with a renaming) sends the main path to itself and has no fixed 1-cycle. A chain and its mirror image that do not meet are hung together, and the finish is searched among the sets of loops that the mirror map sends to themselves, as in the [mirror finisher](mirror_finish.md): vertices are pairs of 1-cycles, a floating pair of chains is one more vertex, a choice stands for a loop and its image. `parts.pair_problem` builds this; the search is `mirror.search_pairs`, optionally with one or two symbols barred from hopping as the mirror finisher does.
 
@@ -105,7 +106,7 @@ Rows 6/4/3 and joins 321 and [4321] throughout. "First test": every 1-cycle off 
 | value 12 to 37 rows (246) | one pair of 3-cycles | 10 | | 2,801 | 2,539 have no mirror-symmetric finish; the other 262 are in the table below: structures A and B |
 | value 12 with 38 to 60 rows (108,292) | one pair of 3-cycles | 10 | 891,620 | 9,068 | no mirror-symmetric finish |
 | 60 more of value 12 to 37 rows, with rows of 5 or another three-letter join | one pair of 3-cycles | 10 | 3,076 | 940 | 706 no mirror-symmetric finish; 234 open at 2e6 steps, all on the ten 26-row palindromes; with 2e7 steps 222 of those are dead too and 12 stay open |
-| value 7 to 25 rows (370) | one pair of 3-cycles | 5 | | | no string yet: the 866 passing cases of 9 to 15 rows are all open at 2e5 steps; of 951 runs with one symbol barred on the 24- and 25-row palindromes (1e6 steps) 642 are dead in their family and 309 open (state at 12:21 UTC on 25 Dec) |
+| value 7 to 25 rows (370) | one pair of 3-cycles | 5 | | | no string yet: the 866 passing cases of 9 to 15 rows are all open at 2e5 steps; of 951 runs with one symbol barred on the 24- and 25-row palindromes (1e6 steps) 642 are dead in their family and 309 open (state at 12:31 UTC on 25 Dec) |
 | value 1 to 27 rows (8,574 with a pair) | one pair of 16-row chains | 5 | 25,476 | 1,271 | no mirror-symmetric finish (1,246 within 2e5 steps, the other 25 within 2e7) |
 | value 24 to 61 rows (8) | two pairs of 3-cycles | 20 | 100 | 0 | |
 | value 19 to 61 rows (6,083 with a pair) | two pairs of 3-cycles | 15 | 295,236 | 988 | no mirror-symmetric finish, and no finish of any kind (second pass with the general search) |
@@ -407,6 +408,19 @@ At n = 6 the shortest known strings have 872 letters, a loop brings four 1-cycle
 
 So at n = 6 the structure exists one letter above the shortest strings and, as far as listed, not at their length: the same gap as 5,906 against 5,905. (A main path of value 5 or 6 can have up to 28 rows at n = 6; the longer ones are not listed. The largest value of any main path there is 8, and that one main path fails the first test, so a tree gives nothing below 872 either.)
 
+### 3.15 Flip relatives of the six strings
+
+The four-loop flip of [issue 73](cross_finish.md) exchanges four loops for four others that bring the same twenty 1-cycles, without a search. `chain_flips.py` applies it to a finish with closed chains: a touching chain is part of the root, a floating chain is one vertex that exactly one loop brings.
+
+| structure | stored strings | finishes after flips, each | new strings | new up to mirror image |
+|---|---|---|---|---|
+| A, 20 rows, touching 3-cycles | 3 | 1 | 0 | 0 |
+| B, 24 rows, floating 3-cycles | 3 | 4 | 9 | 7 |
+
+Structure A is rigid. Structure B has two flips, each the mirror image of the other, so a finish has four versions: neither, one, the other, both. From the two stored strings that are their own mirror image the two single flips give a string and its mirror image, which count once; from the third stored string all three are different. The seven are in `data/chain_parts/strings_flips.jsonl`, each checked by the evaluator; they differ from their stored string in 4 or 8 of its 106 loops, so they are near relatives, not new structures. With the six there are 13 strings of 5,906 with two whole 3-cycles.
+
+The same flips on the string of 5,908 that is no tree ([crossed loops](crossed_loops.md)): none applies, it is rigid too.
+
 ## 4 Reading of the results
 
 - The 3-cycle is the part that works. It costs 1, so two of them need a main path of value 12 for 5,906 and of value 17 for 5,905. Main paths of value 12 exist from 20 rows and those are easy to finish; the shortest of value 17 has 31 rows, and none of the 7,098 passing cases on palindromes of value 17 has any finish.
@@ -429,6 +443,7 @@ So at n = 6 the structure exists one letter above the shortest strings and, as f
 | `one_change.py list OUT_PREFIX`, `one_change.py two IN OUT CAP SAT_SECONDS` | the main paths one change away from the known main paths of 5,905, by value; two whole 3-cycles beside any main path, any finish |
 | `cut_open.py count`, `cut_open.py run OUT CAP SAT_SECONDS` | the chains of the catalogue cut open at every join of a unit: the main paths by value, and their finish with loops |
 | `small_chains.py N K MMAX NCHAINS` | the scale model: every main path of value K at small n with NCHAINS whole 3-cycles in place of loops, any finish |
+| `chain_flips.py STRINGS OUT` | four-loop flips on a finish with closed chains (`Root`) or with loops that meet the main path twice (`RingRoot`); writes one string a new class |
 | `read_back.py STRINGS` | reads a string as main line and excursions, independent of the rest |
 
 To find structure A again (about a minute):
@@ -439,6 +454,7 @@ To find structure A again (about a minute):
 ## 6 Data
 
 - `strings.jsonl`: the strings, with their make.
+- `strings_flips.jsonl`: the seven flip relatives of 3.15, with the stored string each comes from (`flipped_from`) and the number of loops changed.
 - `strings_one_change_5906.jsonl`: the 14 strings of 3.11 (the record's main paths with one join a letter longer; not new in substance).
 - `verdicts.jsonl.gz`: one line for every case that passed the first test, in every run above (`run` names the run; `chain_start` and `starts` are the permutations the chains' walks start from, as `parts.Chains(text).by_start`). The lines come from the first versions of these tools, which were scripts outside the repository; the tools here were checked against them (same cases and verdicts on the 20-row palindrome, on the 63 smallest rings and on the 14 classes of two chains, and the same counts of the lister on three runs).
 - `catalogue_u22.jsonl.gz`: the 2,518 closed chains of 3.10 and 3.13 (unit, turns, rows, value).
