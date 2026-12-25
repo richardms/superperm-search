@@ -174,14 +174,15 @@ def _grow(first, lists, lengths, gain, four, need, loops, through, out, hist):
 
 
 class Types:
-    """The closed chains, highest value first, with every different placement of each."""
+    """The closed chains (or `only` those with these texts), highest value first, with every different placement of
+    each."""
 
-    def __init__(self, vmin: int, files=("low_value_chains.jsonl.gz", "closed_chains_to_40.jsonl.gz")):
+    def __init__(self, vmin: int, only=None, files=("low_value_chains.jsonl.gz", "closed_chains_to_40.jsonl.gz")):
         found = {}
         for f in files:
             with gzip.open(DATA / f, "rt") as fh:
                 for d in map(json.loads, fh):
-                    if d["chain_value"] >= vmin:
+                    if d["chain_value"] >= vmin and (only is None or d["chain"] in only):
                         found[d["chain"]] = d
         self.chains = sorted(found.values(), key=lambda d: (-d["chain_value"], d["rows"], d["chain"]))
         self.act = renamings()[1]

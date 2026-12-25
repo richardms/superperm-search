@@ -210,9 +210,11 @@ def _tables():
     return _T
 
 
-def stretches(text: str, vmin: int, old: int, new: int, ends_only: bool = False, room: int = 2_000_000):
+def stretches(text: str, vmin: int, old: int, new: int, ends_only: bool = False, room: int = 2_000_000,
+              halve: bool = True):
     """[(text, value, first row taken out, passes the first test)] and the number of steps.  The stretch may lie
-    anywhere but at the start; for that use the mirror image of the text with ends_only (only stretches at the end)."""
+    anywhere but at the start; for that use the mirror image of the text with ends_only (only stretches at the end).
+    For a text that is its own mirror image only one stretch of each mirror pair is taken (with halve; without, all)."""
     jt, cost, rows, row_cycles, row_exit, through = _tables()
     nperm = row_exit.shape[0]
     k = lay(text, 7, 0)
@@ -228,7 +230,12 @@ def stretches(text: str, vmin: int, old: int, new: int, ends_only: bool = False,
     out = np.zeros((room, 5 + 2 * new), np.int8)
     best = np.zeros((new + 1, nperm), np.int32)
     found, nodes = [], 0
-    for i in range(max(1, m - old) if ends_only else 1, m + 1):
+    first = 1
+    if ends_only:
+        first = max(1, m - old)
+    elif halve and text == mirror(text):                       # a stretch in the first half has a twin in the second
+        first = max(1, (m - old) // 2)
+    for i in range(first, m + 1):
         cut = np.zeros(m + 2, np.int32)
         lost = 0
         for a in range(i, m + 1):                              # join in front of row a, then row a
@@ -257,14 +264,14 @@ def stretches(text: str, vmin: int, old: int, new: int, ends_only: bool = False,
     return found, nodes
 
 
-def around(texts, vmin, old, new, everything=False):
+def around(texts, vmin, old, new, everything=False, halve=True):
     """{text (the smaller of it and its mirror image): (value, rows, source, first row taken out, passes)}, with
     `everything` also those that fail the first test; {(rows, value): [listed, passing]}; steps"""
     given = {min(t, mirror(t)) for t in texts}
     seen, kept, hist, steps = set(given), {}, {}, 0
     for text in texts:
-        for t, ends_only in ((text, False), (mirror(text), True)):
-            found, n = stretches(t, vmin, old, new, ends_only)
+        for t, ends_only in ((text, False), (mirror(text), True))[:1 if halve and text == mirror(text) else 2]:
+            found, n = stretches(t, vmin, old, new, ends_only, halve=halve)
             steps += n
             for r, v, i, good in found:
                 c = min(r, mirror(r))
