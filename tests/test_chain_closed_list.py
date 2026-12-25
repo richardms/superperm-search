@@ -5,6 +5,10 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
+pytest.importorskip("numba")
+
 ROOT = Path(__file__).resolve().parents[1]
 for sub in ("experiments/chain_parts", "experiments/every_path"):
     if str(ROOT / sub) not in sys.path:

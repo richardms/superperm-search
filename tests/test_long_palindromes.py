@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import gzip
+import importlib.util
 import json
 import sys
 from collections import Counter
@@ -87,9 +88,12 @@ def test_end_parts_against_the_wide_python_list():
 def test_the_known_palindrome_is_of_the_pure_kind_and_can_be_finished():
     assert mirror(KNOWN) == KNOWN and _in_family(KNOWN, 0, 0)
     assert {d for d, j in parse(KNOWN)} == {6, 4, 3} and {j for d, j in parse(KNOWN) if j} == {"321", "4321"}
-    sys.path.insert(0, str(ROOT / "experiments" / "long_palindromes"))
-    from decide import one
-    r = one(({"route": KNOWN, "rows": 70, "value": 15}, 100_000, 0))
+    # by its path: experiments/sym_chains has a decide.py too, and tests/test_sym_chains.py loads that one first
+    spec = importlib.util.spec_from_file_location("long_palindromes_decide",
+                                                  ROOT / "experiments" / "long_palindromes" / "decide.py")
+    decide = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(decide)
+    r = decide.one(({"route": KNOWN, "rows": 70, "value": 15}, 100_000, 0))
     assert (r["result"], r["length"]) == ("works", 5905)
 
 

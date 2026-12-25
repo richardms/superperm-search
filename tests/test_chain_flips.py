@@ -3,6 +3,11 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
+pytest.importorskip("numba")
+pytest.importorskip("ortools")
+
 ROOT = Path(__file__).resolve().parents[1]
 for sub in ("experiments/chain_parts", "experiments/sat_finish", "experiments/cross_finish"):
     if str(ROOT / sub) not in sys.path:

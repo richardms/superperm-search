@@ -6,6 +6,8 @@ from pathlib import Path
 import numpy as np
 import pytest
 
+pytest.importorskip("numba")
+
 ROOT = Path(__file__).resolve().parents[1]
 for p in (ROOT, ROOT / "experiments" / "chain_parts"):
     if str(p) not in sys.path:

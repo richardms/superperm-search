@@ -7,6 +7,9 @@ import sys
 from pathlib import Path
 
 import numpy as np
+import pytest
+
+pytest.importorskip("numba")
 
 ROOT = Path(__file__).resolve().parents[1]
 for sub in ("experiments/crossed_loops", "experiments/chain_parts", "experiments/sat_finish",
