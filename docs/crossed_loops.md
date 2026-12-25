@@ -1,6 +1,6 @@
 # Loops crossed three times: finishes that are no trees
 
-Issue [#117](https://github.com/richardms/superperm-search/issues/117). Tools in `experiments/crossed_loops/`, data in `data/crossed_loops/`, tests in `tests/test_crossed_loops.py`. State: 11:37 UTC on 25 December 2026.
+Issue [#117](https://github.com/richardms/superperm-search/issues/117). Tools in `experiments/crossed_loops/`, data in `data/crossed_loops/`, tests in `tests/test_crossed_loops.py`. State: 11:48 UTC on 25 December 2026.
 
 Every string we have stored is a tree: a main path, and whole 2-cycles (loops) that each hang on one 1-cycle of what is there already. The [chains in place of loops](chain_parts.md) are still trees, with larger parts. This note is about the first structures that are not: a whole 2-cycle that meets the rest in three of its 1-cycles.
 
@@ -10,7 +10,8 @@ Every string we have stored is a tree: a main path, and whole 2-cycles (loops) t
 - **It costs 12.** A loop crossed three times brings three new 1-cycles for three breaks, where three ordinary loops bring fifteen. The total is T = K − 12, so the main path needs value 22 for a string of 5,906, 27 for 5,905 and 32 for 5,904 (section 1).
 - **The walk must meet the three 1-cycles in the order of the loop.** In the other order the walk falls into three closed walks. Most 2-cycles with three 1-cycles on a main path have the wrong order: 150 of the 164 on the 58-row palindrome that is the middle of every known main path of 5,905, all 44 on the shortest palindrome of value 12.
 - **Two interleaved loops are the other structure of the same price.** Two loops that each meet the main path in two 1-cycles and leave it alternately (found by Codex, pull request [#119](https://github.com/richardms/superperm-search/pull/119)) are one walk, where either alone gives two. Together they take the same 12 and bring eight new 1-cycles where a crossed loop brings three. At n = 6 they give 875 letters on 1,505 of the 5,618 main paths (section 2).
-- **No finish at n = 7 in these runs.** Full lists of the record's make: value 32 to 80 rows, value 27 to 72 rows, value 22 to 50 rows. No case passes: every one fails the first test or is proved dead (section 3). The same for two interleaved loops (94,641 pairs at the 5,906 level, 1,304 at the 5,905 level, and no main path of the 5,904 level strands few enough 1-cycles), in the wider form, where the crossed loop may cross ordinary loops too, for mirror pairs of crossed loops on palindromes, and on the main paths one change away from the record's at the 5,907 and 5,908 levels. At the 5,908 level the run on short main paths leaves 162 cases open.
+- **The first string at n = 7 that is no tree: 5,908 letters.** The palindrome `66663664666466466646636666` (26 rows, value 12), a loop that meets it twice and the mirror image of that loop as an interleaved pair, and 114 ordinary loops in mirror pairs. It is in `data/crossed_loops/strings_n7.jsonl` (section 3).
+- **Nothing at 5,906, 5,905 or 5,904.** Full lists of the record's make: value 32 to 80 rows, value 27 to 72 rows, value 22 to 50 rows. No case passes: every one fails the first test or is proved dead (section 3). The same for two interleaved loops (94,641 pairs at the 5,906 level, 1,304 at the 5,905 level, and no main path of the 5,904 level strands few enough 1-cycles), in the wider form, where the crossed loop may cross ordinary loops too, for mirror pairs of crossed loops on palindromes, and on the main paths one change away from the record's at the 5,907 and 5,908 levels. At the 5,908 level the run on short main paths leaves 162 cases open.
 - **n = 6 says the same.** There the crossed loop takes 10, and 874 letters need a main path of value 6. One of the 228 with at most 23 rows has a finish, in the wider form only: the 10-row main path `5553553555` with a crossed loop that has no 1-cycle on the main path. 873 and 872 would need value 10 and 14, and the largest value with the rows and joins of section 2 is 8.
 
 ## 1 The accounting
@@ -115,6 +116,20 @@ Every pair that passes the first test is dead by the search, within 1,885 steps.
 
 Mirror pairs of crossed loops on palindromes, finished in mirror pairs (`cross_pairs.py`): the 685 palindromes of value 14 and 19 with 26 to 45 rows that have a pair (651 of value 14, the 5,910 level, and 34 of value 19, the 5,909 level). 3,296 pairs in one walk; 2,828 fail the first test and 468 have no mirror-symmetric finish. So not even a string of 5,910 comes out. (The run is stored under a key that ends in `to_44_rows`; one of its 468 verdicts is on a palindrome of 45 rows.)
 
+**A loop and its mirror image on a palindrome** (`cross_mirror.py`). A loop that meets a palindrome twice can be an interleaved pair with its own mirror image, and then the rest can be finished in mirror pairs, which is our strongest way to find a string. (Two loops that are each their own mirror image never alternate.) On the 3,033 palindromes of value 12 and 17 with up to 45 rows, without a barred symbol and with 2e5 steps:
+
+| value | level | palindromes | a loop and its image | not one walk | fail the first test | no mirror-symmetric finish | open |
+|---|---|---|---|---|---|---|---|
+| 17 | 5,907 | 239 | 8,938 | 7,132 | 1,294 | 512 | 0 |
+| 12 | 5,908 | 2,794 | 119,405 | 92,997 | 18,961 | 7,345 | 102, on 16 palindromes of 20 to 36 rows |
+
+Longer searches on the 102 open cases found **a string of 5,908 letters**: the palindrome `66663664666466466646636666` (26 rows), the 2-cycles 124 and 627, which each have two 1-cycles on the main path and are mirror images of each other, and 114 ordinary loops in 57 mirror pairs, found with one symbol barred from hopping after 851,237 steps. Read without the tools it has 118 breaks for 116 whole 2-cycles, and beside 115 excursions of five 1-cycles there are three of 17, 40 and 56. It is the first string we have at n = 7 that is not a main path with loops hung on single 1-cycles. To find it again (half a minute):
+
+    echo '{"route": "66663664666466466646636666", "rows": 26, "value": 12}' > /tmp/p26.jsonl
+    python experiments/crossed_loops/cross_mirror.py /tmp/p26.jsonl /tmp/out.jsonl 2e6 1 1
+
+At the 5,907 level none of the 239 palindromes of value 17 has a mirror-symmetric finish with such a pair.
+
 Near the record: the main paths one change away from the 91 known main paths of 5,905 ([chain note](chain_parts.md), section 3.11), at the two values that fit.
 
 | value | level | main paths | crossing loops in one walk | fail the first test | dead | wider form |
@@ -137,6 +152,7 @@ Near the record: the main paths one change away from the 91 known main paths of 
 | `crossed.py wider IN OUT CAP SAT_SECONDS` | the wider form: `wider_cases`, `wider_problem`, `wider` |
 | `crossed.py twice IN OUT CAP SAT_SECONDS` | two interleaved loops: `twice_loops`, `interleaved_cases`, `interleaved` |
 | `cross_lister.py MMAX VMIN JOINS ROWS OUT [PART NPARTS] [wider] [stranded=N]` | every main path of the fitting values that a crossed loop could complete (compiled; the search of `experiments/every_path/allpaths.py`); with `stranded=N` every main path that strands at most N |
+| `cross_mirror.py IN OUT CAP SEEDS BARS` | a loop that meets a palindrome twice and its mirror image as an interleaved pair, with the mirror-pair search |
 | `cross_pairs.py IN OUT CAP SEEDS BARS` | a mirror pair of crossed loops on palindromes, with the mirror-pair search |
 | `cross_small.py N K MMAX [wide\|record] [twice\|wider]` | every main path of value K at small n and its crossed loops, with `twice` its interleaved pairs, with `wider` the wider form; strings are checked by the evaluator |
 
@@ -145,7 +161,8 @@ Three corrections of this note and its tools are Codex's: the counts and wording
 ## 6 Data
 
 - `counts.json`: every run with its counts (`listing`: the main paths of the value, those kept, by stranded 1-cycles; `results`: the outcomes).
-- `verdicts.jsonl.gz`: one line a case for the strict runs and the pairs, one line a main path (with its counts) for the wider runs, and for the interleaved runs one line a main path (with its counts) and one line a pair that passes the first test; 84,505 lines, each with its `run`.
+- `verdicts.jsonl.gz`: one line a case for the strict runs and the pairs, one line a main path (with its counts) for the wider runs, and for the interleaved runs one line a main path (with its counts) and one line a pair that passes the first test; for the run of `cross_mirror.py` one line a case that passes the first test (its first pass; `not_one_walk` and `fail_the_first_test` are in `counts.json`). Each line has its `run`.
+- `strings_n7.jsonl`: the strings at n = 7 that are no trees (route, the two loops that meet the path twice, the loops, the string).
 - `strings_n6.jsonl`: 19 strings at n = 6. 17 of 875 letters on main paths of up to four rows, seven with a crossed loop (`crossing_loop`) and ten with an interleaved pair (`loops_met_twice`); and the two of 874 letters in the wider form (`crossed_loop` and its two new 1-cycles `new`). Each with its loops.
 
 ## 7 Not done
@@ -155,4 +172,4 @@ Three corrections of this note and its tools are Codex's: the counts and wording
 - Everything that takes 24: two rings side by side, and the forms that the general rule of section 1 allows only as a whole (a loop crossed five times, four loops that each meet twice in a longer round, two loops crossed three times that are one walk only together).
 - Main paths of value 22 with more than 50 rows, of value 27 with more than 72, of value 32 with more than 80; other makes (rows of 5, other joins).
 - At n = 6 the main paths of value 6 with 24 to 28 rows.
-- An example at n = 7 at any length. The 162 open cases of value 12 are the candidates we have.
+- A string at n = 7 with one loop crossed three times: the 162 open cases of value 12 are the candidates we have. (With an interleaved pair there is one now, section 3.)

@@ -84,6 +84,39 @@ def test_stored_strings_are_valid_and_are_no_trees():
         assert sizes != {4}
 
 
+def test_the_strings_at_n7_that_are_no_trees():
+    from mirror import setup
+    from superperm.routes import mirror as mirror_text
+
+    t = tables(7)
+    perms, place, index = _perm(7)
+    lo = int(perms.min())
+    stored = [json.loads(x) for x in (DATA / "strings_n7.jsonl").read_text().splitlines()]
+    assert stored and stored[0]["route"] == "66663664666466466646636666"
+    for s in stored:
+        w, text = s["string"], s["route"]
+        assert len(w) == s["length"] == 5908 - s["T"] // 5 and is_superpermutation(w, 7)
+        assert parts.build(text, [], s["loops"]) == w
+        assert mirror_text(text) == text and s["T"] == s["value"] - 12
+        kM = lay(text, 7, 0)
+        root = np.zeros(t.n_cycles, bool)
+        root[kM.cycles] = True
+        a, b = s["loops_met_twice"]
+        assert int(root[t.tc_cycles[a]].sum()) == int(root[t.tc_cycles[b]].sum()) == 2
+        D, why = setup(text)
+        assert int(D["sq"][a]) == b                           # the two loops are mirror images of each other
+        # read without the tools: two breaks more than whole 2-cycles, and excursions that are no loops
+        arr = np.array([int(ch) - 1 + lo for ch in w])
+        where = [i for i in range(len(arr) - 6) if len(set(arr[i:i + 7].tolist())) == 7]
+        seq = [int(index[arr[i:i + 7] @ place]) for i in where]
+        assert len(seq) == len(set(seq)) == 5040
+        steps = collections.Counter(y - x for x, y in zip(where, where[1:]))
+        breaks = 1 + sum(1 for x, y in zip(seq, seq[1:]) if t.cyc[x] != t.cyc[y]) - t.n_cycles
+        assert breaks == len(s["loops"]) + 2
+        assert len(w) == 5040 + 720 + 5 + breaks + steps[3] + 2 * steps[4]
+        assert {size for size, level in read_back.read(w, 7)["excursions"]} != {5}
+
+
 def test_wider_includes_the_stored_six_symbol_crossings():
     # Codex, pull request 121: at n = 6 the crossed loop brings two new 1-cycles, not three
     for record in stored_strings():
@@ -312,7 +345,7 @@ def test_counts_are_the_tallies_of_the_stored_verdicts():
     assert pair_rows[45] == 1
     short = tally["n7_strict_value12_to_24_rows"]
     assert (short["dead"], short["open"]) == (2, 162)
-    # no finish in any stored run at n = 7
+    # no finish in the stored verdicts at n = 7: the strings of `strings_n7.jsonl` come from longer searches
     assert not any("works" in c for c in tally.values())
     assert COUNTS["n7_strict_value32_to_80_rows"]["listing"]["kept"] == 0
     assert COUNTS["n7_interleaved_value32_to_80_rows"]["listing"]["kept"] == 0

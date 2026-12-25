@@ -280,6 +280,18 @@
    "stranded 4 to the limit": 0
   }
  },
+ "n7_symmetric_pairs_value12_17_to_45_rows": {
+  "what": "palindromes of value 12 and 17 with at most 45 rows, a loop that meets the path twice and its mirror image as an interleaved pair, finish in mirror pairs, no symbol barred, 2e5 steps; T = 0 and 5 (5,908 and 5,907)",
+  "palindromes": 3033,
+  "palindromes_with_a_pair": 2653,
+  "main_paths": 804,
+  "not_one_walk": 100129,
+  "fail_the_first_test": 20255,
+  "results": {
+   "dead": 7857,
+   "open": 102
+  }
+ },
  "n6_value2_to_4_rows": {
   "what": "n = 6, every main path of value 2 with at most 4 rows; 875 letters",
   "main_paths": 10,
