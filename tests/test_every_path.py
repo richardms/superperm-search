@@ -83,7 +83,7 @@ def test_every_listed_palindrome_is_in_the_list():
     with gzip.open(ROOT / "data" / "long_palindromes" / "verdicts_pure.jsonl.gz", "rt") as fh:
         pal = [json.loads(x) for x in fh]
     short = [r["route"] for r in pal if r["rows"] <= 36 and "2" not in r["route"].replace("[4321]", "")]
-    assert short and all(t in found for t in short)
+    assert len(short) == 34 and all(t in found for t in short)
     for text in list(found)[::97]:
         assert mirror(text) in found
     assert sum(1 for t in found if mirror(t) == t) == len(short)
@@ -121,7 +121,7 @@ def test_stored_list_of_value_20():
 
 
 def test_stored_list_of_value_15():
-    """Every main path of value 15 or more with at most 40 rows: none can be finished so far (38 to 40 rows are
+    """Every main path of value 15 or more with at most 40 rows: no finish found (38 to 40 rows are
     decided but for 184, the shorter ones mostly not)."""
     from superperm.forest import settle
     head, lines = stored("value15_to_40_rows")
@@ -154,3 +154,44 @@ def test_stored_list_of_value_15():
     assert len(barred) == 3038 and {r["route"] for r in barred} == {r["route"] for r in lines if r["rows"] <= 33}
     assert sorted((r["rows"], r["never_hop"]) for r in barred if r["result"] != "dead") == [(27, [3]), (27, [4]),
                                                                                            (29, [3])]
+
+
+def test_complete_part_numbers(tmp_path):
+    from experiments.every_path.collect import collect
+
+    # Zero passes leave no mirror pairs to reveal a missing part.
+    kept = tmp_path / "kept.jsonl"
+    kept.write_text("")
+    files = []
+    for i, part in enumerate((0, 1, 0, 2)):
+        path = tmp_path / f"counts{i}.json"
+        path.write_text(json.dumps(dict(part=part, nparts=2, mmax=8, vmin=5, joins=["321"], rows=[6, 4, 3],
+                                        gain=[0, 1, 2, 3, 4, 5, 5, 5, 6], nodes=1, seconds=1, counts=[[8, 5, 1, 0]])))
+        files.append(path)
+    head, lines = collect([], kept, [files[1], files[0]])
+    assert head["listed"] == 2 and not lines
+    for other in files[2:]:
+        with pytest.raises(ValueError, match="part number"):
+            collect([], kept, [files[0], other])
+
+
+def test_value_15_overlap_with_previous_whole_loop_verdicts():
+    from collections import Counter
+
+    _, lines = stored("value15_to_40_rows")
+    _, high = stored("value20_to_58_rows")
+    overlap = {r["route"] for r in lines if r["value"] == 20}
+    assert len(overlap) == 2 and overlap == {r["route"] for r in high if r["rows"] <= 40}
+    assert all(not r["palindrome"] for r in lines if r["route"] in overlap)
+    earlier = set()
+    for name in ("long_palindromes/verdicts_pure", "powers/verdicts_squares", "powers/verdicts_three_and_more_copies"):
+        with gzip.open(ROOT / "data" / (name + ".jsonl.gz"), "rt") as fh:
+            for r in map(json.loads, fh):
+                if r["result"] == "dead" and r["value"] == 15 and r["rows"] <= 40:
+                    earlier.add(min(r["route"], mirror(r["route"])))
+    unresolved = {r["route"]: r for r in lines if r["value"] == 15 and r["result"] == "open"}
+    assert len(unresolved) == 11547
+    saved = [unresolved[t] for t in earlier & unresolved.keys()]
+    assert Counter(r["tool"] for r in saved) == {"none": 50, "sat": 4}
+    assert sorted(r["rows"] for r in saved if r["tool"] == "sat") == [35, 38, 38, 38]
+    assert sum(r["rows"] <= 33 for r in saved) == 10

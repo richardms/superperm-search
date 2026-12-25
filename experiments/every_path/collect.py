@@ -26,6 +26,7 @@ def collect(decided, kept, counts):
                     verdict[r["route"]] = r
     lines, table = [], {}
     head = {}
+    parts = set()
     for name in counts:
         d = json.load(open(name))
         for k in ("mmax", "vmin", "joins", "rows", "gain"):
@@ -33,11 +34,15 @@ def collect(decided, kept, counts):
         head["nodes"] = head.get("nodes", 0) + d["nodes"]
         head["seconds"] = round(head.get("seconds", 0) + d["seconds"], 1)
         head["parts"] = head.get("parts", 0) + 1
-        assert d["nparts"] == len(counts), f"{name}: {len(counts)} of {d['nparts']} parts given"
+        if d["nparts"] != len(counts):
+            raise ValueError(f"{name}: expected {d['nparts']} parts, got {len(counts)}")
+        parts.add(d["part"])
         for m, v, a, b in d["counts"]:
             row = table.setdefault((m, v), dict(rows=m, value=v, listed=0, first_test=0, kept=0, palindromes=0))
             row["listed"] += a
             row["first_test"] += b
+    if not counts or parts != set(range(len(counts))):
+        raise ValueError("expected each part number exactly once")
     with open(kept) as fh:
         for r in map(json.loads, fh):
             v = verdict.get(r["route"], {"result": "open", "tool": "none"})
