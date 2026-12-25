@@ -119,3 +119,29 @@ assert Counter(pending[t]["tool"] for t in left) == {"none": 11149, "sat": 324}
 assert sum(t == mirror(t) for t in left) == 13
 print(len(left))
 ```
+
+## Step-up searches account for 16 more paths
+
+[Issue #75](https://github.com/richardms/superperm-search/issues/75) tried changing one end of a known path. Its [unrestricted SAT pass](https://github.com/richardms/superperm-search/blob/5047234a3f14273c9a0f3f703a57c94b94cd9b7d/docs/sat_finish_second_pass.md#5-the-step-up-main-paths-of-issue-75) resolves **12** of the 11,473 above, six each at 36 and 37 rows. That leaves 11,461. The [earlier direct search](https://github.com/richardms/superperm-search/blob/5047234a3f14273c9a0f3f703a57c94b94cd9b7d/data/carry_finish/step_up_5906.jsonl) resolves **four more**, one each at 32, 35, 36 and 37 rows. These four already had negative verdicts before the SAT pass. All 16 were untried in #109.
+
+That leaves **11,457** distinct value-15 paths without a verdict in the compared archives (11,133 untried and 324 timed out in #109). All 13 common open palindromes and all four open chain cuts remain. Count only explicit negative decisions for unrestricted whole loops. Failure to carry over a particular finish, a barred-symbol result, a timeout or an unrun case gives no such decision.
+
+Continue the check above in the same session.
+
+```python
+def negatives(path, field):
+    with open("data/" + path + ".jsonl") as f:
+        return {key(d["route"]) for d in map(json.loads, f) if d[field] == "dead"}
+
+
+sat = left & negatives("sat_finish/step_up", "result")
+plain = left & negatives("carry_finish/step_up_5906", "plain_search")
+assert Counter(len(parse(t)) for t in sat) == {36: 6, 37: 6}
+assert Counter(len(parse(t)) for t in plain) == {32: 1, 35: 1, 36: 1, 37: 1}
+assert sat.isdisjoint(plain)
+remaining = left - sat - plain
+assert Counter(pending[t]["tool"] for t in remaining) == {"none": 11133, "sat": 324}
+assert sum(t == mirror(t) for t in remaining) == 13
+assert len(remaining & matches.keys()) == 4
+print(len(remaining))
+```
