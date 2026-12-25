@@ -1,0 +1,192 @@
+{
+ "touching_any_main_path_value13_16row_chain": {
+  "what": "every main path of value 13 to 32 rows (no symmetry asked), the 16-row chain touching it, any finish; T = 15",
+  "cases": 286,
+  "results": {
+   "dead, by sat": 37,
+   "dead, by settle": 249
+  }
+ },
+ "touching_any_main_path_value16_3cycle": {
+  "what": "every main path of value 16 to 36 rows (no symmetry asked), a whole 3-cycle touching it, any finish; T = 15",
+  "cases": 9902,
+  "results": {
+   "dead, by sat": 5074,
+   "dead, by settle": 4828
+  }
+ },
+ "touching_palindromes_16row_chain": {
+  "what": "palindromes of value 13, 18, 23 to 61 rows, the 16-row chain touching, any finish",
+  "cases": 2,
+  "results": {
+   "T 15, dead, by search": 2
+  }
+ },
+ "touching_palindromes_3cycle": {
+  "what": "palindromes of value 16, 21 to 61 rows, a whole 3-cycle touching, any finish",
+  "cases": 732,
+  "results": {
+   "T 15, dead, by sat": 76,
+   "T 15, dead, by settle": 644,
+   "T 20, dead, by settle": 12
+  }
+ },
+ "floating_palindromes_16row_chain": {
+  "what": "palindromes of value 13, 18 to 61 rows, the 16-row chain floating, any finish",
+  "cases": 1920,
+  "results": {
+   "T 15, dead, by sat": 12,
+   "T 15, dead, by settle": 1899,
+   "T 20, dead, by settle": 9
+  }
+ },
+ "floating_palindromes_3cycle_value21": {
+  "what": "palindromes of value 21 to 61 rows, a whole 3-cycle floating, any finish; T = 20",
+  "cases": 552,
+  "results": {
+   "T 20, dead, by settle": 552
+  }
+ },
+ "floating_palindromes_3cycle_value16": {
+  "what": "palindromes of value 16 to 61 rows, a whole 3-cycle floating, any finish; T = 15 (search of 1,000 steps)",
+  "cases": 17662,
+  "results": {
+   "T 15, dead, by settle": 17126,
+   "T 15, open, by settle": 536
+  }
+ },
+ "floating_palindromes_3cycle_value16_sat": {
+  "what": "the cases the line above left open, SAT finisher for 30 s",
+  "cases": 536,
+  "results": {
+   "T 15, dead, by sat": 490,
+   "T 15, open, by sat": 46
+  }
+ },
+ "pair_palindromes_16row_chain": {
+  "what": "palindromes of value 6, 11, 16, 21 to 49 rows, a mirror pair of 16-row chains, finish in mirror pairs",
+  "cases": 10,
+  "results": {
+   "T 10, dead, by pairs": 10
+  }
+ },
+ "pair_palindromes_3cycle_value17": {
+  "what": "palindromes of value 17 to 61 rows, a mirror pair of whole 3-cycles, finish in mirror pairs; T = 15",
+  "cases": 7098,
+  "results": {
+   "T 15, dead, by pairs": 7098
+  }
+ },
+ "pair_palindromes_3cycle_value17_any_finish": {
+  "what": "the same cases, any finish",
+  "cases": 7098,
+  "results": {
+   "T 15, dead, by search": 7098
+  }
+ },
+ "pair_palindromes_3cycle_value12": {
+  "what": "palindromes of value 12 to 37 rows, a mirror pair of whole 3-cycles, finish in mirror pairs, 2e5 steps; T = 10",
+  "cases": 2801,
+  "results": {
+   "T 10, dead, by pairs": 2539,
+   "T 10, open, by pairs": 262
+  }
+ },
+ "pair_palindromes_3cycle_value12_long": {
+  "what": "the open cases of the line above, 2e7 steps, with no, one or two symbols barred from hopping",
+  "cases": 2266,
+  "results": {
+   "T 10, 0 barred, dead": 158,
+   "T 10, 0 barred, open": 10,
+   "T 10, 0 barred, works": 2,
+   "T 10, 1 barred, dead": 778,
+   "T 10, 1 barred, open": 6,
+   "T 10, 1 barred, works": 2,
+   "T 10, 2 barred, dead": 1310
+  }
+ },
+ "pair_palindromes_3cycle_value7": {
+  "what": "palindromes of value 7 to 25 rows, a mirror pair of whole 3-cycles, finish in mirror pairs, 2e5 steps; T = 5",
+  "cases": 866,
+  "results": {
+   "T 5, open, by pairs": 866
+  }
+ },
+ "two_pairs_palindromes_3cycle_value19": {
+  "what": "palindromes of value 19 to 61 rows, two mirror pairs of whole 3-cycles, finish in mirror pairs; T = 15",
+  "cases": 988,
+  "results": {
+   "T 15, dead, by pairs": 988
+  }
+ },
+ "two_pairs_palindromes_3cycle_value19_any_finish": {
+  "what": "the same cases, any finish",
+  "cases": 988,
+  "results": {
+   "T 15, dead, by search": 988
+  }
+ },
+ "two_pairs_palindromes_3cycle_value14": {
+  "what": "palindromes of value 14 (T = 10) and 19 (T = 15) to 45 rows, two mirror pairs of whole 3-cycles, finish in mirror pairs, no symbol barred",
+  "cases": 2220,
+  "results": {
+   "T 10, dead, by pairs": 2216,
+   "T 15, dead, by pairs": 4
+  }
+ },
+ "pair_palindromes_3cycle_value12_harvest": {
+  "what": "the 20-row palindrome of value 12 with a mirror pair of whole 3-cycles, one symbol barred, 20 search orders of 5e5 steps",
+  "cases": 160,
+  "results": {
+   "T 10, dead, by pairs": 113,
+   "T 10, open, by pairs": 47
+  }
+ },
+ "pair_palindromes_3cycle_value7_long": {
+  "what": "palindromes of value 7 with 24 and 25 rows, a mirror pair of whole 3-cycles, one symbol barred, 1e6 steps; T = 5",
+  "cases": 763,
+  "results": {
+   "T 5, 1 barred, dead, by pairs": 536,
+   "T 5, 1 barred, open, by pairs": 227
+  }
+ },
+ "two_16row_chains": {
+  "what": "two 16-row chains tied by loops, no main path (T = 10): any finish by search, and finishes with a centre loop",
+  "cases": 14,
+  "results": {
+   "T 10, dead, by first test": 1,
+   "T 10, dead, by search": 6,
+   "T 10, open, by search": 7
+  }
+ },
+ "two_16row_chains_sat": {
+  "what": "the same classes, SAT finisher (any finish)",
+  "cases": 7,
+  "results": {
+   "dead": 2,
+   "open": 5
+  }
+ },
+ "ring_centre_four_letter_join_T15": {
+  "what": "half-turn rings with a four-letter join (units to 20 rows) + one swapped pair of chains; T = 15",
+  "cases": 32,
+  "results": {
+   "T 15, dead, by pairs": 32
+  }
+ },
+ "ring_centre_pure_T10": {
+  "what": "half-turn rings with three-letter joins only (units to 26 rows) + one or two swapped pairs; T = 10",
+  "cases": 1174,
+  "results": {
+   "T 10, dead, by pairs": 1174
+  }
+ },
+ "ring_centre_four_letter_join_T5_partial": {
+  "what": "half-turn rings with a four-letter join + a swapped pair of whole 3-cycles; T = 5; the first 1,391 of 2,037 rings only",
+  "cases": 25191,
+  "results": {
+   "T 5, dead, by pairs": 25005,
+   "T 5, open, by pairs": 186
+  }
+ }
+}
