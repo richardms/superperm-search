@@ -1,6 +1,7 @@
 """Closed chains of rows in place of loops: touching and floating chains, mirror pairs (issue 112)."""
 import collections
 import gzip
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -97,6 +98,30 @@ def test_stored_strings_are_what_they_say(chains):
         assert d["main_cycles"] == len(k.cycles)
         assert sizes == {5: len(r["loops"]), c.rows * 6 - 1: len(walks)}
         assert len(k.cycles) + 5 * len(r["loops"]) + 29 * len(walks) == t.n_cycles
+
+
+def test_independent_walks_of_the_two_stored_pairs():
+    def renamed(word):
+        return word.translate(str.maketrans(word[:7], "1234567"))
+
+    rows = {(r["main_path"], tuple(r["chain_starts"])): r for r in stored_strings() if r["chain"] == CYCLE3}
+    for digits, first, second, expected in (
+        ("66664666466466646666", (402, 637), (403, 636), "0dbd2a415b0afe46"),
+        ("666646646664466646646666", (120, 290), (121, 291), "44ac546bd0164dce"),
+    ):
+        a, b = rows[digits, first], rows[digits, second]
+        assert all(renamed(r["string"]) == renamed(r["string"][::-1]) for r in (a, b))
+        assert renamed(a["string"]) != renamed(b["string"])
+        assert sorted(a["loops"]) == sorted(b["loops"])
+        left, right = [[lay(CYCLE3, 7, p) for p in r["chain_starts"]] for r in (a, b)]
+        assert all(set(x.cycles) == set(y.cycles) for x, y in zip(left, right))
+        mixed = []
+        for walks in ([left[0], right[1]], [right[0], left[1]]):
+            word = parts.build(digits, walks, a["loops"])
+            assert word and len(word) == 5906 and is_superpermutation(word, 7)
+            mixed.append(renamed(word))
+        assert mixed[0] != mixed[1] and mixed[0] == renamed(mixed[1][::-1])
+        assert hashlib.sha256(min(mixed).encode()).hexdigest()[:16] == expected
 
 
 def test_the_first_string_is_found_again(chains):

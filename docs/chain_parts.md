@@ -8,7 +8,7 @@ Every string we had stored is a main path with whole 2-cycles (loops) hung on it
 
 - **Four new strings of 5,906 that are not a main path with loops.** Each is a palindromic main path of value 12 with a mirror pair of whole 3-cycles in place of two loops, and loops for the rest (section 2). In two of them the 3-cycles share a 1-cycle with the main path; in the other two they share nothing with it and are tied on by loops only. Read back without the tools that built them, each has two excursions over 29 1-cycles; in the census of 12 Dec every hung part of every stored string covered five.
 - **The accounting is simple.** A closed chain of value V in place of a loop changes the total by V − 6 (section 1). A whole 3-cycle costs 1, the 16-row chain `4666`×4 gains 2. So main paths whose value is no multiple of 5 become usable: 12 − 1 − 1 = 10 is a string of 5,906.
-- **Nothing at 5,905 or 5,904.** Every case of those two levels that we could list is proved dead or fails the first test, with a handful left open (section 3). Complete lists: palindromes to 61 rows with one chain or with one or two mirror pairs of 3-cycles (to 49 rows for pairs of the 16-row chain), every main path of value 13 to 32 rows and of value 16 to 36 rows with one touching chain, two 16-row chains without a main path, and half-turn rings as the centre.
+- **No 5,905 or 5,904 found in these runs.** The floating 3-cycle test at 5,905 leaves 46 cases open. Symmetry-restricted failures alone do not exclude asymmetric finishes. Section 3 gives the bounds for each search, including palindromes to 61 rows with one chain or with one or two mirror pairs of 3-cycles (to 49 rows for pairs of the 16-row chain), every main path of value 13 to 32 rows and of value 16 to 36 rows with one touching chain, two 16-row chains without a main path, and half-turn rings as the centre.
 - **A lesson about the mirror search.** On short main paths it needs 1e5 to 2e7 steps to find a finish. The first passes here stopped at 5e5 steps and found nothing, even at the easy levels; "open" after a short pass says nothing.
 
 ## 1 The parts and the accounting
@@ -54,7 +54,9 @@ All four are a palindrome of value 12 with a mirror pair of whole 3-cycles and l
 | strings | 2 | 2 |
 | found by the mirror-pair search | with symbol 5 barred from hopping, 164,912 steps | with no symbol barred, 16,810,822 steps |
 
-In each structure the two strings use the same two 3-cycles, walked the two possible ways (section 1), with different loops.
+Within each structure the two stored strings use **the same loops**. Only the walks of the two 3-cycles change. Choosing the walks independently gives four valid strings per structure. The two stored strings are mirror-symmetric up to renaming. The other two reverse into one another after renaming, giving one more canonical string per structure.
+
+The test below checks the mixed choices without changing the archive. The canonical SHA-256 prefixes are `0dbd2a415b0afe46` for A and `44ac546bd0164dce` for B. A also occurs in [#113](https://github.com/richardms/superperm-search/pull/113). Its 24-row example uses the same two supports as B but replaces eight loops, so its three canonical strings are distinct from B’s.
 
 Checks (`tests/test_chain_parts.py` repeats the first four):
 
