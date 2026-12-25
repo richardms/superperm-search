@@ -14,7 +14,7 @@ the first test: every 1-cycle off it lies in a whole 2-cycle that has at most on
     python experiments/powers/powers.py R MMAX VMIN JOINS ROWS CONNECTORS OUT.jsonl [PART NPARTS] [all]
 
 R copies, units of at most MMAX rows, VMIN the least value of the main path (15 -> 5,905), JOINS the joins inside
-the unit, ROWS e.g. 643, CONNECTORS the joins between copies (e.g. 321,4321 or all3 or all4).
+the unit, ROWS e.g. 643, CONNECTORS the joins between copies (e.g. 321,4321 or all3 or all4 or all3,4321).
 """
 from __future__ import annotations
 
@@ -41,11 +41,16 @@ THREE = ["321", "312", "231", "132", "213"]
 
 
 def join_codes(spec: str) -> list[str]:
-    if spec == "all3":
-        return list(THREE)
-    if spec == "all4":
-        return THREE + ["".join(c) for c in itertools.permutations("1234") if "".join(c) != "1234"]
-    return spec.split(",")
+    """321,4321 or all3 (the five joins of three letters) or all4 (those and the 23 of four), also mixed"""
+    out = []
+    for word in spec.split(","):
+        more = [word]
+        if word in ("all3", "all4"):
+            more = list(THREE)
+        if word == "all4":
+            more += ["".join(c) for c in itertools.permutations("1234") if "".join(c) != "1234"]
+        out += [j for j in more if j not in out]
+    return out
 
 
 def renamings():

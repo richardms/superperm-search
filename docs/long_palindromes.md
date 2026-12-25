@@ -120,7 +120,7 @@ The same list as 3.1 with value 10 let in (`lister.py 37 10 321,4321 643`): 24,5
 
 - **From 46 rows up every listed palindrome of value 10 is dead**: 57,105 pass the first test and none can be finished. 8,355 of the verdicts are those of issue 94 (its list went to 55 rows), the rest is `settle` with 100,000 steps; the 114 that it left open went to `settle` with ten million steps (96 dead) and then to the SAT finisher (the last 18, of 46 to 52 rows, dead in 38 seconds together).
 - The four with confirmed finishes are known main paths of 5,906 with a finish on file (`data/mirror_finish/verdicts.jsonl.gz`): `666466646646664666` (18 rows), `666366466646646664663666` and `666646646636636646646666` (24 rows), `66466466466644666466466466` (26 rows).
-- 1,561 of 18 to 44 rows are not decided: `settle` stopped at 100,000 steps and nothing longer was run on them. For 1,146 of them the mirror-pair search of issues 70 and 86 has proved that no finish is its own mirror image; for any finish they are behind the wall that every earlier issue met at these lengths.
+- 1,561 of 18 to 44 rows are not decided: `settle` stopped at 100,000 steps in the unrestricted search. Section 7 reports later tests with a symbol barred. For 1,146 of them the mirror-pair search of issues 70 and 86 has proved that no finish is its own mirror image; for any finish they are behind the wall that every earlier issue met at these lengths.
 
 For value 10 the four confirmed successes have 18 to 26 rows. The open cases prevent a conclusion about all shorter paths.
 
@@ -167,3 +167,19 @@ python collect.py pure_value10 ../../data/long_palindromes decided.jsonl ten_p*.
 ```
 
 Needs numba; `decide.py` needs PySAT only when it is given seconds for the SAT finisher.
+
+## 7. Added on 25 December: every four-letter join (ten of sixteen parts), and value 10 with one symbol barred
+
+Two runs that were started after the sections above and stopped when other work took the machine. Neither changes the picture.
+
+**Every four-letter join.** The list of 3.1 with all 23 joins of four letters allowed instead of [4321] alone (`lister.py 33 15 321,1243,...,4321 643 OUT PART 16`: value 15 and more, 33 rows in a half). Ten of the sixteen parts were listed: 16,510,792,300 steps, 612,452 palindromes, 20,463 pass the first test (29 of value 20 and 2 of value 25 among them). 14,268 of those have no four-letter join but [4321] and are in the list of 3.1 already. The other 6,195 are new:
+
+- 6,143 are dead (`settle`, 100,000 steps);
+- 52 are open after that (32 to 53 rows, and three of 66 rows). None of the 52 has a finish that is its own mirror image: the mirror finisher with no symbol barred runs out within 5 million steps on every one;
+- the SAT finisher (90 seconds a case, on a machine shared with other runs) shows that 50 of the 52 have no finish of any kind. Two stay open for a finish without mirror symmetry: `6666466646646666[4312]6666466466646666` (32 rows) and `6666466466366646666[4312]6666466636646646666` (38 rows), both in the range where our finishers decide little (the wall of [issue #79](path_pieces.md)).
+
+So of the palindromes listed, none with another four-letter join is known to have a finish, and at most two can have one. The verdicts are in `data/long_palindromes/verdicts_four_letter_joins_parts_0_to_9.jsonl.gz` (`mirror_symmetric_finish` is `none` for the 52 that `settle` left open). The last six parts (about five hours of one core) were not run, so this is not a complete list.
+
+**Value 10 with one symbol barred.** Of the 1,561 open paths in section 3.3, 1,399 have results here. They include all 1,323 of 34 to 44 rows and 76 of the 114 of 32 rows. The SAT finisher had 20 seconds per case. Identifying each symbol with its mirror partner leaves five choices per palindrome. Of 6,995 expected cases, 6,955 are dead, 37 timed out and three are absent from the archive.
+
+The file supports **1,371** complete negative verdicts in this family, including 1,303 at 34 to 44 rows. Another 27 paths have at least one timeout. For the remaining 32-row path `66664466366466644666466366446666`, the mirror renaming is `1326547`. Only symbols 1 and 2 have recorded results, both dead. Symbols 4, 5 and 7 are missing. The general finish remains open for all 1,561 paths. The barred family includes every known string of 5,905 and most of Egan's 5,906 (see [every main path](every_path.md), section 3.3).

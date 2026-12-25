@@ -12,10 +12,12 @@ first test inside: a chain is written only if every 1-cycle off it lies in a who
 there is a start from which every partial sum of the unit's value is at least 1.  Only such units are followed, and
 of the turns of one unit that all qualify only the first in dictionary order is written.
 
-    python experiments/long_rings/rings.py K MMAX VUNIT JOINS ROWS OUT.jsonl [PART NPARTS] [all]
+    python experiments/long_rings/rings.py K MMAX VUNIT JOINS ROWS OUT.jsonl [PART NPARTS] [all] [any]
 
 K the order of the renaming, MMAX the most rows in a unit, VUNIT the least value of a unit (5 with K = 2: a closed
 chain of value 10, which cut at a join of four letters is a main path of value 15, a string of 5,905).
+`all` writes the chains that fail the first test too.  Only units whose value is a multiple of 5 are taken, unless
+`any` is given (issue 112).
 """
 from __future__ import annotations
 
@@ -86,9 +88,11 @@ def _first(jsel, dsel, m, cost):
 
 
 @njit(cache=True)
-def _run(k, joins, rows, mmax, vmin, jt, cost, cyc, w1i, w2, through, order, act, part, nparts, keep_all, out, hist):
+def _run(k, joins, rows, mmax, vmin, step, jt, cost, cyc, w1i, w2, through, order, act, part, nparts, keep_all, out,
+         hist):
     """Depth-first over the units.  out[i] = rows of the unit, its value, passes, then (join, row) for each row.
-    hist[rows of the unit, value / 5] = (closed chains, pass the first test).  Returns (written, nodes, overflow)."""
+    hist[rows of the unit, value / step] = (closed chains, pass the first test); only units whose value is a
+    multiple of `step` are taken.  Returns (written, nodes, overflow)."""
     nj, nr = len(joins), len(rows)
     nc, nq = through.shape[0], int(through.max()) + 1
     seen = np.zeros(nc, np.uint8)
@@ -142,7 +146,7 @@ def _run(k, joins, rows, mmax, vmin, jt, cost, cyc, w1i, w2, through, order, act
         if depth >= SPLIT - 1 or part == 0:
             nodes += 1
             m = depth + 1
-            if vv >= vmin and vv % 5 == 0 and order[xx] == k:
+            if vv >= vmin and vv % step == 0 and order[xx] == k:
                 # the copies of the unit: the unit renamed by g, by g twice, ...
                 clash, cnt = False, 0
                 for a in range(m):
@@ -176,8 +180,8 @@ def _run(k, joins, rows, mmax, vmin, jt, cost, cyc, w1i, w2, through, order, act
                                 good = False
                                 break
                     hits[:] = 0
-                    hist[m, vv // 5, 0] += 1
-                    hist[m, vv // 5, 1] += good
+                    hist[m, vv // step, 0] += 1
+                    hist[m, vv // step, 1] += good
                     if good or keep_all:
                         if n < out.shape[0]:
                             out[n, 0], out[n, 1], out[n, 2] = m, vv, good
@@ -208,9 +212,11 @@ def texts(pairs, k):
     return unit, str(ring[0][1]) + "".join(tag(j) + str(d) for j, d in ring[1:]), len(pairs[cut][0]) - 3
 
 
-def grow(k, mmax, vmin, joins, rows, part=0, nparts=1, keep_all=False, room=2_000_000):
+def grow(k, mmax, vmin, joins, rows, part=0, nparts=1, keep_all=False, room=2_000_000, step=5):
     """[(unit text, main path text, value of the main path, rows of the chain, value of the chain, passes)],
-    histogram {(rows of the chain, value of the chain): [chains, passing]}, nodes."""
+    histogram {(rows of the chain, value of the chain): [chains, passing]}, nodes.
+    step 5: only units whose value is a multiple of 5 (a chain that loops alone can finish); step 1: every value
+    (issue 112: other closed chains beside the ring change the total)."""
     cyc, w1i, w2, through = loop_tables()
     order, act = renamings()
     names = sorted(joins, key=lambda j: (len(j), j != "321", j))
@@ -218,9 +224,10 @@ def grow(k, mmax, vmin, joins, rows, part=0, nparts=1, keep_all=False, room=2_00
     cost = np.array([5 * (len(j) - 3) for j in names], np.int32)
     assert min(rows) >= 2, "a row of one 1-cycle bars its own 2-cycle: the first test here does not know that"
     out = np.zeros((room, 3 + 2 * mmax), np.int16)
-    hist = np.zeros((mmax + 1, 40, 2), np.int64)
+    hist = np.zeros((mmax + 1, 200 // step, 2), np.int64)
     n, nodes, over = _run(k, np.arange(len(names), dtype=np.int32), np.array(sorted(rows, reverse=True), np.int32),
-                          mmax, vmin, jt, cost, cyc, w1i, w2, through, order, act, part, nparts, keep_all, out, hist)
+                          mmax, vmin, step, jt, cost, cyc, w1i, w2, through, order, act, part, nparts, keep_all, out,
+                          hist)
     assert not over, "more closed chains than room"
     found = []
     for i in range(n):
@@ -228,7 +235,7 @@ def grow(k, mmax, vmin, joins, rows, part=0, nparts=1, keep_all=False, room=2_00
         pairs = [(names[int(out[i, 3 + 2 * a])], int(out[i, 4 + 2 * a])) for a in range(m)]
         unit, text, beyond = texts(pairs, k)
         found.append((unit, text, k * int(out[i, 1]) + 5 * beyond, k * m, k * int(out[i, 1]), bool(out[i, 2])))
-    counts = {(k * int(m), k * 5 * int(v)): [int(hist[m, v, 0]), int(hist[m, v, 1])]
+    counts = {(k * int(m), k * step * int(v)): [int(hist[m, v, 0]), int(hist[m, v, 1])]
               for m, v in zip(*np.nonzero(hist[:, :, 0]))}
     return found, counts, nodes
 
@@ -237,11 +244,11 @@ if __name__ == "__main__":
     k, mmax, vmin = int(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3])
     joins, rows, out = sys.argv[4].split(","), [int(c) for c in sys.argv[5]], sys.argv[6]
     rest = sys.argv[7:]
-    keep_all = "all" in rest
-    rest = [a for a in rest if a != "all"]
+    keep_all, step = "all" in rest, 1 if "any" in rest else 5
+    rest = [a for a in rest if a not in ("all", "any")]
     part, nparts = (int(rest[0]), int(rest[1])) if rest else (0, 1)
     t0 = time.time()
-    found, hist, nodes = grow(k, mmax, vmin, joins, rows, part, nparts, keep_all)
+    found, hist, nodes = grow(k, mmax, vmin, joins, rows, part, nparts, keep_all, step=step)
     with open(out, "w") as fh:
         for unit, text, value, nrows, ring_value, good in found:
             fh.write(json.dumps({"unit": unit, "k": k, "route": text, "rows": nrows, "value": value,
