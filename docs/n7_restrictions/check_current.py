@@ -107,8 +107,15 @@ QUEUE_SOURCE = {(4, 0, 1, 88, 4)}
 LAST_DIRECT = {(4, 0, 1, r, 92-r) for r in (90, 91, 92)}
 LAST_NESTED = {(5, 1, 1, 90, 1), (5, 1, 1, 91, 0), (6, 7, 0, 90, 1),
                (6, 7, 0, 91, 0), (7, 8, 0, 90, 0)}
+# The search beside the five classes of the one-row companion lists the mains
+# of 85 to 87 rows: the three targets of its own type, and seven more by
+# nesting in the companions of two, six and twelve rows.
+ONE_ROW_DIRECT = {(1, 1, 0, r, 96-r) for r in (85, 86, 87)}
+ONE_ROW_NESTED = ({(2, 2, 0, r, 95-r) for r in (85, 86, 87)}
+                  | {(6, 6, 0, r, 91-r) for r in (85, 86, 87)}
+                  | {(12, 12, 0, 85, 0)})
 LATER = ((SECOND_DIRECT, SECOND_NESTED), (QUEUE_DIRECT, QUEUE_NESTED),
-         (LAST_DIRECT, LAST_NESTED))
+         (LAST_DIRECT, LAST_NESTED), (ONE_ROW_DIRECT, ONE_ROW_NESTED))
 
 
 def check_short_targets(direct, nested):
@@ -208,7 +215,8 @@ def reconcile():
     second = {o for o in fixed if o.target in SECOND_DIRECT | SECOND_NESTED}
     queue = {o for o in fixed if o.target in QUEUE_DIRECT | QUEUE_NESTED}
     last = {o for o in fixed if o.target in LAST_DIRECT | LAST_NESTED}
-    remaining = set(records) - (fixed - second - queue - last) - peaks
+    one_row = {o for o in fixed if o.target in ONE_ROW_DIRECT | ONE_ROW_NESTED}
+    remaining = set(records) - (fixed - second - queue - last - one_row) - peaks
     assert size(remaining) == (708, 166)
     assert exchange(remaining) == (617, 612, 535, 530, 86)
     plain = {o.profile for o in remaining if o.x == o.y == 0}
@@ -282,6 +290,23 @@ def reconcile():
         assert size(remaining - moved) == (674, 156)
         assert size(remaining - reported.keys() - moved) == (322, 107)
         assert size(remaining - reported.keys()) == (324, 108)
+    if one_row:
+        # The seventh search follows the queue. Its companions are ordinary
+        # and have at most twelve rows.
+        assert last and not one_row & reported.keys()
+        assert len(one_row) == 10 and not any(o.y for o in one_row)
+        emptied = {o.profile for o in remaining} - {o.profile for o in remaining - one_row}
+        assert emptied == {(85, 0, 14), (86, 0, 13), (87, 0, 12)}
+        remaining -= one_row
+        assert size(remaining) == (666, 154)
+        assert exchange(remaining) == (582, 577, 503, 498, 79)
+        plain = {o.profile for o in remaining if o.x == o.y == 0}
+        four = {o.profile for o in remaining if o.y}
+        assert (len(plain-four), len(plain & four)) == (121, 29)
+        assert not four-plain
+        assert size(remaining - moved) == (664, 153)
+        assert size(remaining - reported.keys() - moved) == (312, 104)
+        assert size(remaining - reported.keys()) == (314, 105)
     return records, fixed, peaks, remaining, reported
 
 

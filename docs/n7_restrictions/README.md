@@ -8,12 +8,12 @@ The [project corpus](../../data/corpus/strings_5905.txt) contains two words of l
 
 | Family at 5,904 | What remains | Strongest restriction on the jumps |
 |---|---|---|
-| Seven complete pieces and one companion | **157 main profiles** with **676 companion options** | At most one shift of four in the entire decomposition. All remaining joins between rows have shift three. |
+| Seven complete pieces and one companion | **154 main profiles** with **666 companion options** | At most one shift of four in the entire decomposition. All remaining joins between rows have shift three. |
 | Eight complete pieces | **19 combinations** of jump excess and pure-loop count | At most two units of jump excess. A shift of five is possible only with zero or one pure loop. |
 
 The minimum remains open. Cases with fewer closed pieces, including zero non-pure closures, fall outside this two-family count. An open case has survived the recorded tests. We have no construction at 5,904 from any of them.
 
-**24 December.** The [short-companion searches](short_companions.md) rule out 75 options across thirteen fully eliminated ordinary-main profiles and several partially covered profiles. The [peak searches](mixed_current.md#why-the-peak-range-is-exhaustive) independently remove the four options in the last three score-four profiles with a four on the main. The table above counts these disjoint results. If we also accept the [long-companion reports](long_companions.md), **301 options in 94 profiles** remain. Those traversals have yet to be repeated independently. All six searches in the [queue projection](queue_projection.md) are finished and counted here.
+**24 December.** The [short-companion searches](short_companions.md) rule out 85 options across sixteen fully eliminated ordinary-main profiles and several partially covered profiles. The [peak searches](mixed_current.md#why-the-peak-range-is-exhaustive) independently remove the four options in the last three score-four profiles with a four on the main. The table above counts these disjoint results. If we also accept the [long-companion reports](long_companions.md), **291 options in 91 profiles** remain. Those traversals have yet to be repeated independently. All six searches in the [queue projection](queue_projection.md) are finished and counted here. So is a seventh search, beside the five classes of the one-row companion, which the projection does not list.
 
 [Mixed results and replay](mixed_current.md) · [Search completions and next stages](results_2026-12-23.md) · [Profile history](mixed_profiles.csv) · [21 December option catalogue](mixed_options.csv) · [All-complete cases](all_complete.csv) · [Run the checks](#verification)
 
@@ -104,10 +104,10 @@ Earlier work excluded nine or more non-pure closures at 5,904. For exactly eight
 | Score 6 excluded | 0 | 19 | 166 | 185 |
 | Score 5 excluded | 0 | 13 | 166 | 179 |
 | Six more profiles at scores 4 and 3 excluded | 0 | 7 | 166 | 173 |
-| [Short companions](short_companions.md), including the second 13-row search and five searches of the 24 December queue | 0 | 7 | 153 | 160 |
-| [Remaining Stage 7 score-four profiles](mixed_current.md) | 0 | 4 | 153 | **157** |
+| [Short companions](short_companions.md), including the second 13-row search, five searches of the 24 December queue and the search beside the one-row class set | 0 | 7 | 150 | 157 |
+| [Remaining Stage 7 score-four profiles](mixed_current.md) | 0 | 4 | 150 | **154** |
 
-The profile count fell by **444 of 601 (73.9%)**. At the 227-profile checkpoint there were 1,650 companion options. Since then **974 of 1,650 (59.0%)** have been eliminated. These counts measure parameter labels. Each can represent a very different number of paths. The original CSV files stop at 173 profiles and 755 options. [The combined checker](check_current.py) applies the last two rows to those same inputs.
+The profile count fell by **447 of 601 (74.4%)**. At the 227-profile checkpoint there were 1,650 companion options. Since then **984 of 1,650 (59.6%)** have been eliminated. These counts measure parameter labels. Each can represent a very different number of paths. The original CSV files stop at 173 profiles and 755 options. [The combined checker](check_current.py) applies the last two rows to those same inputs.
 
 For Stage 6 the original worker reported 14,554,494 readings. After recovery and screening, 513 still needed a companion test. Of these, 504 admitted no compatible closure. The other nine gave 86 closures. With both components fixed, at most one of the 203 children of the complete pieces can lie on the companion. At least 202 outside classes are therefore needed. The best union supplied only 66.
 
@@ -137,9 +137,9 @@ In **Stage 8**, the 61-row $G=8$ main has $x=0$ and $J=1$. It still permits seve
 
 ### Stage 8 · Ordinary main
 
-The main has no shift above three between rows. Of its **153 profiles**, 124 allow only ordinary companions and 29 allow either kind. None requires a companion with a four any more. This gives **592 ordinary and 79 single-four options**. Together with the five Stage 7 options these give 676.
+The main has no shift above three between rows. Of its **150 profiles**, 121 allow only ordinary companions and 29 allow either kind. None requires a companion with a four any more. This gives **582 ordinary and 79 single-four options**. Together with the five Stage 7 options these give 666.
 
-Under the [exchange rule](mixed_current.md#a-restriction-on-ordinary-mains), only **five of the 592** ordinary options have a surviving Stage 7 partner. Every other ordinary option forbids all three patterns that would introduce a four on the main without changing the piece words. In 508 options neither piece can contain such a pattern.
+Under the [exchange rule](mixed_current.md#a-restriction-on-ordinary-mains), only **five of the 582** ordinary options have a surviving Stage 7 partner. Every other ordinary option forbids all three patterns that would introduce a four on the main without changing the piece words. In 498 options neither piece can contain such a pattern.
 
 The largest main scores force long companions. At $G=16$ the only main lengths are 20, 23 and 26. At $G=15$ they are 24 and 27. Every one of these five profiles needs a companion of at least 65 rows.
 
@@ -332,10 +332,10 @@ A next test is to search the 75- and 84-row mains at $G=3$. The target before ch
 
 [Which classes must the main path visit?](companion_coverage.md) gives bounds for the original 126 options with at most 16 companion rows. In the 16-row, 13-hole case without pure loops, the main must visit at least ten of 22 classes. [Run the coverage check](companion_coverage.md#replay) to see the classes for each reading.
 
-[Main paths beside the short companions](short_companions.md) includes both 13-row searches and five searches of the [24 December queue](queue_projection.md). The second 13-row search adds three direct exclusions and two more by nesting. The five queue searches add eleven direct exclusions and sixteen by nesting. Two of them run beside the 24 classes of the four-row companion alone. Together they settle its own options with main paths of 89 to 92 rows and the main paths of 88 to 91 rows beside the three larger companion types that contain those classes. The thirteen profiles with no options left are $(92,10)$, $(91,11)$, $(90,12)$, $(89,13)$, $(88,14)$, $(84,6)$, $(83,7)$, $(83,10)$, $(82,11)$, $(82,14)$, $(81,9)$, $(81,12)$ and $(80,7)$. The ten-row companion with six holes comes closest. Six complete supports fit beside 35 main paths of 73 to 79 rows. Even the best seven supports close at least five cycles with the main and companion, whereas the incidence tree allows none. [Replay the checks](short_companions.md#replay) for the saved main paths.
+[Main paths beside the short companions](short_companions.md) includes both 13-row searches, five searches of the [24 December queue](queue_projection.md) and a search beside the five classes of the one-row companion. The second 13-row search adds three direct exclusions and two more by nesting. The five queue searches add eleven direct exclusions and sixteen by nesting. Two of them run beside the 24 classes of the four-row companion alone. Together they settle its own options with main paths of 89 to 92 rows and the main paths of 88 to 91 rows beside the three larger companion types that contain those classes. The five classes of the one-row companion lie in every short companion. The search beside them lists the main paths of 85 to 87 rows. It adds three direct exclusions and seven by nesting, for the companions of two, six and twelve rows with as many holes. The sixteen profiles with no options left are $(92,10)$, $(91,11)$, $(90,12)$, $(89,13)$, $(88,14)$, $(87,12)$, $(86,13)$, $(85,14)$, $(84,6)$, $(83,7)$, $(83,10)$, $(82,11)$, $(82,14)$, $(81,9)$, $(81,12)$ and $(80,7)$. The ten-row companion with six holes comes closest. Six complete supports fit beside 35 main paths of 73 to 79 rows. Even the best seven supports close at least five cycles with the main and companion, whereas the incidence tree allows none. [Replay the checks](short_companions.md#replay) for the saved main paths.
 
 [The published capacity tables](published_tables.md) compares the limits above with Halfar's tables and applies them to fixed long companions.
 
-[Main paths beside the long companions](long_companions.md) covers ordinary companions of 17 to 38 rows. The two long-companion studies report 34 and 341 exclusions respectively. Taken together with the short runs, they leave 305 options in 97 profiles before the Stage 7 peaks. The four peak exclusions are disjoint. [Check the long-companion accounting](long_companions.md#replay) and [the combined counts](queue_projection.md). All six projected jobs in the queue are finished and counted here.
+[Main paths beside the long companions](long_companions.md) covers ordinary companions of 17 to 38 rows. The two long-companion studies report 34 and 341 exclusions respectively. Taken together with the short runs, they leave 295 options in 94 profiles before the Stage 7 peaks. The four peak exclusions are disjoint. [Check the long-companion accounting](long_companions.md#replay) and [the combined counts](queue_projection.md). All six projected jobs in the queue are finished and counted here, and so are the ten options of the search beside the one-row class set, which the projection does not list.
 
 [The space test on partial main paths](prefix_space.md) applies the union test at every prefix with `--cover`. With no pure loop, no sampled prefix got past row 64 of 92. Two-stage sampling estimates about $2\cdot10^{13}$ prefixes for $X=B=0$. This sampling leaves the case open.
