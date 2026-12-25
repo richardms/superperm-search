@@ -219,6 +219,8 @@ def test_a_mirror_image_of_a_walk_on_file_is_not_a_new_walk():
     res = lists(known)
     res["each"][0]["cuts_complete"] = False
     assert summary(line, res, [known])["verdict"] == "open"
+    none = summary(line, lists(), [known])         # the walk on file has other rows: say only what was shown
+    assert none["complete"] and none["verdict"] == "no walk of the cost on file cuts a fewest-row partition"
 
 
 def test_every_reduced_partition_is_listed_and_the_quick_bound_is_a_lower_bound():
@@ -242,3 +244,15 @@ def test_every_reduced_partition_is_listed_and_the_quick_bound_is_a_lower_bound(
         assert listed[blocks(run for _, run in part)] <= 2
     assert blocks(run for _, run in partition_of(egan)) in listed
 
+
+
+def test_symmetric_closed_chains_walked_freely():
+    from chains_free_walk import cut_chains, one
+
+    chains = {(unit, k): cut for _, k, unit, cut in cut_chains()}
+    assert len(chains) == 56 and chains["66646665[4213]", 3] == "66646665[4213]66646665[4213]66646665"
+    a = one(chains["46", 3])                       # six rows and no fewer possible: nothing to search
+    assert (a["size"], a["cost"], a["least_rows"], a["tries"]) == (30, 6, 6, []) and "better" not in a
+    b = one(chains["112433", 5])                   # the chain of 5,924: the chain of 5,919 goes through the same set
+    assert (b["cost"], b["least_rows"], b["better"]["cost"]) == (30, 25, 25)
+    assert b["better"]["walk"][1] == "11633" * 5 and ("11633", 5) in chains

@@ -232,8 +232,8 @@ bound is one below the cost on file (for the other 24 the bound is the cost on f
 cuts a fewest-row partition is excluded already).
 
 It ran in passes on 24 December, the later ones with the list beginning from the rows of the main paths on file
-(`known=` of `ring_partitions`), three or four sets at a time on four cores, and was stopped at 22:25 UTC. 10 of
-the 48 sets are answered in full: 7 record sets and 3 sets of value 10. For 5 more the list of partitions was
+(`known=` of `ring_partitions`), three or four sets at a time on four cores, and was stopped at 22:39 UTC. 11 of
+the 48 sets are answered in full: 8 record sets and 3 sets of value 10. For 4 more the list of partitions was
 ended by its time limit (20 to 40 minutes a set); what was found up to then is in the table. 33 sets were not
 done. A set can have many such partitions, 168 or more in one case, and that is what takes the time.
 
@@ -246,7 +246,7 @@ done. A set can have many such partitions, 168 or more in one case, and that is 
 | record | 375 | 72 | 67 | 15 | 16 / 4 / 0 | 2 | 2 + 0 | **only the walks on file** |
 | record | 375 | 72 | 67 | 81 | 7 / 0 / 0 | 2 | 2 + 0 | **only the walks on file** |
 | record | 375 | 72 | 67 | 6 | 4 / 0 / 0 | 2 | 2 + 0 | **only the walks on file** |
-| record | 380 | 73 | 67 | 48 or more | 32 / 0 / 0 | 0 | 0 + 0 | list not complete |
+| record | 380 | 73 | 67 | 96 | 64 / 0 / 0 | 0 | 0 + 0 | **no walk of the record's cost** on a fewest-row partition |
 | record | 380 | 73 | 68 | 145 or more | 65 / 14 / 0 | 4 | 4 + 0 | list not complete |
 | record | 380 | 73 | 68 | 8 or more | 3 / 0 / 0 | 1 | 1 + 0 | list not complete |
 | record | 385 | 74 | 68 | 9 or more | 4 / 0 / 0 | 0 | 0 + 0 | list not complete |
@@ -256,10 +256,11 @@ done. A set can have many such partitions, 168 or more in one case, and that is 
 | value 10 | 380 | 74 | 68 | 15 | 16 / 4 / 0 | 0 | 0 + 0 | **no walk of value 15** |
 
 In 7 record sets answered in full the walks of the record's cost that cut a fewest-row partition are exactly the
-walks on file (11 in all). In the 3 sets of value 10 answered in full no walk reaches the bound, so no walk of
-value 15 cuts a fewest-row partition there. In the lists that were ended early the partitions found up to then
-gave only walks on file and, in the set of 360, the mirror image of one of them (it goes through the same
-1-cycles, and its strings are known strings read backwards). **No new main path came out of any list.**
+walks on file (11 in all). In 1 more, where the walks on file have more than the fewest rows, no walk of the
+record's cost cuts a fewest-row partition at all. In the 3 sets of value 10 answered in full no walk reaches the
+bound, so no walk of value 15 cuts a fewest-row partition there. In the lists that were ended early the partitions
+found up to then gave only walks on file and, in the set of 360, the mirror image of one of them (it goes through
+the same 1-cycles, and its strings are known strings read backwards). **No new main path came out of any list.**
 
 Cuts that keep the bound do exist (up to two more rows), but no walk uses them: in every case the rows of the cut
 partition cannot be closed to one path.
@@ -268,6 +269,24 @@ To go on: start `run_cuts.py` again (sets already in the data file are skipped; 
 "open" to try that set again with larger limits `SET_WALK_SECONDS`, `SET_WALK_BUDGET`). Beginning the list with
 the rows of the main paths on file matters: without it the set of 355 gave the partition of one of its two walks
 on file and then ran out of time looking for the other, with it all 51 partitions were listed in four minutes.
+
+### 6.5 The symmetric closed chains of issue 48
+
+`data/sym_chains/symmetric_strings.jsonl` stores each of its chains as a unit and a number of copies, not as a main
+path, so the run above did not see them. `chains_free_walk.py` cuts each chain at its closing join, lays it as a main
+path and searches every main path of lower cost through the same 1-cycles, from every start, with joins of up to five
+letters (`rewalk.search`; no search ran out of steps). The file has 56 cut chains, strings of 5,907 to 5,926, on 10
+to 160 1-cycles.
+
+- For 54 the cut chain is the cheapest walk through its 1-cycles. In 47 of them it already has the fewest rows the
+  set can be cut into and no join beyond three letters. Among the others are the three strings of 5,907: the
+  three-fold `66646665[4213]` (135 1-cycles, cost 26, fewest rows 24: no walk of cost 24 or 25) and the four-fold
+  `66666[4321]` and `66666[4312]` (120 1-cycles, cost 23, fewest rows 20: no walk of cost 20, 21 or 22).
+- For the two five-fold chains of 5,924 (`112433` and `113342`, 30 rows) there is a walk of 25 rows through the same
+  1-cycles. It is `11633` and `11336` five times: the two five-fold chains of 5,919 that are on file already. So the
+  strings of 5,924 and of 5,919 are two walks through one set, and nothing new comes out.
+
+Data: `data/set_walk/symmetric_chains.jsonl`.
 
 ## 7. Cross-checks
 
@@ -296,7 +315,7 @@ way of section 5 with the shared rows fixed. The same lists on 13 small and medi
 
 <!-- overlap -->
 The two lists of section 6 overlap: a main path on file whose rows are a fewest-row partition is in both. In the
-10 sets that 6.4 answers in full that holds for 14 main paths, and for all 14 the walks that `same_states` finds
+11 sets that 6.4 answers in full that holds for 14 main paths, and for all 14 the walks that `same_states` finds
 are among the walks that `walks_at_the_bound` finds.
 
 Codex pointed out in a comment on issue 99 that three pairs of the 24 record sets are images of each other (read
@@ -396,7 +415,7 @@ experiments/set_walk/same_states.py  each main path on file on its own states ->
 experiments/set_walk/new_strings.py  strings of the main paths found, compared with everything stored
 experiments/set_walk/cover_enum.py   every reduced partition with a quick bound; reach (section 8)
 experiments/set_walk/loops_as_rows.py  section 9
-tests/test_set_walk.py               18 tests
+tests/test_set_walk.py               19 tests
 
 python experiments/set_walk/rewalk.py ROUTE                 # the three tools on the set of one main path
 python experiments/set_walk/cuts.py ROUTE COST              # every walk of COST that cuts a fewest-row partition

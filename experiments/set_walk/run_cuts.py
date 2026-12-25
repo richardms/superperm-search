@@ -67,6 +67,8 @@ def summary(line, res, on_file):
                                                      "partition further costs more"
     elif out["not_on_file"]:
         out["verdict"] = "OTHER WALKS of the same cost"
+    elif not walks:                              # the walks on file have more rows and other hopping symbols
+        out["verdict"] = "no walk of the cost on file cuts a fewest-row partition"
     else:
         out["verdict"] = "the walks on file are the only ones of their cost" if not mirrors & walks \
             else "the walks on file and mirror images of them are the only ones of their cost"
