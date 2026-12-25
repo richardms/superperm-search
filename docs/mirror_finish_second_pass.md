@@ -41,8 +41,10 @@ A path can have several bar choices and more than one outcome.
   pass and this one in two spellings), 3,475 proved dead, 69 open.
 - The 24-row main path of the first pass, `66664664663[312]66[312]36646646666`, finished in none of eight
   further random orders at 30 million steps (the first pass needed 11.9 million with its one order). Finding it
-  was luck, so the 69 open cases may hide more of its kind. A third pass (another order, 100 million steps) is
-  started on them.
+  was luck, so the 69 open cases may hide more of its kind. A third pass (another order, 100 million steps) and
+  the SAT finisher followed, on the list to 40 rows ([second SAT pass](sat_finish_second_pass.md), section 3): the
+  pair search left 46 main paths, the SAT finisher proved 14 of them dead and found known finishes on 3, and 23 are
+  without any verdict. No new string came out of it.
 - The plain 5,906 cases that died needed 3.5 to 25 million steps (median 13 million): the effect of the changed order cannot be separated
   from the change in limit here.
 - **5,907**: 18 new strings on 13 main paths so far, 11 of the main paths new. Seven strings match previously stored walked sets.

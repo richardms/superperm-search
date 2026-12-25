@@ -168,6 +168,27 @@ def test_main_paths_beside_the_shortest_chain():
     assert all(lay(d["route"], 7, 0).score == 15 for d in lines)
 
 
+def test_replay_restart_keeps_distinct_settings():
+    pending = chain_beside.pending_replays
+    old = dict(chain=SHORT, T=20, K=15, mmax=34, make="record",
+               totals={"main paths": 7820, "sharing a 1-cycle": 460, "fails the first test": 460})
+    longer = dict(old, mmax=40)
+    wide = dict(old, make="wide")
+    todo = [old, longer, wide, longer]
+    assert list(pending(todo, [old], 0, 1, True)) == [longer, wide]
+    assert list(pending(todo, [old], 1, 2, True)) == [longer]
+    assert list(pending([old], [old], 0, 1, False)) == [old]
+    legacy_full = dict(old, totals={"main paths": 7820, "sharing a 1-cycle": 460,
+                                    "fails the first test": 7802, "dead": 17, "open": 1})
+    assert list(pending([old], [legacy_full], 0, 1, False)) == []
+    full = dict(legacy_full, only_shared=False)
+    assert list(pending([old], [full], 0, 1, False)) == []
+    assert list(pending([old], [full], 0, 1, True)) == [old]
+    partial = dict(old, totals={"main paths": 7820, "sharing a 1-cycle": 460, "fails the first test": 459})
+    for scope in (True, False):
+        assert list(pending([old], [partial], 0, 1, scope)) == [old]
+
+
 def test_two_chains_and_no_main_path():
     chains = [d for d in stored() if d["chain_value"] == 13]
     assert len(chains) == 3
@@ -223,3 +244,13 @@ def test_closing_a_stored_string():
                                  ("strings_5907.txt", 4, 4), ("strings_5908.txt", 2, 3)):
         with open(ROOT / "data" / "corpus" / name) as fh:
             assert closed_chains.closing_weight(fh.readline().strip()) == (heaviest, back)
+
+
+def test_the_replay_of_the_first_test():
+    """Every main path that shares a 1-cycle with its chain, run again with the corrected test: nothing was hidden."""
+    r = COUNTS["first_test_replay"]
+    assert (r["reference_check"]["chains"], r["reference_check"]["chains_that_differ"]) == (201, 0)
+    assert [(x["chains"], x["sharing_a_1_cycle"], x["pass_with_the_corrected_test"]) for x in r["runs"]] == [
+        (2851, 1417043, 1458), (3059, 87407, 0), (1, 173426, 0)]
+    assert all(x["pass_only_with_the_corrected_test"] == 0 for x in r["runs"])
+    assert [x["result"] for x in r["samples"][2]["the_six"]] == ["dead"] * 6
