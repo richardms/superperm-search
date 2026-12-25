@@ -1,0 +1,333 @@
+{
+ "level15_wide": {
+  "what": "T = 15: one chain and every main path of value 21 - V beside it, rows 6/5/4/3 and every join, free or touching, to the rows of 3.8; the 3,052 chains that 3.8 had not run",
+  "chains": 3052,
+  "main_paths": 9690246,
+  "fail_the_first_test": 9630582,
+  "dead": 59664,
+  "open": 0,
+  "works": 0,
+  "by_value": [
+   {
+    "chain_value": 15,
+    "main_path_value": 6,
+    "rows_up_to": 12,
+    "chains": 1,
+    "main_paths": 15010,
+    "fail_the_first_test": 15010,
+    "dead": 0,
+    "open": 0,
+    "works": 0
+   },
+   {
+    "chain_value": 14,
+    "main_path_value": 7,
+    "rows_up_to": 16,
+    "chains": 15,
+    "main_paths": 409101,
+    "fail_the_first_test": 406861,
+    "dead": 2240,
+    "open": 0,
+    "works": 0
+   },
+   {
+    "chain_value": 13,
+    "main_path_value": 8,
+    "rows_up_to": 18,
+    "chains": 3,
+    "main_paths": 30252,
+    "fail_the_first_test": 29945,
+    "dead": 307,
+    "open": 0,
+    "works": 0
+   },
+   {
+    "chain_value": 12,
+    "main_path_value": 9,
+    "rows_up_to": 20,
+    "chains": 87,
+    "main_paths": 693987,
+    "fail_the_first_test": 679352,
+    "dead": 14635,
+    "open": 0,
+    "works": 0
+   },
+   {
+    "chain_value": 11,
+    "main_path_value": 10,
+    "rows_up_to": 22,
+    "chains": 154,
+    "main_paths": 1102469,
+    "fail_the_first_test": 1092392,
+    "dead": 10077,
+    "open": 0,
+    "works": 0
+   },
+   {
+    "chain_value": 10,
+    "main_path_value": 11,
+    "rows_up_to": 24,
+    "chains": 2792,
+    "main_paths": 7439427,
+    "fail_the_first_test": 7407022,
+    "dead": 32405,
+    "open": 0,
+    "works": 0
+   }
+  ]
+ },
+ "level20_wide_to_36_rows": {
+  "what": "T = 20, the same make, main paths of value 26 - V; the 201 new chains of up to 36 rows",
+  "chains": 201,
+  "main_paths": 52076,
+  "fail_the_first_test": 52004,
+  "dead": 72,
+  "open": 0,
+  "works": 0,
+  "by_value": [
+   {
+    "chain_value": 12,
+    "main_path_value": 14,
+    "rows_up_to": 30,
+    "chains": 1,
+    "main_paths": 1833,
+    "fail_the_first_test": 1825,
+    "dead": 8,
+    "open": 0,
+    "works": 0
+   },
+   {
+    "chain_value": 11,
+    "main_path_value": 15,
+    "rows_up_to": 32,
+    "chains": 13,
+    "main_paths": 14822,
+    "fail_the_first_test": 14782,
+    "dead": 40,
+    "open": 0,
+    "works": 0
+   },
+   {
+    "chain_value": 10,
+    "main_path_value": 16,
+    "rows_up_to": 34,
+    "chains": 187,
+    "main_paths": 35421,
+    "fail_the_first_test": 35397,
+    "dead": 24,
+    "open": 0,
+    "works": 0
+   }
+  ]
+ },
+ "level20_record_make_more_rows": {
+  "what": "T = 20: main paths of the record's make (rows 6/4/3, joins 321 and [4321]) of value 26 - V with up to min(40, 2K + 10) rows; all 3,059 chains",
+  "chains": 3059,
+  "main_paths": 6236881,
+  "fail_the_first_test": 6236734,
+  "dead": 147,
+  "open": 0,
+  "works": 0,
+  "by_value": [
+   {
+    "chain_value": 15,
+    "main_path_value": 11,
+    "rows_up_to": 32,
+    "chains": 3,
+    "main_paths": 849851,
+    "fail_the_first_test": 849816,
+    "dead": 35,
+    "open": 0,
+    "works": 0
+   },
+   {
+    "chain_value": 14,
+    "main_path_value": 12,
+    "rows_up_to": 34,
+    "chains": 15,
+    "main_paths": 633598,
+    "fail_the_first_test": 633598,
+    "dead": 0,
+    "open": 0,
+    "works": 0
+   },
+   {
+    "chain_value": 13,
+    "main_path_value": 13,
+    "rows_up_to": 36,
+    "chains": 3,
+    "main_paths": 17959,
+    "fail_the_first_test": 17959,
+    "dead": 0,
+    "open": 0,
+    "works": 0
+   },
+   {
+    "chain_value": 12,
+    "main_path_value": 14,
+    "rows_up_to": 38,
+    "chains": 87,
+    "main_paths": 564978,
+    "fail_the_first_test": 564943,
+    "dead": 35,
+    "open": 0,
+    "works": 0
+   },
+   {
+    "chain_value": 11,
+    "main_path_value": 15,
+    "rows_up_to": 40,
+    "chains": 154,
+    "main_paths": 1696088,
+    "fail_the_first_test": 1696026,
+    "dead": 62,
+    "open": 0,
+    "works": 0
+   },
+   {
+    "chain_value": 10,
+    "main_path_value": 16,
+    "rows_up_to": 40,
+    "chains": 2797,
+    "main_paths": 2474407,
+    "fail_the_first_test": 2474392,
+    "dead": 15,
+    "open": 0,
+    "works": 0
+   }
+  ]
+ },
+ "level15_record_make_30_rows_one_chain": {
+  "what": "T = 15, a sample: the 29-row chain of value 11 with every main path of value 10 of the record's make with up to 30 rows",
+  "chains": 1,
+  "main_paths": 2298394,
+  "fail_the_first_test": 2276858,
+  "dead": 21536,
+  "open": 0,
+  "works": 0,
+  "by_value": [
+   {
+    "chain_value": 11,
+    "main_path_value": 10,
+    "rows_up_to": 30,
+    "chains": 1,
+    "main_paths": 2298394,
+    "fail_the_first_test": 2276858,
+    "dead": 21536,
+    "open": 0,
+    "works": 0
+   }
+  ]
+ },
+ "pairs_values_add_up_to_26": {
+  "what": "two closed chains tied by loops, no main path: the second chain moved by every symmetry; T = V1 + V2 - 6 for a cut at a three-letter join, 5 more at a four-letter join",
+  "pairs_of_chains": 1773,
+  "pairs_that_fit": 27,
+  "placements": 381,
+  "placements_sharing_one_cycle": 0,
+  "fail_the_first_test": 381,
+  "leave_the_shared_cycle_from_one_permutation": 0,
+  "dead": 0,
+  "open": 0,
+  "works": 0
+ },
+ "pairs_values_10_and_11": {
+  "what": "two closed chains tied by loops, no main path: the second chain moved by every symmetry; T = V1 + V2 - 6 for a cut at a three-letter join, 5 more at a four-letter join",
+  "pairs_of_chains": 430738,
+  "pairs_that_fit": 11815,
+  "placements": 26064,
+  "placements_sharing_one_cycle": 614,
+  "fail_the_first_test": 25693,
+  "leave_the_shared_cycle_from_one_permutation": 359,
+  "dead": 12,
+  "open": 0,
+  "works": 0
+ },
+ "alone_with_loops": {
+  "what": "each chain whose value is a multiple of 5 cut open at a three-letter join and finished with loops alone: T = V, and 5 more for the same finish cut at a [4321] join of the chain; settle with 100,000 steps, then the SAT finisher for 60 s; the chains of the catalogue that stay open after the search were decided in 3.13",
+  "by_value": [
+   {
+    "chain_value": 15,
+    "chains": 3,
+    "strands_a_1_cycle": 1,
+    "dead_by_search": 0,
+    "dead_in_3_13": 2,
+    "dead_by_the_SAT_finisher": 0,
+    "open": 0,
+    "works": 0,
+    "not_run": 0
+   },
+   {
+    "chain_value": 10,
+    "chains": 2797,
+    "strands_a_1_cycle": 1780,
+    "dead_by_search": 686,
+    "dead_in_3_13": 7,
+    "dead_by_the_SAT_finisher": 306,
+    "open": 18,
+    "works": 0,
+    "not_run": 0
+   }
+  ],
+  "chains": 2800,
+  "strands_a_1_cycle": 1781,
+  "dead_by_search": 686,
+  "dead_in_3_13": 9,
+  "dead_by_the_SAT_finisher": 306,
+  "open": 18,
+  "works": 0,
+  "not_run": 0
+ },
+ "level10_samples": {
+  "what": "T = 10 (the 5,906 level), samples only: one chain and main paths of value 16 - V beside it; cases left open at 3 to 10 s went to the SAT finisher for 300 s",
+  "samples": [
+   {
+    "chain": "364666466636646664666366466646663666",
+    "chain_value": 12,
+    "main_path_value": 4,
+    "make": "wide",
+    "main_paths_of_the_list": 178179,
+    "main_paths_run": 3012,
+    "fail_the_first_test": 2170,
+    "dead": 842,
+    "open": 0,
+    "works": 0
+   },
+   {
+    "chain": "336646664666466466646664664666",
+    "chain_value": 10,
+    "main_path_value": 6,
+    "make": "record",
+    "rows_up_to": 12,
+    "main_paths_run": 9232,
+    "fail_the_first_test": 7514,
+    "dead": 1718,
+    "open": 0,
+    "works": 0
+   },
+   {
+    "chain": "466466646664664666466646646664666",
+    "chain_value": 15,
+    "main_path_value": 1,
+    "make": "record",
+    "rows_up_to": 8,
+    "starts_run": "the first 391 of 5,040",
+    "pass_the_first_test": 1542,
+    "single_rows_of_6": 97,
+    "dead": 1445,
+    "open": 0,
+    "works": 0
+   }
+  ]
+ },
+ "list": {
+  "parts": 4,
+  "rows_up_to": 40,
+  "least_value": 10,
+  "steps": 14636644131,
+  "closing_main_paths": 236762,
+  "chains": 3059,
+  "in_catalogue": 28,
+  "strand_nothing": 1123
+ }
+}
