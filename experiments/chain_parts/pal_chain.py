@@ -11,6 +11,7 @@ join in the middle, 6, 4, 2 a middle row; all by default).  At every palindrome 
     touch   one chain that shares exactly one 1-cycle with the path; counted if the first test passes on the union
     float   one chain that does not meet the path (tied to it by loops only)
     pair    a chain and its mirror image, which do not meet each other, both floating or both touching
+    all     no chain is tried: every palindrome of the value is written (CHAIN is read but not used)
 
 A palindrome is written when at least one placement is left, with their number.  The exact conditions (the
 permutation a touching chain leaves the shared 1-cycle from, the first test with floating chains, the walk of the
@@ -38,13 +39,15 @@ from superperm.kernel import tables                           # noqa: E402
 from superperm.routes import _mirror_code, join_table, mirror  # noqa: E402
 import parts                                                  # noqa: E402
 
-MODES = {"touch": 0, "float": 1, "pair": 2}
+MODES = {"touch": 0, "float": 1, "pair": 2, "all": 3}
 VW = 80
 
 
 @njit(cache=True)
 def _count(mode, seen, hits, through, cm, cl, pm, tot):
     """the placements left beside the path that is marked in `seen`; tot counts them by kind"""
+    if mode == 3:                                             # every palindrome of the value
+        return 1
     NC = seen.shape[0]
     W = cm.shape[1]
     for w in range(W):
@@ -300,7 +303,7 @@ if __name__ == "__main__":
                                      placements=left)) + "\n")
     listed = sum(a for a, b in hist.values())
     names = {"touch": ("share one 1-cycle", "pass the first test"), "float": ("float", "unused"),
-             "pair": ("floating pairs", "touching pairs")}[mode]
+             "pair": ("floating pairs", "touching pairs"), "all": ("unused 1", "unused 2")}[mode]
     json.dump({"mode": mode, "kmax": kmax, "vmin": vmin, "chain": textC, "options": {k: list(v) if isinstance(v, tuple)
                                                                                      else v for k, v in ends.items()},
                "part": part, "nparts": nparts,

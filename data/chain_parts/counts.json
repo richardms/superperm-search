@@ -525,6 +525,40 @@
   },
   "fail_the_first_test": 21511
  },
+ "pair_palindromes_3cycle_value12_38_to_60_rows": {
+  "what": "palindromes of value 12 with 38 to 60 rows (108,292), a mirror pair of whole 3-cycles, finish in mirror pairs, no symbol barred; T = 10",
+  "cases": 9068,
+  "results": {
+   "T 10, dead, by pairs": 9068
+  },
+  "fail_the_first_test": 882552
+ },
+ "cut_open_value20_25": {
+  "what": "the chains of the catalogue cut open at a join: the 269 main paths of value 20 and 25 (70 to 110 rows), loops only; T = 20 and 25",
+  "cases": 28,
+  "results": {
+   "T 20, dead, by search": 28
+  },
+  "fail_the_first_test": 241
+ },
+ "cut_open_value15": {
+  "what": "the chains of the catalogue cut open at a join: the 460 main paths of value 15 (33 to 110 rows), loops only; T = 15",
+  "cases": 69,
+  "results": {
+   "T 15, dead, by sat": 15,
+   "T 15, dead, by search": 54
+  },
+  "fail_the_first_test": 391
+ },
+ "cut_open_value10": {
+  "what": "the chains of the catalogue cut open at a join: the 2,009 main paths of value 10 (32 to 110 rows), loops only; T = 10",
+  "cases": 940,
+  "results": {
+   "T 10, dead, by sat": 252,
+   "T 10, dead, by search": 688
+  },
+  "fail_the_first_test": 1069
+ },
  "beside_big_chains_T15": {
   "what": "one closed chain of 21 to 36 rows that gains (value 7 and more) and every main path of the value that makes T = 15 and fits beside it, any finish",
   "cases": 33264,
