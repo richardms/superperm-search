@@ -1,6 +1,6 @@
 # Loops crossed three times: finishes that are no trees
 
-Issue [#117](https://github.com/richardms/superperm-search/issues/117). Tools in `experiments/crossed_loops/`, data in `data/crossed_loops/`, tests in `tests/test_crossed_loops.py`. State: 11:25 UTC on 25 December 2026.
+Issue [#117](https://github.com/richardms/superperm-search/issues/117). Tools in `experiments/crossed_loops/`, data in `data/crossed_loops/`, tests in `tests/test_crossed_loops.py`. State: 11:37 UTC on 25 December 2026.
 
 Every string we have stored is a tree: a main path, and whole 2-cycles (loops) that each hang on one 1-cycle of what is there already. The [chains in place of loops](chain_parts.md) are still trees, with larger parts. This note is about the first structures that are not: a whole 2-cycle that meets the rest in three of its 1-cycles.
 
@@ -11,7 +11,7 @@ Every string we have stored is a tree: a main path, and whole 2-cycles (loops) t
 - **The walk must meet the three 1-cycles in the order of the loop.** In the other order the walk falls into three closed walks. Most 2-cycles with three 1-cycles on a main path have the wrong order: 150 of the 164 on the 58-row palindrome that is the middle of every known main path of 5,905, all 44 on the shortest palindrome of value 12.
 - **Two interleaved loops are the other structure of the same price.** Two loops that each meet the main path in two 1-cycles and leave it alternately (found by Codex, pull request [#119](https://github.com/richardms/superperm-search/pull/119)) are one walk, where either alone gives two. Together they take the same 12 and bring eight new 1-cycles where a crossed loop brings three. At n = 6 they give 875 letters on 1,505 of the 5,618 main paths (section 2).
 - **No finish at n = 7 in these runs.** Full lists of the record's make: value 32 to 80 rows, value 27 to 72 rows, value 22 to 50 rows. No case passes: every one fails the first test or is proved dead (section 3). The same for two interleaved loops (94,641 pairs at the 5,906 level, 1,304 at the 5,905 level, and no main path of the 5,904 level strands few enough 1-cycles), in the wider form, where the crossed loop may cross ordinary loops too, for mirror pairs of crossed loops on palindromes, and on the main paths one change away from the record's at the 5,907 and 5,908 levels. At the 5,908 level the run on short main paths leaves 162 cases open.
-- **n = 6 says the same.** There the crossed loop takes 10, and 874 letters would need a main path of value 6: none of the 228 with at most 23 rows has a finish. 873 and 872 would need value 10 and 14, and the largest value with the rows and joins of section 2 is 8.
+- **n = 6 says the same.** There the crossed loop takes 10, and 874 letters need a main path of value 6. One of the 228 with at most 23 rows has a finish, in the wider form only: the 10-row main path `5553553555` with a crossed loop that has no 1-cycle on the main path. 873 and 872 would need value 10 and 14, and the largest value with the rows and joins of section 2 is 8.
 
 ## 1 The accounting
 
@@ -72,7 +72,16 @@ Two interleaved loops at n = 6 bring six new 1-cycles for four breaks and take t
 
 The smallest is again `55`, with the 2-cycles 4 and 18 and 26 ordinary loops (the example of pull request #119). One string for each of the ten main paths of up to four rows is in the strings file. They too have 30 breaks for 28 whole 2-cycles.
 
-The limit at n = 6 is the main path. The largest value of any main path there is 8 (one main path, `5553553555[4321]5553553555`, 20 rows); there is none of value 9 with up to 27 rows, and it cannot have more rows. Values 5 and 6 need 7 and 10 rows. So neither a crossed loop nor an interleaved pair can give 873 or 872 at n = 6, whatever the finish, and at 874 the 228 main paths of value 6 with up to 23 rows all fail in both forms (a main path of value 6 can have up to 28 rows; 24 to 28 are not listed).
+The wider form at n = 6 (`cross_small.py N K MMAX wider`; a crossed loop brings two new 1-cycles there, which the tool had wrong until Codex's pull request #121):
+
+| value of the main path | letters | main paths | cases | fail the first test | dead | covers that are not one walk | work |
+|---|---|---|---|---|---|---|---|
+| 2, to 4 rows | 875 | 10 | 11,266 | | | 8,645 | 2,621, on all 10 main paths |
+| 6, to 23 rows | 874 | 228 | 692 | 182 | 498 | 10 | 2, both on `5553553555` |
+
+So **874 letters do come out**, two above the shortest string: the main path `5553553555` (10 rows, value 6), 18 ordinary loops, and one 2-cycle that has no 1-cycle on the main path, brings two new ones and is crossed by three of the ordinary loops. Both strings are in the strings file. This is the form that the strict tests cannot see, and the walk has to be checked: ten other covers of the same main path are not one walk.
+
+The limit at n = 6 is the main path. The largest value of any main path there is 8 (one main path, `5553553555[4321]5553553555`, 20 rows); there is none of value 9 with up to 27 rows, and it cannot have more rows. Values 5 and 6 need 7 and 10 rows. So neither a crossed loop nor an interleaved pair can give 873 or 872 at n = 6, whatever the finish. At 874 the 228 main paths of value 6 with up to 23 rows all fail in the two strict forms, and one has a finish in the wider form (a main path of value 6 can have up to 28 rows; 24 to 28 are not listed).
 
 ## 3 n = 7: nothing
 
@@ -117,7 +126,7 @@ Near the record: the main paths one change away from the 91 known main paths of 
 
 - **The price is too high for what the piece repairs.** A crossed loop takes 12, so the main path needs a value of 22 or more. Such main paths are long and close to the largest value their length allows, and there the first test is what fails: of 791,998 main paths of value 27 only 226 strand at most three 1-cycles, and a crossed loop can bring at most three. An interleaved pair can bring eight, which keeps 16,673 of them, but only 26 have a pair that holds their stranded 1-cycles. Of the 3,428 of value 32 none strands fewer than 11.
 - **The order rule removes most of the rest.** A 2-cycle that has three 1-cycles on a main path usually meets them against the direction of the walk.
-- **n = 6 agrees.** The structure exists there, three letters above the shortest string. With the rows and joins of section 2 the main paths that 873 and 872 would need do not exist, and the test for 874 leaves the main paths of 24 to 28 rows unchecked.
+- **n = 6 agrees.** The structure exists there, three letters above the shortest string in the strict forms and two above it in the wider form. With the rows and joins of section 2 the main paths that 873 and 872 would need do not exist, and the test for 874 leaves the main paths of 24 to 28 rows unchecked.
 - What is not excluded: more than one ring (two crossed loops, two pairs, or one of each: 24, so a main path of value 34 or more for a level), a closed chain that shares three 1-cycles (V − 18, which gains for the chains of value 24 and 32 of the larger catalogue), and the short main paths, where our finishers decide little: the 162 open cases of value 12 are of this kind.
 
 ## 5 Tools
@@ -129,7 +138,7 @@ Near the record: the main paths one change away from the 91 known main paths of 
 | `crossed.py twice IN OUT CAP SAT_SECONDS` | two interleaved loops: `twice_loops`, `interleaved_cases`, `interleaved` |
 | `cross_lister.py MMAX VMIN JOINS ROWS OUT [PART NPARTS] [wider] [stranded=N]` | every main path of the fitting values that a crossed loop could complete (compiled; the search of `experiments/every_path/allpaths.py`); with `stranded=N` every main path that strands at most N |
 | `cross_pairs.py IN OUT CAP SEEDS BARS` | a mirror pair of crossed loops on palindromes, with the mirror-pair search |
-| `cross_small.py N K MMAX [wide\|record] [twice]` | every main path of value K at small n and its crossed loops, or with `twice` its interleaved pairs; strings are checked by the evaluator |
+| `cross_small.py N K MMAX [wide\|record] [twice\|wider]` | every main path of value K at small n and its crossed loops, with `twice` its interleaved pairs, with `wider` the wider form; strings are checked by the evaluator |
 
 Three corrections of this note and its tools are Codex's: the counts and wording of the value-12 run and of the pairs run (pull request #120), the number of new 1-cycles of a crossed loop in the wider form at n = 6 (#121), and a restart that completes a main path whose verdicts were written in part (#122). They are taken over here, with their tests.
 
@@ -137,7 +146,7 @@ Three corrections of this note and its tools are Codex's: the counts and wording
 
 - `counts.json`: every run with its counts (`listing`: the main paths of the value, those kept, by stranded 1-cycles; `results`: the outcomes).
 - `verdicts.jsonl.gz`: one line a case for the strict runs and the pairs, one line a main path (with its counts) for the wider runs, and for the interleaved runs one line a main path (with its counts) and one line a pair that passes the first test; 84,505 lines, each with its `run`.
-- `strings_n6.jsonl`: 17 strings of 875 letters at n = 6 on main paths of up to four rows: seven with a crossed loop (`crossing_loop`) and ten with an interleaved pair (`loops_met_twice`), each with its loops.
+- `strings_n6.jsonl`: 19 strings at n = 6. 17 of 875 letters on main paths of up to four rows, seven with a crossed loop (`crossing_loop`) and ten with an interleaved pair (`loops_met_twice`); and the two of 874 letters in the wider form (`crossed_loop` and its two new 1-cycles `new`). Each with its loops.
 
 ## 7 Not done
 

@@ -65,7 +65,7 @@ def test_stored_strings_are_valid_and_are_no_trees():
     lo = int(perms.min())
     for s in stored_strings():
         w = s["string"]
-        assert len(w) == s["length"] == 875 and is_superpermutation(w, 6)
+        assert len(w) == s["length"] == (874 if "crossed_loop" in s else 875) and is_superpermutation(w, 6)
         assert parts.build(s["route"], [], s["loops"], 6, 0) == w
         # read without the tools: the visits of the 1-cycles and the steps of three and four letters
         arr = np.array([int(ch) - 1 + lo for ch in w])
@@ -99,6 +99,30 @@ def test_wider_includes_the_stored_six_symbol_crossings():
         ((new, on, barred),) = matches
         assert set(new) == expected
         assert crossed.wider_problem(on, barred, q, new, 6) is not None
+
+
+def test_the_wider_form_gives_874_at_n6():
+    # the crossed loop has no 1-cycle on the main path: ordinary loops bring the three that it does not bring
+    text = "5553553555"
+    t = tables(6)
+    kM = lay(text, 6, 0)
+    assert int(kM.score) == 6 and len(kM.rows) == 10
+    stored = {(s["crossed_loop"], tuple(s["new"])): s for s in stored_strings() if "crossed_loop" in s}
+    assert sorted(stored) == [(8, (42, 82)), (21, (28, 79))]
+    cases = list(crossed.wider_cases(kM, 6))
+    assert len(cases) == 668
+    for q, new, on, barred in cases:
+        if (q, tuple(new)) not in stored:
+            continue
+        assert not on[t.tc_cycles[q]].any()
+        hm, use, on2 = crossed.wider_problem(on, barred, q, new, 6)
+        res, chosen, tool, steps = parts.decide(hm, on2, 2e5, 20.0, 1)
+        assert res == "works"
+        loops = sorted(int(use[o]) for o in chosen) + [q]
+        w = parts.build(text, [], loops, 6, 0)
+        assert w == stored[(q, tuple(new))]["string"] and len(w) == 874 and is_superpermutation(w, 6)
+    want = COUNTS["n6_wider_value6_to_23_rows"]
+    assert want["results"]["works"] == 2 and want["main_paths_with_a_string"] == 1 and want["main_paths"] == 228
 
 
 def order_rule(n, text):

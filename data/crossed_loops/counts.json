@@ -362,5 +362,27 @@
    "dead": 9
   },
   "main_paths_with_a_string": 0
+ },
+ "n6_wider_value2_to_4_rows": {
+  "what": "n = 6, every main path of value 2 with at most 4 rows, the wider form (the crossed loop may cross ordinary loops); 875 letters",
+  "main_paths": 10,
+  "nodes": 94,
+  "results": {
+   "cover, not one walk": 8645,
+   "works": 2621
+  },
+  "main_paths_with_a_string": 10
+ },
+ "n6_wider_value6_to_23_rows": {
+  "what": "n = 6, every main path of value 6 with at most 23 rows, the wider form; 874 letters: two cases work, both on the main path 5553553555",
+  "main_paths": 228,
+  "nodes": 626969558,
+  "results": {
+   "dead": 498,
+   "first test": 182,
+   "works": 2,
+   "cover, not one walk": 10
+  },
+  "main_paths_with_a_string": 1
  }
 }
