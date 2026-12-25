@@ -1,6 +1,6 @@
 # Training set for the route networks
 
-Data for networks that choose or judge routes ([issue #35](https://github.com/richardms/superperm-search/issues/35)). It holds examples only. No network has been trained on it yet.
+Data for networks that choose or judge routes ([issue #35](https://github.com/richardms/superperm-search/issues/35)). It holds examples only. The first network trained on it is described in [route_net.md](route_net.md).
 
 The files are in `data/route_training_set/`, one JSON object per line, gzipped. `superperm/routes.py` reads them and checks answers. `superperm/forest.py` decides exactly whether a route can be finished with loops.
 
