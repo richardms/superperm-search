@@ -13,7 +13,7 @@ Every string we had stored is a main path with whole 2-cycles (loops) hung on it
 - **The larger chains that gain do not work either** (3.8): of the 86 closed chains of 21 to 36 rows with value 7 and more, 86 were run with every main path that fits beside them at the 5,905 level (459,445 main paths): nothing works, all dead. Two of them, of 33 and 35 rows, have value 15, so that a main path of value 6 would do.
 - **Two chains of value 15 fit together** (3.9), and a main path of value 2 beside them would be the 5,904 level. But they leave 6 to 40 1-cycles that no loop can bring, and every main path of value 2 to 14 rows fails the first test.
 - **Other pairs of gaining chains, and chains of up to 114 rows** (3.9, 3.10): 874,506 main paths beside 9,206 placements of a pair of chains, at both levels, and nothing works. With units of up to 22 rows there are 2,518 gaining chains, of up to 114 rows and value 32; beside the 2,431 of more than 36 rows 3,735,074 main paths fit at the 5,904 level, and nothing works.
-- **The record's main paths changed in one place** (3.11): 9,634 main paths one change away from the 91 known ones. None gives 5,905, with loops only (value 15), with one 3-cycle (value 16) or with two (value 17). At the 5,906 level the 3-cycles give nothing either; 39 main paths of value 10 work with loops, and they are the record with one join a letter longer (14 strings, recorded, not new in substance).
+- **The record's main paths changed in one place** (3.11): 11,329 main paths one change away from the 91 known ones. None gives 5,905, with loops only (value 15), with one 3-cycle (value 16) or with two (value 17). At the 5,906 level the 3-cycles give nothing either; 39 main paths of value 10 work with loops, and they are the record with one join a letter longer (14 strings, recorded, not new in substance).
 - **Chains that cost little** (3.12): ten closed chains of up to 26 rows have value 6 and are free in place of a loop, eleven have value 4 and cost 2. In mirror pairs on palindromes to 60 rows nothing works at 5,906, 5,905 or 5,904, and no free chain fits beside any of the 91 known main paths.
 - **A lesson about the mirror search.** On short main paths it needs 1e5 to 2e7 steps to find a finish. The first passes here stopped at 5e5 steps and found nothing, even at the easy levels; "open" after a short pass says nothing.
 
@@ -102,7 +102,7 @@ Rows 6/4/3 and joins 321 and [4321] throughout. "First test": every 1-cycle off 
 | value 17, 22 to 47 rows, rows of 5 and every three-letter join anywhere | one pair of 3-cycles | 15, 20 | 32,956 (1,714 palindromes with a pair) | 2,662 | no mirror-symmetric finish, and no finish of any kind (second pass with the general search) |
 | value 12 to 37 rows (246) | one pair of 3-cycles | 10 | | 2,801 | 2,539 have no mirror-symmetric finish; the other 262 are in the table below: structures A and B |
 | 60 more of value 12 to 37 rows, with rows of 5 or another three-letter join | one pair of 3-cycles | 10 | 3,076 | 940 | 706 no mirror-symmetric finish; 234 open at 2e6 steps, all on the ten 26-row palindromes; with 2e7 steps 222 of those are dead too and 12 stay open |
-| value 7 to 25 rows (370) | one pair of 3-cycles | 5 | | | no string yet: the 866 passing cases of 9 to 15 rows are all open at 2e5 steps; of 951 runs with one symbol barred on the 24- and 25-row palindromes (1e6 steps) 642 are dead in their family and 309 open (state at 10:07 UTC on 25 Dec) |
+| value 7 to 25 rows (370) | one pair of 3-cycles | 5 | | | no string yet: the 866 passing cases of 9 to 15 rows are all open at 2e5 steps; of 951 runs with one symbol barred on the 24- and 25-row palindromes (1e6 steps) 642 are dead in their family and 309 open (state at 10:15 UTC on 25 Dec) |
 | value 1 to 27 rows (8,574 with a pair) | one pair of 16-row chains | 5 | 25,476 | 1,271 | no mirror-symmetric finish (1,246 within 2e5 steps, the other 25 within 2e7) |
 | value 24 to 61 rows (8) | two pairs of 3-cycles | 20 | 100 | 0 | |
 | value 19 to 61 rows (6,083 with a pair) | two pairs of 3-cycles | 15 | 295,236 | 988 | no mirror-symmetric finish, and no finish of any kind (second pass with the general search) |
@@ -323,22 +323,22 @@ With units of up to 22 rows and any number of turns the ring lister gives 2,518 
 
 ### 3.11 The known main paths of 5,905 changed in one place
 
-The record's main paths have value 15 and 62 to 74 rows, and nothing above looks at main paths of that length that are no palindromes. `one_change.py` takes the 91 known main paths and changes each in one place: a row made longer or shorter (3, 4, 5 or 6), a row taken out, a row put in with any join after it, or a join changed (five three-letter joins, 23 four-letter joins). Of 877,377 different texts 9,634 are main paths (no 1-cycle walked twice), with values 8 to 17. Those that could give T = 15:
+The record's main paths have value 15 and 62 to 74 rows, and nothing above looks at main paths of that length that are no palindromes. `one_change.py` takes the 91 known main paths and changes each in one place: a row made longer or shorter (3, 4, 5 or 6), a row taken out, a row put in with any join after it, or a join changed (five three-letter joins, 23 four-letter joins). Of 885,801 different texts 11,329 are main paths (no 1-cycle walked twice), with values 8 to 17. (The first version of the list tried only the join 321 after a row put in at the front. Codex's review found that, [pull request 116](https://github.com/richardms/superperm-search/pull/116); the other joins add 1,695 main paths, and the numbers here include them. Its counts for the 5,905 level and mine agree.) Those that could give T = 15:
 
 | value | main paths | with | cases | outcome |
 |---|---|---|---|---|
-| 15 | 292 | loops only | 292 | all dead, at once |
-| 16 | 458 | one 3-cycle sharing a 1-cycle with the path | 1,836 placements | all fail the first test |
-| 16 | 458 | one 3-cycle tied on by loops | 17,426 placements | 8,326 fail the first test, 9,100 dead |
+| 15 | 442 | loops only | 442 | 312 fail the first test, 130 dead after a short search |
+| 16 | 533 | one 3-cycle sharing a 1-cycle with the path | 2,144 placements | all fail the first test |
+| 16 | 533 | one 3-cycle tied on by loops | 19,978 placements | 10,878 fail the first test, 9,100 dead |
 | 17 | 130 | two 3-cycles, each touching or tied on by loops, any finish | 51,096 pairs | all fail the first test |
 
 So no main path one change away from the record's gives a string of 5,905, with loops or with 3-cycles. The same at the 5,906 level (T = 10):
 
 | value | main paths | with | cases | outcome |
 |---|---|---|---|---|
-| 10 | 2,682 | loops only | 2,682 | 2,643 dead, 39 work |
-| 11 | 1,071 | one 3-cycle sharing a 1-cycle with the path | 5,410 placements | 4,818 fail the first test, 592 dead |
-| 11 | 1,071 | one 3-cycle tied on by loops | 33,796 placements | 21,546 fail the first test, 12,250 dead |
+| 10 | 2,916 | loops only | 2,916 | 2,877 dead, 39 work |
+| 11 | 1,302 | one 3-cycle sharing a 1-cycle with the path | 6,422 placements | 5,824 fail the first test, 598 dead |
+| 11 | 1,302 | one 3-cycle tied on by loops | 42,066 placements | 24,542 fail the first test, 17,524 dead |
 | 12 | 182 | two 3-cycles, each touching or tied on by loops, any finish | 78,612 pairs | 75,960 fail the first test, 2,652 dead |
 
 The 39 that work are 14 different strings of 5,906 (`data/chain_parts/strings_one_change_5906.jsonl`). None is among the 5,254 stored strings, but they are not new in substance: each is a main path of the record with one join a letter longer, it walks exactly the 2-cycles of a stored string of 5,905 (0 apart in the measure of the [census](structure_census.md)), and it is 1 to 6 walked 2-cycles from the nearest stored string of 5,906. So a 3-cycle does not help near the record at either level.

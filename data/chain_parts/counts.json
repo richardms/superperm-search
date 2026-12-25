@@ -422,20 +422,20 @@
   "fail_the_first_test": 10020
  },
  "one_change_value15_loops_only": {
-  "what": "the main paths of value 15 one change away from the 91 known main paths of 5,905, loops only; T = 15",
-  "cases": 292,
+  "what": "the 442 main paths of value 15 one change away from the 91 known main paths of 5,905, loops only; T = 15",
+  "cases": 442,
   "results": {
-   "dead, by settle": 292
+   "dead, by settle": 442
   }
  },
  "one_change_value16_3cycle_floating": {
-  "what": "the main paths of value 16 one change away from the 91 known main paths, one whole 3-cycle tied on by loops, any finish; T = 15",
+  "what": "the 533 main paths of value 16 one change away from the 91 known main paths, one whole 3-cycle tied on by loops, any finish; T = 15",
   "cases": 9100,
   "results": {
    "T 15, dead, by sat": 1920,
    "T 15, dead, by search": 7180
   },
-  "fail_the_first_test": 8326
+  "fail_the_first_test": 10878
  },
  "pair_palindromes_3cycle_value17_end_parts_any_finish": {
   "what": "the different passing cases of the end-parts lists, any finish",
@@ -483,30 +483,30 @@
   "fail_the_first_test": 3734706
  },
  "one_change_value10_loops_only": {
-  "what": "the main paths of value 10 one change away from the 91 known main paths of 5,905, loops only; T = 10",
-  "cases": 2682,
+  "what": "the 2,916 main paths of value 10 one change away from the 91 known main paths of 5,905, loops only; T = 10",
+  "cases": 2916,
   "results": {
-   "dead, by sat": 74,
-   "dead, by settle": 2569,
+   "dead, by sat": 89,
+   "dead, by settle": 2788,
    "works, by sat": 39
   }
  },
  "one_change_value11_3cycle_touching": {
-  "what": "the main paths of value 11 one change away from the 91 known main paths, one whole 3-cycle sharing one 1-cycle with the path, any finish; T = 10",
-  "cases": 592,
+  "what": "the 1,302 main paths of value 11 one change away from the 91 known main paths, one whole 3-cycle sharing one 1-cycle with the path, any finish; T = 10",
+  "cases": 598,
   "results": {
-   "T 10, dead, by search": 592
+   "T 10, dead, by search": 598
   },
-  "fail_the_first_test": 4818
+  "fail_the_first_test": 5824
  },
  "one_change_value11_3cycle_floating": {
-  "what": "the same 1,071 main paths of value 11, one whole 3-cycle tied on by loops, any finish; T = 10",
-  "cases": 12250,
+  "what": "the same 1,302 main paths of value 11, one whole 3-cycle tied on by loops, any finish; T = 10",
+  "cases": 17524,
   "results": {
-   "T 10, dead, by sat": 2088,
-   "T 10, dead, by search": 10162
+   "T 10, dead, by sat": 4432,
+   "T 10, dead, by search": 13092
   },
-  "fail_the_first_test": 21546
+  "fail_the_first_test": 24542
  },
  "one_change_value12_two_3cycles": {
   "what": "the 182 main paths of value 12 one change away from the 91 known main paths, two whole 3-cycles (touching or tied on by loops), any finish; T = 10",
@@ -535,10 +535,10 @@
   "fail_the_first_test": 426181
  },
  "one_change_value16_3cycle_touching": {
-  "what": "the same 458 main paths of value 16, one whole 3-cycle sharing one 1-cycle with the path; T = 15",
+  "what": "the same 533 main paths of value 16, one whole 3-cycle sharing one 1-cycle with the path; T = 15",
   "cases": 0,
   "results": {},
-  "fail_the_first_test": 1836
+  "fail_the_first_test": 2144
  },
  "one_change_value17_two_3cycles": {
   "what": "the 130 main paths of value 17 one change away from the 91 known main paths, two whole 3-cycles (touching or tied on by loops), any finish; T = 15",

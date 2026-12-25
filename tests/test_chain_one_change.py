@@ -20,10 +20,19 @@ def test_text_and_rows_round_trip():
     assert len(one_change.JOINS) == 28 and len(set(one_change.JOINS)) == 28
 
 
+def test_a_row_put_in_at_either_end_takes_every_join():
+    """The first version tried only the join 321 after a new first row; Codex's review (pull request 116) found it."""
+    got = {s for kind, s in one_change.changes("46") if kind == "in"}
+    for d in one_change.ROWS:
+        for j in one_change.JOINS:
+            tag = "" if j == "321" else "[" + j + "]"
+            assert d + tag + "46" in got and "46" + tag + d in got
+
+
 def test_one_change_on_the_first_known_main_path():
     t = first_known()
     good, counts = one_change.neighbours([t])
-    assert counts == {"tried": {"row": 210, "out": 70, "join": 1863, "in": 7844}, "texts": 7783, "main_paths": 103,
+    assert counts == {"tried": {"row": 210, "out": 70, "join": 1863, "in": 7952}, "texts": 7783, "main_paths": 103,
                       "by_value": {8: 25, 9: 12, 10: 28, 11: 16, 12: 1, 13: 6, 14: 7, 15: 3, 16: 4, 17: 1}}
     for g in good:
         k = lay(g["route"], 7, 0)
