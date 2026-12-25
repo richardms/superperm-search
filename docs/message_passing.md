@@ -66,14 +66,22 @@ So the estimate ranks only a little better than chance, and keeping one partial 
 brings no steady gain.
 
 **The estimate at n = 6**, against exact counts (`data/message_passing/n6_check.jsonl`: 77 random main paths, 47 of
-them counted to the end within 30,000 nodes):
+them counted to the end within 30,000 nodes).
 
-| | need fewer than one left out | need one or more | messages stop settling first |
-|---|---|---|---|
-| 29 with finishes | 27 | 0 | 2 |
-| 18 without | 7 | 6 | 5 |
+The table separates an estimated zero crossing of S(u) from a scan that reached b = 9 without one.
+For the latter, u is the last settled mean number of uncovered 1-cycles. Scans that stopped settling are separate.
 
-A weak filter, not a verdict.
+| Scan outcome | 29 with finishes | 18 without |
+|---|---:|---:|
+| Crossing at u < 1 | 14 | 6 |
+| Crossing at u ≥ 1 | 0 | 6 |
+| No crossing, last u < 1 | 13 | 0 |
+| No crossing, last u ≥ 1 | 0 | 1 |
+| Messages stopped settling | 2 | 5 |
+
+For `53235523`, `cross = -1` means no crossing was observed. At b = 9 the scan still has u = 1.334 and S = 0.40.
+Thus 27 of 29 paths with finishes and 6 of 18 without reached the below-one group by either measure.
+This is a weak ranking signal. Only the completed exact searches decide whether a finish exists.
 
 **The estimate at n = 7** settles all the way only on main paths with many finishes: `66666` (S at no left-out
 1-cycle about 26, that is e^26 finishes) and Egan's path (about 0). On the record's own 91 main paths the messages stop
