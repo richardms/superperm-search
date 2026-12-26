@@ -1,0 +1,74 @@
+--- a/superperm/wordgen.py
++++ b/superperm/wordgen.py
+@@ -128,9 +128,10 @@
+         if ok and r and not added:
+             ok = False
+         if ok and self.budget is not None:
+-            # every 1-cycle that still holds an unseen permutation needs one more word,
+-            # and every word costs at least one token
+-            if self.costly + len(head) + wasted + self.live > self.budget:
++            # Other unfinished cycles need a paid entry. Here a free rotation
++            # can finish the current cycle, including MacroBuilder's return probe.
++            entries = self.live - int(self.cyc[self._cycle()] > 0)
++            if self.costly + len(head) + wasted + entries > self.budget:
+                 ok = False
+         if not ok:
+             for c, k in reversed(added):
+@@ -153,7 +154,7 @@
+     def entry_shortfall(self) -> int:
+         """Lower bound on the slack still needed just to *enter* every unfinished 1-cycle.
+ 
+-        A 1-cycle with unseen permutations must be entered again by a word that leaves
++        With only nonempty heads left, an unfinished cycle needs a word that leaves
+         from a permutation q which is either still unseen or the current one. Entering
+         with a longer head costs extra tokens. For each unfinished cycle take the
+         cheapest such entry; the sum is a lower bound. Returns a large number when
+@@ -179,6 +180,7 @@
+ 
+     @property
+     def slack(self) -> int:
++        """Slack for models requiring a nonempty head on each remaining word."""
+         return self.budget - self.costly - self.live
+ 
+     @property
+--- a/superperm/wordsearch.py
++++ b/superperm/wordsearch.py
+@@ -61,6 +61,8 @@
+     b = Builder(n, budget)
+     if not b.push(first):
+         return None, 0, 0
++    if b.done:
++        return b.string(), 1, len(b.seen)
+     hist: list[Word] = [first]
+     stack: list[list[Word]] = []
+     nodes = 1
+--- a/tests/test_wordgen.py
++++ b/tests/test_wordgen.py
+@@ -45,3 +45,27 @@
+     assert b.push(("", 4)) is False or b.live > 0   # no budget: nothing beyond the first cycle fits
+     b = Builder(5, budget=1)
+     assert not b.push(("", 4))                      # 23 more cycles cannot fit in one token
++
++
++def test_tight_detour_returns_to_an_unfinished_cycle():
++    from superperm.macrogen import MacroBuilder
++
++    m = MacroBuilder(3, 2, [])
++    assert m.push(("", 0, True))
++    assert m.push(("1", 3, False))
++    assert m.push(("1", 2, False))
++    assert m.done and m.string() == "1232132312" and m.b.costly == 2
++    assert evaluate(m.string(), 3).valid
++    for _ in range(3):
++        m.pop()
++    assert m.string() == "123" and m.b.live == 2 and m.b.costly == 0
++
++
++def test_first_word_can_finish_at_the_node_limit():
++    import random
++    from superperm.wordsearch import search
++
++    def unused(history):
++        pytest.fail("complete strings need no children")
++
++    assert search(unused, 2, 0, ("", 1), 1, random.Random(0)) == ("121", 1, 2)
