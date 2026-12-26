@@ -78,3 +78,12 @@ python experiments/sat_finish/sat_few.py IN.jsonl OUT.jsonl 1 20 1            # 
 ```
 
 PARTS is `sorted(random.Random(seed).sample(range(NPARTS), 20))`. The 5,906 sample was drawn by a scratch copy of `sample_parts.py`; the tests (`tests/test_gap_lengths_data.py`, 8 tests) draw one of its parts again and get the same main paths, and find a few verdicts again. The runs were in my own container, alongside other runs.
+
+## 7 Longer runs on the open main paths of 5,906 (26 December)
+
+The 13 main paths of 5,906 that stayed open for any finish and had an open case with a symbol barred (4 seconds) or with at most one loop of a symbol (20 seconds) were run again with more time: 600 seconds a barred case, 300 seconds a case of at most one loop, one process. All 5 barred cases are dead (6 to 19 seconds), and 19 of the 20 cases of at most one loop (median 50 seconds); `663464466466466644666466466646666` (33 rows) with symbol 1 is still open after 300 seconds. So each of the 43 open main paths has no finish in which some symbol has no loop, and 42 of them have none in which some symbol has at most one loop: a string on one of them would need every symbol in a loop. The 25 cases are in `data/gap_lengths/longer_runs_5906.jsonl` (`route`, symbol `z` counted from 1, cap `k`, `result`, `seconds`, `conflicts`, `limit_seconds`).
+
+```
+python experiments/sat_finish/sat_few.py ONE.jsonl OUT.jsonl 0 600 1 SYMBOLS     # barred, SYMBOLS e.g. 25
+python experiments/sat_finish/sat_few.py ONE.jsonl OUT.jsonl 1 300 1 SYMBOLS     # at most one loop
+```

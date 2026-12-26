@@ -116,3 +116,21 @@ def test_some_verdicts_found_again():
         assert satfin.finish(d["route"], "full", 30)["result"] == "dead"
     d = by_sat[0]
     assert sat_few.few(d["route"], 0, 0, 30)["result"] == "dead"
+
+
+def test_the_longer_runs_on_the_open_5906_main_paths():
+    """Section 7: the cases left open at 4 s (barred) and 20 s (at most one loop), run again for 600 s and 300 s."""
+    open_ = {d["route"]: d for d in read("5906") if d["verdict"] == "open"}
+    runs = [json.loads(x) for x in open(DATA / "longer_runs_5906.jsonl")]
+    want = {(r, int(z), k) for r, d in open_.items()
+            for k, field in ((0, "barred"), (1, "at_most_one_loop")) for z, v in d[field].items() if v != "dead"}
+    assert len(runs) == len(want) == 25 and {(d["route"], d["z"], d["k"]) for d in runs} == want
+    assert [(d["route"], d["z"], d["k"]) for d in runs if d["result"] != "dead"] == [
+        ("663464466466466644666466466646666", 1, 1)]
+    late = {(d["route"], str(d["z"]), d["k"]): d["result"] for d in runs}
+    both = collections.Counter()
+    for r, d in open_.items():
+        b = all(v == "dead" or late.get((r, z, 0)) == "dead" for z, v in d["barred"].items())
+        k = all(v == "dead" or late.get((r, z, 1)) == "dead" for z, v in d["at_most_one_loop"].items())
+        both[b, k] += 1
+    assert both == {(True, True): 42, (True, False): 1}
