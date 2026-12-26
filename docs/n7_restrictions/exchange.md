@@ -268,7 +268,7 @@ The first relates a Stage 8 profile to the Stage 7 profile with one row fewer an
 
 A `231` whose skipped class is marked elsewhere on the same piece by a one-mark row would give two units of excess and cannot occur at all (R3). For the same reason no piece of a configuration that already has a four contains a pattern that adds one.
 
-The script reads the tables and finds:
+The script uses the **21 December mixed catalogue**. The counts through section 8.7 refer to that snapshot. For the 23 December counts see [exchange partners](mixed_current.md#a-restriction-on-ordinary-mains) and [the extra tie-break](mixed_current.md#optional-tie-break).
 
 | Options | Count | Partner label |
 |---|---:|---|

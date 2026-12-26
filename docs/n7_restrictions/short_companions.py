@@ -8,6 +8,10 @@ Run from the repository root with Python 3.10+ and assertions enabled:
 The first form reads the saved results and re-tests every saved main path.  The second also runs the compiled
 enumerator (short_companions.c) on small cases and compares it with replay.cpp and with the saved results.
 
+    python docs/n7_restrictions/short_companions.py --packed-all
+
+also tests every main path of the packed list (short_companions_mains_packed.txt.gz), not every 200th.
+
 Everything here is written from the definitions in README.md with the standard library only.  It shares no
 code with short_companions.c or check.py.  From companion_coverage.py it takes one thing: the list of
 companions of each type, to confirm that the runs covered exactly that list.
@@ -19,6 +23,7 @@ repeats four start marks with the slow search in this file (about three minutes)
 
 import argparse
 import csv
+import gzip
 import hashlib
 import itertools
 import re
@@ -535,6 +540,66 @@ def read_mains():
     return out
 
 
+PACKED_MAINS = "short_companions_mains_packed.txt.gz"
+PACKED_SHA256 = "aa2ac2e47e4d3d058da3730fa76937bf9b83a1400177cadaab9f817a1695f2b3"      # of the unpacked text
+PACKED_STEP = 200         # check_saved tests every 200th packed main path of a row, unless asked for all
+
+
+@cache
+def read_packed():
+    """run name -> list of (rows, marks, start mark, word): the saved main paths of the rows whose list of main
+    paths with seven or more eligible supports is too long for the text file.  The lines are those of
+    short_companions_mains.txt, in a gzip file, and the unpacked text is pinned by its SHA-256.  So a test of
+    every line (check_saved(packed_all=True)) holds for the file as it is."""
+    out = defaultdict(list)
+    path = HERE / PACKED_MAINS
+    if path.exists():
+        text = gzip.decompress(path.read_bytes())
+        assert hashlib.sha256(text).hexdigest() == PACKED_SHA256, "the packed main paths are not the pinned ones"
+        for line in text.decode().splitlines():
+            run, target, start, word = line.split()
+            r, m = map(int, target.split(":"))
+            out[run].append((r, m, tuple(int(ch) for ch in start), word))
+    return out
+
+
+def sequence_digest(sequence):
+    return hashlib.blake2b(repr(tuple(sequence)).encode(), digest_size=12).digest()
+
+
+@cache
+def packed_by_start(run):
+    out = defaultdict(list)
+    for r, m, start, word in read_packed()[run]:
+        out[start].append((r, m, word))
+    return out
+
+
+_packed_walked = {}
+
+
+def packed_has(run, r, m, sequence):
+    """Is this class sequence among the packed main paths of the run at the target?  The first class of a main
+    path is the class of its start mark, so only the packed lines from the seven marks of that class are walked."""
+    sequence = tuple(sequence)
+    digest = sequence_digest(sequence)
+    first = sequence[0]
+    for shift in range(7):
+        start = first[shift:] + first[:shift]
+        key = run, r, m, start
+        if key not in _packed_walked:
+            bucket = defaultdict(list)
+            for r2, m2, word in packed_by_start(run).get(start, ()):
+                if (r2, m2) == (r, m):
+                    bucket[sequence_digest(classes_of(walk(word, start=start)[0]))].append(word)
+            _packed_walked[key] = bucket
+        # Use the digest only as an index. Confirm the full sequence even on a collision.
+        for word in _packed_walked[key].get(digest, ()):
+            if tuple(classes_of(walk(word, start=start)[0])) == sequence:
+                return True
+    return False
+
+
 @cache
 def listed_readings(t, h, y):
     """The closed companions with t rows, h holes and y fours as companion_coverage.py enumerates them,
@@ -600,9 +665,12 @@ def target_gaps(runs):
     return {key: uncovered_readings(*key[:3], frozenset(readings))[1] for key, readings in there.items()}
 
 
-def check_saved(verbose=True):
-    """Re-walk and re-test every saved main path and compare the totals with short_companions.csv."""
-    runs, mains = read_runs(), read_mains()
+def check_saved(verbose=True, packed_all=False):
+    """Re-walk and re-test every saved main path and compare the totals with short_companions.csv.
+
+    The packed main paths (read_packed) are all counted.  Every PACKED_STEP-th of each row is tested like a
+    saved main path, or every one with packed_all."""
+    runs, mains, packed = read_runs(), read_mains(), read_packed()
     with open(HERE / "mixed_options.csv", newline="") as f:
         options = {(int(o["r"]), int(o["companion_rows"]), int(o["companion_holes"]), int(o["companion_excess"]),
                     int(o["pure_loops"])): o for o in csv.DictReader(f) if o["x"] == "0"}
@@ -612,8 +680,10 @@ def check_saved(verbose=True):
         assert bool(absent) == ((t, h, y) in PARTIAL_TYPES), (t, h, y, r, m, absent,
                                                               "a companion of the list was not searched at this target")
     listed_targets = {(row["run"], int(row["main_rows"]), int(row["main_marks"])) for row in runs}
-    assert all((run, r, m) in listed_targets for run, paths in mains.items() for (r, m, _, _) in paths), \
-        "a saved main path at a target that its run does not list"
+    assert all((run, r, m) in listed_targets for run, paths in list(mains.items()) + list(packed.items())
+               for (r, m, _, _) in paths), "a saved main path at a target that its run does not list"
+    packed_runs = {row["run"] for row in runs if row["saved_main_paths"] == "seven_eligible_packed"}
+    assert set(packed) <= packed_runs and not packed_runs & set(mains), "a run is packed or in the text file, not both"
     by_type, mirrors = defaultdict(dict), {}
     for row in runs:
         by_type[row["t"], row["h"], row["y"]][int(row["reading"])] = row["word"]
@@ -655,6 +725,10 @@ def check_saved(verbose=True):
     six = defaultdict(Counter)        # type -> the same number without a threshold -> main paths with a largest forest of six
     paths = defaultdict(dict)         # (type, reading, target) -> class sequence -> does a saved reading tie?
     closure = defaultdict(set)        # the same sequences, and for a run by orbits also their relabelled images
+    packed_total = packed_tested = 0
+    packed_types = set()
+    packed_closure = defaultdict(set)   # (type, reading, target) -> digests of the packed class sequences
+    packed_mirrors = defaultdict(list)  # the same key -> digests of the mirror images that must be among them
     for row in runs:
         t, h, y = (int(row[k]) for k in ("t", "h", "y"))
         rows_k, _ = walk(row["word"], closed=True)
@@ -664,7 +738,11 @@ def check_saved(verbose=True):
         r, m, loops_allowed = int(row["main_rows"]), int(row["main_marks"]), int(row["pure_loops"])
         assert r + t + loops_allowed == 97 - y                                   # the mixed-family budget
         assert m + len(companion) + 6 * loops_allowed + 210 == 719 + 9 + loops_allowed    # edges of the tree
-        assert 3 * m - 16 * r == int(options[r, t, h, y, loops_allowed]["G"]), row       # an open option
+        # An open option, or a run that is only the smaller companion of the nesting rule: beside a companion
+        # with these rows the report has no option at this main length, and check_profiles makes sure that
+        # an option of a larger companion follows from the run.
+        option = options.get((r, t, h, y, loops_allowed))
+        assert option is None or 3 * m - 16 * r == int(option["G"]), row
         assert row["bounds"] in ("report", "chain")    # report: block ceilings and score caps; chain: published row
         assert row["bounds"] == "chain" or y == 1      # the score caps need positive total excess
         # A run by orbits searched only the first start mark of each orbit under the relabellings that map
@@ -675,9 +753,20 @@ def check_saved(verbose=True):
         orbit_maps = onto_itself if row["start_marks"] == "orbits" else []
         stats = dict(mains=0, seven_eligible=0, with_forest=0, leads=0, max_eligible=0)
         lines = []
-        for (r2, m2, start, word) in mains[row["run"]]:
-            if (r2, m2) != (r, m):
-                continue
+        # A packed row has too many main paths with seven or more eligible supports for the text file.  All of
+        # them are counted here.  Every PACKED_STEP-th is tested like a saved main path, or every one.
+        in_pack = row["saved_main_paths"] == "seven_eligible_packed"
+        saved = [x for x in (packed if in_pack else mains)[row["run"]] if x[:2] == (r, m)]
+        if in_pack:
+            assert not orbit_maps and row["mains_with_forest"] == row["leads"] == "0", row["run"]
+            assert len(saved) == int(row["mains_with_seven_eligible"]), (row["run"], r, len(saved))
+            assert len(saved) <= int(row["complete_mains"]), (row["run"], r, len(saved), row["complete_mains"])
+            packed_total += len(saved)
+            packed_types.add((t, h, y))
+            if not packed_all:
+                saved = saved[::PACKED_STEP]
+            packed_tested += len(saved)
+        for (r2, m2, start, word) in saved:
             lines.append(f"{r}:{m} {''.join(map(str, start))} {word}")
             rows_m, joins = walk(word, start=start)
             lengths = [len(x) for x in rows_m]
@@ -690,9 +779,18 @@ def check_saved(verbose=True):
             half = r // 2
             tied = sum(lengths[:half]) == sum(lengths[r - half:])
             key = (row["t"], row["h"], row["y"]), int(row["reading"]), (r, m)
-            seen = paths[key]
-            seen[tuple(main)] = seen.get(tuple(main), False) or tied
-            closure[key].add(tuple(main))
+            if in_pack:
+                # Digests, because whole class sequences of so many main paths do not fit in memory.  The mirror
+                # image of a main path of the sample is in the sample only by chance, so this needs all of them.
+                if packed_all:
+                    packed_closure[key].add(sequence_digest(main))
+                    if tied:
+                        for partner, perm in mirrors[key[0]][key[1]]:
+                            packed_mirrors[key[0], partner, key[2]].append(sequence_digest(mirror_image(main, perm)))
+            else:
+                seen = paths[key]
+                seen[tuple(main)] = seen.get(tuple(main), False) or tied
+                closure[key].add(tuple(main))
             for s in orbit_maps:
                 assert relabelled_mark(start, s) > start, (row["run"], start, "not the first start mark of its orbit")
                 closure[key].add(tuple(relabelled_class(c, s) for c in main))
@@ -722,11 +820,18 @@ def check_saved(verbose=True):
         else:
             # The full list is too long for the repository.  Only the main paths with seven or more eligible
             # supports are saved: the others fail the end test by that count alone.
-            assert row["saved_main_paths"] == "seven_eligible" and len(row["main_paths_checksum"]) == 64
+            assert row["saved_main_paths"] in ("seven_eligible", "seven_eligible_packed"), row
+            assert len(row["main_paths_checksum"]) == 64
             assert stats["mains"] == stats["seven_eligible"] <= int(row["complete_mains"]), (row, stats)
-            assert max(stats["max_eligible"], min(6, int(row["max_eligible_supports"]))) == int(row["max_eligible_supports"])
+            if in_pack and not packed_all:
+                assert stats["max_eligible"] <= int(row["max_eligible_supports"]), (row, stats)
+            else:
+                assert max(stats["max_eligible"], min(6, int(row["max_eligible_supports"]))) == int(row["max_eligible_supports"])
             shortened += 1
-        assert stats["seven_eligible"] == int(row["mains_with_seven_eligible"]), (row, stats)
+        if in_pack and not packed_all:
+            assert stats["seven_eligible"] == len(saved) <= int(row["mains_with_seven_eligible"]), (row, stats)
+        else:
+            assert stats["seven_eligible"] == int(row["mains_with_seven_eligible"]), (row, stats)
         assert stats["with_forest"] == int(row["mains_with_forest"]), (row, stats)
         assert stats["leads"] == int(row["leads"]), (row, stats)
         leads += stats["leads"]
@@ -739,6 +844,8 @@ def check_saved(verbose=True):
                 tied_paths += 1
                 for partner, perm in mirrors[kind][reading]:
                     assert mirror_image(sequence, perm) in closure.get((kind, partner, target), ()), (kind, reading, target)
+    for key, needed in packed_mirrors.items():
+        assert all(d in packed_closure.get(key, ()) for d in needed), (key, "the mirror image of a packed main path is missing")
     if verbose:
         print(f"{len(runs)} rows of short_companions.csv agree with {sum(map(len, mains.values()))} saved main paths; leads: {leads}")
         print(f"{sum(map(len, paths.values()))} different class sequences; {tied_paths} have tied halves, and the mirror image "
@@ -747,9 +854,16 @@ def check_saved(verbose=True):
               f"where it is tighter than the report's ceilings")
         if shortened:
             print(f"{shortened} rows keep only their main paths with seven or more eligible supports")
+        if packed_total:
+            print(f"{packed_total} of those main paths are in {PACKED_MAINS}; "
+                  + (f"all were tested like the saved ones, and the mirror images of the "
+                     f"{sum(map(len, packed_mirrors.values()))} with tied halves are among them" if packed_all else
+                     f"{packed_tested} were tested like the saved ones, every {PACKED_STEP}th of each row "
+                     f"(--packed-all tests all)"))
         for (t, h, y), (count, closest, at_closest, most_in_pairs) in sorted(near.items()):
             assert closest < 7
-            print(f"companions with {t} rows, {h} holes, {y} four(s): {count} saved main paths have seven or more "
+            which = "saved" if (t, h, y) not in packed_types else "packed" if packed_all else "tested packed"
+            print(f"companions with {t} rows, {h} holes, {y} four(s): {count} {which} main paths have seven or more "
                   f"eligible supports; the largest forest of eligible supports beside one of them has {closest}, "
                   f"reached by {at_closest}; beside none of them do more than {most_in_pairs} eligible supports "
                   f"share at most one class in pairs")
@@ -768,20 +882,31 @@ def check_saved(verbose=True):
 
 # ---------------------------------------------------------------- independent sets (issue #22)
 
+def one_search(entry, row):
+    """The rows of a run are one search: one companion, one set of bounds and one choice of start marks.  The
+    nesting tests take these from the run, so a row with another label would borrow them from its neighbour."""
+    assert all(entry[k] == row[k] for k in ("word", "bounds", "start_marks")), (
+        row["run"], row["main_rows"], "the rows of a run differ in companion, bounds or start marks")
+
+
 def settled_by_nesting(partly=None):
     """Options that need no search of their own type: {(t, h, y, main rows, pure loops): {reading: run}}.
 
     A main path shares at most one class with its companion, so it is also a main path beside every smaller
     companion inside it, and its eligible supports and their forests carry over.  An option is settled at its
-    target when every reading of its companion type contains, up to relabelling, the companion of a run with
-    the same bounds that lists the target and found no main path with seven eligible supports in a forest.
-    The direction rule drops one direction of a main path, so the run of that companion's mirror image must
-    list the target without such a main path as well.  An option of which only some readings contain such a
-    companion stays open; if `partly` is a dict it receives those options, with the readings that are settled."""
+    target when every reading of its companion type contains, up to relabelling, the companion of a run that
+    lists the target and found no main path with seven eligible supports in a forest.  The bounds of that run
+    must hold beside the option's companion: the published chain row holds beside every companion, the
+    report's score bounds only beside one with a four.  The direction rule drops one direction of a main
+    path, so the run of that companion's mirror image must list the target without such a main path as well.
+    An option of which only some readings contain such a companion stays open; if `partly` is a dict it
+    receives those options, with the readings that are settled."""
     info = {}
     for row in read_runs():
         entry = info.setdefault(row["run"], dict(word=row["word"], bounds=row["bounds"], targets={},
+                                                 start_marks=row["start_marks"],
                                                  type=(int(row["t"]), int(row["h"]), int(row["y"]))))
+        one_search(entry, row)
         entry["targets"][int(row["main_rows"]), int(row["main_marks"])] = row["mains_with_forest"] == row["leads"] == "0"
     for entry in info.values():
         entry["classes"] = frozenset(classes_of(walk(entry["word"], closed=True)[0]))
@@ -802,7 +927,7 @@ def settled_by_nesting(partly=None):
         if target in own[t, h, y]:
             continue
         sources = [name for name, entry in info.items()
-                   if entry["bounds"] == ("report" if y else "chain") and entry["targets"].get(target)
+                   if (entry["bounds"] == "chain" or y) and entry["targets"].get(target)
                    and any(other["targets"].get(target) for other in entry["mirrors"])]
         if not sources:
             continue
@@ -828,24 +953,38 @@ def check_profiles(verbose=True):
 
     An option is a companion type with its number of pure loops.  The runs cover it when the table has rows for
     that type and those main rows beside every reading of the type, up to relabelling (target_gaps).
+    For direct exclusions this ledger requires zero forests and zero leads on every reading.
     The runs of a partly searched type cover no option.  An option without runs of its own is also settled when
-    every reading of its type contains a searched companion (settled_by_nesting).
+    every reading of its type contains a searched companion (settled_by_nesting).  A run at a main length
+    where its own type has no option must be the searched companion of an option settled that way, whether
+    its type is searched completely or in part.
     Returns {profile: (options, settled)} for the options with an ordinary main."""
     with open(HERE / "mixed_options.csv", newline="") as f:
         options = [o for o in csv.DictReader(f) if o["x"] == "0"]
-    covered = {}
+    keys = {tuple(int(o[k]) for k in ("companion_rows", "companion_holes", "companion_excess", "r", "pure_loops"))
+            for o in options}
+    covered, sources_only = {}, set()
     runs = read_runs()
     gaps = target_gaps(runs)
     for row in runs:
         t, h, y, r, m, b = (int(row[k]) for k in ("t", "h", "y", "main_rows", "main_marks", "pure_loops"))
         assert r + t + b == 97 - y and m == 518 - 5 * b - (6 * t - h), row["run"]
-        if (t, h, y) not in PARTIAL_TYPES:
+        partial = (t, h, y) in PARTIAL_TYPES
+        if not partial:
             assert not gaps[t, h, y, r, m], (t, h, y, r, m, gaps[t, h, y, r, m],
                                              "a companion of the list was not searched at this target")
+        if (t, h, y, r, b) not in keys:
+            sources_only.add((row["run"], r))
+        elif not partial:
+            if row["mains_with_forest"] != "0" or row["leads"] != "0":
+                raise AssertionError((row["run"], r, b, "direct exclusion requires zero forests and zero leads"))
             covered[t, h, y, r, b] = 3 * m - 16 * r
     partly = {}
     nested = settled_by_nesting(partly)
     assert not set(nested) & set(covered)
+    used = {(run, key[3]) for key, via in nested.items() for run in via.values()}
+    assert sources_only <= used, (sorted(sources_only - used),
+                                  "a run that is no option of mixed_options.csv and settles none by nesting")
     profiles, hit = defaultdict(lambda: [0, 0]), set()
     for o in options:
         key = tuple(int(o[k]) for k in ("companion_rows", "companion_holes", "companion_excess", "r", "pure_loops"))
@@ -892,13 +1031,15 @@ def check_nested(verbose=True):
     companion cannot have more main paths.  The same one-way test holds when the larger companion has a
     four and its run used the report's score bounds while the smaller is ordinary and used the chain row:
     check_saved has made sure that every saved main path respects the chain row, so the main paths beside
-    the larger companion must all be in the list of the smaller.  Returns the nested pairs as (smaller run,
-    larger run, common targets, main paths compared)."""
+    the larger companion must all be in the list of the smaller.  A packed list of the smaller companion is
+    looked up by start mark (packed_has).  Returns the nested pairs as (smaller run, larger run, common
+    targets, main paths compared)."""
     runs, mains = read_runs(), read_mains()
     info, saved = {}, defaultdict(set)
     for row in runs:
         entry = info.setdefault(row["run"], dict(word=row["word"], bounds=row["bounds"], targets={},
-                                                 orbits=row["start_marks"] == "orbits"))
+                                                 start_marks=row["start_marks"], orbits=row["start_marks"] == "orbits"))
+        one_search(entry, row)
         entry["targets"][int(row["main_rows"]), int(row["main_marks"])] = row
     for run, entry in info.items():
         entry["classes"] = frozenset(classes_of(walk(entry["word"], closed=True)[0]))
@@ -933,7 +1074,10 @@ def check_nested(verbose=True):
                         kept = row_a["saved_main_paths"] == "all" or sum(
                             1 for piece in pieces
                             if len(piece.intersection(image)) <= 1 and len(piece & a["classes"]) <= 1) >= 7
-                        assert not kept or image in saved[small, r, m], (small, large, r, m, "missing beside the smaller")
+                        if kept and row_a["saved_main_paths"] == "seven_eligible_packed":
+                            assert packed_has(small, r, m, image), (small, large, r, m, "missing beside the smaller")
+                        elif kept:
+                            assert image in saved[small, r, m], (small, large, r, m, "missing beside the smaller")
                         compared += kept
                     if row_a["saved_main_paths"] == row_b["saved_main_paths"] == "all" and a["bounds"] == b["bounds"]:
                         fitting = {image for image in (tuple(relabelled_class(c, s) for c in sequence)
@@ -1161,13 +1305,15 @@ def main():
     parser.add_argument("--replay", help="compiled replay.cpp, to compare two raw lists")
     parser.add_argument("--reference", action="store_true",
                         help="repeat four start marks with the slow search in this file (minutes)")
+    parser.add_argument("--packed-all", action="store_true",
+                        help="test every main path of the packed list, not every 200th (much slower)")
     parser.add_argument("--write-chain", type=Path, metavar="FILE",
                         help="write the published chain row as a table file for short_companions.c and stop")
     args = parser.parse_args()
     if args.write_chain:
         args.write_chain.write_text(" ".join(map(str, (0,) + CHAIN_HOLES)) + "\n")
         return
-    assert check_saved() == 0
+    assert check_saved(packed_all=args.packed_all) == 0
     check_profiles()
     check_nested()
     check_chain_row()

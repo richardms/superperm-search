@@ -1,11 +1,23 @@
 # Superpermutation n = 7 search
 
-Goal of the project: an n = 7 superpermutation shorter than 5,906 characters.
-Stage 1 of the plan is a trusted evaluator, the baseline string, the overlap
-graph, and route/string conversion. Stage 2 is the analysis of Egan's string in
-`superperm/analysis.py`, with findings in `docs/stage2_findings.md`.
+Goal of the project: a superpermutation of seven symbols shorter than 5,905
+characters. That is the shortest length known: Andrei Teodorescu reached it on
+17 August 2026, one character less than Greg Egan's 5,906 of 2019. The
+[Superpermutation Almanac](https://superpermutations.com/) gives 5,900 as the
+best lower bound (26 December 2026).
 
-[Seven-symbol restrictions at length 5,904](docs/n7_restrictions/README.md) summarises the 21 December 2026 results, lists the remaining cases and links to the verification script.
+**No shorter string has been found here so far.** The search has given new
+strings of 5,906 and 5,907 characters, an account of how the best strings are
+built, and long lists of cases that are proved to lead nowhere. The
+[notes](#notes) are listed below.
+
+The project began with a [plan](docs/Superpermutation_n7_Search_Plan.md) in
+stages. Stage 1 is a trusted evaluator, the baseline string, the overlap graph,
+and route/string conversion. Stage 2 is the analysis of Egan's string in
+`superperm/analysis.py`, with findings in `docs/stage2_findings.md`. Stage 3 is
+the [annealer](#stage-3-annealing). Everything after that is in the notes.
+
+[Seven-symbol restrictions at length 5,904](docs/n7_restrictions/README.md) summarises the results through 24 December 2026. With eight non-pure closures, **154 mixed profiles with 666 companion options** and **19 all-complete cases** remain under the recorded tests. See the [mixed-family restrictions and replay](docs/n7_restrictions/mixed_current.md) and the [search completions and next stages](docs/n7_restrictions/results_2026-12-23.md). The minimum remains open.
 
 ## Use
 
@@ -13,8 +25,18 @@ graph, and route/string conversion. Stage 2 is the analysis of Egan's string in
 pip install -r requirements.txt
 python -m superperm data/egan_7_5906.txt     # verify a file, one candidate per line
 python -m superperm.analysis data/egan_7_5906.txt   # cycles, jumps and where the waste is
-python -m pytest -q                          # 42 tests, about 25 seconds
 ```
+
+The tools behind the newer notes also need numba, OR-Tools and PySAT:
+
+```
+pip install numba ortools python-sat pytest-xdist
+python -m pytest -q -n 4 --dist loadfile     # about 460 tests, 4 minutes on four cores
+```
+
+Without these packages `python -m pytest -q` works as well. It skips every test
+that needs a missing package or compiler. The 200 or so that remain take about six
+minutes in one process.
 
 ```python
 from superperm import (evaluate, overlap_graph, overlap_graph_torch, route_lengths_torch,
@@ -27,6 +49,77 @@ s2 = route_to_string(route)       # back to a string
 Wt = overlap_graph_torch(7, "cuda")
 lengths = route_lengths_torch(routes, Wt)   # routes: (chains, 5040) tensor -> (chains,) lengths
 ```
+
+## Notes
+
+Most notes name their tools in `experiments/`, their data in `data/` and their
+tests. "New" means that a string was not in this repository before. The new
+strings were not compared with public collections.
+
+### Words that the notes share
+
+- **1-cycle**: the seven rotations of a permutation, in other words a cyclic order
+  of the symbols. There are 720.
+- **2-cycle**: the six 1-cycles that one symbol passes through when it hops once
+  round the other six. There are 840.
+- **Main path** (*kernel* in older notes): the spine of a string. It walks **rows**
+  of 1 to 6 consecutive 1-cycles of one 2-cycle. A **join**, a step of three or more
+  characters, leads from one row to the next. `66666[4321]66666` is a main path of
+  ten rows: the digits are the lengths of the rows, and every join except the
+  ordinary one (321) stands in brackets.
+- **Finish**: a set of **loops** that completes a main path. A loop is a whole
+  2-cycle. It hangs from one 1-cycle that is already there and brings in the other
+  five, and together the loops bring in every missing 1-cycle once. A main path is
+  **dead** when it is proved to have no finish, and **open** when no search has
+  decided it yet.
+- **Value** of a main path: its number of 1-cycles, less 5 for every row and for
+  every character of a join beyond three. A main path of value V with a finish is a
+  string of 5,908 - V/5 characters. Value 10 gives 5,906, value 15 gives 5,905, and
+  value 20 would give 5,904.
+
+### New strings
+
+| Note | Result |
+|---|---|
+| [Between the ends](docs/between_ends.md) | 70 new strings of 5,906: known main paths of 5,905 with a short tail added. At six symbols each of the 45,116 shortest strings is a main path with loops |
+| [Crossing finishes](docs/cross_finish.md) | 313 new strings of 5,906 and 5,907. Each known main path of 5,905 has exactly four finishes, and together they give exactly the 98 published strings |
+| [Mirror pairs](docs/mirror_finish.md), [later passes](docs/mirror_finish_second_pass.md), [many random orders](docs/mirror_finish_many_orders.md) | Main paths that are their own mirror image, finished with loops in mirror pairs. New strings of 5,906 and 5,907, many of them far from everything stored before |
+| [Symmetry groups](docs/group_finish.md) | 1,014 new strings of 5,907 with a prescribed group of symmetries |
+| [Rotational symmetry](docs/symmetric_chains.md) | 56 strings with exact symmetry, three of them of 5,907. None of the 6,803 listed closed chains of rows can be finished with loops |
+| [Chains in place of loops](docs/chain_parts.md) | 13 new strings of 5,906 in which closed chains of rows replace some loops. Nothing at 5,905 or 5,904 so far |
+| [Crossed loops](docs/crossed_loops.md), [interleaved loops](docs/interleaved_loops.md) | Loops that meet the rest in more than one place. One string of 5,908, the first stored one that is no tree. Nothing shorter so far |
+| [The rule behind Egan's 5,908](docs/rule_finish.md) | One line describes that string, and the same rule gives five new ones of its length |
+
+### How the best strings are built
+
+| Note | Result |
+|---|---|
+| [Egan's 5,906](docs/stage2_findings.md) | Where that string spends its characters |
+| [A symbol that never hops](docs/never_hop.md) | In every published string of 5,905 exactly one symbol never hops |
+| [Census of structures](docs/structure_census.md) | The 98 published strings of 5,905 are one construction in 98 variants. The strings of 5,906 that were stored at the time are two unrelated families and a few others |
+| [Almost mirror-symmetric](docs/near_mirror.md) | On the record's mirror-symmetric main paths every finish is at least 10 loops away from its own mirror image |
+| [Main paths on six symbols](docs/lift_from_six.md) | A main path with only the joins 321 and [4321] is a walk on six symbols, but no known string of 872 lifts to a 5,907 in the plain way |
+
+### Searches that found nothing shorter
+
+| Note | Result |
+|---|---|
+| [Restrictions at 5,904](docs/n7_restrictions/README.md) | What a string of 5,904 would have to look like, and which cases are left. This line of work has its own words and its own notes |
+| [Every main path of the record's make](docs/every_path.md) | No finish at the 5,904 level up to 58 rows. The 5,905 level is done in part |
+| [Mirror-symmetric main paths to 75 rows](docs/long_palindromes.md), [overlap of the two lists](docs/palindrome_overlap.md) | At the 5,905 level only the 13 known ones work, and 16 are open. Nothing at 5,904 |
+| [Closed chains with a half turn](docs/long_rings.md), [repeated units](docs/powers.md) | Chains of up to 74 rows and main paths of up to 75 rows. Every listed one is dead |
+| [Six 16-row chains](docs/six_chain_bound.md) | With six such chains, one main path and otherwise only loops there is no string of 5,905 or less |
+| [Pieces of the record](docs/path_pieces.md), [finishes carried over](docs/carry_finish.md) | The record's main paths cut shorter, and known main paths with one end changed. Nothing new in substance, but many cases are open |
+| [Set first, walk second](docs/set_walk.md) | No cheaper walk through the 1-cycles of a known main path, wherever that could be decided |
+
+### Other methods
+
+| Note | Result |
+|---|---|
+| [SAT finisher](docs/sat_finish.md), [with minutes per case](docs/sat_finish_second_pass.md) | Poor at finding strings, but the strongest tool here for proving that a main path has no finish |
+| [Training set for networks](docs/route_training_set.md), [a first network](docs/route_net.md) | 203,725 routes with proved labels, and a small network trained on six symbols only |
+| [Cycle rank as a guide](docs/n7_restrictions/rank_pilot.md), [a weighted bound on it](docs/n7_restrictions/weighted_rank.md) | A proved lower bound on the cycles that every completion of a main path closes, where a string has none. A low bound alone says little about how good a route is |
+| [Whole-string annealer](experiments/tsp_chain/README.md) | From random starts it reaches 873 at six symbols, but only 5,944 at seven |
 
 ## Stage 3: annealing
 
@@ -43,7 +136,8 @@ python -m superperm.anneal --init data/known/egan_7_5906_all83.txt --seconds 900
 strings. Results go to the gitignored `results/` folder (or `--out`): `log.jsonl`
 records the settings, status lines and every new best, and each new best string
 is verified and saved as its own file. Scores are reported as excess: length
-5,906 is excess 141, and the target is excess 140 (length 5,905).
+5,906 is excess 141, the record of 5,905 is excess 140, and a shorter string
+needs 139 or less.
 
 ## Conventions
 
@@ -64,6 +158,9 @@ is verified and saved as its own file. Scores are reported as excess: length
 `data/SOURCE.md`. It verifies, visits each permutation exactly once, and
 round-trips through the route form unchanged. Its 5,039 steps are 4,196 of
 weight 1, 826 of weight 2 and 17 of weight 3.
+
+`data/known/` holds the other published strings used for comparison, among them
+85 of the record length in `data/known/5905/`, with their sources.
 
 ## Trust
 
@@ -88,6 +185,7 @@ python -m venv .venv
 .venv\Scripts\python -m pytest -q
 ```
 
-This gave torch 2.14.1+cu130 and 25 passed tests. As a smoke benchmark,
-`route_lengths_torch` scores a batch of 4,096 random full routes in about
-6.4 ms (about 640,000 routes per second) with a peak of about 740 MB of VRAM.
+This gave torch 2.14.1+cu130, and the 25 tests of that time passed. As a smoke
+benchmark, `route_lengths_torch` scores a batch of 4,096 random full routes in
+about 6.4 ms (about 640,000 routes per second) with a peak of about 740 MB of
+VRAM.
