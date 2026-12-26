@@ -91,6 +91,21 @@ def test_the_census():
         assert collections.Counter(distances) == expected
 
 
+def test_strings_of_a_harvest_file(tmp_path):
+    from nearest import nearest
+    from structure import strings_in
+
+    a, b = egan()[:2]
+    harvest, empty = tmp_path / "harvest.txt", tmp_path / "empty.txt"
+    harvest.write_text(f"{len(a)} 23 {a}\n\n{b} with a note\n5906 17\n")        # length, distance, string
+    empty.write_text("5906 17\n")
+    assert strings_in([harvest, empty]) == [a, b]
+    with pytest.raises(SystemExit, match="no string"):
+        strings_in([empty])
+    for r in nearest([a, b]):                                                    # both are in the census
+        assert r["length"] == r["nearest_length"] == 5906 and r["apart"] == 0
+
+
 def test_six_symbols():
     import json
 

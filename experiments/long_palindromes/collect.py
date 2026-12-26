@@ -25,13 +25,14 @@ if __name__ == "__main__":
     parts = [a for a in parts if not a.startswith("value=")]
     out.mkdir(parents=True, exist_ok=True)
     counts, nodes, seconds, head = collections.Counter(), 0, 0.0, None
-    listed = {}
+    listed, numbers = {}, []
     for f in parts:
         c = json.load(open(f + ".counts.json"))
         key = {k: c[k] for k in ("k", "copies", "mmax", "kmax", "vmin", "joins", "rows", "connectors", "ends",
                                  "nparts") if k in c}
         assert head in (None, key), "parts of different lists"
         head = key
+        numbers.append(c["part"])
         nodes += c["nodes"]
         seconds += c["seconds"]
         for rows, value, a, b in c["counts"]:
@@ -43,7 +44,8 @@ if __name__ == "__main__":
             if r["first_test"] and (not only or r["value"] in only):
                 assert r["route"] not in listed
                 listed[r["route"]] = r
-    assert len(parts) == head["nparts"], "not all parts"
+    if sorted(numbers) != list(range(head["nparts"])):       # a part given twice can hide a missing one
+        raise ValueError(f"expected each part number of {head['nparts']} exactly once, got {sorted(numbers)}")
     best = {}
     for f in decided:                                  # also files of verdicts of earlier issues (.gz)
         for line in (gzip.open(f, "rt") if f.endswith(".gz") else open(f)):
