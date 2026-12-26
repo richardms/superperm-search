@@ -1,0 +1,298 @@
+{
+ "mmax": 58,
+ "vmin": 20,
+ "joins": [
+  "321",
+  "4321"
+ ],
+ "rows": [
+  6,
+  4,
+  3
+ ],
+ "gain": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  5,
+  5,
+  6,
+  7,
+  7,
+  7,
+  8,
+  9,
+  9,
+  9,
+  10,
+  10,
+  10,
+  11,
+  12,
+  12,
+  12,
+  13,
+  14,
+  14,
+  14,
+  15,
+  15,
+  15,
+  16,
+  17,
+  17,
+  17,
+  18,
+  18,
+  18,
+  18,
+  19,
+  19,
+  20,
+  20,
+  20,
+  21,
+  21,
+  21,
+  22,
+  22,
+  22,
+  23,
+  23,
+  24,
+  24,
+  24,
+  25,
+  25,
+  26,
+  26,
+  26
+ ],
+ "nodes": 9018702093,
+ "seconds": 2663.5,
+ "parts": 16,
+ "by_rows_and_value": [
+  {
+   "rows": 40,
+   "value": 20,
+   "listed": 6,
+   "first_test": 4,
+   "kept": 2,
+   "palindromes": 0,
+   "dead": 2
+  },
+  {
+   "rows": 41,
+   "value": 20,
+   "listed": 6,
+   "first_test": 2,
+   "kept": 1,
+   "palindromes": 0,
+   "dead": 1
+  },
+  {
+   "rows": 42,
+   "value": 20,
+   "listed": 36,
+   "first_test": 18,
+   "kept": 9,
+   "palindromes": 0,
+   "dead": 9
+  },
+  {
+   "rows": 43,
+   "value": 20,
+   "listed": 136,
+   "first_test": 10,
+   "kept": 5,
+   "palindromes": 0,
+   "dead": 5
+  },
+  {
+   "rows": 44,
+   "value": 20,
+   "listed": 358,
+   "first_test": 72,
+   "kept": 36,
+   "palindromes": 0,
+   "dead": 36
+  },
+  {
+   "rows": 45,
+   "value": 20,
+   "listed": 914,
+   "first_test": 84,
+   "kept": 42,
+   "palindromes": 0,
+   "dead": 42
+  },
+  {
+   "rows": 46,
+   "value": 20,
+   "listed": 2640,
+   "first_test": 341,
+   "kept": 171,
+   "palindromes": 1,
+   "dead": 171
+  },
+  {
+   "rows": 47,
+   "value": 20,
+   "listed": 5702,
+   "first_test": 438,
+   "kept": 219,
+   "palindromes": 0,
+   "dead": 219
+  },
+  {
+   "rows": 48,
+   "value": 20,
+   "listed": 16398,
+   "first_test": 1353,
+   "kept": 678,
+   "palindromes": 3,
+   "dead": 678
+  },
+  {
+   "rows": 49,
+   "value": 20,
+   "listed": 31832,
+   "first_test": 1654,
+   "kept": 827,
+   "palindromes": 0,
+   "dead": 827
+  },
+  {
+   "rows": 50,
+   "value": 20,
+   "listed": 86026,
+   "first_test": 4385,
+   "kept": 2193,
+   "palindromes": 1,
+   "dead": 2193
+  },
+  {
+   "rows": 51,
+   "value": 20,
+   "listed": 164654,
+   "first_test": 5270,
+   "kept": 2635,
+   "palindromes": 0,
+   "dead": 2635
+  },
+  {
+   "rows": 52,
+   "value": 20,
+   "listed": 395642,
+   "first_test": 11781,
+   "kept": 5892,
+   "palindromes": 3,
+   "dead": 5892
+  },
+  {
+   "rows": 53,
+   "value": 20,
+   "listed": 754306,
+   "first_test": 13802,
+   "kept": 6901,
+   "palindromes": 0,
+   "dead": 6901
+  },
+  {
+   "rows": 54,
+   "value": 20,
+   "listed": 1678078,
+   "first_test": 28578,
+   "kept": 14290,
+   "palindromes": 2,
+   "dead": 14290
+  },
+  {
+   "rows": 54,
+   "value": 25,
+   "listed": 12,
+   "first_test": 0,
+   "kept": 0,
+   "palindromes": 0
+  },
+  {
+   "rows": 55,
+   "value": 20,
+   "listed": 3165436,
+   "first_test": 32852,
+   "kept": 16426,
+   "palindromes": 0,
+   "dead": 16426
+  },
+  {
+   "rows": 55,
+   "value": 25,
+   "listed": 28,
+   "first_test": 0,
+   "kept": 0,
+   "palindromes": 0
+  },
+  {
+   "rows": 56,
+   "value": 20,
+   "listed": 6590799,
+   "first_test": 57756,
+   "kept": 28881,
+   "palindromes": 6,
+   "dead": 28881
+  },
+  {
+   "rows": 56,
+   "value": 25,
+   "listed": 84,
+   "first_test": 0,
+   "kept": 0,
+   "palindromes": 0
+  },
+  {
+   "rows": 57,
+   "value": 20,
+   "listed": 12176168,
+   "first_test": 66402,
+   "kept": 33201,
+   "palindromes": 0,
+   "dead": 33201
+  },
+  {
+   "rows": 57,
+   "value": 25,
+   "listed": 378,
+   "first_test": 2,
+   "kept": 1,
+   "palindromes": 0,
+   "dead": 1
+  },
+  {
+   "rows": 58,
+   "value": 20,
+   "listed": 24067894,
+   "first_test": 103317,
+   "kept": 51660,
+   "palindromes": 3,
+   "dead": 51660
+  },
+  {
+   "rows": 58,
+   "value": 25,
+   "listed": 701,
+   "first_test": 0,
+   "kept": 0,
+   "palindromes": 0
+  }
+ ],
+ "listed": 49138234,
+ "first_test": 328121,
+ "kept": 164070,
+ "palindromes": 19,
+ "dead": 164070,
+ "works": 0,
+ "open": 0
+}

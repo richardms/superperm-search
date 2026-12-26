@@ -1,0 +1,4 @@
+{"route": "6666364666466646666[4321]6666364666466646666", "mode": "full", "result": "dead", "seconds": 166.9, "solves": 1, "cuts": 0, "conflicts": 1891593, "solver": "cadical195", "chain": "364666466646666[4321]6666 x2, cut at a four-letter join (value 15)"}
+{"route": "6666364666466646666[4321]6666364666466646666", "mode": "full", "result": "dead", "seconds": 353.8, "solves": 1, "cuts": 0, "conflicts": 1883902, "solver": "glucose4", "chain": "364666466646666[4321]6666 x2, cut at a four-letter join (value 15)"}
+{"route": "44466646664466646664446664666446664666", "mode": "full", "result": "dead", "seconds": 83.7, "solves": 1, "cuts": 0, "conflicts": 1163900, "solver": "cadical195", "chain": "4446664666446664666 x2 (value 10)"}
+{"route": "44466646664466646664446664666446664666", "mode": "full", "result": "dead", "seconds": 223.0, "solves": 1, "cuts": 0, "conflicts": 1234534, "solver": "glucose4", "chain": "4446664666446664666 x2 (value 10)"}
