@@ -113,7 +113,17 @@ Rows of 6, 5, 4 and 3 and the joins 321, 312, 231, 132, 213 and [4321], counted 
 | value 20 or more, up to 44 rows | 542 | 106 | 896 | 228 |
 | up to 48 rows | 26,196 | 2,322 | 80,381 | 8,890 |
 
-The largest value for every number of rows up to 48 is the same in both makes (the table of section 2). The wider list grows by about 3 for every row, the record's make by about 2.3 (value 15) and 2.0 (value 20). The wider lists were not decided.
+The largest value for every number of rows up to 48 is the same in both makes (the table of section 2). The wider list grows by about 3 for every row, the record's make by about 2.3 (value 15) and 2.0 (value 20). Issue #109 counted the wider lists without running the finishers on them.
+
+**Palindrome coverage for [#135](https://github.com/richardms/superperm-search/issues/135).** The [#102 lists](long_palindromes.md) cover only part of this family. Section 3.2 confines extra three-letter joins to end parts of at most 12 rows per half. Section 9 allows rows of 5 throughout with joins 321 and [4321] only. A palindrome can therefore pass here and have no earlier verdict in those lists.
+
+| value | row limit | pass, both directions | mirror representatives | palindromes | dead in #102 | open in #102 | absent from #102 |
+|---|---|---|---|---|---|---|---|
+| 15 | 36 | 44,885 | 22,470 | 55 | 24 | 12 | 19 |
+| 15 | 38 | 302,000 | 151,069 | 138 | 79 | 13 | 46 |
+| 20 | 50 | 47,041 | 23,527 | 13 | 6 | 0 | 7 |
+
+Run `python allpaths.py LIMIT VALUE all3,4321 6543 paths.jsonl` then `python canon.py kept.jsonl paths.jsonl` in `experiments/every_path`. For each line with `palindrome` true, look up its `route` in the union of `verdicts_pure.jsonl.gz`, `verdicts_ends.jsonl.gz` and `verdicts_rows_of_5.jsonl.gz` under `data/long_palindromes`. The limits are cumulative. Only matching dead verdicts establish exclusions from these archives.
 
 ### 3.5 Two sharper cuts that do not pay
 
