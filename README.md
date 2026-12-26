@@ -53,8 +53,11 @@ lengths = route_lengths_torch(routes, Wt)   # routes: (chains, 5040) tensor -> (
 ## Notes
 
 Most notes name their tools in `experiments/`, their data in `data/` and their
-tests. "New" means that a string was not in this repository before. The new
-strings were not compared with public collections.
+tests. "New" means that a string was not in this repository before.
+
+All strings up to 5,910 characters are gathered in [`data/corpus`](data/corpus/README.md): 6,278 of them, with
+the technique that made each one. Compared with the superpermutators collection and the 98 published strings of
+5,905, 109 of the 3,402 gathered from the notes below had been published before.
 
 ### Words that the notes share
 
@@ -82,7 +85,7 @@ strings were not compared with public collections.
 | Note | Result |
 |---|---|
 | [Between the ends](docs/between_ends.md) | 70 new strings of 5,906: known main paths of 5,905 with a short tail added. At six symbols each of the 45,116 shortest strings is a main path with loops |
-| [Crossing finishes](docs/cross_finish.md) | 313 new strings of 5,906 and 5,907. Each known main path of 5,905 has exactly four finishes, and together they give exactly the 98 published strings |
+| [Crossing finishes](docs/cross_finish.md) | 313 strings of 5,906 and 5,907 that were not stored here, 95 of them published before. Each known main path of 5,905 has exactly four finishes, and together they give exactly the 98 published strings |
 | [Mirror pairs](docs/mirror_finish.md), [later passes](docs/mirror_finish_second_pass.md), [many random orders](docs/mirror_finish_many_orders.md) | Main paths that are their own mirror image, finished with loops in mirror pairs. New strings of 5,906 and 5,907, many of them far from everything stored before |
 | [Symmetry groups](docs/group_finish.md) | 1,014 new strings of 5,907 with a prescribed group of symmetries |
 | [Rotational symmetry](docs/symmetric_chains.md) | 56 strings with exact symmetry, three of them of 5,907. None of the 6,803 listed closed chains of rows can be finished with loops |

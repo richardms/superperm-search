@@ -223,8 +223,9 @@ million steps, single runs); that family has not been run over the list.
 `data/mirror_finish/strings_mirror.jsonl`: one line per string with its length, main path, rows, value, the
 symbols barred from hopping in the added loops, the steps the search took, `known_before` (true for the published strings that were
 found again) and the string.  Every string was checked with `superperm.evaluator.is_superpermutation`, is its
-own mirror image, and was compared in canonical form with every string stored under `data/`.  They were not
-compared with the public collections and are not added to `data/corpus`.
+own mirror image, and was compared in canonical form with every string stored under `data/`.  On
+26 December they were added to [`data/corpus`](../data/corpus/README.md) and compared with the public
+collection there: four of the strings of 5,906 had been published before.
 
 <!-- strings table: printed by summary.py -->
 | string | main path | rows | never hop | strings | known before |

@@ -30,7 +30,7 @@ establish that no other whole-loop tree finishes exist on the tested paths.
 | The two big stored families (1,410 strings of 5,907, 1,377 of 5,908, one main path each) | from 40 of the stored strings the crossing makes 3,000 finishes in about a second and was stopped there |
 
 In all **313 new checked strings** (238 of 5,906 and 75 of 5,907), none stored in the repository before.
-They were not compared with public collections. All of them sit on main paths that were already known: these
+They were not compared with public collections at the time. On 26 December 95 of the 238 strings of 5,906 turned out to be in the superpermutators collection already ([`data/corpus`](../data/corpus/README.md) marks them). All of them sit on main paths that were already known: these
 tools keep the main path, so they give no new main path and nothing shorter than what the main path allows.
 
 ## 1. Parts and swaps

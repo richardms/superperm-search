@@ -69,5 +69,5 @@ To rebuild from the result files of `run_list.py` and `more_seeds.py`:
 python3 experiments/mirror_finish/second_pass.py --flips OUT_STRINGS.jsonl OUT_VERDICTS.jsonl.gz RESULTS.jsonl ...
 ```
 
-The strings were compared with every string stored in this repository, not with other public collections, and
-they are not added to `data/corpus/`.
+The strings were compared with every string stored in this repository, not with other public collections. On
+26 December they were added to [`data/corpus/`](../data/corpus/README.md) and compared with one such collection.
