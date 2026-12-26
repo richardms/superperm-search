@@ -71,12 +71,32 @@ def test_the_main_paths_of_5905_and_their_verdicts():
         table[str(d["rows"])]["settle_" + d["settle"]] += 1
         if d["settle"] == "open":
             table[str(d["rows"])]["barred_all_dead" if d["barred"] == "all dead" else "barred_other"] += 1
+            table[str(d["rows"])]["any_finish_dead_132"] += "any_finish" in d
         else:
-            assert "barred" not in d
+            assert "barred" not in d and "any_finish" not in d
+    for t in table.values():
+        if not t["any_finish_dead_132"]:
+            del t["any_finish_dead_132"]
     assert {m: dict(t) for m, t in table.items()} == c["table"]
     assert sum(t["settle_dead"] for t in table.values()) == 33_910
     assert sum(t["settle_open"] for t in table.values()) == 92_593
     assert all(d["barred"] == "all dead" for d in L if d["settle"] == "open")
+    assert sum(t.get("any_finish_dead_132", 0) for t in table.values()) == 655
+
+
+def test_verdicts_borrowed_from_issue_132():
+    with gzip.open(ROOT / "data" / "near_palindromes" / "value15_left_open_by_settle.jsonl.gz", "rt") as fh:
+        dead = {min(d["route"], mirror(d["route"])) for d in map(json.loads, fh) if d["result"] == "dead"}
+    L = [d for d in read("verdicts_value15_30_to_38_rows.jsonl.gz") if "any_finish" in d]
+    direct = [d for d in L if d["any_finish"] == "dead in #132"]
+    assert len(direct) == 626 and len(L) - len(direct) == 29
+    assert all(min(d["route"], mirror(d["route"])) in dead for d in direct)
+    for d in L:
+        if d not in direct:
+            other = d["any_finish"].split()[4].rstrip(",")
+            assert min(other, mirror(other)) in dead
+            if d is L[-1] or d["rows"] == 37:
+                assert same_problem.key(d["route"]) == same_problem.key(other)
 
 
 def test_a_shared_finish_problem_is_the_same_problem():
