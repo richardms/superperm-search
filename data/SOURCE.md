@@ -34,7 +34,7 @@ It equals the record length and is not a new record.
 
 ## Added for the token analysis (6 Dec 2026)
 
-- `known/5905/pr57_*.txt`: Andrei Teodorescu's and Theo H.'s 5,905 strings (9 files: 7 different
+- `known/5905_pr57/`: Andrei Teodorescu's and Theo H.'s 5,905 strings (9 files: 7 different
   strings up to relabelling, 5 if a string and its reversal count as one),
   from pull request 57 of https://github.com/superpermutators/superperm, folder `superpermutations/7/7_5905/`.
 - `known/n6_minimal_872_all45116.txt.xz`: the published list of the minimal n = 6 strings up to

@@ -71,5 +71,5 @@ for k,ntr,nte in [('7/5906 Egan 83',60,23),('7/5906 derived',100,34),('7/5905 Ha
     print(k, "uniform bits", round((len(tr[0])-1)*math.log2(n-1)), ngram_bits(enc(tr),enc(te),48,n))
 # cross-family: train on 5906, test on 5905 and vice versa
 e=lambda v:[encode(s,7)[1] for s in v]
-print("train Egan83+derived -> test Teodorescu", ngram_bits(e(c['7/5906 Egan 83']+c['7/5906 derived']), e(c['7/5905 Teodorescu+TheoH 9']),48,7))
+print("train Egan83+derived -> test Teodorescu", ngram_bits(e(c['7/5906 Egan 83']+c['7/5906 derived']), e(c['7/5905 Teodorescu+TheoH']),48,7))
 print("train Halfar85 -> test Egan (20)", ngram_bits(e(c['7/5905 Halfar 85']), e(c['7/5906 Egan 83'][::4]),48,7))

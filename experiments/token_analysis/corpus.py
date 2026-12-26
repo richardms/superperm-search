@@ -21,7 +21,8 @@ def lines(path):
     with op(path,'rt') as f:
         return [l.strip() for l in f if l.strip() and not l.startswith('#')]
 def files(folder,pattern):
-    return [lines(f)[0] for f in sorted(folder.glob(pattern))]
+    """the different strings of the files, one string a file"""
+    return list(dict.fromkeys(lines(f)[0] for f in sorted(folder.glob(pattern))))
 def table(group):
     """the strings of one group of the token table, named so that they start with 1234567"""
     rows=[l.split('\t') for l in lines(ROOT/'data/tokens/n7_known_tokens.tsv')]
@@ -32,7 +33,7 @@ def corpus():
     c['7/5906 derived']=table('5906 derived 135')
     c['7/5906 Kristan']=table('5906 Kristan')
     c['7/5905 Halfar 85']=files(KNOWN/'5905','7-5905-*.txt')
-    c['7/5905 Teodorescu+TheoH 9']=files(KNOWN/'5905','pr57_*.txt')
+    c['7/5905 Teodorescu+TheoH']=files(KNOWN/'5905_pr57','*.txt')
     c['7/5905 ours']=lines(ROOT/'data/n7_5905_rebuilt_from_teodorescu_kernel.txt')
     for k in ['5907-jupiter','5908-egan','5912-derived-from-872','5913-palindromic']:
         c['7/'+k]=lines(KNOWN/(k+'.txt'))
