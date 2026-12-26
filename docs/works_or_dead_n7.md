@@ -5,12 +5,12 @@ Issue [#158](https://github.com/richardms/superperm-search/issues/158), 26 Decem
 ## In short
 
 - **The network trained at n=6 only carries over in part.** On 5,907 main paths with a four-letter join in the middle it ranks working above dead ones clearly better than chance (AUC 0.83 to 0.90) and a little better than the best simple count (0.73 to 0.82). With other middles it is near chance in one training run and weak in the other (0.53 to 0.62), on only 13 working main paths. There the gain is **not established**.
-- **Retraining on the new main paths did not help.** With one family kept out at a time, the retrained network is worse on the kept-out four-letter middles, on 5,906 and on 5,905. It is better on middles of the kind `666` (7 working main paths) and hardly different on the rest.
-- **More strings are not what is missing.** The stored strings hold only 84 different working main paths outside the record's family, and 40 of the 59 that could be compared fairly are of one kind.
+- **Retraining on the new main paths did not help overall.** With one family kept out at a time, the retrained network is worse on the kept-out four-letter middles, on 5,906 and on 5,905. It is better on two small groups, middles of the kind `666` (7 working main paths) and closed chains of 5,908 (10), and hardly different on the rest.
+- **More strings are not what is missing.** For 5,906 and 5,907 the gathered corpus holds only 102 different working main paths outside the record's family (84 in the list used here), and 40 of the 59 of 5,907 that could be compared fairly are of one kind.
 
 ## 1 The working main paths
 
-`data/works_or_dead/working_main_paths.jsonl` (made by `collect.py` from the data of `claude/mixed-finish`, 760a66f) lists every stored main path whose finish by whole loops was confirmed again. Main paths with the same 1-cycles, up to renaming and reversal, are one line.
+`data/works_or_dead/working_main_paths.jsonl` (made by `collect.py` from the data of `claude/mixed-finish`, 760a66f) lists the stored main paths whose finish by whole loops was confirmed again. It leaves out the annealer's strings and the symmetric chains, which section 4 adds. Main paths with the same 1-cycles, up to renaming and reversal, are one line.
 
 | String | Different main paths | Rows |
 |---|---:|---|
@@ -45,15 +45,35 @@ AUC: 0.5 is chance, 1 is perfect. "Families" are different middles of five rows.
 - Retraining: from the n=6 weights, 250 steps of 48 main paths, final weights, one recipe, no tuning. The networks fit what they are trained on (loss 0.06 to 0.17). Another recipe might do better; these numbers give no reason to expect it.
 - Few working main paths and related ones: differences of 0.1 on 6 to 8 working main paths mean little.
 
-## 4 What this says
+## 4 The gathered corpus
 
-The rule the network learned at n=6, where the lists are complete and working main paths are many and varied, is worth more at n=7 than the 5,907 main paths known so far. A useful next set would have many different working main paths, not more finishes of the same ones.
+The corpus of pull request #167 (6,278 strings, main paths read off the strings) holds all 156 main paths of section 1 and 298 more:
+
+| String | More main paths | What they are |
+|---|---:|---|
+| 5,906 and 5,907 | 18 | each shares at least 89% of its 1-cycles with one of the 156: small changes, no new kind |
+| 5,908 | 46 | 25 small changes by the annealer, and 21 closed chains with a rotational symmetry, a new kind |
+| 5,909 and 5,910 | 229 | 217 changes by the annealer of the known short main paths, 12 others |
+| other values | 5 | values 2, 12 and 17 |
+
+The 18 would only repeat families already tested, and longer strings from the annealer have no dead main paths to compare with. So the runs of section 3 were not repeated. The closed chains do have an exact label, whether a finish with the same symmetry exists ([symmetric chains](symmetric_chains.md)), and none of them was used in training. `chains.py` tests them (31 working, 137 dead):
+
+| Closed chains compared | Working / dead | Best count | n=6 only, seeds 0 / 1 | Retrained on 5,907, seeds 0 / 1 |
+|---|---:|---:|---:|---:|
+| equal symmetry order, value and rows | 10 / 41 | 0.63 | 0.52 / 0.55 | 0.73 / 0.85 |
+| equal symmetry order and value | 31 / 52 | 0.88 | 0.88 / 0.88 | 0.85 / 0.89 |
+
+The second line only shows that longer chains are more often dead. In the first the retrained network does better, on 10 working chains.
+
+## 5 What this says
+
+The rule the network learned at n=6, where the lists are complete and working main paths are many and varied, was on the whole worth more at n=7 than training on the 5,907 main paths known so far. A useful next set would have many different working main paths, not more finishes of the same ones.
 
 None of this was used in a search, and it gives no lead to 5,904.
 
 ## Files
 
-`experiments/works_or_dead/`: `common.py` (labels, states, counts, families), `collect.py`, `zero_shot.py`, `retrain.py`, `report.py`, `up_to_5906.py`. `data/works_or_dead/runs.jsonl.gz` holds every score of the ten runs. The retrained weights are not kept.
+`experiments/works_or_dead/`: `common.py` (labels, states, counts, families), `collect.py`, `zero_shot.py`, `retrain.py`, `report.py`, `up_to_5906.py`, `chains.py`. `data/works_or_dead/runs.jsonl.gz` holds every score of the ten runs. The retrained weights are not kept.
 
 ```sh
 python experiments/works_or_dead/retrain.py data/route_net/n6_s0.pt 0 250 4 RUNS.jsonl 0 1 2 3 4
