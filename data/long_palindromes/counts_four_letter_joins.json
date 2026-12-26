@@ -1,0 +1,112 @@
+{
+ "make": "rows 6/4/3, joins 321 and all 23 of four letters, value 15 and more, at most 33 rows in a half",
+ "parts": 16,
+ "steps": 26234485660,
+ "palindromes": 882681,
+ "pass_the_first_test": 29496,
+ "pass_by_value": {
+  "15": 29454,
+  "20": 40,
+  "25": 2
+ },
+ "without_another_four_letter_join": 21428,
+ "with_another_four_letter_join": 8068,
+ "by_part": [
+  {
+   "part": 0,
+   "steps": 1552626808,
+   "palindromes": 94165,
+   "pass_the_first_test": 2780
+  },
+  {
+   "part": 1,
+   "steps": 1737455350,
+   "palindromes": 49362,
+   "pass_the_first_test": 1356
+  },
+  {
+   "part": 2,
+   "steps": 1856018444,
+   "palindromes": 233834,
+   "pass_the_first_test": 9903
+  },
+  {
+   "part": 3,
+   "steps": 1697349648,
+   "palindromes": 65955,
+   "pass_the_first_test": 2152
+  },
+  {
+   "part": 4,
+   "steps": 1682163177,
+   "palindromes": 19071,
+   "pass_the_first_test": 516
+  },
+  {
+   "part": 5,
+   "steps": 1645990824,
+   "palindromes": 35073,
+   "pass_the_first_test": 1134
+  },
+  {
+   "part": 6,
+   "steps": 1426880135,
+   "palindromes": 14151,
+   "pass_the_first_test": 489
+  },
+  {
+   "part": 7,
+   "steps": 1495162737,
+   "palindromes": 7383,
+   "pass_the_first_test": 94
+  },
+  {
+   "part": 8,
+   "steps": 1586893384,
+   "palindromes": 39306,
+   "pass_the_first_test": 779
+  },
+  {
+   "part": 9,
+   "steps": 1830251793,
+   "palindromes": 54152,
+   "pass_the_first_test": 1260
+  },
+  {
+   "part": 10,
+   "steps": 1581755230,
+   "palindromes": 28834,
+   "pass_the_first_test": 707
+  },
+  {
+   "part": 11,
+   "steps": 1781635666,
+   "palindromes": 79301,
+   "pass_the_first_test": 2496
+  },
+  {
+   "part": 12,
+   "steps": 1608722592,
+   "palindromes": 31251,
+   "pass_the_first_test": 1345
+  },
+  {
+   "part": 13,
+   "steps": 1737391201,
+   "palindromes": 70515,
+   "pass_the_first_test": 2232
+  },
+  {
+   "part": 14,
+   "steps": 1458996673,
+   "palindromes": 35424,
+   "pass_the_first_test": 1527
+  },
+  {
+   "part": 15,
+   "steps": 1555191998,
+   "palindromes": 24904,
+   "pass_the_first_test": 726
+  }
+ ]
+}

@@ -67,6 +67,11 @@ def test_gap_fits():
     assert not R.gap_fits(RECORD, i, j, [(0, "321"), (1, "321"), (1, "321")], 7)
 
 
+def test_a_route_that_visits_a_1_cycle_twice_is_dead():
+    route = "5" * 25                                          # 125 1-cycles, and six symbols have 120
+    assert R.lay(route, 6) is None and settle(route, 6) == ("dead", None, 0)
+
+
 def test_solver_agrees_with_the_cp_sat_model():
     pytest.importorskip("ortools")
     from superperm.complete_tree import complete_tree

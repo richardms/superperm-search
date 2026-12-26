@@ -7,7 +7,7 @@ def can(r): return min(r,R.mirror(r))
 rows={}
 def add(n,r,score,status,loops,src):
     m=R.mirror(r)
-    if m<r and (n,m) in rows or (n,r) in rows:
+    if (n,m) in rows or (n,r) in rows:
         k=(n,r) if (n,r) in rows else (n,m);assert rows[k]["status"]==status or "open" in (status,rows[k]["status"]),(k,status,src)
         rows[k]["src"].add(src);return
     rows[n,r]=dict(n=n,route=r,score=score,status=status,loops=loops,src={src})

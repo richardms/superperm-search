@@ -1,0 +1,6 @@
+5904-u8-X1-B6-9 | 6953464815551 prefixes | 284603372 endings | 0 coverage | 0 leads | max union 222 | checksum 136715153382774546
+pure-loops  main-rows  target-J  exact-endings  leads
+6 85 -24 108933272 0
+7 84 -21 80910394 0
+8 83 -18 56887400 0
+9 82 -15 37872306 0

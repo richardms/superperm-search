@@ -1,0 +1,56 @@
+{
+ "main_paths": 42400,
+ "by_list_and_order": {
+  "known 5,905": {
+   "1": 65,
+   "2": 26
+  },
+  "pieces": {
+   "1": 731,
+   "2": 24
+  },
+  "rows of 2": {
+   "2": 385
+  },
+  "step-ups": {
+   "1": 190
+  },
+  "value 10 four-letter": {
+   "2": 242
+  },
+  "value 10 mirror 36-41": {
+   "2": 29769,
+   "4": 1,
+   "10": 1
+  },
+  "value 10 mirror to 35": {
+   "2": 3304,
+   "4": 1
+  },
+  "value 15 mirror": {
+   "2": 880,
+   "6": 1,
+   "10": 1
+  },
+  "value 15 mirror 42-43": {
+   "2": 1150
+  },
+  "value 5 mirror": {
+   "2": 4993,
+   "4": 2,
+   "8": 1,
+   "20": 1
+  },
+  "value 5 other joins": {
+   "2": 622,
+   "4": 4,
+   "6": 1,
+   "8": 1,
+   "48": 4
+  }
+ },
+ "text_not_palindrome_but_set_mirror_symmetric": {
+  "known 5,905": 13,
+  "pieces": 12
+ }
+}

@@ -70,8 +70,11 @@ def _search(oa,orr,ro,rn,onk,prio,cap,sol,NB):
 
 
 def settle(text: str, n: int, start=0, cap: int = 10_000_000, seed: int = 0):
-    """-> ("works", loops, nodes) / ("dead", None, nodes) / ("open", None, nodes) when the node cap is reached."""
+    """-> ("works", loops, nodes) / ("dead", None, nodes) / ("open", None, nodes) when the node cap is reached.
+    A route that visits a 1-cycle twice is dead: `build_string` makes no string of it, whatever the loops."""
     k = lay(text, n, start)
+    if k is None:
+        return "dead", None, 0
     t = tables(n)
     nr, nb = t.n_cycles, n - 2
     on = np.zeros(nr, bool)
