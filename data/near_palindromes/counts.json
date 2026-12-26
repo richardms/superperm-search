@@ -1,0 +1,634 @@
+{
+ "what": "issue 132: every value-15 palindrome of #102 (seeds) with one stretch of up to OLD rows replaced by up to NEW rows of the given rows and joins; one line per different case, a main path and its mirror image as one",
+ "settings": {
+  "seeds": 27845,
+  "old": 8,
+  "new": 9,
+  "vmin": 15,
+  "rows": [
+   6,
+   5,
+   4,
+   3
+  ],
+  "joins": [
+   "321",
+   "213",
+   "132",
+   "312",
+   "231",
+   "4321"
+  ],
+  "nparts": 32
+ },
+ "parts": [
+  {
+   "part": 0,
+   "paths": 871,
+   "steps": 48046980,
+   "lines": 37948,
+   "seconds": 291.5
+  },
+  {
+   "part": 1,
+   "paths": 871,
+   "steps": 48832664,
+   "lines": 47300,
+   "seconds": 289.8
+  },
+  {
+   "part": 2,
+   "paths": 871,
+   "steps": 47714013,
+   "lines": 37569,
+   "seconds": 266.4
+  },
+  {
+   "part": 3,
+   "paths": 871,
+   "steps": 47919397,
+   "lines": 42389,
+   "seconds": 269.5
+  },
+  {
+   "part": 4,
+   "paths": 871,
+   "steps": 48159897,
+   "lines": 41620,
+   "seconds": 250.2
+  },
+  {
+   "part": 5,
+   "paths": 870,
+   "steps": 47610977,
+   "lines": 39091,
+   "seconds": 234.8
+  },
+  {
+   "part": 6,
+   "paths": 870,
+   "steps": 47987118,
+   "lines": 44441,
+   "seconds": 1787.9
+  },
+  {
+   "part": 7,
+   "paths": 870,
+   "steps": 46949115,
+   "lines": 34316,
+   "seconds": 1787.1
+  },
+  {
+   "part": 8,
+   "paths": 870,
+   "steps": 48860892,
+   "lines": 47679,
+   "seconds": 114.5
+  },
+  {
+   "part": 9,
+   "paths": 870,
+   "steps": 48689872,
+   "lines": 42674,
+   "seconds": 113.2
+  },
+  {
+   "part": 10,
+   "paths": 870,
+   "steps": 48293382,
+   "lines": 40095,
+   "seconds": 112.9
+  },
+  {
+   "part": 11,
+   "paths": 870,
+   "steps": 48537939,
+   "lines": 41371,
+   "seconds": 110.8
+  },
+  {
+   "part": 12,
+   "paths": 870,
+   "steps": 48087858,
+   "lines": 38554,
+   "seconds": 110.1
+  },
+  {
+   "part": 13,
+   "paths": 870,
+   "steps": 48177962,
+   "lines": 41261,
+   "seconds": 110.4
+  },
+  {
+   "part": 14,
+   "paths": 870,
+   "steps": 47164752,
+   "lines": 43619,
+   "seconds": 5580.9
+  },
+  {
+   "part": 15,
+   "paths": 870,
+   "steps": 47045007,
+   "lines": 42929,
+   "seconds": 6417.2
+  },
+  {
+   "part": 16,
+   "paths": 870,
+   "steps": 49198076,
+   "lines": 43048,
+   "seconds": 113.6
+  },
+  {
+   "part": 17,
+   "paths": 870,
+   "steps": 48959737,
+   "lines": 46481,
+   "seconds": 117.4
+  },
+  {
+   "part": 18,
+   "paths": 870,
+   "steps": 48721260,
+   "lines": 43637,
+   "seconds": 111.9
+  },
+  {
+   "part": 19,
+   "paths": 870,
+   "steps": 47496244,
+   "lines": 38951,
+   "seconds": 110.5
+  },
+  {
+   "part": 20,
+   "paths": 870,
+   "steps": 48423150,
+   "lines": 38874,
+   "seconds": 107.4
+  },
+  {
+   "part": 21,
+   "paths": 870,
+   "steps": 48435419,
+   "lines": 40748,
+   "seconds": 108.6
+  },
+  {
+   "part": 22,
+   "paths": 870,
+   "steps": 48103052,
+   "lines": 45294,
+   "seconds": 114.2
+  },
+  {
+   "part": 23,
+   "paths": 870,
+   "steps": 47935356,
+   "lines": 40180,
+   "seconds": 109.6
+  },
+  {
+   "part": 24,
+   "paths": 870,
+   "steps": 47678667,
+   "lines": 42423,
+   "seconds": 110.4
+  },
+  {
+   "part": 25,
+   "paths": 870,
+   "steps": 47624792,
+   "lines": 43467,
+   "seconds": 112.4
+  },
+  {
+   "part": 26,
+   "paths": 870,
+   "steps": 48292223,
+   "lines": 40872,
+   "seconds": 111.2
+  },
+  {
+   "part": 27,
+   "paths": 870,
+   "steps": 48424535,
+   "lines": 43064,
+   "seconds": 112.8
+  },
+  {
+   "part": 28,
+   "paths": 870,
+   "steps": 47987481,
+   "lines": 41779,
+   "seconds": 110.0
+  },
+  {
+   "part": 29,
+   "paths": 870,
+   "steps": 48342527,
+   "lines": 42858,
+   "seconds": 111.5
+  },
+  {
+   "part": 30,
+   "paths": 870,
+   "steps": 49391401,
+   "lines": 45942,
+   "seconds": 121.3
+  },
+  {
+   "part": 31,
+   "paths": 870,
+   "steps": 47841957,
+   "lines": 42344,
+   "seconds": 110.4
+  }
+ ],
+ "control": {
+  "seed": "4666446666[4321]6666466636666[4321]666646646666[4321]666646646666[4321]6666366646666[4321]6666446664",
+  "passing_neighbours": 120,
+  "known_main_paths_among_them": 12
+ },
+ "cases_5904": {
+  "cases": 1157,
+  "results": {
+   "dead": 1157
+  }
+ },
+ "cases_5903": {
+  "cases": 14,
+  "results": {
+   "dead": 14
+  }
+ },
+ "value15_loops": {
+  "main_paths": 928955,
+  "seeds": 2903,
+  "sha256_sorted_routes": "26cec48d8a6bad8382db8ec42a04a5abb7fdcaa6f60a74f8e45c657d0f52a7c4",
+  "by_rows": {
+   "29": {
+    "main paths": 2,
+    "seeds": 0,
+    "no finish with a symbol that never hops": 2
+   },
+   "30": {
+    "main paths": 4,
+    "seeds": 0,
+    "no finish with a symbol that never hops": 4
+   },
+   "31": {
+    "main paths": 7,
+    "seeds": 0,
+    "no finish with a symbol that never hops": 6,
+    "open": 1
+   },
+   "32": {
+    "main paths": 31,
+    "seeds": 0,
+    "no finish with a symbol that never hops": 30,
+    "dead in our search": 1
+   },
+   "33": {
+    "main paths": 61,
+    "seeds": 5,
+    "no finish with a symbol that never hops": 54,
+    "dead in our search": 5,
+    "dead": 2
+   },
+   "34": {
+    "main paths": 119,
+    "seeds": 0,
+    "dead in our search": 12,
+    "no finish with a symbol that never hops": 83,
+    "dead": 24
+   },
+   "35": {
+    "main paths": 171,
+    "seeds": 4,
+    "dead": 23,
+    "no finish with a symbol that never hops": 127,
+    "dead in our search": 21
+   },
+   "36": {
+    "main paths": 255,
+    "seeds": 1,
+    "dead in our search": 35,
+    "no finish with a symbol that never hops": 167,
+    "dead": 53
+   },
+   "37": {
+    "main paths": 532,
+    "seeds": 8,
+    "dead": 405,
+    "dead in our search": 122,
+    "no finish with a symbol that never hops": 5
+   },
+   "38": {
+    "main paths": 932,
+    "seeds": 0,
+    "dead": 647,
+    "dead in our search": 272,
+    "no finish with a symbol that never hops": 13
+   },
+   "39": {
+    "main paths": 1172,
+    "seeds": 9,
+    "dead": 923,
+    "dead in our search": 244,
+    "no finish with a symbol that never hops": 5
+   },
+   "40": {
+    "main paths": 1707,
+    "seeds": 3,
+    "dead": 1222,
+    "dead in our search": 484,
+    "no finish with a symbol that never hops": 1
+   },
+   "41": {
+    "main paths": 2177,
+    "seeds": 13,
+    "dead": 1296,
+    "dead in our search": 881
+   },
+   "42": {
+    "main paths": 3223,
+    "seeds": 1,
+    "dead": 1693,
+    "dead in our search": 1530
+   },
+   "43": {
+    "main paths": 4785,
+    "seeds": 31,
+    "dead": 1793,
+    "dead in our search": 2992
+   },
+   "44": {
+    "main paths": 6824,
+    "seeds": 7,
+    "dead in our search": 4941,
+    "dead": 1883
+   },
+   "45": {
+    "main paths": 9268,
+    "seeds": 42,
+    "dead in our search": 7658,
+    "dead": 1610
+   },
+   "46": {
+    "main paths": 11585,
+    "seeds": 8,
+    "dead": 1245,
+    "dead in our search": 10340
+   },
+   "47": {
+    "main paths": 14670,
+    "seeds": 75,
+    "dead in our search": 13807,
+    "dead": 863
+   },
+   "48": {
+    "main paths": 17057,
+    "seeds": 12,
+    "dead in our search": 16501,
+    "dead": 556
+   },
+   "49": {
+    "main paths": 19276,
+    "seeds": 98,
+    "dead in our search": 18867,
+    "dead": 409
+   },
+   "50": {
+    "main paths": 21943,
+    "seeds": 31,
+    "dead in our search": 21529,
+    "dead": 414
+   },
+   "51": {
+    "main paths": 25109,
+    "seeds": 129,
+    "dead in our search": 24771,
+    "dead": 338
+   },
+   "52": {
+    "main paths": 29737,
+    "seeds": 45,
+    "dead in our search": 29415,
+    "dead": 322
+   },
+   "53": {
+    "main paths": 34100,
+    "seeds": 178,
+    "dead in our search": 33769,
+    "dead": 331
+   },
+   "54": {
+    "main paths": 37969,
+    "seeds": 70,
+    "dead in our search": 37691,
+    "dead": 278
+   },
+   "55": {
+    "main paths": 42612,
+    "seeds": 200,
+    "dead in our search": 42416,
+    "dead": 196
+   },
+   "56": {
+    "main paths": 45347,
+    "seeds": 77,
+    "dead in our search": 45184,
+    "dead": 163
+   },
+   "57": {
+    "main paths": 47520,
+    "seeds": 193,
+    "dead in our search": 47421,
+    "dead": 99
+   },
+   "58": {
+    "main paths": 49602,
+    "seeds": 102,
+    "dead in our search": 49528,
+    "dead": 74
+   },
+   "59": {
+    "main paths": 49579,
+    "seeds": 195,
+    "dead in our search": 49534,
+    "dead": 45
+   },
+   "60": {
+    "main paths": 48905,
+    "seeds": 87,
+    "dead in our search": 48871,
+    "dead": 34
+   },
+   "61": {
+    "main paths": 47087,
+    "seeds": 170,
+    "dead in our search": 47059,
+    "dead": 28
+   },
+   "62": {
+    "main paths": 45756,
+    "seeds": 158,
+    "dead in our search": 45742,
+    "dead": 14
+   },
+   "63": {
+    "main paths": 43988,
+    "seeds": 138,
+    "dead in our search": 43982,
+    "dead": 6
+   },
+   "64": {
+    "main paths": 40741,
+    "seeds": 136,
+    "dead in our search": 40741
+   },
+   "65": {
+    "main paths": 37416,
+    "seeds": 86,
+    "dead in our search": 37415,
+    "dead": 1
+   },
+   "66": {
+    "main paths": 32965,
+    "seeds": 149,
+    "dead in our search": 32963,
+    "dead": 1,
+    "works": 1
+   },
+   "67": {
+    "main paths": 29828,
+    "seeds": 52,
+    "dead in our search": 29826,
+    "works": 2
+   },
+   "68": {
+    "main paths": 26629,
+    "seeds": 124,
+    "dead in our search": 26627,
+    "dead": 2
+   },
+   "69": {
+    "main paths": 23337,
+    "seeds": 25,
+    "dead in our search": 23332,
+    "dead": 5
+   },
+   "70": {
+    "main paths": 18116,
+    "seeds": 110,
+    "dead in our search": 18111,
+    "dead": 5
+   },
+   "71": {
+    "main paths": 14997,
+    "seeds": 13,
+    "dead in our search": 14993,
+    "works": 4
+   },
+   "72": {
+    "main paths": 11688,
+    "seeds": 68,
+    "dead in our search": 11679,
+    "dead": 4,
+    "works": 5
+   },
+   "73": {
+    "main paths": 10251,
+    "seeds": 5,
+    "dead in our search": 10251
+   },
+   "74": {
+    "main paths": 7150,
+    "seeds": 45,
+    "dead in our search": 7150
+   },
+   "75": {
+    "main paths": 5816,
+    "seeds": 0,
+    "dead in our search": 5815,
+    "dead": 1
+   },
+   "76": {
+    "main paths": 3785,
+    "seeds": 0,
+    "dead in our search": 3783,
+    "dead": 2
+   },
+   "77": {
+    "main paths": 1485,
+    "seeds": 0,
+    "dead in our search": 1484,
+    "dead": 1
+   },
+   "78": {
+    "main paths": 818,
+    "seeds": 0,
+    "dead in our search": 818
+   },
+   "79": {
+    "main paths": 420,
+    "seeds": 0,
+    "dead in our search": 420
+   },
+   "80": {
+    "main paths": 240,
+    "seeds": 0,
+    "dead in our search": 240
+   },
+   "81": {
+    "main paths": 90,
+    "seeds": 0,
+    "dead in our search": 90
+   },
+   "82": {
+    "main paths": 42,
+    "seeds": 0,
+    "dead in our search": 42
+   },
+   "83": {
+    "main paths": 29,
+    "seeds": 0,
+    "dead in our search": 29
+   }
+  },
+  "totals": {
+   "main paths": 928955,
+   "dead in our search": 911434,
+   "dead": 17011,
+   "seeds": 2903,
+   "works": 12,
+   "no finish with a symbol that never hops": 497,
+   "open": 1
+  },
+  "works_known": 12
+ },
+ "cases_3cycles": {
+  "cases": 309087,
+  "results": {
+   "dead": 309073,
+   "dead (#126)": 9,
+   "open": 5
+  },
+  "by_value_b": {
+   "16,1,dead": 237729,
+   "16,1,dead (#126)": 9,
+   "16,1,open": 5,
+   "17,2,dead": 56860,
+   "18,3,dead": 10890,
+   "19,4,dead": 2437,
+   "20,5,dead": 378,
+   "21,6,dead": 732,
+   "22,7,dead": 16,
+   "23,8,dead": 17,
+   "25,10,dead": 14
+  }
+ }
+}
