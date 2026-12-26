@@ -9,8 +9,9 @@ numbers below come from a second run of the scripts on 26 December.
 - **A string is its first letter and one token for every later letter.** The token says how many different other
   letters were used since this letter was last used, from 1 to 6 on seven symbols. All 5,040 renamings of a string
   have the same tokens.
-- **The length is a count of tokens.** Every permutation ends on a six, and five more come before the first one
-  is complete. So a string has at least 5,045 sixes, and only the other letters are waste. A 5,905 has 859 wasted letters, a 5,904 would have 858.
+- **The length is a count of tokens.** Every permutation ends on a six, and five more sixes come before the first one
+  is complete. So a string has at least 5,045 sixes, and only the other letters are waste. A 5,905 has 859 wasted
+  letters, a 5,904 would have 858.
 - **The known strings look random letter by letter and are far from random as a whole.** The tokens of a 5,905
   compress to 188 bytes, those of a random string of that length to 2,390.
 - **At six symbols, building a string from left to right failed with every model.** No attempt completed a string of
@@ -100,9 +101,9 @@ at most 5,000 of them and then had to build strings of 872. What counts is how m
 seen. The table of all methods and the commands are in
 [experiments/word_model_n6/README.md](../experiments/word_model_n6/README.md).
 
-- **Left to right, word by word, nothing works.** With no model the search stops at 169 of the 720 permutations,
-  with a model of the words so far at about 500, and with a model that also sees which permutations are left at about
-  580.
+- **Left to right, word by word, nothing works.** With no model the search stops at 168 of the 720 permutations (median
+  of 40 searches), with a table of which word follows which at 405 to 544, and with a network that also sees which
+  permutations are left at 541 to 580. The best of all these searches reached 655.
 - **The strings have a level above the words.** Each of the 45,076 strings without a repeated permutation is a shorter
   string, its skeleton, with loops hung in, each walked from a permutation of the skeleton or of another loop and back.
   There are 4,487 skeletons. The most common one is the main path `5555`: 23,000 of the strings are this path with 25
