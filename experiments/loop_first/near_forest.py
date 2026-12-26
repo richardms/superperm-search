@@ -122,6 +122,11 @@ if __name__ == '__main__':
     print(len(forests), 'forests in', secs, 's, listing', status, flush=True)
     first = {}                     # the search sees only the 1-cycles outside the loops and the groups
     with open(outp, 'w') as fh:
+        if not forests:
+            # Without forests no line would be written: write one, so that a list proved empty
+            # ("complete") can be told from one cut short ("time"). Thanks to Codex, #179.
+            fh.write(json.dumps(dict(route=text, listing=status, forests=0,
+                                     left_at_most=k, listing_seconds=secs)) + '\n')
         for i, f in enumerate(forests):
             comp, _ = groups_of(f['loops'])
             if first.setdefault(comp.tobytes(), i) != i:

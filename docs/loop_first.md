@@ -4,22 +4,22 @@ Issue [#51](https://github.com/richardms/superperm-search/issues/51) (26 Decembe
 
 ## In short
 
-Every search here starts at the first permutation of the stored main paths (section 2), except one test from every first permutation.
+Every search here starts at the first permutation of the stored main paths (section 2), except one test from every first permutation, and uses the record's make or the wider make of section 2. What is said below holds for those starts and makes; other first permutations and other makes (rows of 2 or joins of five letters, say) are not covered.
 
 - **The search.** Fix a finish, a set of loops. A main path that goes with it must then visit every 1-cycle outside the loops and exactly one 1-cycle of each group of loops that share 1-cycles (Codex, pull request #58). `through.py` lists every such main path of a given value, row by row from the first permutation, and checks the string that each one gives.
-- **The loops fix the main path.** The 91 known main paths of 5,905 and their 364 finishes use only 96 different sets of loops. Through each set, from the same first permutation, the search gives back the known main paths of that set and, besides them, only known main paths read backwards (30 different ones), whose strings are among the 98 known ones too. That holds with the record's make (complete) and with the wider make whose extras may only stand near the two ends of the main path, in a window that holds all 91 known main paths. For one set every one of the 5,040 first permutations was tried with the record's make: only the known one has a main path.
+- **In these makes the loops fix the main path.** The 91 known main paths of 5,905 and their 364 finishes use only 96 different sets of loops. Through each set, from the same first permutation, the search gives back the known main paths of that set and, besides them, only known main paths read backwards (30 different ones), whose strings are among the 98 known ones too. That holds with the record's make (complete) and with the wider make whose extras may only stand near the two ends of the main path, in a window that holds all 91 known main paths. For one set every one of the 5,040 first permutations was tried with the record's make: only the known one has a main path.
 - **No 5,904 with known loops.** Through none of the 96 sets is there a main path of value 20, with the whole wider make: rows of 3 to 6 and the six joins of the wider make anywhere. This is complete.
 - **Egan's family is just as rigid.** Through the loops of each of Egan's 83 strings of 5,906, the only main path of value 10 or more is its own.
 - **Nor do the loops of the corpus strings of 5,906.** 419 strings of 5,906 in `data/corpus` rebuild as a main path with whole loops (370 different sets of loops). Through 8 of the sets, which are known finishes of 5,905, the known main paths come back; through the other 362 there is no main path of value 15 (wider make in the window).
-- **The near misses give nothing.** Each of the 60 main paths of value 20 of 12 December that a finish misses by five 1-cycles has exactly four forests that leave only those five uncovered: 32 different ones in all, up to mirror images. Through what they leave there is no main path of value 20 (wider make with its extras in the first 12 rows or the last 66 1-cycles, which holds the near misses' own ends) and none of value 15 of the record's make.
+- **The near misses give nothing in these makes.** Each of the 60 main paths of value 20 of 12 December that a finish misses by five 1-cycles has exactly four forests that leave only those five uncovered: 32 different ones in all, up to mirror images. Through what they leave there is no main path of value 20 (wider make with its extras in the first 12 rows or the last 66 1-cycles, which holds the near misses' own ends) and none of value 15 of the record's make.
 
 ## 1 The rule
 
-A finish F is a set of whole 2-cycles. Join two of its loops when they share a 1-cycle: the groups that this gives are trees, and each group hangs from exactly one 1-cycle of the main path (#58). So the main path visits every 1-cycle outside the loops of F, one 1-cycle of each group, and nothing else. Its number of 1-cycles is fixed by F alone:
+A finish F is a set of whole 2-cycles. Put two of its loops in one group when they share a 1-cycle. In a group, the loops and their 1-cycles form a tree (the graph with an edge from each loop to each of its six 1-cycles), and each group hangs from exactly one 1-cycle of the main path (#58). So the main path visits every 1-cycle outside the loops of F, one 1-cycle of each group, and nothing else. Its number of 1-cycles is fixed by F alone:
 
 target = (1-cycles outside the loops of F) + (groups of F),
 
-and its value is the target less 5 for every row and every join letter beyond three. With F fixed, a shorter string needs a main path with fewer rows through the same 1-cycles.
+and its value is the target less 5 for every row and every join letter beyond three. With F fixed the target is fixed, so a shorter string needs a main path through the same 1-cycles whose rows and join letters beyond three add up to fewer.
 
 On all 364 known (main path, finish) pairs of 5,905 (`data/cross_finish/every_finish_5905.jsonl`) the target equals the main path's own number of 1-cycles: from 350 to 410, with 10 to 16 groups.
 
@@ -45,11 +45,11 @@ The record's make was run on all 364 pairs (identical sets gave identical result
 
 The first permutation was freed for one set, the first finish of the one known main path of the record's make: with the record's make, all 5,040 first permutations took 2,928,665,806 steps (12 minutes) and only permutation 0 has a main path, the known one (`every_start_record_make.json`). The same set was also searched for main paths of value 10 and more (strings of 5,906 and shorter), from the known first permutation: the record's make finds 1 (153,746,026 steps), the wider make in the window of 8 rows and 42 1-cycles 1 (970,582,483 steps), in both cases only the known main path itself, of value 15 (`side_tests.json`).
 
-So from permutation 0 the 91 known main paths are the only ones of those makes through their own loops, apart from main paths read backwards: every main path found is a known one of that set or a known one read backwards, and every string they give is one of the 98 known strings of 5,905. Together with [crossing finishes](cross_finish.md) (#73: each known main path has exactly four finishes, which give exactly the 98 strings), the record's family is closed both ways: keep the main path and change the loops, or keep the loops and change the main path (from the same first permutation), and nothing new appears.
+So from permutation 0 the 91 known main paths are the only ones of those makes through their own loops, apart from main paths read backwards: every main path found is a known one of that set or a known one read backwards, and every string they give is one of the 98 known strings of 5,905. Together with [crossing finishes](cross_finish.md) (#73: each known main path has exactly four finishes, which give exactly the 98 strings), the record's family is closed under both changes tested: keep a known main path and change its loops (every finish, #73), or keep a known set of loops and change the main path (from the same first permutation, in the two makes here), and nothing new appears. Other first permutations (tried for one set only) and other makes are not covered.
 
 ## 4 Through the loops of Egan's 5,906
 
-Egan's 83 strings of 5,906 (`data/known/egan_7_5906_all83.txt`) are main paths of 20 to 26 rows with 116 to 124 loops (targets 100 to 140). All 83 sets of loops are different. Through each, the whole wider make at value 10 or more gives exactly one main path, its own (83 of 83), in at most 366 steps. So no main path of 5,905 or 5,904 from permutation 0 uses the loops of one of them.
+Egan's 83 strings of 5,906 (`data/known/egan_7_5906_all83.txt`) are main paths of 20 to 26 rows with 116 to 124 loops (targets 100 to 140). All 83 sets of loops are different. Through each, the whole wider make at value 10 or more gives exactly one main path, its own (83 of 83), in at most 366 steps. So no main path of the wider make of 5,905 or 5,904 from permutation 0 uses the loops of one of them.
 
 ## 5 Through the loops of the corpus strings of 5,906
 
@@ -71,12 +71,12 @@ A main path through what such a forest leaves would visit the five left 1-cycles
 
 ## 8 What this says
 
-Fixing the loops leaves the main path almost no freedom. Through every set of loops that we know to work there is exactly one main path from the same first permutation up to reading it backwards, or the few known ones that share the set. A new string at 5,905 or below therefore needs the loops and the main path to change together. The near misses were the obvious such change (loops that almost fit a main path of value 20) and they give nothing.
+In the makes tested, fixing the loops leaves the main path almost no freedom. Through every set of loops that we know to work there is exactly one main path from the same first permutation up to reading it backwards, or the few known ones that share the set. So a search that keeps known loops has little hope, and changing the loops and the main path together looks like the better bet. This is a lesson for where to search, not a proof that a new string must change both: other first permutations and other makes are open. The near misses were the obvious such change (loops that almost fit a main path of value 20), and in these makes they give nothing.
 
 ## 9 Files
 
 - `experiments/loop_first/through.py`: the search. `python experiments/loop_first/through.py FINISHES.jsonl OUT.jsonl [JOINS] [ROWS] [VMIN] [CAP] [ENDS] [TAIL]` with FINISHES lines like those of `data/cross_finish/every_finish_5905.jsonl`.
-- `experiments/loop_first/near_forest.py`: forests that leave at most K 1-cycles, and the search through each.
+- `experiments/loop_first/near_forest.py`: forests that leave at most K 1-cycles, and the search through each. Each output line carries the status of the list (`listing`: "complete", "count" or "time"; only "complete" means that no other forest exists). An empty list is written as one line with `forests: 0`, so that a list proved empty can be told from one cut short (Codex, #179).
 - `data/loop_first/known_finishes.jsonl`: the 96 sets of loops with their known main paths, target, groups and the three searches (steps, seconds, main paths found; `read_backwards` lists those found that are known ones read backwards).
 - `data/loop_first/egan_5906.jsonl`: Egan's 83 sets of loops and the main path found through each.
 - `data/loop_first/corpus_5906.jsonl`: the 370 sets of loops of corpus strings of 5,906 (with the strings' `sha` in the corpus index) and the search through each.

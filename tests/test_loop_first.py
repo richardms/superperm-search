@@ -136,6 +136,24 @@ def test_near_forest_enumeration_does_not_block_strict_supersets(monkeypatch):
     assert len(forests) == len(expected)
 
 
+def test_an_empty_forest_list_is_written_with_its_status(tmp_path):
+    """No near miss has a forest that leaves four or fewer: the list is empty and proved so, unless cut short."""
+    pytest.importorskip("pysat")
+    import subprocess
+
+    route = (ROOT / "data" / "loop_first" / "near_misses.txt").read_text().split()[0]
+    for seconds, expected in (("120", "complete"), ("0", "time")):
+        output = tmp_path / f"{expected}.jsonl"
+        subprocess.run([sys.executable, str(ROOT / "experiments" / "loop_first" / "near_forest.py"),
+                        route, "4", "5", str(output), seconds],
+                       check=True, capture_output=True, text=True)
+        lines = [json.loads(x) for x in output.read_text().splitlines()]
+        assert len(lines) == 1
+        assert lines[0]["route"] == route and lines[0]["listing"] == expected
+        assert lines[0]["forests"] == 0 and lines[0]["left_at_most"] == 4
+        assert "forest" not in lines[0]
+
+
 DATA = ROOT / "data" / "loop_first"
 
 

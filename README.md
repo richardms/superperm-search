@@ -122,7 +122,7 @@ the technique that made each one. Compared with the superpermutators collection 
 | [Six 16-row chains](docs/six_chain_bound.md) | With six such chains, one main path and otherwise only loops there is no string of 5,905 or less |
 | [Pieces of the record](docs/path_pieces.md), [finishes carried over](docs/carry_finish.md) | The record's main paths cut shorter, and known main paths with one end changed. Nothing new in substance, but many cases are open |
 | [Set first, walk second](docs/set_walk.md) | No cheaper walk through the 1-cycles of a known main path, wherever that could be decided |
-| [Loops first](docs/loop_first.md) | Through the loops of each known string of 5,905, the only main paths from the same first permutation are the known ones and the same read backwards, and none is at the 5,904 level. The loops of the strings of 5,906 and the near misses' forests give no new string of 5,905 or less either |
+| [Loops first](docs/loop_first.md) | Through the loops of each known string of 5,905, the only main paths of the makes tested from the same first permutation are the known ones and the same read backwards, and none is at the 5,904 level. In those makes the loops of the strings of 5,906 and the near misses' forests give no new string of 5,905 or less either. Other first permutations and makes are open |
 
 ### Other methods
 
