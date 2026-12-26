@@ -1,0 +1,231 @@
+length,complete_pieces,X,B,r,J,status,open_exceptional_shifts,completed_group,exact_endings,leads,group_max_union,exclusion_basis
+5903,7,0,0,97,-35,open,none,,,,,
+5903,7,0,1,96,-32,open,none,,,,,
+5903,7,0,2,95,-29,open,none,,,,,
+5903,7,0,3,94,-26,excluded,,5903-u7-B3-5,1096470,0,150,completed search
+5903,7,0,4,93,-23,excluded,,5903-u7-B3-5,1029421,0,150,completed search
+5903,7,0,5,92,-20,excluded,,5903-u7-B3-5,979175,0,150,completed search
+5903,7,0,6,91,-17,excluded,,5903-u7-B6-8,565178,0,174,completed search
+5903,7,0,7,90,-14,excluded,,5903-u7-B6-8,522972,0,174,completed search
+5903,7,0,8,89,-11,excluded,,5903-u7-B6-8,427710,0,174,completed search
+5903,7,0,9,88,-8,excluded,,5903-u7-B9-11,236445,0,174,completed search
+5903,7,0,10,87,-5,excluded,,5903-u7-B9-11,187028,0,174,completed search
+5903,7,0,11,86,-2,excluded,,5903-u7-B9-11,145619,0,174,completed search
+5903,7,0,12,85,1,excluded,,5903-u7-B12-15,67326,0,185,completed search
+5903,7,0,13,84,4,excluded,,5903-u7-B12-15,51293,0,185,completed search
+5903,7,0,14,83,7,excluded,,5903-u7-B12-15,32679,0,185,completed search
+5903,7,0,15,82,10,excluded,,5903-u7-B12-15,19347,0,185,completed search
+5903,7,0,16,81,13,excluded,,5903-u7-B16-23,6817,0,198,completed search
+5903,7,0,17,80,16,excluded,,5903-u7-B16-23,3768,0,198,completed search
+5903,7,0,18,79,19,excluded,,5903-u7-B16-23,1825,0,198,completed search
+5903,7,0,19,78,22,excluded,,5903-u7-B16-23,787,0,198,completed search
+5903,7,0,20,77,25,excluded,,5903-u7-B16-23,296,0,198,completed search
+5903,7,0,21,76,28,excluded,,5903-u7-B16-23,112,0,198,completed search
+5903,7,0,22,75,31,excluded,,5903-u7-B16-23,34,0,198,completed search
+5903,7,0,23,74,34,excluded,,5903-u7-B16-23,20,0,198,completed search
+5903,7,0,24,73,37,excluded,,5903-u7-B24-26,0,0,0,completed search
+5903,7,0,25,72,40,excluded,,5903-u7-B24-26,0,0,0,completed search
+5903,7,0,26,71,43,excluded,,5903-u7-B24-26,0,0,0,completed search
+5903,7,1,0,96,-25,open,4,,,,,
+5903,7,1,1,95,-22,open,4,,,,,
+5903,7,1,2,94,-19,open,4,,,,,
+5903,7,1,3,93,-16,excluded,,5903-u7-X1-B3-5,413997,0,144,completed search
+5903,7,1,4,92,-13,excluded,,5903-u7-X1-B3-5,352049,0,144,completed search
+5903,7,1,5,91,-10,excluded,,5903-u7-X1-B3-5,272161,0,144,completed search
+5903,7,1,6,90,-7,excluded,,5903-u7-X1-B6-9,142762,0,168,completed search
+5903,7,1,7,89,-4,excluded,,5903-u7-X1-B6-9,111312,0,168,completed search
+5903,7,1,8,88,-1,excluded,,5903-u7-X1-B6-9,82515,0,168,completed search
+5903,7,1,9,87,2,excluded,,5903-u7-X1-B6-9,53255,0,168,completed search
+5903,7,1,10,86,5,excluded,,5903-u7-X1-B10-13,22286,0,186,completed search
+5903,7,1,11,85,8,excluded,,5903-u7-X1-B10-13,14060,0,186,completed search
+5903,7,1,12,84,11,excluded,,5903-u7-X1-B10-13,8091,0,186,completed search
+5903,7,1,13,83,14,excluded,,5903-u7-X1-B10-13,3906,0,186,completed search
+5903,7,1,14,82,17,excluded,,5903-u7-X1-B14-17,1705,0,150,completed search
+5903,7,1,15,81,20,excluded,,5903-u7-X1-B14-17,841,0,150,completed search
+5903,7,1,16,80,23,excluded,,5903-u7-X1-B14-17,386,0,150,completed search
+5903,7,1,17,79,26,excluded,,5903-u7-X1-B14-17,158,0,150,completed search
+5903,7,1,18,78,29,excluded,,5903-u7-X1-B18-20,34,0,162,completed search
+5903,7,1,19,77,32,excluded,,5903-u7-X1-B18-20,15,0,162,completed search
+5903,7,1,20,76,35,excluded,,5903-u7-X1-B18-20,8,0,162,completed search
+5903,7,2,0,95,-15,excluded,,5903-u7-X2-B0-3,137018,0,132,completed search
+5903,7,2,1,94,-12,excluded,,5903-u7-X2-B0-3,111757,0,132,completed search
+5903,7,2,2,93,-9,excluded,,5903-u7-X2-B0-3,80621,0,132,completed search
+5903,7,2,3,92,-6,excluded,,5903-u7-X2-B0-3,57567,0,132,completed search
+5903,7,2,4,91,-3,excluded,,5903-u7-X2-B4-7,23924,0,144,completed search
+5903,7,2,5,90,0,excluded,,5903-u7-X2-B4-7,16690,0,144,completed search
+5903,7,2,6,89,3,excluded,,5903-u7-X2-B4-7,9456,0,144,completed search
+5903,7,2,7,88,6,excluded,,5903-u7-X2-B4-7,5438,0,144,completed search
+5903,7,2,8,87,9,excluded,,5903-u7-X2-B8-11,2001,0,150,completed search
+5903,7,2,9,86,12,excluded,,5903-u7-X2-B8-11,1331,0,150,completed search
+5903,7,2,10,85,15,excluded,,5903-u7-X2-B8-11,576,0,150,completed search
+5903,7,2,11,84,18,excluded,,5903-u7-X2-B8-11,313,0,150,completed search
+5903,7,2,12,83,21,excluded,,5903-u7-X2-B12-16,63,0,138,completed search
+5903,7,2,13,82,24,excluded,,5903-u7-X2-B12-16,14,0,138,completed search
+5903,7,2,14,81,27,excluded,,5903-u7-X2-B12-16,4,0,138,completed search
+5903,7,2,15,80,30,excluded,,5903-u7-X2-B12-16,0,0,138,completed search
+5903,7,2,16,79,33,excluded,,5903-u7-X2-B12-16,0,0,138,completed search
+5903,7,2,17,78,36,excluded,,5903-u7-X2-B17-19,0,0,0,completed search
+5903,7,2,18,77,39,excluded,,5903-u7-X2-B17-19,0,0,0,completed search
+5903,7,2,19,76,42,excluded,,5903-u7-X2-B17-19,0,0,0,completed search
+5903,7,3,0,94,-5,excluded,,5903-u7-X3-B0-3,7840,0,120,completed search
+5903,7,3,1,93,-2,excluded,,5903-u7-X3-B0-3,5249,0,120,completed search
+5903,7,3,2,92,1,excluded,,5903-u7-X3-B0-3,3166,0,120,completed search
+5903,7,3,3,91,4,excluded,,5903-u7-X3-B0-3,1701,0,120,completed search
+5903,7,3,4,90,7,excluded,,5903-u7-X3-B4-7,544,0,114,completed search
+5903,7,3,5,89,10,excluded,,5903-u7-X3-B4-7,346,0,114,completed search
+5903,7,3,6,88,13,excluded,,5903-u7-X3-B4-7,125,0,114,completed search
+5903,7,3,7,87,16,excluded,,5903-u7-X3-B4-7,79,0,114,completed search
+5903,7,3,8,86,19,excluded,,5903-u7-X3-B8-13,34,0,114,completed search
+5903,7,3,9,85,22,excluded,,5903-u7-X3-B8-13,6,0,114,completed search
+5903,7,3,10,84,25,excluded,,5903-u7-X3-B8-13,0,0,114,completed search
+5903,7,3,11,83,28,excluded,,5903-u7-X3-B8-13,0,0,114,completed search
+5903,7,3,12,82,31,excluded,,5903-u7-X3-B8-13,0,0,114,completed search
+5903,7,3,13,81,34,excluded,,5903-u7-X3-B8-13,0,0,114,completed search
+5903,7,3,14,80,37,excluded,,5903-u7-X3-B14-16,0,0,0,completed search
+5903,7,3,15,79,40,excluded,,5903-u7-X3-B14-16,0,0,0,completed search
+5903,7,3,16,78,43,excluded,,5903-u7-X3-B14-16,0,0,0,completed search
+5903,7,4,0,93,5,excluded,,5903-u7-X4-B0-6,170,0,90,completed search
+5903,7,4,1,92,8,excluded,,5903-u7-X4-B0-6,117,0,90,completed search
+5903,7,4,2,91,11,excluded,,5903-u7-X4-B0-6,47,0,90,completed search
+5903,7,4,3,90,14,excluded,,5903-u7-X4-B0-6,20,0,90,completed search
+5903,7,4,4,89,17,excluded,,5903-u7-X4-B0-6,4,0,90,completed search
+5903,7,4,5,88,20,excluded,,5903-u7-X4-B0-6,0,0,90,completed search
+5903,7,4,6,87,23,excluded,,5903-u7-X4-B0-6,0,0,90,completed search
+5903,7,4,7,86,26,excluded,,5903-u7-X4-B7-12,0,0,0,completed search
+5903,7,4,8,85,29,excluded,,5903-u7-X4-B7-12,0,0,0,completed search
+5903,7,4,9,84,32,excluded,,5903-u7-X4-B7-12,0,0,0,completed search
+5903,7,4,10,83,35,excluded,,5903-u7-X4-B7-12,0,0,0,completed search
+5903,7,4,11,82,38,excluded,,5903-u7-X4-B7-12,0,0,0,completed search
+5903,7,4,12,81,41,excluded,,5903-u7-X4-B7-12,0,0,0,score
+5903,7,5,0,92,15,excluded,,5903-u7-X5-B0-8,0,0,0,completed search
+5903,7,5,1,91,18,excluded,,5903-u7-X5-B0-8,0,0,0,completed search
+5903,7,5,2,90,21,excluded,,5903-u7-X5-B0-8,0,0,0,completed search
+5903,7,5,3,89,24,excluded,,5903-u7-X5-B0-8,0,0,0,completed search
+5903,7,5,4,88,27,excluded,,5903-u7-X5-B0-8,0,0,0,completed search
+5903,7,5,5,87,30,excluded,,5903-u7-X5-B0-8,0,0,0,completed search
+5903,7,5,6,86,33,excluded,,5903-u7-X5-B0-8,0,0,0,completed search
+5903,7,5,7,85,36,excluded,,5903-u7-X5-B0-8,0,0,0,completed search
+5903,7,5,8,84,39,excluded,,5903-u7-X5-B0-8,0,0,0,score
+5903,7,6,0,91,25,excluded,,5903-u7-X6-B0-2,0,0,0,completed search
+5903,7,6,1,90,28,excluded,,5903-u7-X6-B0-2,0,0,0,completed search
+5903,7,6,2,89,31,excluded,,5903-u7-X6-B0-2,0,0,0,score
+5904,8,0,0,92,-52,open,none,,,,,
+5904,8,0,1,91,-49,open,none,,,,,
+5904,8,0,2,90,-46,open,none,,,,,
+5904,8,0,3,89,-43,open,none,,,,,
+5904,8,0,4,88,-40,open,none,,,,,
+5904,8,0,5,87,-37,open,none,,,,,
+5904,8,0,6,86,-34,open,none,,,,,
+5904,8,0,7,85,-31,open,none,,,,,
+5904,8,0,8,84,-28,open,none,,,,,
+5904,8,0,9,83,-25,excluded,,5904-u8-B9-11,102665492,0,240,completed search
+5904,8,0,10,82,-22,excluded,,5904-u8-B9-11,77910394,0,240,completed search
+5904,8,0,11,81,-19,excluded,,5904-u8-B9-11,56044135,0,240,completed search
+5904,8,0,12,80,-16,excluded,,5904-u8-B12-14,25769970,0,252,completed search
+5904,8,0,13,79,-13,excluded,,5904-u8-B12-14,17650398,0,252,completed search
+5904,8,0,14,78,-10,excluded,,5904-u8-B12-14,11948732,0,252,completed search
+5904,8,0,15,77,-7,excluded,,5904-u8-B15-17,4901691,0,270,completed search
+5904,8,0,16,76,-4,excluded,,5904-u8-B15-17,3207453,0,270,completed search
+5904,8,0,17,75,-1,excluded,,5904-u8-B15-17,1886131,0,270,completed search
+5904,8,0,18,74,2,excluded,,5904-u8-B18-23,684017,0,288,completed search
+5904,8,0,19,73,5,excluded,,5904-u8-B18-23,388108,0,288,completed search
+5904,8,0,20,72,8,excluded,,5904-u8-B18-23,223347,0,288,completed search
+5904,8,0,21,71,11,excluded,,5904-u8-B18-23,107075,0,288,completed search
+5904,8,0,22,70,14,excluded,,5904-u8-B18-23,50492,0,288,completed search
+5904,8,0,23,69,17,excluded,,5904-u8-B18-23,18508,0,288,completed search
+5904,8,0,24,68,20,excluded,,5904-u8-B24-31,7115,0,324,completed search
+5904,8,0,25,67,23,excluded,,5904-u8-B24-31,2403,0,324,completed search
+5904,8,0,26,66,26,excluded,,5904-u8-B24-31,1074,0,324,completed search
+5904,8,0,27,65,29,excluded,,5904-u8-B24-31,362,0,324,completed search
+5904,8,0,28,64,32,excluded,,5904-u8-B24-31,153,0,324,completed search
+5904,8,0,29,63,35,excluded,,5904-u8-B24-31,40,0,324,completed search
+5904,8,0,30,62,38,excluded,,5904-u8-B24-31,14,0,324,completed search
+5904,8,0,31,61,41,excluded,,5904-u8-B24-31,0,0,324,completed search
+5904,8,1,0,91,-42,open,4,,,,,
+5904,8,1,1,90,-39,open,4,,,,,
+5904,8,1,2,89,-36,open,4,,,,,
+5904,8,1,3,88,-33,open,4,,,,,
+5904,8,1,4,87,-30,open,4,,,,,
+5904,8,1,5,86,-27,open,4,,,,,
+5904,8,1,6,85,-24,excluded,,5904-u8-X1-B6-9,108933272,0,222,completed search
+5904,8,1,7,84,-21,excluded,,5904-u8-X1-B6-9,80910394,0,222,completed search
+5904,8,1,8,83,-18,excluded,,5904-u8-X1-B6-9,56887400,0,222,completed search
+5904,8,1,9,82,-15,excluded,,5904-u8-X1-B6-9,37872306,0,222,completed search
+5904,8,1,10,81,-12,excluded,,5904-u8-X1-B10-13,15056112,0,246,completed search
+5904,8,1,11,80,-9,excluded,,5904-u8-X1-B10-13,9916171,0,246,completed search
+5904,8,1,12,79,-6,excluded,,5904-u8-X1-B10-13,6069450,0,246,completed search
+5904,8,1,13,78,-3,excluded,,5904-u8-X1-B10-13,3484205,0,246,completed search
+5904,8,1,14,77,0,excluded,,5904-u8-X1-B14-17,1175717,0,258,completed search
+5904,8,1,15,76,3,excluded,,5904-u8-X1-B14-17,683641,0,258,completed search
+5904,8,1,16,75,6,excluded,,5904-u8-X1-B14-17,356755,0,258,completed search
+5904,8,1,17,74,9,excluded,,5904-u8-X1-B14-17,178120,0,258,completed search
+5904,8,1,18,73,12,excluded,,5904-u8-X1-B18-24,58079,0,264,completed search
+5904,8,1,19,72,15,excluded,,5904-u8-X1-B18-24,27276,0,264,completed search
+5904,8,1,20,71,18,excluded,,5904-u8-X1-B18-24,11008,0,264,completed search
+5904,8,1,21,70,21,excluded,,5904-u8-X1-B18-24,4523,0,264,completed search
+5904,8,1,22,69,24,excluded,,5904-u8-X1-B18-24,1528,0,264,completed search
+5904,8,1,23,68,27,excluded,,5904-u8-X1-B18-24,668,0,264,completed search
+5904,8,1,24,67,30,excluded,,5904-u8-X1-B18-24,170,0,264,completed search
+5904,8,1,25,66,33,excluded,,5904-u8-X1-B25-27,58,0,240,completed search
+5904,8,1,26,65,36,excluded,,5904-u8-X1-B25-27,14,0,240,completed search
+5904,8,1,27,64,39,excluded,,5904-u8-X1-B25-27,2,0,240,completed search
+5904,8,2,0,90,-32,open,5 or 4+4,,,,,
+5904,8,2,1,89,-29,open,5 or 4+4,,,,,
+5904,8,2,2,88,-26,open,4+4,,,,,
+5904,8,2,3,87,-23,open,4+4,,,,,
+5904,8,2,4,86,-20,excluded,,5904-u8-X2-B4-6,31334524,0,216,completed search
+5904,8,2,5,85,-17,excluded,,5904-u8-X2-B4-6,21801811,0,216,completed search
+5904,8,2,6,84,-14,excluded,,5904-u8-X2-B4-6,14511026,0,216,completed search
+5904,8,2,7,83,-11,excluded,,5904-u8-X2-B7-10,6264240,0,222,completed search
+5904,8,2,8,82,-8,excluded,,5904-u8-X2-B7-10,3961554,0,222,completed search
+5904,8,2,9,81,-5,excluded,,5904-u8-X2-B7-10,2293059,0,222,completed search
+5904,8,2,10,80,-2,excluded,,5904-u8-X2-B7-10,1266017,0,222,completed search
+5904,8,2,11,79,1,excluded,,5904-u8-X2-B11-14,426819,0,234,completed search
+5904,8,2,12,78,4,excluded,,5904-u8-X2-B11-14,236720,0,234,completed search
+5904,8,2,13,77,7,excluded,,5904-u8-X2-B11-14,113146,0,234,completed search
+5904,8,2,14,76,10,excluded,,5904-u8-X2-B11-14,51978,0,234,completed search
+5904,8,2,15,75,13,excluded,,5904-u8-X2-B15-20,16369,0,264,completed search
+5904,8,2,16,74,16,excluded,,5904-u8-X2-B15-20,7417,0,264,completed search
+5904,8,2,17,73,19,excluded,,5904-u8-X2-B15-20,2847,0,264,completed search
+5904,8,2,18,72,22,excluded,,5904-u8-X2-B15-20,1019,0,264,completed search
+5904,8,2,19,71,25,excluded,,5904-u8-X2-B15-20,352,0,264,completed search
+5904,8,2,20,70,28,excluded,,5904-u8-X2-B15-20,104,0,264,completed search
+5904,8,2,21,69,31,excluded,,5904-u8-X2-B21-23,24,0,225,completed search
+5904,8,2,22,68,34,excluded,,5904-u8-X2-B21-23,16,0,225,completed search
+5904,8,2,23,67,37,excluded,,5904-u8-X2-B21-23,2,0,225,completed search
+5904,8,3,0,89,-22,excluded,,5904-u8-X3-B0-2,13555745,0,186,completed search
+5904,8,3,1,88,-19,excluded,,5904-u8-X3-B0-2,9657158,0,186,completed search
+5904,8,3,2,87,-16,excluded,,5904-u8-X3-B0-2,6383709,0,186,completed search
+5904,8,3,3,86,-13,excluded,,5904-u8-X3-B3-5,2816420,0,192,completed search
+5904,8,3,4,85,-10,excluded,,5904-u8-X3-B3-5,1774378,0,192,completed search
+5904,8,3,5,84,-7,excluded,,5904-u8-X3-B3-5,1044211,0,192,completed search
+5904,8,3,6,83,-4,excluded,,5904-u8-X3-B6-9,395441,0,216,completed search
+5904,8,3,7,82,-1,excluded,,5904-u8-X3-B6-9,215862,0,216,completed search
+5904,8,3,8,81,2,excluded,,5904-u8-X3-B6-9,106219,0,216,completed search
+5904,8,3,9,80,5,excluded,,5904-u8-X3-B6-9,47910,0,216,completed search
+5904,8,3,10,79,8,excluded,,5904-u8-X3-B10-14,14252,0,216,completed search
+5904,8,3,11,78,11,excluded,,5904-u8-X3-B10-14,6924,0,216,completed search
+5904,8,3,12,77,14,excluded,,5904-u8-X3-B10-14,2859,0,216,completed search
+5904,8,3,13,76,17,excluded,,5904-u8-X3-B10-14,1145,0,216,completed search
+5904,8,3,14,75,20,excluded,,5904-u8-X3-B10-14,406,0,216,completed search
+5904,8,3,15,74,23,excluded,,5904-u8-X3-B15-17,143,0,240,completed search
+5904,8,3,16,73,26,excluded,,5904-u8-X3-B15-17,48,0,240,completed search
+5904,8,3,17,72,29,excluded,,5904-u8-X3-B15-17,10,0,240,completed search
+5904,8,4,0,88,-12,excluded,,5904-u8-X4-B0-4,508889,0,180,completed search
+5904,8,4,1,87,-9,excluded,,5904-u8-X4-B0-4,298714,0,180,completed search
+5904,8,4,2,86,-6,excluded,,5904-u8-X4-B0-4,163165,0,180,completed search
+5904,8,4,3,85,-3,excluded,,5904-u8-X4-B0-4,79077,0,180,completed search
+5904,8,4,4,84,0,excluded,,5904-u8-X4-B0-4,37101,0,180,completed search
+5904,8,4,5,83,3,excluded,,5904-u8-X4-B5-8,11502,0,186,completed search
+5904,8,4,6,82,6,excluded,,5904-u8-X4-B5-8,5751,0,186,completed search
+5904,8,4,7,81,9,excluded,,5904-u8-X4-B5-8,2189,0,186,completed search
+5904,8,4,8,80,12,excluded,,5904-u8-X4-B5-8,875,0,186,completed search
+5904,8,4,9,79,15,excluded,,5904-u8-X4-B9-11,243,0,174,completed search
+5904,8,4,10,78,18,excluded,,5904-u8-X4-B9-11,101,0,174,completed search
+5904,8,4,11,77,21,excluded,,5904-u8-X4-B9-11,22,0,174,completed search
+5904,8,5,0,87,-2,excluded,,5904-u8-X5-B0-5,6652,0,156,completed search
+5904,8,5,1,86,1,excluded,,5904-u8-X5-B0-5,3285,0,156,completed search
+5904,8,5,2,85,4,excluded,,5904-u8-X5-B0-5,1294,0,156,completed search
+5904,8,5,3,84,7,excluded,,5904-u8-X5-B0-5,538,0,156,completed search
+5904,8,5,4,83,10,excluded,,5904-u8-X5-B0-5,186,0,156,completed search
+5904,8,5,5,82,13,excluded,,5904-u8-X5-B0-5,28,0,156,completed search

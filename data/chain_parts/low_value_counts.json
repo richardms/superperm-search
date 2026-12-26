@@ -1,0 +1,342 @@
+{
+ "lists": [
+  {
+   "least_value": 7,
+   "rows_up_to": 32,
+   "parts": 2,
+   "steps": 1121049955,
+   "closing_main_paths": 28621,
+   "chains": 487,
+   "by_value": {
+    "7": 296,
+    "8": 166,
+    "9": 5,
+    "10": 18,
+    "11": 2
+   },
+   "in_catalogue_of_value_7_to_9": 13
+  },
+  {
+   "least_value": 4,
+   "rows_up_to": 26,
+   "parts": 1,
+   "steps": 202621933,
+   "closing_main_paths": 28202,
+   "chains": 594,
+   "by_value": {
+    "4": 476,
+    "5": 25,
+    "6": 80,
+    "7": 10,
+    "8": 3
+   }
+  }
+ ],
+ "stored": {
+  "what": "the chains of value 4 to 6 with up to 26 rows and of value 7 to 9 with up to 32 rows",
+  "chains": 1048,
+  "by_value_and_rows": [
+   {
+    "chain_value": 4,
+    "rows": 10,
+    "chains": 1
+   },
+   {
+    "chain_value": 4,
+    "rows": 12,
+    "chains": 1
+   },
+   {
+    "chain_value": 4,
+    "rows": 18,
+    "chains": 4
+   },
+   {
+    "chain_value": 4,
+    "rows": 20,
+    "chains": 6
+   },
+   {
+    "chain_value": 4,
+    "rows": 22,
+    "chains": 10
+   },
+   {
+    "chain_value": 4,
+    "rows": 24,
+    "chains": 73
+   },
+   {
+    "chain_value": 4,
+    "rows": 26,
+    "chains": 381
+   },
+   {
+    "chain_value": 5,
+    "rows": 5,
+    "chains": 1
+   },
+   {
+    "chain_value": 5,
+    "rows": 25,
+    "chains": 24
+   },
+   {
+    "chain_value": 6,
+    "rows": 22,
+    "chains": 2
+   },
+   {
+    "chain_value": 6,
+    "rows": 24,
+    "chains": 10
+   },
+   {
+    "chain_value": 6,
+    "rows": 26,
+    "chains": 68
+   },
+   {
+    "chain_value": 7,
+    "rows": 21,
+    "chains": 3
+   },
+   {
+    "chain_value": 7,
+    "rows": 23,
+    "chains": 3
+   },
+   {
+    "chain_value": 7,
+    "rows": 25,
+    "chains": 4
+   },
+   {
+    "chain_value": 7,
+    "rows": 27,
+    "chains": 16
+   },
+   {
+    "chain_value": 7,
+    "rows": 29,
+    "chains": 62
+   },
+   {
+    "chain_value": 7,
+    "rows": 31,
+    "chains": 208
+   },
+   {
+    "chain_value": 8,
+    "rows": 16,
+    "chains": 1
+   },
+   {
+    "chain_value": 8,
+    "rows": 24,
+    "chains": 1
+   },
+   {
+    "chain_value": 8,
+    "rows": 26,
+    "chains": 1
+   },
+   {
+    "chain_value": 8,
+    "rows": 28,
+    "chains": 5
+   },
+   {
+    "chain_value": 8,
+    "rows": 30,
+    "chains": 9
+   },
+   {
+    "chain_value": 8,
+    "rows": 32,
+    "chains": 149
+   },
+   {
+    "chain_value": 9,
+    "rows": 27,
+    "chains": 1
+   },
+   {
+    "chain_value": 9,
+    "rows": 31,
+    "chains": 4
+   }
+  ],
+  "strand_nothing": 871,
+  "with_a_four_letter_join": 294,
+  "with_a_symmetry_of_their_own": 102
+ },
+ "level15_wide": {
+  "what": "T = 15 (the 5,905 level): one chain of value 7 to 9 with every main path of value 21 - V that fits beside it, free or sharing one 1-cycle (wide make: rows 6/5/4/3, every join, to the rows of 3.8); the main paths that share a 1-cycle were run again with the corrected first test",
+  "by_value": [
+   {
+    "chain_value": 7,
+    "main_path_value": 14,
+    "rows_up_to": 30,
+    "chains": 296,
+    "main_paths": 950027,
+    "sharing_a_1_cycle": 122406,
+    "fail_the_first_test": 932890,
+    "dead": 17137,
+    "open": 0,
+    "works": 0
+   },
+   {
+    "chain_value": 8,
+    "main_path_value": 13,
+    "rows_up_to": 28,
+    "chains": 166,
+    "main_paths": 775899,
+    "sharing_a_1_cycle": 137515,
+    "fail_the_first_test": 735454,
+    "dead": 40445,
+    "open": 0,
+    "works": 0
+   },
+   {
+    "chain_value": 9,
+    "main_path_value": 12,
+    "rows_up_to": 26,
+    "chains": 5,
+    "main_paths": 66427,
+    "sharing_a_1_cycle": 14803,
+    "fail_the_first_test": 57746,
+    "dead": 8681,
+    "open": 0,
+    "works": 0
+   }
+  ],
+  "passes_found_only_by_the_replay": 1,
+  "chains": 467,
+  "main_paths": 1792353,
+  "sharing_a_1_cycle": 274724,
+  "fail_the_first_test": 1726090,
+  "dead": 66263,
+  "open": 0,
+  "works": 0
+ },
+ "level20_wide": {
+  "what": "T = 20 (the 5,904 level): one chain of value 7 to 9 with every main path of value 26 - V that fits beside it, free or sharing one 1-cycle (wide make: rows 6/5/4/3, every join, to the rows of 3.8); the main paths that share a 1-cycle were run again with the corrected first test",
+  "by_value": [
+   {
+    "chain_value": 7,
+    "main_path_value": 19,
+    "rows_up_to": 40,
+    "chains": 296,
+    "main_paths": 11126,
+    "sharing_a_1_cycle": 1165,
+    "fail_the_first_test": 11118,
+    "dead": 8,
+    "open": 0,
+    "works": 0
+   },
+   {
+    "chain_value": 8,
+    "main_path_value": 18,
+    "rows_up_to": 38,
+    "chains": 166,
+    "main_paths": 10352,
+    "sharing_a_1_cycle": 506,
+    "fail_the_first_test": 10205,
+    "dead": 147,
+    "open": 0,
+    "works": 0
+   },
+   {
+    "chain_value": 9,
+    "main_path_value": 17,
+    "rows_up_to": 36,
+    "chains": 5,
+    "main_paths": 1605,
+    "sharing_a_1_cycle": 489,
+    "fail_the_first_test": 1605,
+    "dead": 0,
+    "open": 0,
+    "works": 0
+   }
+  ],
+  "passes_found_only_by_the_replay": 0,
+  "chains": 467,
+  "main_paths": 23083,
+  "sharing_a_1_cycle": 2160,
+  "fail_the_first_test": 22928,
+  "dead": 155,
+  "open": 0,
+  "works": 0
+ },
+ "pairs_values_add_up_to_21": {
+  "what": "two closed chains tied by loops, no main path, values 6 + 15, 7 + 14, 8 + 13 and 9 + 12 (the 5,905 level; 10 + 11 is in closed_chains_counts.json); each different structure once",
+  "pairs_of_chains": 5613,
+  "by_values": [
+   {
+    "values": [
+     6,
+     15
+    ],
+    "pairs_that_fit": 98,
+    "structures": 259,
+    "structures_sharing_one_cycle": 1,
+    "fail_the_first_test": 256,
+    "leave_the_shared_cycle_from_one_permutation": 0,
+    "dead": 3,
+    "open": 0,
+    "works": 0
+   },
+   {
+    "values": [
+     7,
+     14
+    ],
+    "pairs_that_fit": 755,
+    "structures": 1863,
+    "structures_sharing_one_cycle": 68,
+    "fail_the_first_test": 1860,
+    "leave_the_shared_cycle_from_one_permutation": 1,
+    "dead": 2,
+    "open": 0,
+    "works": 0
+   },
+   {
+    "values": [
+     8,
+     13
+    ],
+    "pairs_that_fit": 31,
+    "structures": 43,
+    "structures_sharing_one_cycle": 0,
+    "fail_the_first_test": 43,
+    "leave_the_shared_cycle_from_one_permutation": 0,
+    "dead": 0,
+    "open": 0,
+    "works": 0
+   },
+   {
+    "values": [
+     9,
+     12
+    ],
+    "pairs_that_fit": 33,
+    "structures": 54,
+    "structures_sharing_one_cycle": 4,
+    "fail_the_first_test": 54,
+    "leave_the_shared_cycle_from_one_permutation": 0,
+    "dead": 0,
+    "open": 0,
+    "works": 0
+   }
+  ],
+  "pairs_that_fit": 917,
+  "structures": 2219,
+  "structures_sharing_one_cycle": 73,
+  "fail_the_first_test": 2213,
+  "leave_the_shared_cycle_from_one_permutation": 1,
+  "dead": 5,
+  "open": 0,
+  "works": 0
+ }
+}
