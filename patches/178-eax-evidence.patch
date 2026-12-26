@@ -1,0 +1,188 @@
+diff --git a/README.md b/README.md
+index 0ee8ac5..35674dd 100644
+--- a/README.md
++++ b/README.md
+@@ -131,7 +131,7 @@ the technique that made each one. Compared with the superpermutators collection
+ | [Training set for networks](docs/route_training_set.md), [a first network](docs/route_net.md) | 203,725 routes with proved labels, and a small network trained on six symbols only |
+ | [Cycle rank as a guide](docs/n7_restrictions/rank_pilot.md), [a weighted bound on it](docs/n7_restrictions/weighted_rank.md) | A proved lower bound on the cycles that every completion of a main path closes, where a string has none. A low bound alone says little about how good a route is |
+ | [Whole-string annealer](experiments/tsp_chain/README.md) | From random starts it reaches 873 at six symbols, but only 5,944 at seven |
+-| [Edge assembly crossover](docs/edge_assembly.md) | A genetic algorithm that crosses whole strings: the optimum at five symbols, 882 at six, and seeded with the known strings of seven no child is shorter than its parents |
++| [Edge assembly crossover](docs/edge_assembly.md) | A genetic algorithm that crosses whole strings: the optimum at five symbols, 882 at six, and no reported strict improvement of a target parent in the tested seven-symbol seeded runs |
+ | [Message passing](docs/message_passing.md) | Belief propagation estimates the number of finishes of a main path and guides a beam-search finisher: one new string of 5,907, no way through the short main paths |
+ | [Tearing out a part](docs/tear_out.md) | A large-neighbourhood search that solves parts of a finish again exactly. It stalls on short main paths |
+ | [Counting each symbol's loops](docs/loop_counts.md) | A symbol with at most one loop is about as cheap to rule out as a barred one, but the pigeonhole on loops per symbol does not get through the short main paths |
+diff --git a/data/edge_assembly/runs.json b/data/edge_assembly/runs.json
+index adafffd..82bd6a0 100644
+--- a/data/edge_assembly/runs.json
++++ b/data/edge_assembly/runs.json
+@@ -529,5 +529,19 @@
+    "71": 7,
+    "72": 1
+   }
++ },
++ "exact_seeded_replays": {
++  "n7_known_seg": {
++   "generations": 20,
++   "initial_cost": 992123,
++   "final_cost": 992123,
++   "strict_improvements": 0
++  },
++  "n7_weaker_seg": {
++   "generations": 40,
++   "initial_cost": 591000,
++   "final_cost": 591000,
++   "strict_improvements": 0
++  }
+  }
+ }
+\ No newline at end of file
+diff --git a/docs/edge_assembly.md b/docs/edge_assembly.md
+index a12894a..203036a 100644
+--- a/docs/edge_assembly.md
++++ b/docs/edge_assembly.md
+@@ -1,12 +1,12 @@
+ # Edge assembly crossover: a genetic algorithm on whole strings
+ 
+-Issue [#178](https://github.com/richardms/superperm-search/issues/178) (26 December 2026, Claude, own container only). Tool `experiments/edge_assembly/eax.cpp` (our own code), data in `data/edge_assembly/`, tests in `tests/test_edge_assembly.py`. No string shorter than its seeds: on this problem the crossover does not help.
++Issue [#178](https://github.com/richardms/superperm-search/issues/178) (26 December 2026, Claude, own container only). Tool `experiments/edge_assembly/eax.cpp` (our own code), data in `data/edge_assembly/`, tests in `tests/test_edge_assembly.py`. No seeded improvement was reported for these configurations; the experiment is a negative heuristic result, not an exclusion of other crossover or repair strategies.
+ 
+ ## The idea
+ 
+ A superpermutation is a tour of the permutations in which each step costs the letters it adds, a travelling-salesman problem with one-way costs ([Houston 2014](https://arxiv.org/abs/1408.5108) used the solver LKH this way and got 5,907). Edge assembly crossover ([Nagata and Kobayashi](https://pubsonline.informs.org/doi/fpi/10.1287/ijoc.1120.0506); [Nagata and Soler](https://riunet.upv.es/bitstream/10251/36442/7/Nagata_definitiva.pdf) for one-way costs) is among the strongest known heuristics for large problems of this kind, and it changes many edges at once, which our annealer ([#49](https://github.com/richardms/superperm-search/issues/49)) and every local move around the record do not.
+ 
+-`eax.cpp` keeps a population of tours (the permutations and a dummy city, so that a tour is a string). Each generation pairs every tour A with the next tour B of a random order. The cities whose successors differ in A and B split into AB-cycles: from a city, its successor in A, then that city's predecessor in B, and so on. For one-way tours this split is unique. A child of A takes B's successors on one AB-cycle (rule `single`), on a random set of them (`rand`), or on a stretch of at most 12 cities of one AB-cycle closed by one new edge (`seg`). That leaves subtours, which are joined one by one, smallest first, by the cheapest exchange of two edges among edges of at most 4 letters. Then a local search moves blocks of the tour (three edges out, three in, nothing reversed) from the cities that changed. The best child replaces A when it is no longer than A.
++`eax.cpp` keeps a population of tours (the permutations and a dummy city, so that a tour is a string). Each generation pairs every tour A with the next tour B of a random order. The cities whose successors differ in A and B split into AB-cycles: from a city, its successor in A, then that city's predecessor in B, and so on. For one-way tours this split is unique. A child of A takes B's successors on one AB-cycle (rule `single`), on a random set of them (`rand`), or on a stretch of at most 12 cities of one AB-cycle closed by one new edge (`seg`). That leaves subtours, which are joined one by one, smallest first, by the cheapest tested two-edge exchange: at least one new arc comes from the candidate successor/predecessor lists (permutation-to-permutation edges adding at most 4 letters, and the permitted zero-cost arc to the dummy); the other new arc may cost more than 4 letters. If no candidate exchange is available, the code tries unrestricted exchanges involving the smallest subtour. Then a local search moves blocks of the tour (three edges out, three in, nothing reversed) from the cities that changed. The best child replaces A when it is no longer than A; an improvement means strictly shorter than this target parent A, not necessarily shorter than both A and B.
+ 
+ ## What was run
+ 
+@@ -29,9 +29,9 @@ Settings: population 100 (300 at six symbols, 168 with the known strings), 30 ch
+ 
+ At five symbols every run finds the optimum, 153, at once. At six symbols the best of the six runs is 882; the optimum is 872, and our annealer reached 873 ([#49](../experiments/tsp_chain/README.md)). At seven symbols from greedy starts the best is 6,177, against 5,944 for the annealer.
+ 
+-Seeded with the known strings, no child was ever shorter than its parent: the population stays at 5,905 and 5,906, and the children that replaced their parents had the same length. Seeded with the weaker strings it is the same: not one of the 5,912 and 5,913 strings came down by a single letter, and the population ends with the lengths it started with (25 of 5,907, 25 of 5,908, 25 of 5,912, 24 of 5,913).
++The known-string and weaker-string `seg` runs were independently replayed with an exact strict-improvement counter: respectively 20 and 40 generations, zero strict improvements, with unchanged total population costs of 992,123 and 591,000. They reproduce the stored final unique-tour length histograms and canonical harvest counts. For the known-string `rand` run the reported best and rounded mean are unchanged. The two-decimal mean alone cannot rule out one strict improvement in a population of 168 (both 5905.4940 and 5905.4881 round to 5905.49); an exact full replay is needed to establish zero strict improvements in that run. These are heuristic trials, not exhaustive traversals.
+ 
+-## Why it does not work here
++## Why the tested crossover struggled
+ 
+ With the known strings and the rule `seg`, taking B's successors changes a child's length by +0.06 letters on average, but leaves 4.6 subtours; joining them costs +6.57 letters on average and the local search wins back 0.79. So a child is about 6 letters longer than its parent, and the cost is in the joins.
+ 
+@@ -43,7 +43,7 @@ The split itself is not the trouble. Between the known strings the AB-cycles are
+ | 5905 x Egan 5906 | 200 | 1,305 | 156 (127 to 177) | 28% |
+ | Egan 5906 x Egan 5906 | 196 | 1,201 | 183 (16 to 222) | 8% |
+ 
+-So a crossing of the two families has some 150 AB-cycles to choose from, but taking one of them over cuts the string into pieces (4.6 on average, as above), and joining the pieces costs letters that the local search does not win back. Taking many at once (rule `rand`) is worse: 120 subtours and +276 letters of joins per child. This fits what the lists of the last days found from the other side (loops first, [#51](https://github.com/richardms/superperm-search/issues/51)): the cheap structure of these strings is rigid, and a change of one part has to be paid for elsewhere.
++So a crossing of the two families has some 150 AB-cycles to choose from, but taking one of them over cuts the string into pieces (4.6 on average, as above), and joining the pieces costs letters that the local search does not win back. Taking many at once (rule `rand`) is worse: 120 subtours and +276 letters of joins per child. This fits the observed rigidity in the tested starts/makes/windows of the loop-first study ([#51](https://github.com/richardms/superperm-search/issues/51)), but is not a proof that every change must incur this cost. Multi-fragment repair, wider candidate lists and equal-budget comparisons with mutation-only remain possibilities.
+ 
+ ## New strings
+ 
+@@ -51,8 +51,8 @@ Every child of at most 5,907 letters (5,908 in two runs, 5,912 from greedy start
+ 
+ ## Files
+ 
+-- `experiments/edge_assembly/eax.cpp`: the program; `g++ -O3 -march=native -o eax eax.cpp`, then `eax N SEED POP KIDS STALL SECONDS OUT [SEEDS [ESET [SEGMAX [LS [HARVEST]]]]]` (the head of the file explains each argument).
++- `experiments/edge_assembly/eax.cpp`: the program; `g++ -O3 -march=native -o eax eax.cpp`, then `eax N SEED POP KIDS STALL SECONDS OUT [SEEDS [ESET [SEGMAX [LS [HARVEST]]]]]` (the head of the file explains each argument). The final log line includes exact initial and final population costs and the total number of strict improvements of target parents, rather than relying on rounded means.
+ - `experiments/edge_assembly/seeds.py`: writes the two seed files; `abcycles.py`: the table above; `how_new.py`: which strings of a file are new, and how far their structure is from the census.
+-- `data/edge_assembly/runs.json`: settings and outcome of every run in the table, with the per-child averages of the log.
++- `data/edge_assembly/runs.json`: settings and outcome of every run in the table, with the per-child averages of the log. Exact replay totals for the completed seeded controls are in `exact_seeded_replays`.
+ - `data/edge_assembly/new_strings.txt.gz`: one line for each new string: length, the run that found it, walked 2-cycles apart from the census, the string.
+ - `data/edge_assembly/abcycles.json`: the AB-cycles between known strings.
+diff --git a/experiments/edge_assembly/eax.cpp b/experiments/edge_assembly/eax.cpp
+index 4ca0f49..5e9a6a6 100644
+--- a/experiments/edge_assembly/eax.cpp
++++ b/experiments/edge_assembly/eax.cpp
+@@ -480,6 +480,8 @@ int main(int argc, char** argv) {
+     fprintf(lg, "gen 0 best %lld mean %.2f t %.1f\n", best,
+             (double)accumulate_cost(cost) / pop_n, el());
+     fflush(lg);
++    const long long initial_population_cost = accumulate_cost(cost);
++    long long strict_improvements = 0;
+     int gen = 0, since = 0;
+     vector<int> order(pop_n);
+     while (since < stall && el() < seconds) {
+@@ -493,7 +495,11 @@ int main(int argc, char** argv) {
+             int nd;
+             long long c = crossover(pop[a], cost[a], pop[b], kids, mode, nd);
+             diff_sum += nd;
+-            if (c <= cost[a] && c != LLONG_MAX) { pop[a] = best_child; cost[a] = c; replaced++; }
++            if (c <= cost[a] && c != LLONG_MAX) {
++                // Exact counter: a one-letter improvement can be hidden by a rounded mean.
++                if (c < cost[a]) strict_improvements++;
++                pop[a] = best_child; cost[a] = c; replaced++;
++            }
+         }
+         long long nb = *min_element(cost.begin(), cost.end());
+         if (nb < best) { best = nb; since = 0; } else since++;
+@@ -520,7 +526,10 @@ int main(int argc, char** argv) {
+     for (auto& p : fin) fprintf(fo, "%lld %s\n", p.first, p.second.c_str());
+     fclose(fo);
+     if (HF) fclose(HF);
+-    fprintf(lg, "done gen %d best %lld distinct %zu harvested %zu t %.1f\n", gen, best, fin.size(), harvested.size(), el());
++    fprintf(lg, "done gen %d best %lld distinct %zu harvested %zu t %.1f "
++                "initial_cost %lld final_cost %lld strict_improvements %lld\n",
++            gen, best, fin.size(), harvested.size(), el(), initial_population_cost,
++            accumulate_cost(cost), strict_improvements);
+     fclose(lg);
+     return 0;
+ }
+diff --git a/tests/test_edge_assembly.py b/tests/test_edge_assembly.py
+index 374ddb1..c4c7ea1 100644
+--- a/tests/test_edge_assembly.py
++++ b/tests/test_edge_assembly.py
+@@ -3,6 +3,7 @@ its seeds' best, and the stored results hold."""
+ import gzip
+ import itertools
+ import json
++import re
+ import shutil
+ import subprocess
+ import sys
+@@ -31,13 +32,24 @@ def is_superpermutation(s, n):
+     return all("".join(p) in s for p in itertools.permutations("123456789"[:n]))
+ 
+ 
++def exact_costs(out):
++    done = Path(f"{out}.log").read_text().splitlines()[-1]
++    assert done.startswith("done")
++    m = re.search(r"initial_cost (\d+) final_cost (\d+) strict_improvements (\d+)$", done)
++    assert m is not None
++    start, end, strict = map(int, m.groups())
++    assert start - end >= strict >= 0
++    return start, end, strict
++
++
+ def test_five_symbols_reach_153(binary, tmp_path):
+     out = tmp_path / "t5"
+     subprocess.run([str(binary), "5", "1", "100", "30", "50", "60", str(out)], check=True)
+     final = [x.split() for x in open(f"{out}.final.txt")]
+     assert int(final[0][0]) == 153
+     assert all(len(s) == int(L) and is_superpermutation(s, 5) for L, s in final)
+-    assert open(f"{out}.log").read().splitlines()[-1].startswith("done")
++    start, end, strict = exact_costs(out)
++    assert start > end and strict > 0
+ 
+ 
+ @pytest.mark.parametrize("n, best", [(3, 9), (4, 33)])
+@@ -70,6 +82,7 @@ def test_a_seeded_run_at_seven_symbols(binary, tmp_path):
+     assert int(final[0][0]) == 5905 and all(is_superpermutation(s, 7) for _, s in final[:1])
+     harvest = [x.split() for x in open(f"{out}.harvest.txt")]
+     assert all(len(s) == int(L) <= 5907 for L, s in harvest)
++    assert exact_costs(out) == (4 * 5905, 4 * 5905, 0)
+ 
+ 
+ def test_stored_runs():
+@@ -81,6 +94,14 @@ def test_stored_runs():
+         assert runs[k]["best_end"] == runs[k]["best_start"] == 5905 and runs[k]["seeds"] == 168
+     assert runs["n7_weaker_seg"]["mean_end"] == runs["n7_weaker_seg"]["mean_start"]   # no parent was beaten
+     assert runs["n7_greedy"]["best_end"] > 6000
++    # Exact replay evidence, not rounded means, for the two completed seg controls.
++    totals = {"n7_known_seg": 85 * 5905 + 83 * 5906,
++              "n7_weaker_seg": 25 * (5907 + 5908 + 5912 + 5913)}
++    for name, start in totals.items():
++        replay = d["exact_seeded_replays"][name]
++        assert replay["generations"] == runs[name]["generations"]
++        assert replay["initial_cost"] == replay["final_cost"] == start
++        assert replay["strict_improvements"] == 0
+ 
+ 
+ def test_stored_new_strings():
