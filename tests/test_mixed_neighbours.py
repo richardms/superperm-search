@@ -48,3 +48,29 @@ def test_written_lines_list_every_count_of_3_cycles(tmp_path):
     assert sum(c[3] for c in counts["counts"]) == len({d["route"] for d in lines})
     for d in lines:
         assert d["first_test"] and (d["value"] - d["count"]) % 5 == 0 and d["value"] - d["count"] >= 15
+
+
+def test_record_replacements_match_restricted_subset(tmp_path):
+    import subprocess
+
+    paths = tmp_path / "p.jsonl"
+    paths.write_text(json.dumps(dict(route=PALINDROME)) + "\n")
+
+    def run(name, *options):
+        out = tmp_path / name
+        subprocess.run([sys.executable, neighbours.__file__, str(paths), str(out), "15", "8", "9", "0", "32",
+                        *options], check=True, capture_output=True)
+        counts = json.loads(Path(str(out) + ".counts.json").read_text())
+        lines = [json.loads(line) for line in out.read_text().splitlines()]
+        keys = {(d["route"], d["count"]) for d in lines}
+        assert len(keys) == len(lines) == counts["lines"]
+        return keys, counts
+
+    wide, default = run("wide.jsonl")
+    tight, record = run("record.jsonl", "--record")
+    assert default["rows"] == [6, 5, 4, 3] and default["joins"] == ["321", "213", "132", "312", "231", "4321"]
+    assert record["rows"] == [6, 4, 3] and record["joins"] == ["321", "4321"]
+    # This seed already uses only the restricted rows and joins, so the whole output can be filtered.
+    assert tight and tight < wide
+    assert tight == {(t, b) for t, b in wide
+                     if all(n in (6, 4, 3) and j in ("", "321", "4321") for n, j in parse(t))}
