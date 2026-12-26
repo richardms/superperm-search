@@ -169,3 +169,24 @@ for t in short:
     budgets[loops] += 1
 assert budgets == {106: 23, 107: 101, 108: 273, 109: 74, 110: 48, 111: 10, 112: 11, 114: 3}
 ```
+
+## One barred-symbol timeout already has a verdict
+
+The [27–33 row pass in #109](https://github.com/richardms/superperm-search/blob/5047234a3f14273c9a0f3f703a57c94b94cd9b7d/docs/every_path.md#33-the-shortest-ones-with-one-symbol-barred) left three cases open. For the palindrome `666646664664666466466646666` with **symbol 3 barred**, [#70](https://github.com/richardms/superperm-search/issues/70#issuecomment-8033835762) records a completed negative SAT result after 3,107.5 seconds. Both runs allow asymmetric finishes. Matching the exact route and one-based symbol gives **436 of 438** paths ruled out for a finish in which some symbol never hops, up from 435 in that pass alone.
+
+Combining this with [the reported 34–40 row pass](https://github.com/richardms/superperm-search/issues/109#issuecomment-8080190824) gives **11,544 of 11,547** for this restriction. The later pass contributes 11,108 of 11,109 and is outside the pinned snapshot. Three barred cases remain in this comparison, at 27, 29 and 35 rows. The unrestricted baseline of 11,457 and the 5,904 count are unchanged.
+
+Continue with the same snapshot. Match the stored orientation directly because reversing a path can rename the barred symbol.
+
+```python
+bars = list(read("every_path/verdicts_value15_27_to_33_rows_one_symbol_barred"))
+assert len({d["route"] for d in bars}) == 438
+assert Counter(d["result"] for d in bars) == {"dead": 3035, "open": 3}
+timeouts = {(d["route"], tuple(d["never_hop"])) for d in bars if d["result"] == "open"}
+with open("data/sat_finish/mirror_value15_one_bar.jsonl") as f:
+    ruled_out = {(d["route"], tuple(d["never_hop"])) for d in map(json.loads, f)
+                 if d["result"] == "dead"}
+assert timeouts & ruled_out == {("666646664664666466466646666", (3,))}
+assert timeouts - ruled_out == {("666466646664664666466646666", (4,)),
+                                ("66664666466466644666466646666", (3,))}
+```
