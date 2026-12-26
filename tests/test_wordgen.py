@@ -55,6 +55,9 @@ def test_a_loop_fits_a_tight_budget():
     m = MacroBuilder(3, 2, [("1", 3)])
     assert m.push(("", 0, True)) and m.push(("1", 3, False)) and m.push(("1", 2, False))
     assert m.done and m.string() == "1232132312" and evaluate(m.string(), 3).valid and m.b.costly == 2
+    for _ in range(3):
+        m.pop()
+    assert m.string() == "123" and m.b.live == 2 and m.b.costly == 0
     assert not MacroBuilder(3, 1, [("1", 3)]).push(("", 0, True))
 
 

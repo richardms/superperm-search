@@ -184,6 +184,7 @@ class Builder:
 
     @property
     def slack(self) -> int:
+        """Costly tokens to spare once every unfinished 1-cycle has got one more word."""
         return self.budget - self.costly - self.live
 
     @property
