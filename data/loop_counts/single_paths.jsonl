@@ -1,0 +1,169 @@
+{"route": "3666636664666466466646646664664666466", "z": 1, "k": 1, "result": "dead", "seconds": 0.5, "conflicts": 5, "constraint": "at most 1"}
+{"route": "3666636664666466466646646664664666466", "z": 2, "k": 1, "result": "dead", "seconds": 0.7, "conflicts": 11243, "constraint": "at most 1"}
+{"route": "3666636664666466466646646664664666466", "z": 3, "k": 1, "result": "dead", "seconds": 8.0, "conflicts": 132325, "constraint": "at most 1"}
+{"route": "3666636664666466466646646664664666466", "z": 4, "k": 1, "result": "dead", "seconds": 0.1, "conflicts": 1266, "constraint": "at most 1"}
+{"route": "3666636664666466466646646664664666466", "z": 5, "k": 1, "result": "dead", "seconds": 0.5, "conflicts": 12517, "constraint": "at most 1"}
+{"route": "3666636664666466466646646664664666466", "z": 6, "k": 1, "result": "dead", "seconds": 0.2, "conflicts": 5, "constraint": "at most 1"}
+{"route": "3666636664666466466646646664664666466", "z": 7, "k": 1, "result": "dead", "seconds": 0.2, "conflicts": 675, "constraint": "at most 1"}
+{"route": "3666636664666466466646646664664666466", "z": 1, "k": 2, "result": "dead", "seconds": 0.4, "conflicts": 130, "constraint": "at most 2"}
+{"route": "3666636664666466466646646664664666466", "z": 2, "k": 2, "result": "dead", "seconds": 4.6, "conflicts": 84602, "constraint": "at most 2"}
+{"route": "3666636664666466466646646664664666466", "z": 3, "k": 2, "result": "open", "seconds": 32.1, "conflicts": 400012, "constraint": "at most 2"}
+{"route": "3666636664666466466646646664664666466", "z": 4, "k": 2, "result": "dead", "seconds": 0.5, "conflicts": 7102, "constraint": "at most 2"}
+{"route": "3666636664666466466646646664664666466", "z": 5, "k": 2, "result": "dead", "seconds": 5.6, "conflicts": 91872, "constraint": "at most 2"}
+{"route": "3666636664666466466646646664664666466", "z": 6, "k": 2, "result": "dead", "seconds": 0.1, "conflicts": 120, "constraint": "at most 2"}
+{"route": "3666636664666466466646646664664666466", "z": 7, "k": 2, "result": "dead", "seconds": 0.3, "conflicts": 3008, "constraint": "at most 2"}
+{"route": "3666636664666466466646646664664666466", "z": 1, "k": 4, "result": "dead", "seconds": 2.8, "conflicts": 41047, "constraint": "at most 4"}
+{"route": "3666636664666466466646646664664666466", "z": 2, "k": 4, "result": "open", "seconds": 32.6, "conflicts": 400008, "constraint": "at most 4"}
+{"route": "3666636664666466466646646664664666466", "z": 3, "k": 4, "result": "open", "seconds": 33.4, "conflicts": 400011, "constraint": "at most 4"}
+{"route": "3666636664666466466646646664664666466", "z": 4, "k": 4, "result": "dead", "seconds": 6.0, "conflicts": 95141, "constraint": "at most 4"}
+{"route": "3666636664666466466646646664664666466", "z": 5, "k": 4, "result": "open", "seconds": 33.0, "conflicts": 400007, "constraint": "at most 4"}
+{"route": "3666636664666466466646646664664666466", "z": 6, "k": 4, "result": "dead", "seconds": 2.6, "conflicts": 48140, "constraint": "at most 4"}
+{"route": "3666636664666466466646646664664666466", "z": 7, "k": 4, "result": "dead", "seconds": 1.3, "conflicts": 18782, "constraint": "at most 4"}
+{"route": "3666636664666466466646646664664666466", "z": 1, "k": 14, "least": false, "first": false, "result": "open", "seconds": 60.9, "conflicts": 750025, "constraint": "at most 14 (the cap)"}
+{"route": "3666636664666466466646646664664666466", "z": 2, "k": 14, "least": false, "first": false, "result": "open", "seconds": 60.2, "conflicts": 750009, "constraint": "at most 14 (the cap)"}
+{"route": "3666636664666466466646646664664666466", "z": 3, "k": 14, "least": false, "first": false, "result": "open", "seconds": 61.0, "conflicts": 750024, "constraint": "at most 14 (the cap)"}
+{"route": "3666636664666466466646646664664666466", "z": 4, "k": 14, "least": false, "first": false, "result": "open", "seconds": 60.6, "conflicts": 750015, "constraint": "at most 14 (the cap)"}
+{"route": "3666636664666466466646646664664666466", "z": 5, "k": 14, "least": false, "first": false, "result": "open", "seconds": 65.2, "conflicts": 800013, "constraint": "at most 14 (the cap)"}
+{"route": "3666636664666466466646646664664666466", "z": 6, "k": 14, "least": false, "first": false, "result": "open", "seconds": 61.2, "conflicts": 750014, "constraint": "at most 14 (the cap)"}
+{"route": "3666636664666466466646646664664666466", "z": 7, "k": 14, "least": false, "first": false, "result": "open", "seconds": 63.4, "conflicts": 700011, "constraint": "at most 14 (the cap)"}
+{"route": "3666636664666466466646646664664666466", "z": 1, "k": 14, "least": false, "first": true, "result": "open", "seconds": 66.2, "conflicts": 800025, "constraint": "at most 14 and at least 15 of every symbol before z (Codex's split)"}
+{"route": "3666636664666466466646646664664666466", "z": 2, "k": 14, "least": false, "first": true, "result": "open", "seconds": 64.1, "conflicts": 700015, "constraint": "at most 14 and at least 15 of every symbol before z (Codex's split)"}
+{"route": "3666636664666466466646646664664666466", "z": 3, "k": 14, "least": false, "first": true, "result": "open", "seconds": 61.9, "conflicts": 700013, "constraint": "at most 14 and at least 15 of every symbol before z (Codex's split)"}
+{"route": "3666636664666466466646646664664666466", "z": 4, "k": 14, "least": false, "first": true, "result": "open", "seconds": 63.8, "conflicts": 650020, "constraint": "at most 14 and at least 15 of every symbol before z (Codex's split)"}
+{"route": "3666636664666466466646646664664666466", "z": 5, "k": 14, "least": false, "first": true, "result": "open", "seconds": 66.0, "conflicts": 650015, "constraint": "at most 14 and at least 15 of every symbol before z (Codex's split)"}
+{"route": "3666636664666466466646646664664666466", "z": 6, "k": 14, "least": false, "first": true, "result": "open", "seconds": 64.1, "conflicts": 550009, "constraint": "at most 14 and at least 15 of every symbol before z (Codex's split)"}
+{"route": "3666636664666466466646646664664666466", "z": 7, "k": 14, "least": false, "first": true, "result": "open", "seconds": 67.5, "conflicts": 500020, "constraint": "at most 14 and at least 15 of every symbol before z (Codex's split)"}
+{"route": "3666636664666466466646646664664666466", "z": 1, "k": 15, "result": "open", "seconds": 73.5, "conflicts": 750030, "constraint": "at most 15"}
+{"route": "3666636664666466466646646664664666466", "z": 2, "k": 15, "result": "open", "seconds": 76.7, "conflicts": 800013, "constraint": "at most 15"}
+{"route": "3666636664666466466646646664664666466", "z": 3, "k": 15, "result": "open", "seconds": 74.0, "conflicts": 750017, "constraint": "at most 15"}
+{"route": "3666636664666466466646646664664666466", "z": 4, "k": 15, "result": "open", "seconds": 73.5, "conflicts": 750027, "constraint": "at most 15"}
+{"route": "3666636664666466466646646664664666466", "z": 5, "k": 15, "result": "open", "seconds": 71.6, "conflicts": 750011, "constraint": "at most 15"}
+{"route": "3666636664666466466646646664664666466", "z": 6, "k": 15, "result": "open", "seconds": 72.3, "conflicts": 750017, "constraint": "at most 15"}
+{"route": "3666636664666466466646646664664666466", "z": 7, "k": 15, "result": "open", "seconds": 76.1, "conflicts": 700009, "constraint": "at most 15"}
+{"route": "3666636664666466466646646664664666466", "z": 1, "k": 15, "least": true, "result": "open", "seconds": 63.3, "conflicts": 900033, "constraint": "at least 15"}
+{"route": "3666636664666466466646646664664666466", "z": 2, "k": 15, "least": true, "result": "open", "seconds": 61.2, "conflicts": 850021, "constraint": "at least 15"}
+{"route": "3666636664666466466646646664664666466", "z": 3, "k": 15, "least": true, "result": "open", "seconds": 61.2, "conflicts": 850012, "constraint": "at least 15"}
+{"route": "3666636664666466466646646664664666466", "z": 4, "k": 15, "least": true, "result": "open", "seconds": 62.5, "conflicts": 850012, "constraint": "at least 15"}
+{"route": "3666636664666466466646646664664666466", "z": 5, "k": 15, "least": true, "result": "open", "seconds": 61.5, "conflicts": 850024, "constraint": "at least 15"}
+{"route": "3666636664666466466646646664664666466", "z": 6, "k": 15, "least": true, "result": "open", "seconds": 64.1, "conflicts": 900027, "constraint": "at least 15"}
+{"route": "3666636664666466466646646664664666466", "z": 7, "k": 15, "least": true, "result": "open", "seconds": 60.1, "conflicts": 850018, "constraint": "at least 15"}
+{"route": "666366466646663664666366466466646666", "z": 1, "k": 0, "result": "dead", "seconds": 0.5, "conflicts": 5, "constraint": "at most 0", "file": "t_k0.jsonl"}
+{"route": "666366466646663664666366466466646666", "z": 2, "k": 0, "result": "dead", "seconds": 0.2, "conflicts": 0, "constraint": "at most 0", "file": "t_k0.jsonl"}
+{"route": "666366466646663664666366466466646666", "z": 3, "k": 0, "result": "dead", "seconds": 0.1, "conflicts": 685, "constraint": "at most 0", "file": "t_k0.jsonl"}
+{"route": "666366466646663664666366466466646666", "z": 4, "k": 0, "result": "dead", "seconds": 0.1, "conflicts": 13, "constraint": "at most 0", "file": "t_k0.jsonl"}
+{"route": "666366466646663664666366466466646666", "z": 5, "k": 0, "result": "dead", "seconds": 0.1, "conflicts": 0, "constraint": "at most 0", "file": "t_k0.jsonl"}
+{"route": "666366466646663664666366466466646666", "z": 6, "k": 0, "result": "dead", "seconds": 0.1, "conflicts": 259, "constraint": "at most 0", "file": "t_k0.jsonl"}
+{"route": "666366466646663664666366466466646666", "z": 7, "k": 0, "result": "dead", "seconds": 0.2, "conflicts": 0, "constraint": "at most 0", "file": "t_k0.jsonl"}
+{"route": "6666436466646646664666366466466646666", "z": 1, "k": 0, "result": "dead", "seconds": 0.2, "conflicts": 0, "constraint": "at most 0", "file": "t_k0.jsonl"}
+{"route": "6666436466646646664666366466466646666", "z": 2, "k": 0, "result": "dead", "seconds": 0.2, "conflicts": 0, "constraint": "at most 0", "file": "t_k0.jsonl"}
+{"route": "6666436466646646664666366466466646666", "z": 3, "k": 0, "result": "dead", "seconds": 0.3, "conflicts": 0, "constraint": "at most 0", "file": "t_k0.jsonl"}
+{"route": "6666436466646646664666366466466646666", "z": 4, "k": 0, "result": "dead", "seconds": 0.1, "conflicts": 0, "constraint": "at most 0", "file": "t_k0.jsonl"}
+{"route": "6666436466646646664666366466466646666", "z": 5, "k": 0, "result": "dead", "seconds": 0.2, "conflicts": 0, "constraint": "at most 0", "file": "t_k0.jsonl"}
+{"route": "6666436466646646664666366466466646666", "z": 6, "k": 0, "result": "dead", "seconds": 0.3, "conflicts": 0, "constraint": "at most 0", "file": "t_k0.jsonl"}
+{"route": "6666436466646646664666366466466646666", "z": 7, "k": 0, "result": "dead", "seconds": 0.2, "conflicts": 0, "constraint": "at most 0", "file": "t_k0.jsonl"}
+{"route": "66664664664466646664466466466646666", "z": 1, "k": 0, "result": "dead", "seconds": 0.2, "conflicts": 2, "constraint": "at most 0", "file": "t_k0.jsonl"}
+{"route": "66664664664466646664466466466646666", "z": 2, "k": 0, "result": "dead", "seconds": 0.3, "conflicts": 0, "constraint": "at most 0", "file": "t_k0.jsonl"}
+{"route": "66664664664466646664466466466646666", "z": 3, "k": 0, "result": "dead", "seconds": 0.1, "conflicts": 1, "constraint": "at most 0", "file": "t_k0.jsonl"}
+{"route": "66664664664466646664466466466646666", "z": 4, "k": 0, "result": "dead", "seconds": 0.2, "conflicts": 17, "constraint": "at most 0", "file": "t_k0.jsonl"}
+{"route": "66664664664466646664466466466646666", "z": 5, "k": 0, "result": "dead", "seconds": 0.2, "conflicts": 1, "constraint": "at most 0", "file": "t_k0.jsonl"}
+{"route": "66664664664466646664466466466646666", "z": 6, "k": 0, "result": "dead", "seconds": 0.3, "conflicts": 0, "constraint": "at most 0", "file": "t_k0.jsonl"}
+{"route": "66664664664466646664466466466646666", "z": 7, "k": 0, "result": "dead", "seconds": 0.3, "conflicts": 1, "constraint": "at most 0", "file": "t_k0.jsonl"}
+{"route": "666366466646663664666366466466646666", "z": 1, "k": 1, "result": "dead", "seconds": 0.4, "conflicts": 3448, "constraint": "at most 1", "file": "t_k1.jsonl"}
+{"route": "666366466646663664666366466466646666", "z": 2, "k": 1, "result": "dead", "seconds": 0.1, "conflicts": 1178, "constraint": "at most 1", "file": "t_k1.jsonl"}
+{"route": "666366466646663664666366466466646666", "z": 3, "k": 1, "result": "dead", "seconds": 0.5, "conflicts": 7374, "constraint": "at most 1", "file": "t_k1.jsonl"}
+{"route": "666366466646663664666366466466646666", "z": 4, "k": 1, "result": "dead", "seconds": 0.1, "conflicts": 148, "constraint": "at most 1", "file": "t_k1.jsonl"}
+{"route": "666366466646663664666366466466646666", "z": 5, "k": 1, "result": "dead", "seconds": 0.2, "conflicts": 5, "constraint": "at most 1", "file": "t_k1.jsonl"}
+{"route": "666366466646663664666366466466646666", "z": 6, "k": 1, "result": "dead", "seconds": 0.1, "conflicts": 551, "constraint": "at most 1", "file": "t_k1.jsonl"}
+{"route": "666366466646663664666366466466646666", "z": 7, "k": 1, "result": "dead", "seconds": 0.2, "conflicts": 162, "constraint": "at most 1", "file": "t_k1.jsonl"}
+{"route": "6666436466646646664666366466466646666", "z": 1, "k": 1, "result": "dead", "seconds": 0.1, "conflicts": 0, "constraint": "at most 1", "file": "t_k1.jsonl"}
+{"route": "6666436466646646664666366466466646666", "z": 2, "k": 1, "result": "dead", "seconds": 0.1, "conflicts": 0, "constraint": "at most 1", "file": "t_k1.jsonl"}
+{"route": "6666436466646646664666366466466646666", "z": 3, "k": 1, "result": "dead", "seconds": 0.1, "conflicts": 0, "constraint": "at most 1", "file": "t_k1.jsonl"}
+{"route": "6666436466646646664666366466466646666", "z": 4, "k": 1, "result": "dead", "seconds": 0.1, "conflicts": 0, "constraint": "at most 1", "file": "t_k1.jsonl"}
+{"route": "6666436466646646664666366466466646666", "z": 5, "k": 1, "result": "dead", "seconds": 0.2, "conflicts": 0, "constraint": "at most 1", "file": "t_k1.jsonl"}
+{"route": "6666436466646646664666366466466646666", "z": 6, "k": 1, "result": "dead", "seconds": 0.1, "conflicts": 0, "constraint": "at most 1", "file": "t_k1.jsonl"}
+{"route": "6666436466646646664666366466466646666", "z": 7, "k": 1, "result": "dead", "seconds": 0.1, "conflicts": 0, "constraint": "at most 1", "file": "t_k1.jsonl"}
+{"route": "66664664664466646664466466466646666", "z": 1, "k": 1, "result": "dead", "seconds": 0.1, "conflicts": 45, "constraint": "at most 1", "file": "t_k1.jsonl"}
+{"route": "66664664664466646664466466466646666", "z": 2, "k": 1, "result": "dead", "seconds": 0.2, "conflicts": 19, "constraint": "at most 1", "file": "t_k1.jsonl"}
+{"route": "66664664664466646664466466466646666", "z": 3, "k": 1, "result": "dead", "seconds": 0.1, "conflicts": 2, "constraint": "at most 1", "file": "t_k1.jsonl"}
+{"route": "66664664664466646664466466466646666", "z": 4, "k": 1, "result": "dead", "seconds": 0.2, "conflicts": 369, "constraint": "at most 1", "file": "t_k1.jsonl"}
+{"route": "66664664664466646664466466466646666", "z": 5, "k": 1, "result": "dead", "seconds": 0.1, "conflicts": 320, "constraint": "at most 1", "file": "t_k1.jsonl"}
+{"route": "66664664664466646664466466466646666", "z": 6, "k": 1, "result": "dead", "seconds": 0.2, "conflicts": 12, "constraint": "at most 1", "file": "t_k1.jsonl"}
+{"route": "66664664664466646664466466466646666", "z": 7, "k": 1, "result": "dead", "seconds": 0.2, "conflicts": 6, "constraint": "at most 1", "file": "t_k1.jsonl"}
+{"route": "666366466646663664666366466466646666", "z": 1, "k": 2, "result": "dead", "seconds": 1.8, "conflicts": 18014, "constraint": "at most 2", "file": "t_k2.jsonl"}
+{"route": "666366466646663664666366466466646666", "z": 2, "k": 2, "result": "dead", "seconds": 0.7, "conflicts": 11823, "constraint": "at most 2", "file": "t_k2.jsonl"}
+{"route": "666366466646663664666366466466646666", "z": 3, "k": 2, "result": "dead", "seconds": 1.6, "conflicts": 29708, "constraint": "at most 2", "file": "t_k2.jsonl"}
+{"route": "666366466646663664666366466466646666", "z": 4, "k": 2, "result": "dead", "seconds": 0.1, "conflicts": 383, "constraint": "at most 2", "file": "t_k2.jsonl"}
+{"route": "666366466646663664666366466466646666", "z": 5, "k": 2, "result": "dead", "seconds": 0.1, "conflicts": 10, "constraint": "at most 2", "file": "t_k2.jsonl"}
+{"route": "666366466646663664666366466466646666", "z": 6, "k": 2, "result": "dead", "seconds": 0.3, "conflicts": 4402, "constraint": "at most 2", "file": "t_k2.jsonl"}
+{"route": "666366466646663664666366466466646666", "z": 7, "k": 2, "result": "dead", "seconds": 0.3, "conflicts": 931, "constraint": "at most 2", "file": "t_k2.jsonl"}
+{"route": "6666436466646646664666366466466646666", "z": 1, "k": 2, "result": "dead", "seconds": 0.1, "conflicts": 0, "constraint": "at most 2", "file": "t_k2.jsonl"}
+{"route": "6666436466646646664666366466466646666", "z": 2, "k": 2, "result": "dead", "seconds": 0.1, "conflicts": 0, "constraint": "at most 2", "file": "t_k2.jsonl"}
+{"route": "6666436466646646664666366466466646666", "z": 3, "k": 2, "result": "dead", "seconds": 0.1, "conflicts": 0, "constraint": "at most 2", "file": "t_k2.jsonl"}
+{"route": "6666436466646646664666366466466646666", "z": 4, "k": 2, "result": "dead", "seconds": 0.1, "conflicts": 0, "constraint": "at most 2", "file": "t_k2.jsonl"}
+{"route": "6666436466646646664666366466466646666", "z": 5, "k": 2, "result": "dead", "seconds": 0.2, "conflicts": 0, "constraint": "at most 2", "file": "t_k2.jsonl"}
+{"route": "6666436466646646664666366466466646666", "z": 6, "k": 2, "result": "dead", "seconds": 0.1, "conflicts": 0, "constraint": "at most 2", "file": "t_k2.jsonl"}
+{"route": "6666436466646646664666366466466646666", "z": 7, "k": 2, "result": "dead", "seconds": 0.1, "conflicts": 0, "constraint": "at most 2", "file": "t_k2.jsonl"}
+{"route": "66664664664466646664466466466646666", "z": 1, "k": 2, "result": "dead", "seconds": 0.1, "conflicts": 313, "constraint": "at most 2", "file": "t_k2.jsonl"}
+{"route": "66664664664466646664466466466646666", "z": 2, "k": 2, "result": "dead", "seconds": 0.1, "conflicts": 53, "constraint": "at most 2", "file": "t_k2.jsonl"}
+{"route": "66664664664466646664466466466646666", "z": 3, "k": 2, "result": "dead", "seconds": 0.1, "conflicts": 415, "constraint": "at most 2", "file": "t_k2.jsonl"}
+{"route": "66664664664466646664466466466646666", "z": 4, "k": 2, "result": "dead", "seconds": 0.2, "conflicts": 398, "constraint": "at most 2", "file": "t_k2.jsonl"}
+{"route": "66664664664466646664466466466646666", "z": 5, "k": 2, "result": "dead", "seconds": 0.1, "conflicts": 451, "constraint": "at most 2", "file": "t_k2.jsonl"}
+{"route": "66664664664466646664466466466646666", "z": 6, "k": 2, "result": "dead", "seconds": 0.1, "conflicts": 29, "constraint": "at most 2", "file": "t_k2.jsonl"}
+{"route": "66664664664466646664466466466646666", "z": 7, "k": 2, "result": "dead", "seconds": 0.2, "conflicts": 14, "constraint": "at most 2", "file": "t_k2.jsonl"}
+{"route": "666366466646663664666366466466646666", "z": 1, "k": 4, "result": "dead", "seconds": 5.5, "conflicts": 87693, "constraint": "at most 4", "file": "t_k4.jsonl"}
+{"route": "666366466646663664666366466466646666", "z": 2, "k": 4, "result": "dead", "seconds": 3.1, "conflicts": 51632, "constraint": "at most 4", "file": "t_k4.jsonl"}
+{"route": "666366466646663664666366466466646666", "z": 3, "k": 4, "result": "dead", "seconds": 8.1, "conflicts": 116372, "constraint": "at most 4", "file": "t_k4.jsonl"}
+{"route": "666366466646663664666366466466646666", "z": 4, "k": 4, "result": "dead", "seconds": 0.4, "conflicts": 3511, "constraint": "at most 4", "file": "t_k4.jsonl"}
+{"route": "666366466646663664666366466466646666", "z": 5, "k": 4, "result": "dead", "seconds": 0.3, "conflicts": 943, "constraint": "at most 4", "file": "t_k4.jsonl"}
+{"route": "666366466646663664666366466466646666", "z": 6, "k": 4, "result": "dead", "seconds": 2.4, "conflicts": 43402, "constraint": "at most 4", "file": "t_k4.jsonl"}
+{"route": "666366466646663664666366466466646666", "z": 7, "k": 4, "result": "dead", "seconds": 0.7, "conflicts": 8461, "constraint": "at most 4", "file": "t_k4.jsonl"}
+{"route": "6666436466646646664666366466466646666", "z": 1, "k": 4, "result": "dead", "seconds": 0.1, "conflicts": 0, "constraint": "at most 4", "file": "t_k4.jsonl"}
+{"route": "6666436466646646664666366466466646666", "z": 2, "k": 4, "result": "dead", "seconds": 0.1, "conflicts": 0, "constraint": "at most 4", "file": "t_k4.jsonl"}
+{"route": "6666436466646646664666366466466646666", "z": 3, "k": 4, "result": "dead", "seconds": 0.2, "conflicts": 0, "constraint": "at most 4", "file": "t_k4.jsonl"}
+{"route": "6666436466646646664666366466466646666", "z": 4, "k": 4, "result": "dead", "seconds": 0.1, "conflicts": 0, "constraint": "at most 4", "file": "t_k4.jsonl"}
+{"route": "6666436466646646664666366466466646666", "z": 5, "k": 4, "result": "dead", "seconds": 0.1, "conflicts": 0, "constraint": "at most 4", "file": "t_k4.jsonl"}
+{"route": "6666436466646646664666366466466646666", "z": 6, "k": 4, "result": "dead", "seconds": 0.2, "conflicts": 0, "constraint": "at most 4", "file": "t_k4.jsonl"}
+{"route": "6666436466646646664666366466466646666", "z": 7, "k": 4, "result": "dead", "seconds": 0.1, "conflicts": 0, "constraint": "at most 4", "file": "t_k4.jsonl"}
+{"route": "66664664664466646664466466466646666", "z": 1, "k": 4, "result": "dead", "seconds": 0.2, "conflicts": 1398, "constraint": "at most 4", "file": "t_k4.jsonl"}
+{"route": "66664664664466646664466466466646666", "z": 2, "k": 4, "result": "dead", "seconds": 0.2, "conflicts": 153, "constraint": "at most 4", "file": "t_k4.jsonl"}
+{"route": "66664664664466646664466466466646666", "z": 3, "k": 4, "result": "dead", "seconds": 0.4, "conflicts": 5764, "constraint": "at most 4", "file": "t_k4.jsonl"}
+{"route": "66664664664466646664466466466646666", "z": 4, "k": 4, "result": "dead", "seconds": 0.5, "conflicts": 5054, "constraint": "at most 4", "file": "t_k4.jsonl"}
+{"route": "66664664664466646664466466466646666", "z": 5, "k": 4, "result": "dead", "seconds": 0.2, "conflicts": 3659, "constraint": "at most 4", "file": "t_k4.jsonl"}
+{"route": "66664664664466646664466466466646666", "z": 6, "k": 4, "result": "dead", "seconds": 0.3, "conflicts": 3351, "constraint": "at most 4", "file": "t_k4.jsonl"}
+{"route": "66664664664466646664466466466646666", "z": 7, "k": 4, "result": "dead", "seconds": 0.2, "conflicts": 75, "constraint": "at most 4", "file": "t_k4.jsonl"}
+{"route": "666366466646663664666366466466646666", "z": 1, "k": 8, "result": "dead", "seconds": 13.1, "conflicts": 204042, "constraint": "at most 8", "file": "t_k8.jsonl"}
+{"route": "666366466646663664666366466466646666", "z": 2, "k": 8, "result": "dead", "seconds": 11.5, "conflicts": 187559, "constraint": "at most 8", "file": "t_k8.jsonl"}
+{"route": "666366466646663664666366466466646666", "z": 3, "k": 8, "result": "dead", "seconds": 13.4, "conflicts": 190585, "constraint": "at most 8", "file": "t_k8.jsonl"}
+{"route": "666366466646663664666366466466646666", "z": 4, "k": 8, "result": "dead", "seconds": 5.2, "conflicts": 81196, "constraint": "at most 8", "file": "t_k8.jsonl"}
+{"route": "666366466646663664666366466466646666", "z": 5, "k": 8, "result": "dead", "seconds": 5.1, "conflicts": 86999, "constraint": "at most 8", "file": "t_k8.jsonl"}
+{"route": "666366466646663664666366466466646666", "z": 6, "k": 8, "result": "dead", "seconds": 13.1, "conflicts": 192120, "constraint": "at most 8", "file": "t_k8.jsonl"}
+{"route": "666366466646663664666366466466646666", "z": 7, "k": 8, "result": "dead", "seconds": 4.7, "conflicts": 75994, "constraint": "at most 8", "file": "t_k8.jsonl"}
+{"route": "6666436466646646664666366466466646666", "z": 1, "k": 8, "result": "dead", "seconds": 0.1, "conflicts": 0, "constraint": "at most 8", "file": "t_k8.jsonl"}
+{"route": "6666436466646646664666366466466646666", "z": 2, "k": 8, "result": "dead", "seconds": 0.1, "conflicts": 0, "constraint": "at most 8", "file": "t_k8.jsonl"}
+{"route": "6666436466646646664666366466466646666", "z": 3, "k": 8, "result": "dead", "seconds": 0.2, "conflicts": 0, "constraint": "at most 8", "file": "t_k8.jsonl"}
+{"route": "6666436466646646664666366466466646666", "z": 4, "k": 8, "result": "dead", "seconds": 0.2, "conflicts": 0, "constraint": "at most 8", "file": "t_k8.jsonl"}
+{"route": "6666436466646646664666366466466646666", "z": 5, "k": 8, "result": "dead", "seconds": 0.1, "conflicts": 0, "constraint": "at most 8", "file": "t_k8.jsonl"}
+{"route": "6666436466646646664666366466466646666", "z": 6, "k": 8, "result": "dead", "seconds": 0.1, "conflicts": 0, "constraint": "at most 8", "file": "t_k8.jsonl"}
+{"route": "6666436466646646664666366466466646666", "z": 7, "k": 8, "result": "dead", "seconds": 0.1, "conflicts": 0, "constraint": "at most 8", "file": "t_k8.jsonl"}
+{"route": "66664664664466646664466466466646666", "z": 1, "k": 8, "result": "dead", "seconds": 0.3, "conflicts": 4804, "constraint": "at most 8", "file": "t_k8.jsonl"}
+{"route": "66664664664466646664466466466646666", "z": 2, "k": 8, "result": "dead", "seconds": 0.2, "conflicts": 2163, "constraint": "at most 8", "file": "t_k8.jsonl"}
+{"route": "66664664664466646664466466466646666", "z": 3, "k": 8, "result": "dead", "seconds": 0.3, "conflicts": 5551, "constraint": "at most 8", "file": "t_k8.jsonl"}
+{"route": "66664664664466646664466466466646666", "z": 4, "k": 8, "result": "dead", "seconds": 0.4, "conflicts": 2877, "constraint": "at most 8", "file": "t_k8.jsonl"}
+{"route": "66664664664466646664466466466646666", "z": 5, "k": 8, "result": "dead", "seconds": 0.2, "conflicts": 4247, "constraint": "at most 8", "file": "t_k8.jsonl"}
+{"route": "66664664664466646664466466466646666", "z": 6, "k": 8, "result": "dead", "seconds": 0.5, "conflicts": 6398, "constraint": "at most 8", "file": "t_k8.jsonl"}
+{"route": "66664664664466646664466466466646666", "z": 7, "k": 8, "result": "dead", "seconds": 0.4, "conflicts": 3495, "constraint": "at most 8", "file": "t_k8.jsonl"}
+{"route": "6666436466646646664666366466466646666", "z": 1, "k": 14, "result": "dead", "seconds": 0.3, "conflicts": 0, "constraint": "at most 14", "file": "t_k14.jsonl"}
+{"route": "6666436466646646664666366466466646666", "z": 2, "k": 14, "result": "dead", "seconds": 0.2, "conflicts": 0, "constraint": "at most 14", "file": "t_k14.jsonl"}
+{"route": "6666436466646646664666366466466646666", "z": 3, "k": 14, "result": "dead", "seconds": 0.2, "conflicts": 0, "constraint": "at most 14", "file": "t_k14.jsonl"}
+{"route": "6666436466646646664666366466466646666", "z": 4, "k": 14, "result": "dead", "seconds": 0.3, "conflicts": 0, "constraint": "at most 14", "file": "t_k14.jsonl"}
+{"route": "6666436466646646664666366466466646666", "z": 5, "k": 14, "result": "dead", "seconds": 0.1, "conflicts": 0, "constraint": "at most 14", "file": "t_k14.jsonl"}
+{"route": "6666436466646646664666366466466646666", "z": 6, "k": 14, "result": "dead", "seconds": 0.1, "conflicts": 0, "constraint": "at most 14", "file": "t_k14.jsonl"}
+{"route": "6666436466646646664666366466466646666", "z": 7, "k": 14, "result": "dead", "seconds": 0.2, "conflicts": 0, "constraint": "at most 14", "file": "t_k14.jsonl"}
+{"route": "666366466646663664666366466466646666", "z": 1, "k": 15, "result": "dead", "seconds": 13.5, "conflicts": 204570, "constraint": "at most 15", "file": "t_k15.jsonl"}
+{"route": "666366466646663664666366466466646666", "z": 2, "k": 15, "result": "dead", "seconds": 14.2, "conflicts": 223069, "constraint": "at most 15", "file": "t_k15.jsonl"}
+{"route": "666366466646663664666366466466646666", "z": 3, "k": 15, "result": "dead", "seconds": 15.4, "conflicts": 221534, "constraint": "at most 15", "file": "t_k15.jsonl"}
+{"route": "666366466646663664666366466466646666", "z": 4, "k": 15, "result": "dead", "seconds": 14.0, "conflicts": 201594, "constraint": "at most 15", "file": "t_k15.jsonl"}
+{"route": "666366466646663664666366466466646666", "z": 5, "k": 15, "result": "dead", "seconds": 16.5, "conflicts": 236777, "constraint": "at most 15", "file": "t_k15.jsonl"}
+{"route": "666366466646663664666366466466646666", "z": 6, "k": 15, "result": "dead", "seconds": 17.1, "conflicts": 215275, "constraint": "at most 15", "file": "t_k15.jsonl"}
+{"route": "666366466646663664666366466466646666", "z": 7, "k": 15, "result": "dead", "seconds": 17.3, "conflicts": 213873, "constraint": "at most 15", "file": "t_k15.jsonl"}
+{"route": "666646664466646666", "z": 5, "k": 2, "result": "open", "seconds": 121.2, "conflicts": 1400028, "constraint": "at most 2", "file": "egan_k2.jsonl"}

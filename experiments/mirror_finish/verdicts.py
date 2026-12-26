@@ -1,7 +1,7 @@
 """Merge the result files of run_list.py into one table of verdicts, one line per (family, main path, barred symbols).
 
 usage: verdicts.py OUT.jsonl.gz FAMILY=RESULTS.jsonl[,MORE.jsonl...] [FAMILY=...]
-       FAMILY: plain (all finishes in mirror pairs), one (one symbol never hops), two (two symbols never hop)
+       FAMILY: plain (all finishes in mirror pairs), one (one symbol barred in loops), two (two symbols barred in loops)
 A case keeps its decided result ("works" or "dead"); a case that is only "open" keeps the run with the most steps.
 "dead" is a proof for that family only.  Strings are not copied (collect.py does that).
 """
