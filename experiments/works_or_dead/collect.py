@@ -19,7 +19,7 @@ for p in sorted(Path(sys.argv[1]).rglob("*.jsonl*")):
             loops = d["loops"] if isinstance(d.get("loops"), list) else (d["finishes"] or [None])[0] if isinstance(d.get("finishes"), list) else None
             if loops or "works" in (d.get("result"), d.get("answer")):
                 found[r].setdefault(p.parent.name + "/" + p.name, loops)
-for d in lines(ROOT / "data/route_training_set/routes.jsonl.gz"):
+for d in lines(Path(sys.argv[1]) / "route_training_set/routes.jsonl.gz"):
     if d["n"] == 7 and d["label"] == "works":
         found[d["route"]].setdefault("route_training_set/routes.jsonl.gz", None)
 M, W = renamings(), np.random.default_rng(0).integers(1, 2 ** 62, 720)

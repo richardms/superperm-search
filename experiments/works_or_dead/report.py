@@ -14,7 +14,8 @@ for p in sys.argv[1:]:
         if r["fold"] == 4:
             cell = [0] * len(T)
         fam = np.array([core(t, 5) for t in T])
-        live = [f for f in sorted(set(fam[y]))]
+        paired = {c for c, a in zip(cell, y) if not a}                # families of the working routes that enter the AUC
+        live = {f for f, c, a in zip(fam, cell, y) if a and c in paired}
         res = {k: auc_within(y, v, cell) for k, v in V.items()}
         a, text = res["retrained"], [f"{k} {v[0]:.3f}" for k, v in res.items()]
         print(f"{NAMES[r['fold']]}, seed {r['seed']}: {a[1]} live in {len(live)} families, {a[2]} dead: " + ", ".join(text), flush=True)

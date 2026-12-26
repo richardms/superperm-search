@@ -34,9 +34,9 @@ AUC: 0.5 is chance, 1 is perfect. "Families" are different middles of five rows.
 | Kept-out family | Working (families) / dead | Best count | n=6 only, seeds 0 / 1 | Retrained without it, seeds 0 / 1 |
 |---|---:|---:|---:|---:|
 | 5,907, middle `66[4321]66` | 40 (3) / 38 | 0.82 | 0.89 / 0.90 | 0.79 / 0.83 |
-| 5,907, other four-letter middles | 6 (4) / 45 | 0.73 | 0.85 / 0.83 | 0.78 / 0.81 |
+| 5,907, other four-letter middles | 6 (3) / 45 | 0.73 | 0.85 / 0.83 | 0.78 / 0.81 |
 | 5,907, middle `666` | 7 (3) / 1,411 | 0.54 | 0.62 / 0.53 | 0.76 / 0.65 |
-| 5,907, other middles | 6 (5) / 947 | 0.61 | 0.62 / 0.54 | 0.63 / 0.59 |
+| 5,907, other middles | 6 (3) / 947 | 0.61 | 0.62 / 0.54 | 0.63 / 0.59 |
 | 5,906, 18 to 30 rows, mirror-symmetric | 8 / 532 | 0.79 | 0.71 / 0.88 | 0.63 / 0.74 |
 | 5,905, against 3,000 that pass the fast test | 91 / 3,000 | 0.78 | 0.96 / 0.91 | 0.93 / 0.71 |
 
