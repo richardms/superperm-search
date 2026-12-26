@@ -1,0 +1,26 @@
+{
+ "5905 x 5905": {
+  "pairs": 194,
+  "differing_median": 371.0,
+  "cycles_median": 59.0,
+  "cycles_least": 1,
+  "cycles_most": 125,
+  "largest_share_median": 0.5
+ },
+ "5905 x Egan 5906": {
+  "pairs": 200,
+  "differing_median": 1305.5,
+  "cycles_median": 156.0,
+  "cycles_least": 127,
+  "cycles_most": 177,
+  "largest_share_median": 0.283
+ },
+ "Egan 5906 x Egan 5906": {
+  "pairs": 196,
+  "differing_median": 1201.0,
+  "cycles_median": 183.0,
+  "cycles_least": 16,
+  "cycles_most": 222,
+  "largest_share_median": 0.084
+ }
+}
