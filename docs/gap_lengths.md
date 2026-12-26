@@ -109,3 +109,26 @@ assert len(choices) == 73 and sum(i in choices for i in who) == 398
 ```
 
 For each of the 73 loop indices, keep the one-loop cap and require at least one of that loop's attachment options (one clause containing the literals `o + 1` where `who[o]` equals the index). Retain the cover constraints and ring checks. The cases are disjoint because two attachments of the same loop would cover some 1-cycles twice. Whether this saves time is untested. A timeout leaves the case open, and even 73 negatives would decide only this restricted question.
+
+Five choices fail a connectivity check immediately. Contract the main path to one vertex and the chosen loop to another (merge the two if they meet). Every later loop must meet six distinct components, since joining two vertices already connected would create a cycle. Only loops of other symbols remain. If a component occurs in none of those eligible loops it cannot join the tree.
+
+```python
+import numpy as np
+
+isolated = {}
+for i in choices:
+    component = np.arange(len(on))
+    component[on] = np.flatnonzero(on)[0]
+    chosen = component[hm[i]]
+    assert len(set(chosen)) == 6
+    component[np.isin(component, chosen)] = chosen.min()
+    eligible = [row for row in component[hm[hop != 0]] if len(set(row)) == 6]
+    missing = set(component) - set(np.asarray(eligible).ravel())
+    if missing:
+        isolated[int(use[i])] = sorted(missing)
+
+# Zero-based loop ID -> isolated 1-cycle IDs
+assert isolated == {24: [240], 25: [241], 37: [253], 52: [61], 80: [618]}
+```
+
+This leaves 68 choices for the proposed test. Passing the connectivity check gives no verdict on those choices or on the path as a whole.
