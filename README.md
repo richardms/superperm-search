@@ -189,3 +189,11 @@ This gave torch 2.14.1+cu130, and the 25 tests of that time passed. As a smoke
 benchmark, `route_lengths_torch` scores a batch of 4,096 random full routes in
 about 6.4 ms (about 640,000 routes per second) with a peak of about 740 MB of
 VRAM.
+
+## Sharing one PC
+
+`tools/pcshare.py` lets the long jobs of several agents share one processor and
+one GPU. All jobs together stay within one thread limit, which can be changed
+while they run, and jobs on the GPU take turns. `tools/pcshare_window.py` shows
+the jobs and the limits in a window. The rules for agents are in
+[AGENTS.md](AGENTS.md).
