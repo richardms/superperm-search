@@ -15,7 +15,7 @@ In short:
 - **No finish at 5,904 or 5,903 in these lists.** Of 7,768 paths of value 20 and 1,949 of value 25 in the wider list, 41 and four respectively pass the first test. The finisher proves each dead in at most 40 steps.
 - In the wider list the share passing falls from 67% at 40 rows to 0.22% at 74. This trend gives no exclusion beyond the search limit.
 - The 14 open paths have 27 to 37 rows. For 56 to 75 rows all verdicts in both lists are settled.
-- **At 5,906**, 62,834 of 2,358,915 listed palindromes of value 10 pass the first test. From 46 rows up all 57,105 that pass are dead. Four shorter paths have known finishes and 1,561 remain open.
+- **At 5,906**, 62,834 of 2,358,915 listed palindromes of value 10 pass the first test. From 46 rows up all 57,105 that pass are dead. Four shorter paths have known finishes and 1,552 remain open after the closed-chain comparison in 3.3.
 
 Words as in `docs/route_training_set.md` and `docs/mirror_finish.md`: a row is 1 to 6 consecutive 1-cycles of one 2-cycle, rows are joined by steps of three or more letters, the value of a main path is its 1-cycles less 5 x (rows + letters of joins beyond three), and a main path of value V with a finish (a set of whole 2-cycles that brings in every other 1-cycle) is a string of 5908 - V / 5 letters. A main path is its own mirror image if `superperm.routes.mirror(text) == text`; this note calls it a palindrome.
 
@@ -120,9 +120,19 @@ The same list as 3.1 with value 10 let in (`lister.py 37 10 321,4321 643`): 24,5
 
 - **From 46 rows up every listed palindrome of value 10 is dead**: 57,105 pass the first test and none can be finished. 8,355 of the verdicts are those of issue 94 (its list went to 55 rows), the rest is `settle` with 100,000 steps; the 114 that it left open went to `settle` with ten million steps (96 dead) and then to the SAT finisher (the last 18, of 46 to 52 rows, dead in 38 seconds together).
 - The four with confirmed finishes are known main paths of 5,906 with a finish on file (`data/mirror_finish/verdicts.jsonl.gz`): `666466646646664666` (18 rows), `666366466646646664663666` and `666646646636636646646666` (24 rows), `66466466466644666466466466` (26 rows).
-- 1,561 of 18 to 44 rows are not decided: `settle` stopped at 100,000 steps in the unrestricted search. Section 7 reports later tests with a symbol barred. For 1,146 of them the mirror-pair search of issues 70 and 86 has proved that no finish is its own mirror image; for any finish they are behind the wall that every earlier issue met at these lengths.
+- 1,561 of 18 to 44 rows were undecided in this run: `settle` stopped at 100,000 steps in the unrestricted search. Section 7 reports later tests with a symbol barred. For 1,146 of them the mirror-pair search of issues 70 and 86 has proved that no finish is its own mirror image; for any finish they are behind the wall that every earlier issue met at these lengths.
 
 For value 10 the four confirmed successes have 18 to 26 rows. The open cases prevent a conclusion about all shorter paths.
+
+#### Later comparison for [#140](https://github.com/richardms/superperm-search/issues/140) at 30 to 59 rows
+
+Of the 42,591 palindromes passing the first test in this interval, the table above rules out 41,094 for **any whole-loop finish**, including asymmetric finishes. The other 1,497 have 30 to 44 rows.
+
+[Closed chains](chain_parts.md) §3.16 (#112) also covered paths without imposing symmetry. Of 2,797 value-10 chains through 40 rows, 1,017 pass the first test and all but five of those are dead with loops alone. Cutting at any 321 join keeps the value at 10. Starting at the corresponding row preserves the occupied 1-cycles and forbidden loops, since the former closing step becomes a join and the new cut replaces a join by the end. A cut at [4321] would give value 15 and is excluded here.
+
+The completed negatives among those passing chains give 38,661 distinct cuts up to reversal. Seventeen are in the table above. Eight were already dead and **nine from five chains** were open. This leaves **1,488** open in the interval and **1,552** across section 3.3 after combining these two archives. The original counts in the table and section 7 describe the individual runs. The nine already had complete barred negatives, so those trials supply no additional exclusions here.
+
+Run `python experiments/every_path/gap_overlap.py` to check the nine and list their source chains. Passing one or more sample JSONL files instead prints matches against the 79,747 distinct unrestricted negatives from these two sets of passing paths. Unmatched paths need separate checks. A sample cannot settle the full interval.
 
 ## 4. What this says
 
@@ -146,7 +156,7 @@ For value 10 the four confirmed successes have 18 to 26 rows. The open cases pre
 - Only main paths that are their own mirror image, with a join or the middle of a row of 6, 4 or 2 in the centre.
 - The lists widen the allowed rows and joins separately. Section 8 permits all four-letter joins through 67 rows. Section 9 permits rows of 5 anywhere through 75 rows with joins 321 and [4321]. The combination of these extensions remains untested outside the end parts of section 3.2.
 - Finishes are sets of whole 2-cycles, as in all published strings of 5,905.
-- 1,561 palindromes of value 10 (18 to 44 rows) are not decided (3.3).
+- 1,561 palindromes of value 10 (18 to 44 rows) were undecided here, reduced to 1,552 by the comparison in 3.3.
 - 14 short main paths of value 15 (27 to 37 rows) are not decided. They are the ones that issue 82 left open after 10 or 15 minutes of the SAT finisher each (`data/sat_finish/mirror_value15_any_finish.jsonl.gz`); none of them has a finish that is its own mirror image (`data/mirror_finish/verdicts.jsonl.gz`).
 
 ## 6. Files and commands
@@ -182,7 +192,7 @@ So of the palindromes listed, none with another four-letter join is known to hav
 
 **Value 10 with one symbol barred.** Of the 1,561 open paths in section 3.3, 1,399 have results here. They include all 1,323 of 34 to 44 rows and 76 of the 114 of 32 rows. The SAT finisher had 20 seconds per case. Identifying each symbol with its mirror partner leaves five choices per palindrome. Of 6,995 expected cases, 6,955 are dead, 37 timed out and three are absent from the archive.
 
-The file supports **1,371** complete negative verdicts in this family, including 1,303 at 34 to 44 rows. Another 27 paths have at least one timeout. For the remaining 32-row path `66664466366466644666466366446666`, the mirror renaming is `1326547`. Only symbols 1 and 2 have recorded results, both dead. Symbols 4, 5 and 7 are missing. The general finish remains open for all 1,561 paths. The barred family includes every known string of 5,905 and most of Egan's 5,906 (see [every main path](every_path.md), section 3.3).
+The file supports **1,371** complete negative verdicts in this family, including 1,303 at 34 to 44 rows. Another 27 paths have at least one timeout. For the remaining 32-row path `66664466366466644666466366446666`, the mirror renaming is `1326547`. Only symbols 1 and 2 have recorded results, both dead. Symbols 4, 5 and 7 are missing. This barred run alone leaves the general finish open for all 1,561 paths. Section 3.3 accounts for nine later negatives. The barred family includes every known string of 5,905 and most of Egan's 5,906 (see [every main path](every_path.md), section 3.3).
 
 The later run with rows of 5 in the middle appears in section 9.
 
