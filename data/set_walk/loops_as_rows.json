@@ -1,0 +1,14 @@
+{
+ "counts": {
+  "finishes": 89355,
+  "end of a loop row to the beginning of a stretch": 16,
+  "end of a stretch to the beginning of a loop row": 21,
+  "chains": 0
+ },
+ "finishes_by_value_of_the_main_path": {
+  "5": 88851,
+  "10": 140,
+  "15": 364
+ },
+ "chains_found": []
+}

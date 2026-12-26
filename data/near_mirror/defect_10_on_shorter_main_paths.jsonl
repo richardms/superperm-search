@@ -1,0 +1,5 @@
+{"route": "666646664664666466466646666", "rows": 27, "value": 15, "defect": 10, "result": "open", "seconds": 121.8, "conflicts": 1450031, "cuts": 0, "limit_seconds": 120}
+{"route": "66646664664666466646646664666", "rows": 29, "value": 15, "defect": 10, "result": "open", "seconds": 126.0, "conflicts": 1450041, "cuts": 0, "limit_seconds": 120}
+{"route": "6646664666466466646646664666466", "rows": 31, "value": 15, "defect": 10, "result": "open", "seconds": 121.7, "conflicts": 1500024, "cuts": 0, "limit_seconds": 120}
+{"route": "36666366646664664[312]55[312]46646664666366663", "rows": 36, "value": 10, "defect": 10, "result": "open", "seconds": 63.3, "conflicts": 850022, "cuts": 0, "limit_seconds": 60}
+{"route": "66646646664663[132]564465[213]36646664664666", "rows": 34, "value": 10, "defect": 10, "result": "open", "seconds": 64.6, "conflicts": 700014, "cuts": 0, "limit_seconds": 60}

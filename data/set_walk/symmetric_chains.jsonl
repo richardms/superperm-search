@@ -1,0 +1,56 @@
+{"length": 5908, "k": 2, "unit": "5", "cut": "55", "size": 10, "cost": 2, "value": 0, "least_rows": 2, "proved": true, "tries": [], "seconds": 0.3}
+{"length": 5909, "k": 5, "unit": "4", "cut": "44444", "size": 20, "cost": 5, "value": -5, "least_rows": 5, "proved": true, "tries": [], "seconds": 0.0}
+{"length": 5908, "k": 3, "unit": "46", "cut": "464646", "size": 30, "cost": 6, "value": 0, "least_rows": 6, "proved": true, "tries": [], "seconds": 0.0}
+{"length": 5908, "k": 3, "unit": "64", "cut": "646464", "size": 30, "cost": 6, "value": 0, "least_rows": 6, "proved": true, "tries": [], "seconds": 0.0}
+{"length": 5908, "k": 4, "unit": "366", "cut": "366366366366", "size": 60, "cost": 12, "value": 0, "least_rows": 12, "proved": true, "tries": [], "seconds": 0.0}
+{"length": 5908, "k": 3, "unit": "4466", "cut": "446644664466", "size": 60, "cost": 12, "value": 0, "least_rows": 12, "proved": true, "tries": [], "seconds": 0.0}
+{"length": 5908, "k": 3, "unit": "4664", "cut": "466446644664", "size": 60, "cost": 12, "value": 0, "least_rows": 12, "proved": true, "tries": [], "seconds": 0.0}
+{"length": 5911, "k": 3, "unit": "13646", "cut": "136461364613646", "size": 60, "cost": 15, "value": -15, "least_rows": 15, "proved": true, "tries": [], "seconds": 0.0}
+{"length": 5920, "k": 6, "unit": "122", "cut": "122122122122122122", "size": 30, "cost": 18, "value": -60, "least_rows": 18, "proved": true, "tries": [], "seconds": 0.0}
+{"length": 5908, "k": 3, "unit": "444666", "cut": "444666444666444666", "size": 90, "cost": 18, "value": 0, "least_rows": 18, "proved": true, "tries": [], "seconds": 0.0}
+{"length": 5908, "k": 3, "unit": "446664", "cut": "446664446664446664", "size": 90, "cost": 18, "value": 0, "least_rows": 18, "proved": true, "tries": [], "seconds": 0.0}
+{"length": 5908, "k": 4, "unit": "34666", "cut": "34666346663466634666", "size": 100, "cost": 20, "value": 0, "least_rows": 20, "proved": true, "tries": [], "seconds": 0.0}
+{"length": 5908, "k": 4, "unit": "36466", "cut": "36466364663646636466", "size": 100, "cost": 20, "value": 0, "least_rows": 20, "proved": true, "tries": [], "seconds": 0.0}
+{"length": 5908, "k": 4, "unit": "36646", "cut": "36646366463664636646", "size": 100, "cost": 20, "value": 0, "least_rows": 20, "proved": true, "tries": [], "seconds": 0.0}
+{"length": 5908, "k": 4, "unit": "36664", "cut": "36664366643666436664", "size": 100, "cost": 20, "value": 0, "least_rows": 20, "proved": true, "tries": [], "seconds": 0.0}
+{"length": 5908, "k": 4, "unit": "64663", "cut": "64663646636466364663", "size": 100, "cost": 20, "value": 0, "least_rows": 20, "proved": true, "tries": [], "seconds": 0.0}
+{"length": 5926, "k": 6, "unit": "1112", "cut": "111211121112111211121112", "size": 30, "cost": 24, "value": -90, "least_rows": 24, "proved": true, "tries": [], "seconds": 0.0}
+{"length": 5916, "k": 4, "unit": "112646", "cut": "112646112646112646112646", "size": 80, "cost": 24, "value": -40, "least_rows": 24, "proved": true, "tries": [], "seconds": 0.0}
+{"length": 5916, "k": 4, "unit": "112664", "cut": "112664112664112664112664", "size": 80, "cost": 24, "value": -40, "least_rows": 24, "proved": true, "tries": [], "seconds": 0.0}
+{"length": 5920, "k": 4, "unit": "114144", "cut": "114144114144114144114144", "size": 60, "cost": 24, "value": -60, "least_rows": 24, "proved": true, "tries": [], "seconds": 0.0}
+{"length": 5920, "k": 4, "unit": "114414", "cut": "114414114414114414114414", "size": 60, "cost": 24, "value": -60, "least_rows": 24, "proved": true, "tries": [], "seconds": 0.0}
+{"length": 5920, "k": 4, "unit": "123414", "cut": "123414123414123414123414", "size": 60, "cost": 24, "value": -60, "least_rows": 24, "proved": true, "tries": [], "seconds": 0.0}
+{"length": 5916, "k": 4, "unit": "126326", "cut": "126326126326126326126326", "size": 80, "cost": 24, "value": -40, "least_rows": 24, "proved": true, "tries": [], "seconds": 0.0}
+{"length": 5912, "k": 4, "unit": "126646", "cut": "126646126646126646126646", "size": 100, "cost": 24, "value": -20, "least_rows": 24, "proved": true, "tries": [], "seconds": 0.0}
+{"length": 5916, "k": 4, "unit": "132662", "cut": "132662132662132662132662", "size": 80, "cost": 24, "value": -40, "least_rows": 24, "proved": true, "tries": [], "seconds": 0.0}
+{"length": 5920, "k": 4, "unit": "141432", "cut": "141432141432141432141432", "size": 60, "cost": 24, "value": -60, "least_rows": 24, "proved": true, "tries": [], "seconds": 0.0}
+{"length": 5916, "k": 4, "unit": "162362", "cut": "162362162362162362162362", "size": 80, "cost": 24, "value": -40, "least_rows": 24, "proved": true, "tries": [], "seconds": 0.0}
+{"length": 5919, "k": 5, "unit": "11336", "cut": "1133611336113361133611336", "size": 70, "cost": 25, "value": -55, "least_rows": 25, "proved": true, "tries": [], "seconds": 0.0}
+{"length": 5919, "k": 5, "unit": "11633", "cut": "1163311633116331163311633", "size": 70, "cost": 25, "value": -55, "least_rows": 25, "proved": true, "tries": [], "seconds": 0.0}
+{"length": 5924, "k": 5, "unit": "112433", "cut": "112433112433112433112433112433", "size": 70, "cost": 30, "value": -80, "least_rows": 25, "proved": true, "tries": [[25, 25, 0, 20381]], "better": {"cost": 25, "value": -55, "walk": ["1234567", "1163311633116331163311633"]}, "seconds": 0.2}
+{"length": 5924, "k": 5, "unit": "113342", "cut": "113342113342113342113342113342", "size": 70, "cost": 30, "value": -80, "least_rows": 25, "proved": true, "tries": [[25, 25, 0, 24146]], "better": {"cost": 25, "value": -55, "walk": ["1234567", "1133611336113361133611336"]}, "seconds": 0.0}
+{"length": 5909, "k": 5, "unit": "63[312]", "cut": "63[312]63[312]63[312]63[312]63", "size": 45, "cost": 10, "value": -5, "least_rows": 10, "proved": true, "tries": [], "seconds": 0.0}
+{"length": 5908, "k": 3, "unit": "6636662[312]", "cut": "6636662[312]6636662[312]6636662", "size": 105, "cost": 21, "value": 0, "least_rows": 21, "proved": true, "tries": [], "seconds": 0.0}
+{"length": 5908, "k": 3, "unit": "6[312]4[312]", "cut": "6[312]4[312]6[312]4[312]6[312]4", "size": 30, "cost": 6, "value": 0, "least_rows": 6, "proved": true, "tries": [], "seconds": 0.0}
+{"length": 5908, "k": 4, "unit": "46366663", "cut": "46366663463666634636666346366663", "size": 160, "cost": 32, "value": 0, "least_rows": 28, "proved": true, "tries": [[28, 0, 0, 2111], [29, 0, 0, 89033], [30, 0, 0, 3306508], [31, 0, 0, 99586424]], "seconds": 25.7}
+{"length": 5908, "k": 4, "unit": "64466662", "cut": "64466662644666626446666264466662", "size": 160, "cost": 32, "value": 0, "least_rows": 28, "proved": true, "tries": [[28, 0, 0, 2122], [29, 0, 0, 92687], [30, 0, 0, 3504392], [31, 0, 0, 107957965]], "seconds": 31.3}
+{"length": 5908, "k": 4, "unit": "66366661", "cut": "66366661663666616636666166366661", "size": 160, "cost": 32, "value": 0, "least_rows": 28, "proved": true, "tries": [[28, 0, 0, 1864], [29, 0, 0, 113004], [30, 0, 0, 5780349], [31, 0, 0, 215276003]], "seconds": 58.4}
+{"length": 5908, "k": 4, "unit": "46663[312]", "cut": "46663[312]46663[312]46663[312]46663", "size": 100, "cost": 20, "value": 0, "least_rows": 20, "proved": true, "tries": [], "seconds": 0.0}
+{"length": 5909, "k": 5, "unit": "563[132]", "cut": "563[132]563[132]563[132]563[132]563", "size": 70, "cost": 15, "value": -5, "least_rows": 15, "proved": true, "tries": [], "seconds": 0.0}
+{"length": 5909, "k": 5, "unit": "662[213]", "cut": "662[213]662[213]662[213]662[213]662", "size": 70, "cost": 15, "value": -5, "least_rows": 15, "proved": true, "tries": [], "seconds": 0.0}
+{"length": 5907, "k": 3, "unit": "66646665[4213]", "cut": "66646665[4213]66646665[4213]66646665", "size": 135, "cost": 26, "value": 5, "least_rows": 24, "proved": true, "tries": [[24, 0, 0, 1354], [25, 0, 0, 37761]], "seconds": 0.1}
+{"length": 5908, "k": 3, "unit": "66[312]36662", "cut": "66[312]3666266[312]3666266[312]36662", "size": 105, "cost": 21, "value": 0, "least_rows": 21, "proved": true, "tries": [], "seconds": 0.0}
+{"length": 5907, "k": 4, "unit": "66666[4312]", "cut": "66666[4312]66666[4312]66666[4312]66666", "size": 120, "cost": 23, "value": 5, "least_rows": 20, "proved": true, "tries": [[20, 0, 0, 2640], [21, 0, 0, 469584], [22, 0, 0, 52118040]], "seconds": 12.2}
+{"length": 5907, "k": 4, "unit": "66666[4321]", "cut": "66666[4321]66666[4321]66666[4321]66666", "size": 120, "cost": 23, "value": 5, "least_rows": 20, "proved": true, "tries": [[20, 0, 0, 2640], [21, 0, 0, 469584], [22, 0, 0, 52118040]], "seconds": 13.7}
+{"length": 5908, "k": 4, "unit": "636663[213]", "cut": "636663[213]636663[213]636663[213]636663", "size": 120, "cost": 24, "value": 0, "least_rows": 24, "proved": true, "tries": [], "seconds": 0.0}
+{"length": 5908, "k": 3, "unit": "665[213]36662", "cut": "665[213]36662665[213]36662665[213]36662", "size": 120, "cost": 24, "value": 0, "least_rows": 22, "proved": true, "tries": [[22, 0, 0, 14652], [23, 0, 0, 587730]], "seconds": 0.3}
+{"length": 5908, "k": 3, "unit": "5[312]4664[132]", "cut": "5[312]4664[132]5[312]4664[132]5[312]4664", "size": 75, "cost": 15, "value": 0, "least_rows": 15, "proved": true, "tries": [], "seconds": 0.0}
+{"length": 5908, "k": 3, "unit": "6[312]4663[213]", "cut": "6[312]4663[213]6[312]4663[213]6[312]4663", "size": 75, "cost": 15, "value": 0, "least_rows": 15, "proved": true, "tries": [], "seconds": 0.0}
+{"length": 5908, "k": 3, "unit": "55[312]4664[312]", "cut": "55[312]4664[312]55[312]4664[312]55[312]4664", "size": 90, "cost": 18, "value": 0, "least_rows": 18, "proved": true, "tries": [], "seconds": 0.0}
+{"length": 5908, "k": 3, "unit": "65[213]4663[213]", "cut": "65[213]4663[213]65[213]4663[213]65[213]4663", "size": 90, "cost": 18, "value": 0, "least_rows": 18, "proved": true, "tries": [], "seconds": 0.0}
+{"length": 5908, "k": 4, "unit": "5[213]46663", "cut": "5[213]466635[213]466635[213]466635[213]46663", "size": 120, "cost": 24, "value": 0, "least_rows": 24, "proved": true, "tries": [], "seconds": 0.0}
+{"length": 5908, "k": 3, "unit": "5[312]446664[132]", "cut": "5[312]446664[132]5[312]446664[132]5[312]446664", "size": 105, "cost": 21, "value": 0, "least_rows": 21, "proved": true, "tries": [], "seconds": 0.1}
+{"length": 5908, "k": 3, "unit": "6[312]446663[213]", "cut": "6[312]446663[213]6[312]446663[213]6[312]446663", "size": 105, "cost": 21, "value": 0, "least_rows": 21, "proved": true, "tries": [], "seconds": 0.0}
+{"length": 5908, "k": 3, "unit": "6466646[132]2[213]", "cut": "6466646[132]2[213]6466646[132]2[213]6466646[132]2", "size": 120, "cost": 24, "value": 0, "least_rows": 24, "proved": true, "tries": [], "seconds": 0.0}
+{"length": 5908, "k": 3, "unit": "64[312]6[312]36663[213]", "cut": "64[312]6[312]36663[213]64[312]6[312]36663[213]64[312]6[312]36663", "size": 120, "cost": 24, "value": 0, "least_rows": 24, "proved": true, "tries": [], "seconds": 0.0}
+{"length": 5908, "k": 3, "unit": "6[312]45[213]46663[312]", "cut": "6[312]45[213]46663[312]6[312]45[213]46663[312]6[312]45[213]46663", "size": 120, "cost": 24, "value": 0, "least_rows": 24, "proved": true, "tries": [], "seconds": 0.0}

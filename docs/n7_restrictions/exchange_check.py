@@ -1045,7 +1045,10 @@ def check_tables():
     rows = [r for r in read("all_complete.csv") if r["length"] == "5904" and r["status"] == "open"]
     shifts = {(int(r["X"]), int(r["B"])): r["open_exceptional_shifts"] for r in rows}
     still = set(shifts)
-    assert still == {(X, B) for X, top in enumerate((8, 9, 3)) for B in range(top + 1)}
+    # Group 37 closes exactly X=1, B=6..9. Check the case table against the receipts.
+    one_four_top = 5 if any(g["completed_group"] == "5904-u8-X1-B6-9"
+                            for g in read("group_results.csv")) else 9
+    assert still == {(X, B) for X, top in enumerate((8, one_four_top, 3)) for B in range(top + 1)}
     assert all(int(r["r"]) == 92 - int(r["X"]) - int(r["B"]) for r in rows)
     assert {(X, v) for (X, _), v in shifts.items()} == {(0, "none"), (1, "4"), (2, "4+4"), (2, "5 or 4+4")}
     lines = []
@@ -1054,9 +1057,10 @@ def check_tables():
         up = [B for B in B_all if (X + 1, B) in still]
         down = [B for B in B_all if X and (X - 1, B) in still]
         lines.append((X, B_all, up, down))
+    partners = list(range(min(8, one_four_top) + 1))
     assert [(X, up, down) for X, _, up, down in lines] == [
-        (0, list(range(9)), []), (1, [0, 1, 2, 3], list(range(9))), (2, [], [0, 1, 2, 3])]
-    print("      all complete: one more four on the main path stays open for X=0 (every B) and for "
+        (0, partners, []), (1, [0, 1, 2, 3], partners), (2, [], [0, 1, 2, 3])]
+    print(f"      all complete: one more four on the main path stays open for X=0 only when B <= {partners[-1]} and for "
           "X=1 only when B <= 3; never for X=2")
 
     # A spare window of the main path whose class is marked by a complete piece: selecting it and

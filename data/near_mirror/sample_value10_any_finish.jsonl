@@ -1,0 +1,120 @@
+{"route": "55[312]466466646366646664466646663646664664[312]55", "rows": 40, "value": 10, "tool": "search", "result": "dead", "steps": 14}
+{"route": "566466466646663[312]4663[312]66[312]3664[312]366646664664665", "rows": 40, "value": 10, "tool": "search", "result": "dead", "steps": 2288}
+{"route": "566636663[213]66[312]366636664466636663[312]66[132]366636665", "rows": 40, "value": 10, "tool": "search", "result": "dead", "steps": 0}
+{"route": "56664666366636663[312]63[312]66[312]36[312]36663666366646665", "rows": 40, "value": 10, "tool": "search", "result": "dead", "steps": 0}
+{"route": "566646664664[312]6366643663466636[312]466466646665", "rows": 40, "value": 10, "tool": "search", "result": "dead", "steps": 1073}
+{"route": "5[312]36636646646664666466466646664664663663[312]5", "rows": 40, "value": 10, "tool": "search", "result": "dead", "steps": 0}
+{"route": "64646645[213]466646664664466466646664[132]54664646", "rows": 40, "value": 10, "tool": "search", "result": "dead", "steps": 1307}
+{"route": "646664664[312]6[312]366636663[312]66[312]366636663[312]6[312]466466646", "rows": 40, "value": 10, "tool": "search", "result": "dead", "steps": 0}
+{"route": "646664666466366636[312]3663[312]636663664666466646", "rows": 40, "value": 10, "tool": "search", "result": "dead", "steps": 6109}
+{"route": "6646663664664464666446664644664663666466", "rows": 40, "value": 10, "tool": "solver", "result": "dead", "seconds": 0.8, "conflicts": 20971, "cuts": 0, "limit_seconds": 60}
+{"route": "664[312]636646664666365[213]4664[132]563666466646636[312]466", "rows": 40, "value": 10, "tool": "solver", "result": "dead", "seconds": 0.1, "conflicts": 1934, "cuts": 0, "limit_seconds": 60}
+{"route": "665[213]3646664[312]63666466644666466636[312]4666463[132]566", "rows": 40, "value": 10, "tool": "search", "result": "dead", "steps": 0}
+{"route": "66636465[213]366646664664466466646663[132]56463666", "rows": 40, "value": 10, "tool": "solver", "result": "dead", "seconds": 1.3, "conflicts": 33295, "cuts": 0, "limit_seconds": 60}
+{"route": "66646663[132]564664664636636466466465[213]36664666", "rows": 40, "value": 10, "tool": "search", "result": "dead", "steps": 0}
+{"route": "66646664636636663[213]646646[132]36663663646664666", "rows": 40, "value": 10, "tool": "solver", "result": "dead", "seconds": 0.1, "conflicts": 4366, "cuts": 0, "limit_seconds": 60}
+{"route": "6664666466466644634664364466646646664666", "rows": 40, "value": 10, "tool": "solver", "result": "dead", "seconds": 2.3, "conflicts": 62474, "cuts": 0, "limit_seconds": 60}
+{"route": "6664666466643664663[312]55[312]3664663466646664666", "rows": 40, "value": 10, "tool": "solver", "result": "dead", "seconds": 0.1, "conflicts": 3926, "cuts": 0, "limit_seconds": 60}
+{"route": "6664[312]4[312]466646[312]366646664466646663[312]646664[312]4[312]4666", "rows": 40, "value": 10, "tool": "solver", "result": "dead", "seconds": 0.1, "conflicts": 2537, "cuts": 0, "limit_seconds": 60}
+{"route": "6666366636664[312]46663[312]4664[312]36664[312]4666366636666", "rows": 40, "value": 10, "tool": "search", "result": "dead", "steps": 0}
+{"route": "66663[132]56466646663[213]64466446[132]36664666465[213]36666", "rows": 40, "value": 10, "tool": "search", "result": "dead", "steps": 6620}
+{"route": "66663[213]636663[213]466466646646664664[132]366636[132]36666", "rows": 40, "value": 10, "tool": "search", "result": "dead", "steps": 0}
+{"route": "666646636[312]4[312]53664666466466646635[312]4[312]636646666", "rows": 40, "value": 10, "tool": "search", "result": "dead", "steps": 0}
+{"route": "6666466446646646664[312]33[312]4666466466446646666", "rows": 40, "value": 10, "tool": "search", "result": "dead", "steps": 1654}
+{"route": "666646663[213]6[312]4664[312]36664[312]55[312]46663[312]4664[312]6[132]366646666", "rows": 40, "value": 10, "tool": "search", "result": "dead", "steps": 0}
+{"route": "666646663[213]6[312]46663[213]6[312]463[213]66[132]364[312]6[132]36664[312]6[132]366646666", "rows": 40, "value": 10, "tool": "solver", "result": "dead", "seconds": 0.4, "conflicts": 11381, "cuts": 0, "limit_seconds": 60}
+{"route": "666646663[312]6366636644664466366636[312]366646666", "rows": 40, "value": 10, "tool": "search", "result": "dead", "steps": 0}
+{"route": "6666466643664666366336636664663466646666", "rows": 40, "value": 10, "tool": "search", "result": "dead", "steps": 0}
+{"route": "6[312]36664[312]5[213]466646664664[312]55[312]466466646664[132]5[312]46663[312]6", "rows": 40, "value": 10, "tool": "search", "result": "dead", "steps": 0}
+{"route": "6[312]4663[312]66[312]366646664664[312]55[312]466466646663[312]66[312]3664[312]6", "rows": 40, "value": 10, "tool": "search", "result": "dead", "steps": 2423}
+{"route": "6[312]46664664664466645[213]4664[132]54666446646646664[312]6", "rows": 40, "value": 10, "tool": "search", "result": "dead", "steps": 0}
+{"route": "46664664666466645[213]3663[132]54666466646646664", "rows": 38, "value": 10, "tool": "search", "result": "dead", "steps": 1}
+{"route": "663[213]64664666466645[213]4664[132]54666466646646[132]366", "rows": 38, "value": 10, "tool": "search", "result": "dead", "steps": 52909}
+{"route": "665[213]34[312]6[312]46646664666466466646664664[312]6[312]43[132]566", "rows": 38, "value": 10, "tool": "search", "result": "dead", "steps": 0}
+{"route": "6663[132]5[312]4664666466644664466646664664[312]5[213]3666", "rows": 38, "value": 10, "tool": "solver", "result": "dead", "seconds": 0.8, "conflicts": 22589, "cuts": 0, "limit_seconds": 60}
+{"route": "66664666364636664466446663646366646666", "rows": 38, "value": 10, "tool": "search", "result": "dead", "steps": 0}
+{"route": "6666466643[213]65[213]46664466446664[132]56[132]3466646666", "rows": 38, "value": 10, "tool": "solver", "result": "dead", "seconds": 0.1, "conflicts": 395, "cuts": 0, "limit_seconds": 60}
+{"route": "66664666466466463[312]4[312]55[312]4[312]36466466466646666", "rows": 38, "value": 10, "tool": "solver", "result": "dead", "seconds": 39.6, "conflicts": 637536, "cuts": 0, "limit_seconds": 60}
+{"route": "66664[312]46646664[312]536664466635[312]46664664[312]46666", "rows": 38, "value": 10, "tool": "search", "result": "dead", "steps": 1493}
+{"route": "66664[312]5[213]4664[312]366466646646664663[312]4664[132]5[312]46666", "rows": 38, "value": 10, "tool": "solver", "result": "dead", "seconds": 0.4, "conflicts": 10250, "cuts": 0, "limit_seconds": 60}
+{"route": "66664[312]6345[213]46664666466466646664[132]5436[312]46666", "rows": 38, "value": 10, "tool": "solver", "result": "dead", "seconds": 1.7, "conflicts": 41201, "cuts": 0, "limit_seconds": 60}
+{"route": "36666366646664664[312]55[312]46646664666366663", "rows": 36, "value": 10, "tool": "solver", "result": "open", "seconds": 60.4, "conflicts": 500020, "cuts": 0, "limit_seconds": 60}
+{"route": "4664664666466636[312]4664[312]6366646664664664", "rows": 36, "value": 10, "tool": "solver", "result": "dead", "seconds": 0.2, "conflicts": 1733, "cuts": 0, "limit_seconds": 60}
+{"route": "466636646664666446644666466646636664", "rows": 36, "value": 10, "tool": "solver", "result": "dead", "seconds": 0.2, "conflicts": 7, "cuts": 0, "limit_seconds": 60}
+{"route": "564466466646664664466466646664664465", "rows": 36, "value": 10, "tool": "solver", "result": "dead", "seconds": 0.3, "conflicts": 5001, "cuts": 0, "limit_seconds": 60}
+{"route": "566646366636646664466646636663646665", "rows": 36, "value": 10, "tool": "solver", "result": "dead", "seconds": 17.0, "conflicts": 282487, "cuts": 0, "limit_seconds": 60}
+{"route": "64666466366636664[312]55[312]46663666366466646", "rows": 36, "value": 10, "tool": "search", "result": "dead", "steps": 99}
+{"route": "664666465[213]36646663[213]66[132]36664663[132]564666466", "rows": 36, "value": 10, "tool": "solver", "result": "dead", "seconds": 1.6, "conflicts": 34666, "cuts": 0, "limit_seconds": 60}
+{"route": "6646664664[312]6[312]43666466466634[312]6[312]4664666466", "rows": 36, "value": 10, "tool": "search", "result": "dead", "steps": 0}
+{"route": "6646664[312]6[312]366636663[213]66[132]366636663[312]6[312]4666466", "rows": 36, "value": 10, "tool": "search", "result": "dead", "steps": 2}
+{"route": "664[312]63[312]6[312]466646664664466466646664[312]6[312]36[312]466", "rows": 36, "value": 10, "tool": "solver", "result": "dead", "seconds": 0.3, "conflicts": 909, "cuts": 0, "limit_seconds": 60}
+{"route": "6664666364666365[213]4664[132]5636664636664666", "rows": 36, "value": 10, "tool": "search", "result": "dead", "steps": 15476}
+{"route": "66646663664666365[213]44[132]56366646636664666", "rows": 36, "value": 10, "tool": "search", "result": "dead", "steps": 0}
+{"route": "6664666366636664[312]4[312]55[312]4[312]4666366636664666", "rows": 36, "value": 10, "tool": "search", "result": "dead", "steps": 0}
+{"route": "66646663[132]56[312]36[312]466646646664[312]63[312]65[213]36664666", "rows": 36, "value": 10, "tool": "solver", "result": "open", "seconds": 62.2, "conflicts": 700021, "cuts": 0, "limit_seconds": 60}
+{"route": "666466646636663[312]636636[312]366636646664666", "rows": 36, "value": 10, "tool": "solver", "result": "dead", "seconds": 0.2, "conflicts": 4532, "cuts": 0, "limit_seconds": 60}
+{"route": "66646664666366465[213]33[132]56466366646664666", "rows": 36, "value": 10, "tool": "search", "result": "dead", "steps": 0}
+{"route": "666466646664[312]5[213]464[312]4664[312]464[132]5[312]466646664666", "rows": 36, "value": 10, "tool": "search", "result": "dead", "steps": 414}
+{"route": "66646[312]36646644666466466644664663[312]64666", "rows": 36, "value": 10, "tool": "solver", "result": "dead", "seconds": 11.8, "conflicts": 183535, "cuts": 0, "limit_seconds": 60}
+{"route": "666636466646663[312]6[312]3663[312]6[312]366646664636666", "rows": 36, "value": 10, "tool": "solver", "result": "dead", "seconds": 3.5, "conflicts": 67071, "cuts": 0, "limit_seconds": 60}
+{"route": "666636664[312]5[213]466636[312]4664[312]636664[132]5[312]466636666", "rows": 36, "value": 10, "tool": "search", "result": "dead", "steps": 2279}
+{"route": "666646663[312]55[312]46646644664664[312]55[312]366646666", "rows": 36, "value": 10, "tool": "solver", "result": "dead", "seconds": 44.8, "conflicts": 610126, "cuts": 0, "limit_seconds": 60}
+{"route": "666646663[312]66[312]36664366346663[312]66[312]366646666", "rows": 36, "value": 10, "tool": "search", "result": "dead", "steps": 27735}
+{"route": "6666466644[312]6[312]36664466446663[312]6[312]4466646666", "rows": 36, "value": 10, "tool": "search", "result": "dead", "steps": 0}
+{"route": "666646664[312]5[213]446664[312]4664[312]466644[132]5[312]466646666", "rows": 36, "value": 10, "tool": "solver", "result": "dead", "seconds": 1.9, "conflicts": 47681, "cuts": 0, "limit_seconds": 60}
+{"route": "666646664[312]5[213]446664[312]6[312]44[312]6[312]466644[132]5[312]466646666", "rows": 36, "value": 10, "tool": "search", "result": "dead", "steps": 2668}
+{"route": "66664[312]36646663666366366636664663[312]46666", "rows": 36, "value": 10, "tool": "search", "result": "dead", "steps": 0}
+{"route": "66664[312]6[312]366636663[213]646646[132]366636663[312]6[312]46666", "rows": 36, "value": 10, "tool": "search", "result": "dead", "steps": 8426}
+{"route": "5666446646646663[213]66[132]3666466466446665", "rows": 34, "value": 10, "tool": "solver", "result": "open", "seconds": 65.3, "conflicts": 800015, "cuts": 0, "limit_seconds": 60}
+{"route": "65[213]46664[312]63666466644666466636[312]46664[132]56", "rows": 34, "value": 10, "tool": "solver", "result": "open", "seconds": 65.0, "conflicts": 800016, "cuts": 0, "limit_seconds": 60}
+{"route": "6646366646664663[312]66[312]3664666466636466", "rows": 34, "value": 10, "tool": "solver", "result": "dead", "seconds": 10.2, "conflicts": 103257, "cuts": 0, "limit_seconds": 60}
+{"route": "6646366646664664[312]55[312]4664666466636466", "rows": 34, "value": 10, "tool": "search", "result": "dead", "steps": 0}
+{"route": "6646446466646664664666466646446466", "rows": 34, "value": 10, "tool": "solver", "result": "dead", "seconds": 3.2, "conflicts": 35123, "cuts": 0, "limit_seconds": 60}
+{"route": "6646646664[312]4[312]466646646664[312]4[312]4666466466", "rows": 34, "value": 10, "tool": "search", "result": "dead", "steps": 0}
+{"route": "66466646[312]36646663[213]66[132]36664663[312]64666466", "rows": 34, "value": 10, "tool": "solver", "result": "dead", "seconds": 4.7, "conflicts": 102330, "cuts": 0, "limit_seconds": 60}
+{"route": "6664663646646663[213]66[132]3666466463664666", "rows": 34, "value": 10, "tool": "solver", "result": "open", "seconds": 62.4, "conflicts": 900021, "cuts": 0, "limit_seconds": 60}
+{"route": "66646646664663[132]564465[213]36646664664666", "rows": 34, "value": 10, "tool": "solver", "result": "open", "seconds": 61.4, "conflicts": 400010, "cuts": 0, "limit_seconds": 60}
+{"route": "6664664[312]63666466366366466636[312]4664666", "rows": 34, "value": 10, "tool": "solver", "result": "dead", "seconds": 29.3, "conflicts": 394840, "cuts": 0, "limit_seconds": 60}
+{"route": "6666466366366644664466636636646666", "rows": 34, "value": 10, "tool": "solver", "result": "dead", "seconds": 32.0, "conflicts": 499326, "cuts": 0, "limit_seconds": 60}
+{"route": "66664664[312]536664664466466635[312]46646666", "rows": 34, "value": 10, "tool": "solver", "result": "dead", "seconds": 0.6, "conflicts": 11713, "cuts": 0, "limit_seconds": 60}
+{"route": "666646663[312]6[312]46[312]3666446663[312]64[312]6[312]366646666", "rows": 34, "value": 10, "tool": "solver", "result": "dead", "seconds": 11.0, "conflicts": 195958, "cuts": 0, "limit_seconds": 60}
+{"route": "56636664666466366366466646663665", "rows": 32, "value": 10, "tool": "solver", "result": "open", "seconds": 65.3, "conflicts": 850023, "cuts": 0, "limit_seconds": 60}
+{"route": "56644666466646644664666466644665", "rows": 32, "value": 10, "tool": "search", "result": "dead", "steps": 0}
+{"route": "56663646664666366366646664636665", "rows": 32, "value": 10, "tool": "solver", "result": "dead", "seconds": 1.1, "conflicts": 16795, "cuts": 0, "limit_seconds": 60}
+{"route": "663[213]64666466646644664666466646[132]366", "rows": 32, "value": 10, "tool": "solver", "result": "dead", "seconds": 3.5, "conflicts": 59904, "cuts": 0, "limit_seconds": 60}
+{"route": "66466466634666466466643666466466", "rows": 32, "value": 10, "tool": "solver", "result": "open", "seconds": 65.8, "conflicts": 650014, "cuts": 0, "limit_seconds": 60}
+{"route": "66466636[312]4664666446664664[312]63666466", "rows": 32, "value": 10, "tool": "solver", "result": "open", "seconds": 64.2, "conflicts": 750025, "cuts": 0, "limit_seconds": 60}
+{"route": "665[213]366646664663[213]66[132]366466646663[132]566", "rows": 32, "value": 10, "tool": "solver", "result": "open", "seconds": 61.1, "conflicts": 850013, "cuts": 0, "limit_seconds": 60}
+{"route": "66644666466636[312]4664[312]63666466644666", "rows": 32, "value": 10, "tool": "search", "result": "dead", "steps": 0}
+{"route": "66645[213]4666466644664466646664[132]54666", "rows": 32, "value": 10, "tool": "search", "result": "dead", "steps": 0}
+{"route": "66646636663666366366636663664666", "rows": 32, "value": 10, "tool": "solver", "result": "open", "seconds": 61.5, "conflicts": 950033, "cuts": 0, "limit_seconds": 60}
+{"route": "6664664[312]46664663[312]66[312]36646664[312]4664666", "rows": 32, "value": 10, "tool": "solver", "result": "open", "seconds": 64.6, "conflicts": 850020, "cuts": 0, "limit_seconds": 60}
+{"route": "666466646664[312]36[312]4664[312]63[312]466646664666", "rows": 32, "value": 10, "tool": "solver", "result": "dead", "seconds": 17.3, "conflicts": 276029, "cuts": 0, "limit_seconds": 60}
+{"route": "666636664[312]46664466446664[312]466636666", "rows": 32, "value": 10, "tool": "search", "result": "dead", "steps": 0}
+{"route": "66663[213]65[213]46664664[312]55[312]46646664[132]56[132]36666", "rows": 32, "value": 10, "tool": "solver", "result": "open", "seconds": 62.4, "conflicts": 850021, "cuts": 0, "limit_seconds": 60}
+{"route": "66663[312]6[312]46663666366366636664[312]6[312]36666", "rows": 32, "value": 10, "tool": "solver", "result": "dead", "seconds": 2.3, "conflicts": 34769, "cuts": 0, "limit_seconds": 60}
+{"route": "66663[312]6[312]466636663[312]66[312]366636664[312]6[312]36666", "rows": 32, "value": 10, "tool": "solver", "result": "dead", "seconds": 0.5, "conflicts": 5506, "cuts": 0, "limit_seconds": 60}
+{"route": "666643[312]64664666466466646646[312]346666", "rows": 32, "value": 10, "tool": "solver", "result": "open", "seconds": 62.1, "conflicts": 750017, "cuts": 0, "limit_seconds": 60}
+{"route": "66664466646664366346664666446666", "rows": 32, "value": 10, "tool": "solver", "result": "open", "seconds": 62.0, "conflicts": 750015, "cuts": 0, "limit_seconds": 60}
+{"route": "666644[312]63664666466466646636[312]446666", "rows": 32, "value": 10, "tool": "solver", "result": "open", "seconds": 63.6, "conflicts": 850017, "cuts": 0, "limit_seconds": 60}
+{"route": "6666465[213]36646664[312]55[312]46664663[132]5646666", "rows": 32, "value": 10, "tool": "solver", "result": "open", "seconds": 60.6, "conflicts": 800029, "cuts": 0, "limit_seconds": 60}
+{"route": "666646646663[213]46644664[132]366646646666", "rows": 32, "value": 10, "tool": "solver", "result": "open", "seconds": 63.3, "conflicts": 1000030, "cuts": 0, "limit_seconds": 60}
+{"route": "66664664[312]6[312]36664466446663[312]6[312]46646666", "rows": 32, "value": 10, "tool": "solver", "result": "open", "seconds": 62.5, "conflicts": 850012, "cuts": 0, "limit_seconds": 60}
+{"route": "6666466636663[132]5[312]4664[312]5[213]3666366646666", "rows": 32, "value": 10, "tool": "solver", "result": "open", "seconds": 60.8, "conflicts": 850027, "cuts": 0, "limit_seconds": 60}
+{"route": "6666466643[312]646664466646[312]3466646666", "rows": 32, "value": 10, "tool": "solver", "result": "open", "seconds": 61.1, "conflicts": 800016, "cuts": 0, "limit_seconds": 60}
+{"route": "66664[312]5[213]466636663[312]66[312]366636664[132]5[312]46666", "rows": 32, "value": 10, "tool": "solver", "result": "dead", "seconds": 1.4, "conflicts": 25349, "cuts": 0, "limit_seconds": 60}
+{"route": "66664[312]6[312]3[312]466466646646664664[312]3[312]6[312]46666", "rows": 32, "value": 10, "tool": "solver", "result": "open", "seconds": 66.1, "conflicts": 800019, "cuts": 0, "limit_seconds": 60}
+{"route": "4[312]6[312]46646664666466466646664664[312]6[312]4", "rows": 30, "value": 10, "tool": "solver", "result": "dead", "seconds": 4.9, "conflicts": 102256, "cuts": 0, "limit_seconds": 60}
+{"route": "566646646636664466636646646665", "rows": 30, "value": 10, "tool": "solver", "result": "open", "seconds": 63.2, "conflicts": 800015, "cuts": 0, "limit_seconds": 60}
+{"route": "56664666466463[312]66[312]36466466646665", "rows": 30, "value": 10, "tool": "search", "result": "dead", "steps": 0}
+{"route": "66646646636663[312]66[312]36663664664666", "rows": 30, "value": 10, "tool": "solver", "result": "open", "seconds": 61.6, "conflicts": 850022, "cuts": 0, "limit_seconds": 60}
+{"route": "666466646663[312]6[312]3663[312]6[312]366646664666", "rows": 30, "value": 10, "tool": "solver", "result": "open", "seconds": 61.5, "conflicts": 750018, "cuts": 0, "limit_seconds": 60}
+{"route": "666466646664[312]5[213]3663[132]5[312]466646664666", "rows": 30, "value": 10, "tool": "solver", "result": "open", "seconds": 60.6, "conflicts": 950021, "cuts": 0, "limit_seconds": 60}
+{"route": "666645[213]46646664[312]55[312]46664664[132]546666", "rows": 30, "value": 10, "tool": "search", "result": "dead", "steps": 0}
+{"route": "666646366466636636664663646666", "rows": 30, "value": 10, "tool": "solver", "result": "dead", "seconds": 9.3, "conflicts": 146946, "cuts": 0, "limit_seconds": 60}
+{"route": "66664636646664[312]55[312]46664663646666", "rows": 30, "value": 10, "tool": "solver", "result": "open", "seconds": 61.5, "conflicts": 700005, "cuts": 0, "limit_seconds": 60}
+{"route": "66664666466363[213]66[132]36366466646666", "rows": 30, "value": 10, "tool": "solver", "result": "dead", "seconds": 0.4, "conflicts": 5000, "cuts": 0, "limit_seconds": 60}
+{"route": "66664666466364[312]55[312]46366466646666", "rows": 30, "value": 10, "tool": "solver", "result": "dead", "seconds": 0.3, "conflicts": 5000, "cuts": 0, "limit_seconds": 60}
+{"route": "666646664663[312]63[213]66[132]36[312]366466646666", "rows": 30, "value": 10, "tool": "search", "result": "dead", "steps": 0}
+{"route": "666646664664[312]4[312]6[312]44[312]6[312]4[312]466466646666", "rows": 30, "value": 10, "tool": "solver", "result": "dead", "seconds": 0.3, "conflicts": 5000, "cuts": 0, "limit_seconds": 60}
+{"route": "66664[312]5[213]466646636636646664[132]5[312]46666", "rows": 30, "value": 10, "tool": "solver", "result": "open", "seconds": 64.5, "conflicts": 850020, "cuts": 0, "limit_seconds": 60}
