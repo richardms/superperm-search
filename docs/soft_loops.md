@@ -36,7 +36,7 @@ Every main path has between 3 and 19 fast ones among its 50 random orders, so ab
 
 ## What this says
 
-The weights carry a real but small signal on average, and as an order they harm the finisher. The sampler (draw loops with these weights and repair with the exact search) was not tried: on these main paths the exact search finds a finish in a few thousand steps anyway, and on the short main paths of [the wall](wall.md) the question is a proof of deadness: there the search tries every option of each choice anyway, so the order in which it tries them does not change the work.
+The weights carry a real but small signal on average, and as an order they harm the finisher. The fit here is loose (on some main path a 1-cycle keeps a cover of only 0.76). Codex checked three of the main paths independently with a tighter fit, every 1-cycle covered at least 0.994 ([issue comment](https://github.com/richardms/superperm-search/issues/53#issuecomment-8099957172)): the AUC rose to between 0.76 and 0.82, but the same order still needed 58,173 to 71,577 steps to a first finish, against about 2,450 with the usual one. So a better optimum does not change the outcome. The sampler (draw loops with these weights and repair with the exact search) was not tried: on these main paths the exact search finds a finish in a few thousand steps anyway, and on the short main paths of [the wall](wall.md) the question is a proof of deadness: there the search tries every option of each choice anyway, so the order in which it tries them does not change the work.
 
 ## Files
 
