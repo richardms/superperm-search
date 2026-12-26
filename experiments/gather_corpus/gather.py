@@ -269,7 +269,11 @@ def gather(project_files, public) -> tuple[list[dict], collections.Counter]:
     skip = {e["string"] for e in first}
     for f in [*(ROOT / "data/known/5905").glob("*.txt"), *(ROOT / "data/known").glob("*.txt")]:
         skip |= {canonical(w) for w in lines(f)}
-    new, tally = {}, collections.Counter()
+    # Keep the first discovery even if its source has been removed and a later
+    # source now supplies the same string. Later hits add technique credits.
+    active = {name.replace("pf:", "project files: ") for s in SOURCES for name in s.files}
+    new = {c: e.copy() for c, e in old.items() if c not in skip and e["source"] not in active}
+    tally = collections.Counter()
     for s in SOURCES:
         for name in s.files:
             text = content(name, project_files)
@@ -306,7 +310,6 @@ def gather(project_files, public) -> tuple[list[dict], collections.Counter]:
     for c, e in old.items():
         if c in skip:
             continue
-        new.setdefault(c, e.copy())   # source removed from SOURCES altogether
         for tech in [e["technique"], *e.get("also_found_by", [])]:
             if tech != new[c]["technique"] and tech not in new[c].setdefault("also_found_by", []):
                 new[c]["also_found_by"].append(tech)

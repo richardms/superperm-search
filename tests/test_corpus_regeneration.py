@@ -13,24 +13,25 @@ import families
 import gather
 
 
-@pytest.mark.parametrize("source", ["missing", "empty", "removed", "known", "first", "rediscovered"])
+@pytest.mark.parametrize("source", ["missing", "empty", "removed", "known", "first", "rediscovered",
+                                    "removed_rediscovered"])
 def test_keep_discoveries(tmp_path, monkeypatch, source):
     word = (ROOT / "data/corpus/gathered/strings_5905.txt").read_text().split()[0]
     old = dict(file="gathered/strings_5905.txt", source="results", length=len(word), string=word,
-               sha=gather.sha(word), technique="original", also_found_by=["second"], main_path=None)
+               sha=gather.sha(word), technique="original", found="2026-12-01", also_found_by=["second"], main_path=None)
     monkeypatch.setattr(gather, "ROOT", tmp_path)
     monkeypatch.setattr(gather, "read_index", lambda: [old])
     first = [dict(string=word, main_path=None, file="strings_5905.txt")] if source == "first" else []
     monkeypatch.setattr(gather, "first_corpus", lambda: first)
     monkeypatch.setattr(gather, "ninety_eight", set)
-    files = [] if source == "removed" else ["results"]
+    files = [] if source.startswith("removed") else ["results"]
     if source == "known":
         directory = tmp_path / "data/known"
         directory.mkdir(parents=True)
         (directory / "record.txt").write_text(word)
     if source != "missing":
         (tmp_path / "results").write_text("")
-    if source == "rediscovered":
+    if source.endswith("rediscovered"):
         (tmp_path / "later").write_text(word)
         files.append("later")
     monkeypatch.setattr(gather, "SOURCES", [gather.S("third", "other", None, "", "new", files)])
@@ -40,7 +41,8 @@ def test_keep_discoveries(tmp_path, monkeypatch, source):
     else:
         entry, = entries
         assert entry["string"] == word and entry["technique"] == "original"
-        expected = ["second", "third"] if source == "rediscovered" else ["second"]
+        assert (entry["source"], entry["found"]) == ("results", "2026-12-01")
+        expected = ["second", "third"] if source.endswith("rediscovered") else ["second"]
         assert sorted(entry["also_found_by"]) == expected
 
 
