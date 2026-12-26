@@ -31,7 +31,7 @@ The tools behind the newer notes also need numba, OR-Tools and PySAT:
 
 ```
 pip install numba ortools python-sat pytest-xdist
-python -m pytest -q -n 4 --dist loadfile     # about 460 tests, 4 minutes on four cores
+python -m pytest -q -n 4 --dist loadfile     # about 570 tests; one process took 11 to 12 minutes on a busy machine
 ```
 
 Without these packages `python -m pytest -q` works as well. It skips every test
@@ -106,7 +106,15 @@ strings were not compared with public collections.
 |---|---|
 | [Restrictions at 5,904](docs/n7_restrictions/README.md) | What a string of 5,904 would have to look like, and which cases are left. This line of work has its own words and its own notes |
 | [Every main path of the record's make](docs/every_path.md) | No finish at the 5,904 level up to 58 rows. The 5,905 level is done in part |
+| [5,905 with 41 to 50 rows](docs/mid_lengths.md) | Every main path of the record's make with 41 to 50 rows: all but 9 of 31,991,465 are dead |
+| [The wall](docs/wall.md) | The 1,866 short main paths of 5,905 that the complete lists left undecided, taken in the order of an estimate of each search's size: 1,208 are dead, 658 are too hard so far |
+| [The wider make](docs/wider_make.md) | Rows of 5 and every three-letter join, the make of 90 of the 91 known main paths of 5,905. Nothing at the 5,904 level up to 54 rows, and at the 5,905 level up to 38 rows no finish of the known kind |
+| [Rows of 2 and four-letter joins](docs/rows_of_two.md) | Complete lists at the 5,904 level with rows of 2 up to 54 rows, and with every four-letter join up to 50 rows: all dead |
+| [5,904 at the record's lengths](docs/record_lengths.md) | Samples of main paths of 59 to 70 rows (the record's make) and 55 to 62 rows (the wider make): all dead within a few steps |
+| [Lengths no known string uses](docs/gap_lengths.md) | Samples of main paths of 30 to 50 rows at the 5,906 level and of 41 to 58 rows at the 5,905 level: no finish |
+| [Loops and whole 3-cycles together](docs/mixed_finish.md) | Complete lists at the 5,905 and 5,904 levels with no symmetry asked: no string |
 | [Mirror-symmetric main paths to 75 rows](docs/long_palindromes.md), [overlap of the two lists](docs/palindrome_overlap.md) | At the 5,905 level only the 13 known ones work, and 16 are open. Nothing at 5,904 |
+| [Mirror-symmetric but for one stretch](docs/near_palindromes.md) | Every case at the 5,904 and 5,903 levels is dead; at the 5,905 level only 12 of the record's own main paths work |
 | [Closed chains with a half turn](docs/long_rings.md), [repeated units](docs/powers.md) | Chains of up to 74 rows and main paths of up to 75 rows. Every listed one is dead |
 | [Six 16-row chains](docs/six_chain_bound.md) | With six such chains, one main path and otherwise only loops there is no string of 5,905 or less |
 | [Pieces of the record](docs/path_pieces.md), [finishes carried over](docs/carry_finish.md) | The record's main paths cut shorter, and known main paths with one end changed. Nothing new in substance, but many cases are open |
@@ -120,6 +128,9 @@ strings were not compared with public collections.
 | [Training set for networks](docs/route_training_set.md), [a first network](docs/route_net.md) | 203,725 routes with proved labels, and a small network trained on six symbols only |
 | [Cycle rank as a guide](docs/n7_restrictions/rank_pilot.md), [a weighted bound on it](docs/n7_restrictions/weighted_rank.md) | A proved lower bound on the cycles that every completion of a main path closes, where a string has none. A low bound alone says little about how good a route is |
 | [Whole-string annealer](experiments/tsp_chain/README.md) | From random starts it reaches 873 at six symbols, but only 5,944 at seven |
+| [Message passing](docs/message_passing.md) | Belief propagation estimates the number of finishes of a main path and guides a beam-search finisher: one new string of 5,907, no way through the short main paths |
+| [Tearing out a part](docs/tear_out.md) | A large-neighbourhood search that solves parts of a finish again exactly. It stalls on short main paths |
+| [Counting each symbol's loops](docs/loop_counts.md) | A symbol with at most one loop is about as cheap to rule out as a barred one, but the pigeonhole on loops per symbol does not get through the short main paths |
 
 ## Stage 3: annealing
 
