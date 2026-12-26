@@ -1,0 +1,50 @@
+--- a/experiments/loop_first/near_forest.py
++++ b/experiments/loop_first/near_forest.py
+@@ -86,7 +86,10 @@
+                 continue
+             loops = sorted({int(use[who[o]]) for o in chosen})
+             out.append(dict(loops=loops, left=left))
+-            s.add_clause([-lv[who[o]] for o in sorted(set(chosen))])
++            # Block this exact loop set, not its supersets. With at most K uncovered
++            # classes, a larger forest may also be feasible.
++            selected = {who[o] for o in chosen}
++            s.add_clause([-v if q in selected else v for q, v in enumerate(lv)])
+     finally:
+         s.delete()
+     return out, round(time.time() - t0, 1)
+--- a/tests/test_loop_first.py
++++ b/tests/test_loop_first.py
+@@ -76,3 +76,33 @@
+         comp, ng = groups_of(f["loops"])
+         assert int((comp < 0).sum()) + ng == 425            # its 420 1-cycles and the 5 left
+     assert near_forests(K_STAR, 4, 5)[0] == []
++
++
++def test_near_forest_enumeration_does_not_block_strict_supersets(monkeypatch):
++    """At-most K can permit different forest sizes; compare with every disjoint packing."""
++    pytest.importorskip("pysat")
++    from itertools import combinations
++    import numpy as np
++    import near_forest
++
++    # Seven loops, each with its own main-path root and five off-path members.
++    # Any two loops intersect in at most one off-path member.
++    sets = [
++        (9, 13, 21, 26, 30), (0, 9, 20, 24, 32), (3, 4, 14, 29, 30),
++        (0, 8, 15, 17, 19), (1, 10, 12, 21, 29), (1, 5, 11, 14, 32),
++        (6, 12, 16, 25, 33),
++    ]
++    n, k = 35, 30
++    hm = np.array([(n + i, *s) for i, s in enumerate(sets)])
++    on = np.array([False] * n + [True] * len(sets))
++    monkeypatch.setattr(near_forest, "problem", lambda _: (np.arange(len(sets)), hm, on))
++    expected = set()
++    for size in range(len(sets) + 1):
++        for ids in combinations(range(len(sets)), size):
++            covered = [c for i in ids for c in sets[i]]
++            if len(covered) == len(set(covered)) and n - len(covered) <= k:
++                expected.add(ids)
++    assert len(expected) == 26
++    forests, _ = near_forest.near_forests("synthetic", k, 500)
++    assert {tuple(f["loops"]) for f in forests} == expected
++    assert len(forests) == len(expected)
