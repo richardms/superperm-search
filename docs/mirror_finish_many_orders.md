@@ -302,8 +302,9 @@ proof for that family only; "open" means the limit on steps was reached.
   orders always gave one of the same two finishes (`docs/mirror_finish_second_pass.md`).
 - It needs a short main path. Section 8 shows where it stops.
 - "Different" is the census measure. It ignores short rows and joins.
-- The strings are compared with every string stored in this repository, not with other public collections,
-  and they are not added to `data/corpus/`.
+- The strings are compared with every string stored in this repository, not with other public collections.
+  On 26 December they were added to [`data/corpus/`](../data/corpus/README.md); none of them is in the
+  superpermutators collection.
 
 ## 8. Where the method stops
 
