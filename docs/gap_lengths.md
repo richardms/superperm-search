@@ -4,34 +4,34 @@ Issue [#140](https://github.com/richardms/superperm-search/issues/140) (26 Decem
 
 ## In short
 
-- **The gap.** The 403 stored strings of 5,906 with a known main path have main paths of 10 to 29 rows (Egan's family) or of 60 to 79 rows (the record's kind); none has 30 to 59. The strings of 5,905 have main paths of 62 to 74 rows, and the complete lists without symmetry stop at 40 rows ([every path](every_path.md)). Neither gap had been looked at without symmetry, because the complete lists there are far too long to decide: about 30 billion main paths for 5,906 to 50 rows.
-- **5,906, a sample of 1,560 main paths of 30 to 50 rows** from 20 random parts of the complete list: no finish. 1,517 have no finish at all, among them 1,418 of the 1,421 of 36 to 50 rows. Of the 43 left open, 30 have none in which some symbol has at most one loop and 9 more none with a barred symbol; for 13 of 30 to 35 rows not even a rare symbol is ruled out.
+- **The gap.** In the census, the 403 strings of 5,906 with recorded main paths have 18 to 28 rows (Egan's family) or 68 to 76 rows (the record's kind); none has 30 to 59. The strings of 5,905 have main paths of 62 to 74 rows, and the complete lists without symmetry stop at 40 rows ([every path](every_path.md)). The samples impose no symmetry or closed-chain condition. Earlier work includes [closed chains](chain_parts.md) §3.16 at 5,906 and [near-palindromes](near_palindromes.md) at 5,905.
+- **5,906, a sample of 1,560 main paths of 30 to 50 rows** from 20 random parts of the complete list. No finish was found. 1,517 have no finish at all, among them 1,418 of the 1,421 of 36 to 50 rows. Of the 43 left open, 30 have none in which some symbol has at most one loop and 9 more none with a barred symbol; for 13 of 30 to 35 rows not even a rare symbol is ruled out.
 - **5,905, a sample of 3,264 main paths of 41 to 58 rows** from 20 random parts: none has a finish. Our exact search decides 3,113 of them and the SAT finisher the other 151, each within a second.
-- So in both gaps a main path drawn at random is dead, and almost always quickly. That fits the families we know but is not a proof: what is not drawn is not decided.
+- These are results for the sampled paths. The draw favours paths from smaller groups and gives no simple frequency bound for either full list.
 
 ## 1 The gap
 
-The census of [#77](structure_census.md) (`data/structure_census/strings.jsonl.gz`) stores 522 strings of 5,906; 403 have their main path (the 119 of the annealer of #49 do not, and they are of the record's kind, at most 22 apart from a string of 5,905). Counting the rows of each main path:
+The census of [#77](structure_census.md) (`data/structure_census/strings.jsonl.gz`) stores 522 strings of 5,906; 403 have their main path (the 119 of the annealer of #49 do not, and they are of the record's kind, at most 22 apart from a string of 5,905). The table gives the observed ranges of row counts.
 
 | strings of 5,906 | main path rows |
 |---|---|
-| Egan's 83, #70's 5, #73's crossings and flips 168, #75's 4, the corpus 3 | 10 to 29 |
-| #50's 70 and #73's complete lists 70 (the record's kind) | 60 to 79 |
+| Egan's 83, #70's 5, #73's crossings and flips 168, #75's 4, the corpus 3 | 18 to 28 |
+| #50's 70 and #73's complete lists 70 (the record's kind) | 68 to 76 |
 
-Egan's main paths use only joins 321 and rows of 6 and 4 (some of 3 or 5); the record's kind uses the joins 132, 213, 312, 231 and [4321] and short end rows. The complete lists of mirror-symmetric main paths of value 10 reach 40 rows ([many orders](mirror_finish_many_orders.md), section 8) and their mirror-symmetric finishes stop at 30 rows; #102 has asymmetric finishes of palindromes through the gap, which Codex counts in pull request #142.
+Egan's main paths use only joins 321 and rows of 6 and 4 (some of 3 or 5); the record's kind uses the joins 132, 213, 312, 231 and [4321] and short end rows. The [mirror-pair search](mirror_finish_many_orders.md), section 8, tested symmetric finishes. [Long palindromes](long_palindromes.md) §3.3 also allowed asymmetric finishes across the gap. Its value-10 table records no successful finish at 30 rows or above.
 
 ## 2 Samples of the complete lists
 
-`experiments/every_path/allpaths.py` lists every main path of the record's make (rows of 6, 4 and 3, joins 321 and [4321]) depth first and splits the work into parts by the prefixes of its first rows. Split at 8 rows there are only 3,000 to 10,000 prefixes and the parts are very uneven, so `sample_parts.py` uses a split at 16 rows: part p of P is every P-th prefix of 16 rows in the order of the search, which spreads a part over the whole list. It draws K main paths at random (seeded by p) for every row count from each of the parts given.
+`experiments/every_path/allpaths.py` lists every main path of the record's make (rows of 6, 4 and 3, joins 321 and [4321]) depth first and splits the work into parts by the prefixes of its first rows. Split at 8 rows there are only 3,000 to 10,000 prefixes and the parts are very uneven, so `sample_parts.py` uses a split at 16 rows: part p of P is every P-th prefix of 16 rows in the order of the search, which spreads a part over the whole list. It draws up to K main paths at random (seeded by p) for every row count from each of the parts given.
 
 | sample | value | rows | parts | steps | in the parts (pass the first test) | drawn |
 |---|---:|---|---|---:|---:|---:|
 | 5,906 | 10 | 30 to 50 | 20 of 100,000 (seed 140) | 1,432,226,021 | 6,313,530 | 1,560 (up to 5 a row count a part) |
 | 5,905 | 15 | 41 to 58 | 20 of 10,000 (seed 1405) | 10,441,663,958 | 1,474,337 | 3,264 (up to 10) |
 
-The steps are those of the search below the 16th row; each part also walks the shorter prefixes to find its own.
+The step counts start at the 16th row for the selected parts. Each part also walks the shorter prefixes to find its own.
 
-No main path of either sample is built like the record ([never hop](never_hop.md), section 6): the most blocked symbol keeps 30 to 72 usable loops in the 5,906 sample and 15 to 57 in the 5,905 one, the record's at most 8. Neither sample holds a palindrome, and Codex's `gap_overlap.py` (pull request #142) finds none of the 1,560 value-10 main paths among the earlier negatives of [#102](long_palindromes.md) and [#112](chain_parts.md), so the samples repeat no earlier result.
+No main path of either sample is built like the record ([never hop](never_hop.md), section 6): the most blocked symbol keeps 30 to 72 usable loops in the 5,906 sample and 15 to 57 in the 5,905 one, the record's at most 8. Neither sample holds a palindrome, and Codex's `gap_overlap.py` (pull request #142) finds none of the 1,560 value-10 main paths among the earlier negatives of [#102](long_palindromes.md) and [#112](chain_parts.md), which checks those two sources only. This comparison cannot detect overlap at value 15.
 
 ## 3 5,906
 
@@ -52,14 +52,19 @@ The wall is lower for value 10 than for value 15: at 34 and 35 rows the SAT fini
 | 41 to 49 | 1,464 | 1,313 | 151 | 0 |
 | 50 to 58 | 1,800 | 1,800 | 0 | 0 |
 
-Our exact search (`settle`, 1,000 steps) decides 3,113 of the 3,264 (median 4 steps, at most 973); the SAT finisher for any finish decides the other 151, the slowest in 0.95 seconds. With each symbol barred from the loops in turn (4 seconds a case) all 22,848 cases are dead too. From 41 rows on, a main path of value 15 is easy to decide: the wall of [issue #79](path_pieces.md) (short main paths without a symmetry that no finisher of ours decides for any finish) does not reach these lengths.
+Our exact search (`settle`, 1,000 steps) decides 3,113 of the 3,264 (median 4 steps, at most 973); the SAT finisher for any finish decides the other 151, the slowest in 0.95 seconds. With each symbol barred from the loops in turn (4 seconds a case) all 22,848 cases are dead too. None of these sampled paths reached its SAT time limit. This leaves the difficulty of other paths at these lengths open.
 
 ## 5 What this says
 
-- In both gaps a main path drawn at random from the complete list has no finish, and the longer it is the faster that is shown: from 44 rows (5,906) and from 41 rows (5,905) on, every main path drawn is decided within a second or two.
-- Working main paths at these lengths, if there are any, are rare among those that pass the first test. For 5,905 at 41 to 58 rows every one of the 3,264 drawn is proved dead: if more than about 1 in 1,090 of the passers there worked, a sample of this size would have held one with 95% chance (three over the number drawn; rough, since the draw goes by parts and by row count). For 5,906 at 36 to 50 rows, with 3 of the 1,421 open, the same bound is about 1 in 180.
-- That is no proof, and not a strong hint either: the one family of 5,905 we know is 91 main paths among many millions that pass the first test at 62 to 74 rows, a share no sample of this size can see. The samples show that the gaps are not full of easy strings; they cannot show that the gaps are empty.
-- The complete list for 5,905 at 41 to 58 rows is within reach of a bigger machine: by the 20 parts it takes about 8.5 days of one core to list, and some 370 million different main paths to decide at a few milliseconds each, about three weeks of one core in all. For 5,906 the list to 50 rows holds about 30 billion and its short main paths are behind the wall, so only samples are possible there.
+The two samples yielded no string. All drawn paths at 44 to 50 rows for 5,906 and 41 to 58 rows for 5,905 were decided. Three of the 1,421 drawn at 36 to 50 rows for 5,906 still lack a general verdict. Ruling out a finish with at most one loop of some symbol leaves finishes with at least two loops of every symbol possible.
+
+**Why the draw gives no simple 95% bound.** Sampling takes up to K paths per (part, row count). Even within the selected parts the sampling fractions differ sharply. At 5,905 the draw took 84 of 133 passers at 41 rows and 200 of 348,009 at 58 rows. At 5,906 it took 5 of 21 at 30 rows and 100 of 2,172,905 at 50 rows.
+
+For example, suppose 1,353 of the 1,474,337 passing entries in the selected 5,905 parts worked, all in the 58-row group of part 8807. This hypothetical fraction exceeds 1 in 1,090. In a fresh uniform draw of ten from that group's 69,098 entries, the chance of **missing all** would be `comb(69098 - 1353, 10) / comb(69098, 10)`, about 82%. This illustrates the effect of clustering, without assuming where real finishes lie. The rule of three for independent trials with zero successes cannot be applied to the pooled draw. The same sampling issue affects 5,906, where some outcomes are also unresolved.
+
+For a frequency estimate within a fixed set of parts, draw uniformly from all passing entries across those parts and account for every unresolved case. To estimate the frequency among distinct paths, first keep one representative per mirror pair. Neither experiment by itself covers unselected parts.
+
+**Work estimates.** Scaling the 20 parts to the complete list for 5,905 at 41 to 58 rows suggests about 8.5 days of one core to list and some 370 million different main paths to decide at a few milliseconds each, about three weeks of one core in all. For 5,906 the corresponding estimate to 50 rows is about 30 billion passing entries. These are rough projections because part sizes vary widely.
 
 ## 6 Files and commands
 
