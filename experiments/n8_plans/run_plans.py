@@ -2,7 +2,8 @@
 Each process draws a symmetry group (or none), a weight A for the estimated joining letters E, and a cooling length, anneals from an empty plan,
 and joins up to six plans per run that are new to this process up to relabeling. The buffer holds the first
 3,000 accepted changes of row starts with Q + E <= 96. Each run logs Q and E at its first minimum of Q + A*E.
-Stops at STOP_EPOCH or when a file named STOP appears in OUTDIR."""
+Stops at STOP_EPOCH or when a file named STOP appears in OUTDIR. The run in progress is dropped then; the plans it
+kept are in the log, and a plan whose join was cut off has its "kept" line without a "plan" line."""
 import os
 for k in ("NUMBA_NUM_THREADS","OMP_NUM_THREADS","OPENBLAS_NUM_THREADS","MKL_NUM_THREADS"): os.environ[k]="1"
 import sys,time,json,random
@@ -41,6 +42,24 @@ def worker(i,stop,out):
             log.write(json.dumps(dict(kind='plan',group=g,Q=r['Q'],T=r['T'],len=r['len'],ok=bool(ok),at=z[2:122].tolist(),val=z[122:].tolist()))+"\n");log.flush()
             if ok and r['len']<=46172: open(os.path.join(out,f"WORD_{r['len']}_{i}_{n}.txt"),"w").write(w)
         log.write(json.dumps(dict(kind='run',group=g,A=A,hot=hot,cold=cold,steps=steps,Q=int(q),E=int(t),new=new,seconds=round(time.time()-t0,1)))+"\n");log.flush()
+
+def wait_for_workers(workers, stop, out):
+    """Bound the wait even if a worker is inside annealing or joining."""
+    flag = os.path.join(out, "STOP")
+    try:
+        while any(p.is_alive() for p in workers):
+            remaining = stop - time.time()
+            if remaining <= 0 or os.path.exists(flag):
+                break
+            time.sleep(min(0.25, remaining))
+    finally:
+        for p in workers:
+            if p.is_alive():
+                p.terminate()
+        for p in workers:
+            p.join()
+
+
 if __name__=='__main__':
     import multiprocessing as mp
     P,stop,out=int(sys.argv[1]),float(sys.argv[2]),os.path.abspath(sys.argv[3]);os.makedirs(out,exist_ok=True)
@@ -51,4 +70,7 @@ if __name__=='__main__':
     a,v,_=arrays(load('pack_sel.json'));assert (cost(a,v),joins_n(a,v,SL,HEAD,np.zeros(NP,np.int32),np.zeros(NP,np.int64),1))==(64,27)
     print('SELFTEST PASS',flush=True)
     ps=[mp.Process(target=worker,args=(i,stop,out)) for i in range(P)]
-    [p.start() for p in ps];[p.join() for p in ps];print('plans finished',flush=True)
+    for p in ps:
+        p.start()
+    wait_for_workers(ps, stop, out)
+    print('plans finished',flush=True)

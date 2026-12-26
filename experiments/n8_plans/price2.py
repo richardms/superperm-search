@@ -51,8 +51,9 @@ def price2(sel, secs=120, minov=2, wmin=2, workers=4, verbose=False, word=False,
     s.parameters.log_search_progress=verbose
     st=s.Solve(m)
     # J here = joins + opening extras; total length = BASE + Q + J
-    res=dict(status=s.StatusName(st),J=s.ObjectiveValue(),bound=s.BestObjectiveBound(),T=T,Q=Q(sel),nodes=n,arcs=len(jarc))
-    if word and st in (cp_model.OPTIMAL,cp_model.FEASIBLE):
+    solved = st in (cp_model.OPTIMAL, cp_model.FEASIBLE)
+    res=dict(status=s.StatusName(st),J=s.ObjectiveValue() if solved else None,bound=s.BestObjectiveBound(),T=T,Q=Q(sel),nodes=n,arcs=len(jarc))
+    if word and solved:
         nxt={i:(j,k) for i,j,k,b in jarc if s.Value(b)}
         tgt=set(j for j,_ in nxt.values())
         first=[i for i in range(n) if s.Value(act[i]) and i not in tgt][0]
@@ -63,5 +64,9 @@ def price2(sel, secs=120, minov=2, wmin=2, workers=4, verbose=False, word=False,
     return res
 if __name__=='__main__':
     sel=read_sel(sys.argv[1]); r=price2(sel,float(sys.argv[2]),minov=int(sys.argv[3]),word=True)
-    w=r.pop('word',None); print(r,'L=',BASE+r['Q']+r['J'])
+    w=r.pop('word',None)
+    if w and r['ok']:
+        print(r, 'L=', len(w))
+    else:
+        print(r, 'no verified word')
     if w and r['ok']: open(sys.argv[4] if len(sys.argv)>4 else 'last_word.txt','w').write(w)

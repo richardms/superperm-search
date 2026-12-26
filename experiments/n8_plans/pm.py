@@ -30,8 +30,20 @@ def port(v):
     if v==K: return [(j-1)%(K-1) for j in range(K-1)]
     return [j+K-v-1 if j<v else (K-v-2 if j==v else j-v-1) for j in range(K-1)]
 def read_sel(path):
+    """Read a bundled JSON selection or legacy start/length rows."""
+    import json
+    with open(path) as f:
+        text = f.read()
+    if text.lstrip().startswith("{"):
+        sel = {tuple(map(int, key)): (tuple(map(int, start)), length)
+               for key, (start, length) in json.loads(text).items()}
+        if set(sel) != set(LOOPS) or any(start not in SIDX or canon(start) != key
+                                       or type(v) is not int or not 0 <= v <= K
+                                       for key, (start, v) in sel.items()):
+            raise ValueError("invalid plan selection")
+        return sel
     sel={}
-    for line in open(path):
+    for line in text.splitlines():
         line=line.split('#')[0].split()
         if not line: continue
         x=tuple(int(c) for c in line[0]); v=int(line[1])
