@@ -1,0 +1,147 @@
+--- a/experiments/n8_plans/pm.py
++++ b/experiments/n8_plans/pm.py
+@@ -30,8 +30,20 @@
+     if v==K: return [(j-1)%(K-1) for j in range(K-1)]
+     return [j+K-v-1 if j<v else (K-v-2 if j==v else j-v-1) for j in range(K-1)]
+ def read_sel(path):
++    """Read a bundled JSON selection or legacy start/length rows."""
++    import json
++    with open(path) as f:
++        text = f.read()
++    if text.lstrip().startswith("{"):
++        sel = {tuple(map(int, key)): (tuple(map(int, start)), length)
++               for key, (start, length) in json.loads(text).items()}
++        if set(sel) != set(LOOPS) or any(start not in SIDX or canon(start) != key
++                                       or type(v) is not int or not 0 <= v <= K
++                                       for key, (start, v) in sel.items()):
++            raise ValueError("invalid plan selection")
++        return sel
+     sel={}
+-    for line in open(path):
++    for line in text.splitlines():
+         line=line.split('#')[0].split()
+         if not line: continue
+         x=tuple(int(c) for c in line[0]); v=int(line[1])
+--- a/experiments/n8_plans/price2.py
++++ b/experiments/n8_plans/price2.py
+@@ -51,8 +51,9 @@
+     s.parameters.log_search_progress=verbose
+     st=s.Solve(m)
+     # J here = joins + opening extras; total length = BASE + Q + J
+-    res=dict(status=s.StatusName(st),J=s.ObjectiveValue(),bound=s.BestObjectiveBound(),T=T,Q=Q(sel),nodes=n,arcs=len(jarc))
+-    if word and st in (cp_model.OPTIMAL,cp_model.FEASIBLE):
++    solved = st in (cp_model.OPTIMAL, cp_model.FEASIBLE)
++    res=dict(status=s.StatusName(st),J=s.ObjectiveValue() if solved else None,bound=s.BestObjectiveBound(),T=T,Q=Q(sel),nodes=n,arcs=len(jarc))
++    if word and solved:
+         nxt={i:(j,k) for i,j,k,b in jarc if s.Value(b)}
+         tgt=set(j for j,_ in nxt.values())
+         first=[i for i in range(n) if s.Value(act[i]) and i not in tgt][0]
+@@ -63,5 +64,9 @@
+     return res
+ if __name__=='__main__':
+     sel=read_sel(sys.argv[1]); r=price2(sel,float(sys.argv[2]),minov=int(sys.argv[3]),word=True)
+-    w=r.pop('word',None); print(r,'L=',BASE+r['Q']+r['J'])
++    w=r.pop('word',None)
++    if w and r['ok']:
++        print(r, 'L=', len(w))
++    else:
++        print(r, 'no verified word')
+     if w and r['ok']: open(sys.argv[4] if len(sys.argv)>4 else 'last_word.txt','w').write(w)
+--- a/experiments/n8_plans/run_plans.py
++++ b/experiments/n8_plans/run_plans.py
+@@ -41,6 +41,24 @@
+             log.write(json.dumps(dict(kind='plan',group=g,Q=r['Q'],T=r['T'],len=r['len'],ok=bool(ok),at=z[2:122].tolist(),val=z[122:].tolist()))+"\n");log.flush()
+             if ok and r['len']<=46172: open(os.path.join(out,f"WORD_{r['len']}_{i}_{n}.txt"),"w").write(w)
+         log.write(json.dumps(dict(kind='run',group=g,A=A,hot=hot,cold=cold,steps=steps,Q=int(q),E=int(t),new=new,seconds=round(time.time()-t0,1)))+"\n");log.flush()
++
++def wait_for_workers(workers, stop, out):
++    """Bound the wait even if a worker is inside annealing or joining."""
++    flag = os.path.join(out, "STOP")
++    try:
++        while any(p.is_alive() for p in workers):
++            remaining = stop - time.time()
++            if remaining <= 0 or os.path.exists(flag):
++                break
++            time.sleep(min(0.25, remaining))
++    finally:
++        for p in workers:
++            if p.is_alive():
++                p.terminate()
++        for p in workers:
++            p.join()
++
++
+ if __name__=='__main__':
+     import multiprocessing as mp
+     P,stop,out=int(sys.argv[1]),float(sys.argv[2]),os.path.abspath(sys.argv[3]);os.makedirs(out,exist_ok=True)
+@@ -51,4 +69,7 @@
+     a,v,_=arrays(load('pack_sel.json'));assert (cost(a,v),joins_n(a,v,SL,HEAD,np.zeros(NP,np.int32),np.zeros(NP,np.int64),1))==(64,27)
+     print('SELFTEST PASS',flush=True)
+     ps=[mp.Process(target=worker,args=(i,stop,out)) for i in range(P)]
+-    [p.start() for p in ps];[p.join() for p in ps];print('plans finished',flush=True)
++    for p in ps:
++        p.start()
++    wait_for_workers(ps, stop, out)
++    print('plans finished',flush=True)
+--- /dev/null
++++ b/tests/test_plan_cli.py
+@@ -0,0 +1,59 @@
++"""The n=8 command line tools, without running an annealer."""
++import os
++import sys
++from pathlib import Path
++from unittest.mock import Mock, patch
++
++import pytest
++
++PLANS = Path(__file__).resolve().parents[1] / "experiments" / "n8_plans"
++sys.path.insert(0, str(PLANS))
++
++from cut import load  # noqa: E402
++from pm import read_sel  # noqa: E402
++
++
++@pytest.mark.parametrize("name", ["pack_sel.json", "echols_sel.json"])
++def test_read_selection(name, tmp_path):
++    plan = PLANS / name
++    expected = load(plan)
++    assert read_sel(plan) == expected
++    legacy = tmp_path / "plan.txt"
++    legacy.write_text("# plan\n\n" + "".join(
++        f"{''.join(map(str, start))} {length} # row\n" for start, length in expected.values()))
++    assert read_sel(legacy) == expected
++
++
++@pytest.mark.parametrize("reason", ["file", "deadline", "finished"])
++def test_parent_wait(reason, tmp_path, monkeypatch):
++    with patch.dict(os.environ):
++        import run_plans
++
++    process = Mock()
++    process.is_alive.return_value = reason != "finished"
++    clock = Mock()
++    clock.time.side_effect = [1, 2]
++    monkeypatch.setattr(run_plans, "time", clock)
++    if reason == "file":
++        (tmp_path / "STOP").touch()
++    run_plans.wait_for_workers([process], 1.1, tmp_path)
++    if reason == "finished":
++        process.terminate.assert_not_called()
++    else:
++        process.terminate.assert_called_once_with()
++    if reason == "deadline":
++        clock.sleep.assert_called_once_with(pytest.approx(0.1))
++    else:
++        clock.sleep.assert_not_called()
++    process.join.assert_called_once_with()
++
++
++def test_no_price_for_unsolved_model(monkeypatch):
++    pytest.importorskip("ortools")
++    import price2
++
++    # A tiny model and a zero time budget give no incumbent.
++    monkeypatch.setattr(price2, "cyclic_words", lambda sel: ["01234567"])
++    monkeypatch.setattr(price2, "openings", lambda word, wmin: [(2, word)])
++    result = price2.price2({}, secs=0, word=True)
++    assert result["J"] is None and "word" not in result and "len" not in result
