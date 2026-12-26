@@ -40,6 +40,24 @@ def test_five_symbols_reach_153(binary, tmp_path):
     assert open(f"{out}.log").read().splitlines()[-1].startswith("done")
 
 
+@pytest.mark.parametrize("n, best", [(3, 9), (4, 33)])
+def test_three_and_four_symbols_reach_the_optimum(binary, tmp_path, n, best):
+    out = tmp_path / f"t{n}"
+    subprocess.run([str(binary), str(n), "1", "50", "30", "50", "60", str(out)], check=True)
+    final = [x.split() for x in open(f"{out}.final.txt")]
+    assert int(final[0][0]) == best
+    assert all(len(s) == int(L) and is_superpermutation(s, n) for L, s in final)
+
+
+def test_children_are_harvested_without_the_local_search(binary, tmp_path):
+    out = tmp_path / "h5"
+    subprocess.run([str(binary), "5", "1", "100", "30", "50", "60", str(out), "-", "single", "12", "0", "160"],
+                   check=True)
+    harvest = [x.split() for x in open(f"{out}.harvest.txt")]
+    # one line per different tour; two tours can give the same string
+    assert harvest and all(len(s) == int(L) <= 160 and is_superpermutation(s, 5) for L, s in harvest)
+
+
 def test_a_seeded_run_at_seven_symbols(binary, tmp_path):
     from seeds import known_seeds
     seeds = tmp_path / "seeds.txt"
@@ -66,6 +84,7 @@ def test_stored_runs():
 
 
 def test_stored_new_strings():
+    pytest.importorskip("ortools")                       # how_new reads the census through superperm.corpus
     from how_new import how_new, stored
     rows = [x.split() for x in gzip.open(DATA / "new_strings.txt.gz", "rt")]
     strings = [s for *_, s in rows]

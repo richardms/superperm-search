@@ -21,7 +21,7 @@
 //            to their B successors and one new edge closes the stretch)
 //   SEGMAX   default 12
 //   LS       1 (default): every greedy start and every child gets the local search below; 0: none
-//   HARVEST  write every different child (after the local search) of at most this length to OUT_PREFIX.harvest.txt
+//   HARVEST  write every different child (after the local search, if any) of at most this length to OUT_PREFIX.harvest.txt
 // Output:  OUT_PREFIX.log (a line per generation), OUT_PREFIX.final.txt (every different tour of the
 //          last population as "length string", shortest first).
 
@@ -397,6 +397,8 @@ static long long crossover(const vector<int>& A, long long costA, const vector<i
             if (cost < best) { best = cost; best_child = child; best_ties = 1; }
             else if (cost == best && below(++best_ties) == 0) best_child = child;
         } else {
+            if (cost <= HARVEST && harvested.insert(tour_hash(cur)).second)
+                fprintf(HF, "%lld %s\n", cost, tour_string(cur).c_str());
             if (cost < best) { best = cost; best_child = cur; best_ties = 1; }
             else if (cost == best && below(++best_ties) == 0) best_child = cur;
         }
@@ -445,7 +447,7 @@ int main(int argc, char** argv) {
     cs.assign((size_t)M * KS, -1); cp.assign((size_t)M * KP, -1);
     { vector<int> fs(N, 1), fp(N, 0);
       for (int a = 0; a < N; a++) cs[(size_t)a * KS] = D;
-      for (int k = 1; k <= KW; k++) for (int a = 0; a < N; a++) for (int b = 0; b < N; b++)
+      for (int k = 1; k <= KW && k < n; k++) for (int a = 0; a < N; a++) for (int b = 0; b < N; b++)
           if (a != b && W[(size_t)a * M + b] == k) { cs[(size_t)a * KS + fs[a]++] = b; cp[(size_t)b * KP + fp[b]++] = a; }
       for (int a = 0; a < N; a++) if (fs[a] != KS || fp[a] != KP) { fprintf(stderr, "candidate count\n"); return 1; } }
 
