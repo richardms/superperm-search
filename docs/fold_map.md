@@ -46,7 +46,7 @@ Steps per loop needed on 300 held-out working n=6 kernels, when the order is tak
 
 ## The network
 
-212,737 weights. It passes messages between 1-cycles and the 2-cycles that hold them, five rounds, so relabelled kernels are the same input and nothing depends on n. Its output is a score for every pair of a 2-cycle and one of its 1-cycles: "this is a loop hanging here".
+216,833 weights. It passes messages between 1-cycles and the 2-cycles that hold them, five rounds, so relabelled kernels are the same input and nothing depends on n. Its output is a score for every pair of a 2-cycle and one of its 1-cycles: "this is a loop hanging here".
 
 - **Training.** 10,439 working n=6 training kernels with 50,646 loop sets (several per kernel, from the solver with different orders, plus stored sets). Half the examples give part of one set as input and ask for the rest. The other half give nothing and offer up to four known sets; the loss counts the nearest, so a kernel with several answers does not teach their average. 12 passes over the data, 22 minutes on two CPU cores.
 - **Two networks, one seed each.** `loop_map_n6.pt` saw n=6 only. `loop_map_n67.pt` also saw the 56 n=7 training kernels (the 5,905 family and the 5,908 kernel).
@@ -134,7 +134,7 @@ So the lesson "predict the whole shape in one pass" fails twice here, for the sa
 
 ## A short trial at n=8
 
-Asked for by Richard on 23 December: does the map get anywhere near a good n=8 string? The n=8 record is 46,173 and is not built from a kernel and loops; the best string of the kernel kind has 46,204 letters. The loop maps run at n=8 unchanged, so the trial is the same as above: one kernel (a single row of six 1-cycles, 839 loops needed, a finished string would have 46,205 letters), the exact solver with 3 million steps, and the map as its order. `n8_trial.py` also records the most loops the solver ever had in place.
+A further question of 23 December: does the map get anywhere near a good n=8 string? The n=8 record is 46,173 and is not built from a kernel and loops; the best string of the kernel kind has 46,204 letters. The loop maps run at n=8 unchanged, so the trial is the same as above: one kernel (a single row of six 1-cycles, 839 loops needed, a finished string would have 46,205 letters), the exact solver with 3 million steps, and the map as its order. `n8_trial.py` also records the most loops the solver ever had in place.
 
 | Order | Map time | Solver time | Most loops in place, of 839 | Finished |
 |---|---:|---:|---:|---|
@@ -146,7 +146,7 @@ Asked for by Richard on 23 December: does the map get anywhere near a good n=8 s
 | n=6+7 map, 4 passes | 0.7 s | 35 s | 364 | no |
 | n=6+7 map, 16 passes | 3.0 s | 37 s | 362 | no |
 
-- **No string was produced.** Every run stops with fewer than half the loops in place, and the map is within a few percent of the random order. This matches the n=7 result outside the known family, and the finding of #54 (branch `claude/n8-plan-search`) that `settle` stalls at n=8.
+- **No string was produced.** Every run stops with fewer than half the loops in place, and the map is within a few percent of the random order. This matches the n=7 result outside the known family, and the finding of [issue #54](https://github.com/richardms/superperm-search/issues/54) that `settle` stalls at n=8.
 - Even a finished run would give 46,205 letters, 32 above the record, because the record is not of this kind.
 - One kernel, one seed. Longer kernels were not tried: the route notation here does not lay out multi-row n=8 kernels properly (rows of 7 are not accepted).
 

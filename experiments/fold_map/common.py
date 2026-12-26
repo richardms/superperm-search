@@ -33,6 +33,8 @@ class Kernel:
     1-cycles)."""
     def __init__(self, text, n, start=0):
         b, k = board(n), lay(text, n, start)
+        if k is None:
+            raise ValueError(f"{text} is no route at n={n}: it visits a 1-cycle twice")
         self.text, self.n, self.start, self.laid = text, n, start, k
         self.on = np.zeros(b.nr, bool)
         self.on[k.cycles] = True
