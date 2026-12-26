@@ -120,7 +120,10 @@ def content(where: str, project_files: Path | None) -> str | None:
         r = subprocess.run(["git", "-C", str(ROOT), "show", where], capture_output=True)
         data = r.stdout if r.returncode == 0 else None
     else:
-        data = (ROOT / where).read_bytes()
+        try:
+            data = (ROOT / where).read_bytes()
+        except FileNotFoundError:
+            return None
     if data is None:
         return None
     data = gzip.decompress(data) if where.endswith(".gz") else lzma.decompress(data) if where.endswith(".xz") else data
@@ -272,11 +275,7 @@ def gather(project_files, public) -> tuple[list[dict], collections.Counter]:
             text = content(name, project_files)
             if text is None:
                 print("not here, last run's strings kept:", name)
-                for c, e in old.items():                            # in their old place, so credit and order stay
-                    if e["source"] == name.replace("pf:", "project files: "):
-                        new.setdefault(c, {k: v for k, v in e.items() if k != "also_found_by"})
-                continue
-            for w, r in words(text):
+            for w, r in words(text or ""):
                 tally["read"] += 1
                 if not is_whole(w):
                     raise SystemExit(f"{name}: a string of {len(w)} is not a superpermutation")
@@ -299,8 +298,16 @@ def gather(project_files, public) -> tuple[list[dict], collections.Counter]:
                                   main_path=r.get("main_path") or r.get("route"), string=c)
                     if "chain" in r and "chain_starts" in r:
                         new[c]["whole_3cycles"] = len(r["chain_starts"])
-    for c, e in old.items():                                        # what a source out of reach had added
-        for tech in e.get("also_found_by", []):
+            # A rerun may omit strings now known through this very corpus.
+            # Restore them before later sources can take discovery credit.
+            for c, e in old.items():
+                if c not in skip and e["source"] == name.replace("pf:", "project files: "):
+                    new.setdefault(c, e.copy())
+    for c, e in old.items():
+        if c in skip:
+            continue
+        new.setdefault(c, e.copy())   # source removed from SOURCES altogether
+        for tech in [e["technique"], *e.get("also_found_by", [])]:
             if tech != new[c]["technique"] and tech not in new[c].setdefault("also_found_by", []):
                 new[c]["also_found_by"].append(tech)
     for c, e in new.items():

@@ -33,14 +33,23 @@ NAMED = (("record", "data/corpus/strings_5905.txt"), ("egan_5906", "data/known/e
 
 def shared_all(X: np.ndarray, scratch: Path) -> np.ndarray:
     exe, sets = scratch / "pairs", X.astype(np.uint8).tobytes()
-    if (scratch / "out").exists() and (scratch / "sets").read_bytes() == sets:      # done before for these strings
-        return np.fromfile(scratch / "out", np.int32).reshape(len(X), len(X))
+    key, out = scratch / "sets", scratch / "out"
+    shape = (len(X), len(X))
+    expected = len(X) ** 2 * np.dtype(np.int32).itemsize
+    if out.exists() and out.stat().st_size == expected and key.exists() and key.read_bytes() == sets:
+        return np.fromfile(out, np.int32).reshape(shape)
     subprocess.run(["g++", "-O3", "-march=native", "-pthread", "-o", str(exe), str(HERE / "pairs.cpp")], check=True)
     np.asarray(maps(), np.int32).tofile(scratch / "maps")
-    (scratch / "sets").write_bytes(sets)
-    subprocess.run([str(exe), str(scratch / "maps"), str(scratch / "sets"), str(scratch / "out"),
-                    str(os.cpu_count())], check=True)
-    return np.fromfile(scratch / "out", np.int32).reshape(len(X), len(X))
+    out.unlink(missing_ok=True)  # never associate a previous matrix with a new key
+    key.write_bytes(sets)
+    with tempfile.TemporaryDirectory(dir=scratch) as folder:
+        result = Path(folder) / "out"
+        subprocess.run([str(exe), str(scratch / "maps"), str(key), str(result), str(os.cpu_count())], check=True)
+        if result.stat().st_size != expected:
+            raise ValueError("wrong size for the pairwise overlap matrix")
+        matrix = np.fromfile(result, np.int32).reshape(shape)
+        result.replace(out)
+        return matrix
 
 
 def groups(S: np.ndarray, size: np.ndarray, part: float = PART) -> np.ndarray:
