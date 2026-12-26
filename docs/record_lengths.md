@@ -4,7 +4,7 @@ Issue [#143](https://github.com/richardms/superperm-search/issues/143) (26 Decem
 
 ## In short
 
-- **Beyond the lists.** A string of 5,904 made of a main path and loops needs a main path of value 20, which has at least 40 rows. Our complete lists without symmetry decide every such main path of the record's make to 58 rows ([every path](every_path.md)) and of the wider make to 54 rows ([wider make](wider_make.md)); the published direct search that our notes record found none on any main path of up to 64 rows, with one program ([every path](every_path.md), section 4). The record's own main paths of 5,905 have 62 to 74 rows. So 65 to 70 rows of the record's make are beyond every search we know of, and the rest of both samples is a second look with programs of our own.
+- **Beyond the lists.** A string of 5,904 made of a main path and loops needs a main path of value 20, which has at least 40 rows. Our complete lists without symmetry decide every such main path of the record's make to 58 rows ([every path](every_path.md)) and of the wider make to 54 rows ([wider make](wider_make.md)); the published direct search that our notes record found none on any main path of up to 64 rows, with one program ([every path](every_path.md), section 4). The record's own main paths of 5,905 have 62 to 74 rows. Rows 65 to 70 extend beyond that reported general search. Earlier searches of selected families already cover some paths there (see section 4).
 - **The record's make, 59 to 70 rows: 4,157 main paths sampled, all dead,** each within 15 steps of our exact search.
 - **The wider make, 55 to 62 rows: 3,132 main paths sampled, all dead,** each within 36 steps of our exact search.
 - **The wider make is the record's own.** Only 1 of the 91 known main paths of 5,905 (70 rows) is of the record's make; the other 90 use rows of 5 or the joins 312, 213 and 132.
@@ -43,9 +43,9 @@ By these parts the whole list at 55 to 62 rows holds roughly 8 million main path
 
 ## 4 What this says
 
-- At the record's own lengths every main path of value 20 that was drawn, 7,289 of them, dies within a few dozen steps of our exact search; none needed the SAT finisher.
-- For 5,904 with loops alone the wall of [issue #79](path_pieces.md) does not matter: value 20 needs at least 40 rows, and from there on every main path is decided at once. What stands between these samples and a complete answer is only the length of the lists: about 18 days of one core for the record's make at 59 to 70 rows, and some 50 days for the wider make at 55 to 62 rows, with this lister.
-- That is no proof. The samples hold about 1 in 500 of the record-make list and 1 in 2,500 of the wider one, and the one family of 5,905 we know is far rarer than either share.
+- All 7,289 sampled entries died within 36 steps without SAT. They represent **7,287 distinct main paths up to reversal** across the two samples. Of these, 45 also occur in the complete record-make list through 58 rows ([#109](https://github.com/richardms/superperm-search/issues/109)).
+- At 59 to 70 rows the four archives checked by [value20_overlap.py](../experiments/every_path/value20_overlap.py) contain 411 distinct earlier negatives from #102, #105 and #132. Of these, 277 have 65 to 70 rows, including 200 of the record's make. Neither sample matches any of the 411 up to reversal. This comparison covers only those archives and exact route matches.
+- Listing dominated these runs. The estimates of 18 and 50 core-days extrapolate listing time from uneven parts. The samples cover 1 in 500 and 1 in 2,500 of the **parts** respectively. The fractions of all passing paths can differ. The cost of finishing the remaining paths is unknown, and neither sample excludes a finish on an unsampled path.
 
 ## 5 Files and commands
 
