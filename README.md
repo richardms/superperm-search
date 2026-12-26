@@ -109,7 +109,7 @@ the technique that made each one. Compared with the superpermutators collection 
 |---|---|
 | [Restrictions at 5,904](docs/n7_restrictions/README.md) | What a string of 5,904 would have to look like, and which cases are left. This line of work has its own words and its own notes |
 | [Every main path of the record's make](docs/every_path.md) | No finish at the 5,904 level up to 58 rows. The 5,905 level is done in part |
-| [5,905 with 41 to 50 rows](docs/mid_lengths.md) | Every main path of the record's make with 41 to 50 rows: all but 9 of 31,991,465 are dead |
+| [5,905 with 41 to 52 rows](docs/mid_lengths.md) | Every main path of the record's make with 41 to 52 rows: all but 9 of 74,926,529 are dead, and every one with 51 or 52 rows |
 | [The wall](docs/wall.md) | The 1,866 short main paths of 5,905 that the complete lists left undecided, taken in the order of an estimate of each search's size: 1,208 are dead, 658 are too hard so far |
 | [The wider make](docs/wider_make.md) | Rows of 5 and every three-letter join, the make of 90 of the 91 known main paths of 5,905. Nothing at the 5,904 level up to 54 rows, and at the 5,905 level up to 38 rows no finish of the known kind |
 | [Rows of 2 and four-letter joins](docs/rows_of_two.md) | Complete lists at the 5,904 level with rows of 2 up to 54 rows, and with every four-letter join up to 50 rows: all dead |
