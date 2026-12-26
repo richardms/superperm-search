@@ -40,17 +40,22 @@ nearest stored string (`structure_census/nearest.py`). It is in `data/message_pa
 settings with seed 2 ended one loop short. None of our earlier finishers without a symmetry (random repair, issue 47;
 SAT, issue 82; tear-out and solve, issue 129) had finished a short main path from nothing.
 
-**Egan's 18-row main path `666466646646664666`** (124 loops to place; 144 finishes stored: 2 mirror-symmetric ones
-and 142 reached from them by four-loop flips, issue 73). Populations of up to 4,000 end one or two loops short (5 or
-10 of 620 1-cycles uncovered). When the last 12 to 40 loops are handed to an exact search, every partial finish still
-kept is proved dead. Following the 144 known finishes step by step (`KNOWN`) shows why:
+**Egan's 18-row main path `666466646646664666`** needs 124 loops. The 144 reference finishes used here
+can be reconstructed from two [mirror finishes](../data/mirror_finish/strings_mirror.jsonl) and the 142
+[issue 73 strings](../data/cross_finish/strings_new.jsonl.gz) for this path. The latter are labelled as
+74 from flips, 62 from crossing and six from region searches. The [83 strings published by Egan](../data/known/egan_7_5906_all83.txt)
+contain 52 on this path, including both mirror examples. Adding the other 50 gives 194 distinct finishes in
+these files. Neither count establishes completeness.
+
+Populations of up to 4,000 end one or two loops short (5 or 10 of 620 1-cycles uncovered). When the last 12 to 40
+loops are handed to an exact search, every partial finish still kept is proved dead. Following the 144 reference finishes step by step (`KNOWN`) shows why:
 
 - at the third step the messages give the chance 1.000 to a loop that 2 of the 144 use and 0.000 to one that 143 use.
   Softer prices (e^-1 to e^-4) leave them just as sure of themselves: at e^-2 they give 1.000 and 0.037 to two loops
-  that 114 and 128 of the known finishes use. The messages freeze, a known failure of belief propagation on problems
+  that 114 and 128 of the 144 reference finishes use. The messages freeze, a known failure of belief propagation on problems
   with hard constraints and few solutions;
 - branching on the part with the fewest usable loops (8 children at most, partial finishes with a part that no loop
-  can reach dropped) and using the estimate only to rank, the step at which the last partial finish of a known finish
+  can reach dropped) and using the estimate only to rank, the step at which the last match to the reference set
   is dropped:
 
 | kept | ranking | seed | step (of 124) |
@@ -66,14 +71,22 @@ So the estimate ranks only a little better than chance, and keeping one partial 
 brings no steady gain.
 
 **The estimate at n = 6**, against exact counts (`data/message_passing/n6_check.jsonl`: 77 random main paths, 47 of
-them counted to the end within 30,000 nodes):
+them counted to the end within 30,000 nodes).
 
-| | need fewer than one left out | need one or more | messages stop settling first |
-|---|---|---|---|
-| 29 with finishes | 27 | 0 | 2 |
-| 18 without | 7 | 6 | 5 |
+The table separates an estimated zero crossing of S(u) from a scan that reached b = 9 without one.
+For the latter, u is the last settled mean number of uncovered 1-cycles. Scans that stopped settling are separate.
 
-A weak filter, not a verdict.
+| Scan outcome | 29 with finishes | 18 without |
+|---|---:|---:|
+| Crossing at u < 1 | 14 | 6 |
+| Crossing at u ≥ 1 | 0 | 6 |
+| No crossing, last u < 1 | 13 | 0 |
+| No crossing, last u ≥ 1 | 0 | 1 |
+| Messages stopped settling | 2 | 5 |
+
+For `53235523`, `cross = -1` means no crossing was observed. At b = 9 the scan still has u = 1.334 and S = 0.40.
+Thus 27 of 29 paths with finishes and 6 of 18 without reached the below-one group by either measure.
+This is a weak ranking signal. Only the completed exact searches decide whether a finish exists.
 
 **The estimate at n = 7** settles all the way only on main paths with many finishes: `66666` (S at no left-out
 1-cycle about 26, that is e^26 finishes) and Egan's path (about 0). On the record's own 91 main paths the messages stop
