@@ -122,6 +122,7 @@ the technique that made each one. Compared with the superpermutators collection 
 | [Six 16-row chains](docs/six_chain_bound.md) | With six such chains, one main path and otherwise only loops there is no string of 5,905 or less |
 | [Pieces of the record](docs/path_pieces.md), [finishes carried over](docs/carry_finish.md) | The record's main paths cut shorter, and known main paths with one end changed. Nothing new in substance, but many cases are open |
 | [Set first, walk second](docs/set_walk.md) | No cheaper walk through the 1-cycles of a known main path, wherever that could be decided |
+| [Loops first](docs/loop_first.md) | Through the loops of each known string of 5,905, the only main paths from the same first permutation are the known ones and the same read backwards, and none is at the 5,904 level. The loops of the strings of 5,906 and the near misses' forests give no new string of 5,905 or less either |
 
 ### Other methods
 
@@ -134,6 +135,7 @@ the technique that made each one. Compared with the superpermutators collection 
 | [Message passing](docs/message_passing.md) | Belief propagation estimates the number of finishes of a main path and guides a beam-search finisher: one new string of 5,907, no way through the short main paths |
 | [Tearing out a part](docs/tear_out.md) | A large-neighbourhood search that solves parts of a finish again exactly. It stalls on short main paths |
 | [Counting each symbol's loops](docs/loop_counts.md) | A symbol with at most one loop is about as cheap to rule out as a barred one, but the pigeonhole on loops per symbol does not get through the short main paths |
+| [Soft loops](docs/soft_loops.md) | Weights from a weighted count of spanning trees rank the loops of the known finishes a little better than simple rules, but as an order for the exact finisher they do worse than a random order |
 
 ## Stage 3: annealing
 

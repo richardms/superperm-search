@@ -12,7 +12,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "experiments" / "loop_first"))
 
 from superperm.routes import parse  # noqa: E402
-from through import every_start, groups_of, join_codes, search  # noqa: E402
+from through import every_start, groups_of, join_codes, search, window_need  # noqa: E402
 
 KNOWN = ROOT / "data" / "cross_finish" / "every_finish_5905.jsonl"
 # the one known main path of the record's make (rows 6, 4, 3; joins 321 and 4321)
@@ -57,6 +57,17 @@ def test_the_window_near_the_ends_holds_every_known_main_path():
         for i, d in enumerate(rows):
             if d == 5 or (i > 0 and before[i] not in ("321", "4321")):
                 assert i < 8 or sum(rows[i:]) <= 42
+
+
+def test_window_need_of_the_known_main_paths():
+    paths = [x["route"] for x in known()]
+    assert window_need(RECORD_MAKE, 0) == 0
+    assert max(window_need(r, 8) for r in paths) == 37 and max(window_need(r, 7) for r in paths) > 42
+    x = next(r for r in known() if window_need(r["route"], 8) == 37)
+    wide = join_codes("321,312,231,132,213,4321")
+    for tail, held in ((37, True), (36, False)):
+        res = search(x["finishes"][0], wide, [6, 5, 4, 3], 15, 2e9, ends=8, tail=tail)
+        assert (x["route"] in [f["route"] for f in res["found"]]) == held
 
 
 def test_window_search_keeps_the_rule_it_is_given():
@@ -113,3 +124,37 @@ def test_near_forest_enumeration_does_not_block_strict_supersets(monkeypatch):
     forests, _ = near_forest.near_forests("synthetic", k, 500)
     assert {tuple(f["loops"]) for f in forests} == expected
     assert len(forests) == len(expected)
+
+
+DATA = ROOT / "data" / "loop_first"
+
+
+def data(name):
+    return [json.loads(x) for x in (DATA / name).open()]
+
+
+def test_stored_searches_through_the_known_finishes():
+    from superperm.routes import mirror
+    rows = data("known_finishes.jsonl")
+    paths = {x["route"] for x in known()}
+    assert len(rows) == 96 and sum(len(x["main_paths"]) for x in rows) == 364
+    for x in rows:
+        assert x["record_make"]["found"] == ([RECORD_MAKE] if RECORD_MAKE in x["main_paths"] else [])
+        w = x["window_8_42"]
+        assert set(x["main_paths"]) <= set(w["found"])
+        assert all(r in paths or mirror(r) in paths for r in w["found"])
+        assert x["value_20"]["found"] == []
+        assert not (x["record_make"]["capped"] or w["capped"] or x["value_20"]["capped"])
+
+
+def test_stored_searches_through_other_loops():
+    egan = data("egan_5906.jsonl")
+    assert len(egan) == 83 and all(x["value_10"]["found"] == [x["main_path"]] for x in egan)
+    near = data("near_miss_forests.jsonl")
+    assert len(near) == 32 and all(len(x["left"]) == 5 for x in near)
+    assert all(x["window_12_66_value_20"]["found"] == [] == x["record_make_15"]["found"] for x in near)
+    known_sets = {tuple(x["loops"]) for x in data("known_finishes.jsonl")}
+    for x in data("corpus_5906.jsonl"):
+        assert x["window_8_42_value_15"]["found"] == [] or tuple(x["loops"]) in known_sets
+    start = json.loads((DATA / "every_start_record_make.json").read_text())
+    assert start["starts"] == 5040 and start["found"] == [dict(start=0, routes=[RECORD_MAKE])] and start["capped"] == []

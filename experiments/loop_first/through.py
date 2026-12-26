@@ -40,7 +40,7 @@ sys.path.insert(0, str(ROOT / "experiments" / "powers"))
 from allpaths import gains, tables  # noqa: E402
 from powers import join_codes, tag  # noqa: E402
 from superperm.evaluator import is_superpermutation  # noqa: E402
-from superperm.routes import build_string  # noqa: E402
+from superperm.routes import build_string, parse  # noqa: E402
 
 N = 7
 
@@ -323,6 +323,19 @@ def groups_of(loops):
     for c in uf:
         comp[c] = roots.setdefault(find(c), len(roots))
     return comp, len(roots)
+
+
+def window_need(route, ends):
+    """The least TAIL with which the window of the first `ends` rows holds this main path: its rows of 5 and its
+    joins other than 321 and 4321 must each come in the first `ends` rows or when at most TAIL 1-cycles are left."""
+    rows = parse(route)
+    total, laid, need = sum(d for d, _ in rows), 0, 0
+    for k, (d, _) in enumerate(rows):
+        into = rows[k - 1][1] if k > 0 else "321"
+        if k >= ends and (d == 5 or into not in ("321", "4321")):
+            need = max(need, total - laid)
+        laid += d
+    return need
 
 
 def search(loops, joins, rows, vmin=15, cap=2e8, room=10_000, cut=False, ends=1000, tail=1000, start=0):
