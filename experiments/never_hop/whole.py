@@ -1,9 +1,9 @@
-"""Finish a main path with loops when some symbols are barred from hopping (no mirror pairs: any finish).
+"""Finish a main path with loops when some symbols are barred in added loops (no mirror pairs: any finish).
 
 usage: whole.py ROUTE CAP [SYMBOLS e.g. 5 or 2,4 | -] [SEED]
        whole.py --all ROUTE CAP [SEED]      every single symbol in turn
 
-"dead" is a proof for that set of barred symbols only.  With no symbol barred this is the plain search for any
+"dead" is a proof for that set of loop bars only. The main path can still make those symbols hop.  With no symbol barred this is the plain search for any
 finish (the same question as superperm.forest.settle, by another search order).
 """
 from __future__ import annotations

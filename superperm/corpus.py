@@ -212,6 +212,8 @@ def build(out: str | Path, kernels, hours: float, processes: int = 4, workers: i
         for line in f.read_text().split():
             seen.add(canonical(line))
             counts[len(line)] = counts.get(len(line), 0) + 1
+    for f in (out / "gathered").glob("strings_*.txt"):       # strings of other experiments: known, not counted
+        seen.update(canonical(line) for line in f.read_text().split())
     if (out / "corpus.jsonl").exists():
         for x in (out / "corpus.jsonl").read_text().splitlines():
             r = json.loads(x)

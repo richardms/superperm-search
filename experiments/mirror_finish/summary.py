@@ -9,7 +9,7 @@ import json
 from pathlib import Path
 
 DATA = Path(__file__).resolve().parents[2] / "data" / "mirror_finish"
-FAMILY = {"plain": "plain mirror pairs", "one": "one symbol never hops", "two": "two symbols never hop"}
+FAMILY = {"plain": "plain mirror pairs", "one": "one symbol barred in loops", "two": "two symbols barred in loops"}
 LENGTH = {5: "5,907", 10: "5,906", 15: "5,905", 20: "5,904"}
 
 
@@ -34,7 +34,7 @@ if __name__ == "__main__":
         total = c["works"] + c["dead"] + c["open"]
         print(f"| {LENGTH.get(-key[0], -key[0])} | {FAMILY[key[1]]} | {key[2]} | {len(c['paths']):,} | {total:,} | {c['works']:,} | {c['dead']:,} | {c['open']:,} |")
     print()
-    print("| string | main path | rows | never hop | strings | known before |")
+    print("| string | main path | rows | barred in loops | strings | known before |")
     print("|---|---|---|---|---|---|")
     groups: dict[tuple, dict] = {}
     for r in strings:
