@@ -86,7 +86,10 @@ def near_forests(text, k, count, seconds=600.0):
                 continue
             loops = sorted({int(use[who[o]]) for o in chosen})
             out.append(dict(loops=loops, left=left))
-            s.add_clause([-lv[who[o]] for o in sorted(set(chosen))])
+            # Block this exact loop set, not its supersets. With at most K uncovered
+            # classes, a larger forest may also be feasible.
+            selected = {who[o] for o in chosen}
+            s.add_clause([-v if q in selected else v for q, v in enumerate(lv)])
     finally:
         s.delete()
     return out, round(time.time() - t0, 1)

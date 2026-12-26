@@ -47,7 +47,7 @@ N = 7
 
 @njit(cache=True)
 def _through(joins, rows, mmax, vmin, gain, jt, cost, cyc, w1i, w2, comp, ncomp, target, cap, out, wide_j, wide_r,
-             ends, tail):
+             ends, tail, start):
     """comp[c] = -1 for a 1-cycle outside F's loops, else its group.  out[i] = rows, value, then (join, row) ...
     A join with wide_j[j] or a row with wide_r[d] (the wider make's extras) is taken only in the first `ends` rows
     or once at most `tail` 1-cycles are left to lay.  Returns (found, nodes, overflow, capped)."""
@@ -96,7 +96,7 @@ def _through(joins, rows, mmax, vmin, gain, jt, cost, cyc, w1i, w2, comp, ncomp,
         more = (rest + 5) // 6
         if more > left or target - 5 * (depth + 1 + more) - (cs[depth] + jc) < vmin:
             continue
-        ee, ok, xx = (0 if depth == 0 else jt[j, xs[depth]]), True, 0
+        ee, ok, xx = (start if depth == 0 else jt[j, xs[depth]]), True, 0
         for q in range(d):
             c = cyc[ee]
             if seen[c] or (comp[c] >= 0 and hit[comp[c]] > 0):
@@ -135,7 +135,7 @@ def _through(joins, rows, mmax, vmin, gain, jt, cost, cyc, w1i, w2, comp, ncomp,
 
 @njit(cache=True)
 def _through_cut(joins, rows, mmax, vmin, gain, jt, cost, cyc, w1i, w2, comp, ncomp, members, target, cap, out,
-                 segc, segl, cseg, ncseg):
+                 segc, segl, cseg, ncseg, start):
     """_through with a look-ahead: a 1-cycle outside F's loops that is not yet on the path must still lie in some
     possible row (a run of 3 to 6 consecutive 1-cycles of one 2-cycle that are all free: off the path, and either
     outside F's loops or in a group with no 1-cycle on the path yet).  segc[s, :segl[s]] are the 1-cycles of
@@ -209,7 +209,7 @@ def _through_cut(joins, rows, mmax, vmin, gain, jt, cost, cyc, w1i, w2, comp, nc
         more = (rest + 5) // 6
         if more > left or target - 5 * (depth + 1 + more) - (cs[depth] + jc) < vmin:
             continue
-        ee, ok, xx = (0 if depth == 0 else jt[j, xs[depth]]), True, 0
+        ee, ok, xx = (start if depth == 0 else jt[j, xs[depth]]), True, 0
         for q in range(d):
             c = cyc[ee]
             if seen[c] or (comp[c] >= 0 and hit[comp[c]] > 0):
@@ -325,7 +325,8 @@ def groups_of(loops):
     return comp, len(roots)
 
 
-def search(loops, joins, rows, vmin=15, cap=2e8, room=10_000, cut=False, ends=1000, tail=1000):
+def search(loops, joins, rows, vmin=15, cap=2e8, room=10_000, cut=False, ends=1000, tail=1000, start=0):
+    """Every main path from permutation `start` through what the loops leave, of value vmin or more."""
     names, ji, jt, cost, cyc, w1i, w2, through = tables(joins)
     comp, ncomp = groups_of(loops)
     target = int((comp < 0).sum()) + ncomp
@@ -341,23 +342,35 @@ def search(loops, joins, rows, vmin=15, cap=2e8, room=10_000, cut=False, ends=10
             members[k, :len(m)] = m
         segc, segl, cseg, ncseg = possible_rows(cyc, w1i, w2, comp, rows)
         n, nodes, over, capped = _through_cut(ji, rw, mmax, vmin, gain, jt, cost, cyc, w1i, w2, comp, ncomp, members,
-                                              target, int(cap), out, segc, segl, cseg, ncseg)
+                                              target, int(cap), out, segc, segl, cseg, ncseg, int(start))
     else:
         wide_j = np.array([nm not in ("321", "4321") for nm in names], np.bool_)
         wide_r = np.array([d not in (6, 4, 3) for d in rw], np.bool_)
         n, nodes, over, capped = _through(ji, rw, mmax, vmin, gain, jt, cost, cyc, w1i, w2, comp, ncomp, target,
-                                          int(cap), out, wide_j, wide_r, ends, tail)
+                                          int(cap), out, wide_j, wide_r, ends, tail, int(start))
     found = []
     for i in range(n):
         m = int(out[i, 0])
         text = "".join((tag(names[int(out[i, 2 + 2 * a])]) if a else "") + str(int(out[i, 3 + 2 * a]))
                        for a in range(m))
-        w = build_string(text, sorted(loops), N, 0)
+        w = build_string(text, sorted(loops), N, int(start))
         ok = bool(w) and is_superpermutation(w, N)
         found.append(dict(route=text, rows=m, value=int(out[i, 1]), length=len(w) if ok else None, ok=ok,
                           string=w if ok else None))
     return dict(groups=ncomp, target=target, steps=int(nodes), capped=bool(capped), overflow=bool(over), found=found)
 
+
+
+def every_start(loops, joins, rows, vmin=15, cap=2e8, ends=1000, tail=1000, starts=None):
+    """search() from every permutation (or each of `starts`). -> (total steps, [(start, result)] for every start
+    that found a main path or hit the cap)."""
+    total, hits = 0, []
+    for p in (range(5040) if starts is None else starts):
+        r = search(loops, joins, rows, vmin, cap, ends=ends, tail=tail, start=int(p))
+        total += r["steps"]
+        if r["found"] or r["capped"] or r["overflow"]:
+            hits.append((int(p), r))
+    return total, hits
 
 if __name__ == "__main__":
     inp, outp = sys.argv[1], sys.argv[2]

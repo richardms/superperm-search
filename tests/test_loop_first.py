@@ -12,7 +12,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "experiments" / "loop_first"))
 
 from superperm.routes import parse  # noqa: E402
-from through import groups_of, join_codes, search  # noqa: E402
+from through import every_start, groups_of, join_codes, search  # noqa: E402
 
 KNOWN = ROOT / "data" / "cross_finish" / "every_finish_5905.jsonl"
 # the one known main path of the record's make (rows 6, 4, 3; joins 321 and 4321)
@@ -76,3 +76,40 @@ def test_the_near_miss_has_exactly_four_forests_that_leave_five_and_none_that_le
         comp, ng = groups_of(f["loops"])
         assert int((comp < 0).sum()) + ng == 425            # its 420 1-cycles and the 5 left
     assert near_forests(K_STAR, 4, 5)[0] == []
+
+
+def test_other_first_permutations_through_the_record_make_finish():
+    # all 5,040 were run once (data/loop_first/every_start_record_make.json): only permutation 0 has a main path
+    x = next(r for r in known() if r["route"] == RECORD_MAKE)
+    total, hits = every_start(x["finishes"][0], join_codes("321,4321"), [6, 4, 3], 15, 2e8, starts=[0, 1, 7, 5039])
+    assert [(p, [f["route"] for f in r["found"]]) for p, r in hits] == [(0, [RECORD_MAKE])]
+
+
+def test_near_forest_enumeration_does_not_block_strict_supersets(monkeypatch):
+    """At-most K can permit different forest sizes; compare with every disjoint packing."""
+    pytest.importorskip("pysat")
+    from itertools import combinations
+    import numpy as np
+    import near_forest
+
+    # Seven loops, each with its own main-path root and five off-path members.
+    # Any two loops intersect in at most one off-path member.
+    sets = [
+        (9, 13, 21, 26, 30), (0, 9, 20, 24, 32), (3, 4, 14, 29, 30),
+        (0, 8, 15, 17, 19), (1, 10, 12, 21, 29), (1, 5, 11, 14, 32),
+        (6, 12, 16, 25, 33),
+    ]
+    n, k = 35, 30
+    hm = np.array([(n + i, *s) for i, s in enumerate(sets)])
+    on = np.array([False] * n + [True] * len(sets))
+    monkeypatch.setattr(near_forest, "problem", lambda _: (np.arange(len(sets)), hm, on))
+    expected = set()
+    for size in range(len(sets) + 1):
+        for ids in combinations(range(len(sets)), size):
+            covered = [c for i in ids for c in sets[i]]
+            if len(covered) == len(set(covered)) and n - len(covered) <= k:
+                expected.add(ids)
+    assert len(expected) == 26
+    forests, _ = near_forest.near_forests("synthetic", k, 500)
+    assert {tuple(f["loops"]) for f in forests} == expected
+    assert len(forests) == len(expected)
