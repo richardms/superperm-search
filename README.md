@@ -96,9 +96,9 @@ strings were not compared with public collections.
 |---|---|
 | [Egan's 5,906](docs/stage2_findings.md) | Where that string spends its characters |
 | [A symbol that never hops](docs/never_hop.md) | In every published string of 5,905 exactly one symbol never hops |
-| [Census of structures](docs/structure_census.md) | The 98 published strings of 5,905 are one construction in 98 variants. The strings of 5,906 are two unrelated families and a few others |
+| [Census of structures](docs/structure_census.md) | The 98 published strings of 5,905 are one construction in 98 variants. The strings of 5,906 that were stored at the time are two unrelated families and a few others |
 | [Almost mirror-symmetric](docs/near_mirror.md) | On the record's mirror-symmetric main paths every finish is at least 10 loops away from its own mirror image |
-| [Main paths on six symbols](docs/lift_from_six.md) | A main path is a walk on six symbols, but no known string of 872 lifts to a 5,907 in the plain way |
+| [Main paths on six symbols](docs/lift_from_six.md) | A main path with only the joins 321 and [4321] is a walk on six symbols, but no known string of 872 lifts to a 5,907 in the plain way |
 
 ### Searches that found nothing shorter
 
@@ -106,10 +106,10 @@ strings were not compared with public collections.
 |---|---|
 | [Restrictions at 5,904](docs/n7_restrictions/README.md) | What a string of 5,904 would have to look like, and which cases are left. This line of work has its own words and its own notes |
 | [Every main path of the record's make](docs/every_path.md) | No finish at the 5,904 level up to 58 rows. The 5,905 level is done in part |
-| [Mirror-symmetric main paths to 75 rows](docs/long_palindromes.md), [overlap of the two lists](docs/palindrome_overlap.md) | At the 5,905 level only the 13 known ones work, and 14 are open. Nothing at 5,904 |
+| [Mirror-symmetric main paths to 75 rows](docs/long_palindromes.md), [overlap of the two lists](docs/palindrome_overlap.md) | At the 5,905 level only the 13 known ones work, and 16 are open. Nothing at 5,904 |
 | [Closed chains with a half turn](docs/long_rings.md), [repeated units](docs/powers.md) | Chains of up to 74 rows and main paths of up to 75 rows. Every listed one is dead |
 | [Six 16-row chains](docs/six_chain_bound.md) | With six such chains, one main path and otherwise only loops there is no string of 5,905 or less |
-| [Pieces of the record](docs/path_pieces.md), [finishes carried over](docs/carry_finish.md) | Shortened or changed main paths of the record give nothing new in substance |
+| [Pieces of the record](docs/path_pieces.md), [finishes carried over](docs/carry_finish.md) | The record's main paths cut shorter, and known main paths with one end changed. Nothing new in substance, but many cases are open |
 | [Set first, walk second](docs/set_walk.md) | No cheaper walk through the 1-cycles of a known main path, wherever that could be decided |
 
 ### Other methods
