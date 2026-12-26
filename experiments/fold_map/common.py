@@ -46,8 +46,9 @@ class Kernel:
 
 def solve(k: Kernel, order=None, cap=300_000, seed=0, restarts=(3_000, 100_000), check=True):
     """Exact search for loops that finish the kernel. order: a score per 2-cycle, or per (2-cycle, place of the
-    1-cycle it hangs from) as an array (2-cycles, n-1); higher is tried first. None gives the random order of
-    superperm.forest.settle. -> (status, loops, nodes)"""
+    1-cycle it hangs from) as an array (2-cycles, n-1); higher is tried first. None ranks all options once at random,
+    the same for every 1-cycle. "settle" shuffles the options of each 1-cycle on its own, step for step as
+    superperm.forest.settle does. -> (status, loops, nodes)"""
     b, n = board(k.n), k.n
     nr, nb, on = b.nr, n - 2, k.on
     if k.need < 0:
@@ -66,7 +67,11 @@ def solve(k: Kernel, order=None, cap=300_000, seed=0, restarts=(3_000, 100_000),
         return "dead", None, 0
     use = np.array(use)
     rng = np.random.default_rng(seed)
-    if order is None:
+    own = isinstance(order, str)
+    if own:
+        assert order == "settle", order
+        key = np.zeros(len(use))
+    elif order is None:
         key = rng.random(len(use))
     else:
         order = np.asarray(order, float)
@@ -78,7 +83,7 @@ def solve(k: Kernel, order=None, cap=300_000, seed=0, restarts=(3_000, 100_000),
     rn = np.array([len(x) for x in lists], np.int32)
     ro = np.full((nr, max(1, rn.max())), -1, np.int32)
     for c in range(nr):
-        ro[c, :rn[c]] = lists[c]
+        ro[c, :rn[c]] = rng.permutation(np.array(lists[c], np.int32)) if own else lists[c]
     hang, brings = np.array(hang, np.int32), np.array(brings, np.int32)
     sol, total = np.zeros(nr, np.int32), 0
     for limit in [c for c in restarts if c < cap] + [cap]:
@@ -113,3 +118,10 @@ def hangs(k: Kernel, loops):
                 reached[b.members[q]] = True
         left = rest
     return out
+
+
+def closes_cycle(parent, hang, rest):
+    """Would attaching the new 1-cycles to hang close a directed cycle?"""
+    while parent[hang] != -1:
+        hang = parent[hang]
+    return hang in rest

@@ -6,8 +6,8 @@ For a given kernel, a network predicts which 2-cycles are pure loops and which 1
 
 ## Result in short
 
-- **At n=6 the map does not pay.** On held-out working kernels it cuts the solver's steps by about a third, but the network takes longer than the whole solve: 5.6 ms against 3.2 ms.
-- **At n=7 the map cuts steps a great deal inside the known 5,905 family.** A map trained only at n=6 cut the median from 10,707 steps to 326 with four passes. A map that also saw the 5,905 training kernels cut it to 95 with one pass and was 2.4 times faster in total time.
+- **At n=6 the map does not pay.** On held-out working kernels it cuts the solver's steps by about a third, but the network takes longer than the whole solve: 6.4 ms in all against 2.8 ms.
+- **At n=7 the map cuts steps a great deal inside the known 5,905 family.** A map trained only at n=6 cut the median from 10,707 steps to 326 with four passes. A map that also saw the 5,905 training kernels cut it to 95 with one pass and took 23 ms in all against 40 ms.
 - **Outside that family it did nothing.** Egan's 5,906 kernels and the 5,907 kernel stayed undecided with every order. On 243 n=7 retries, all orders gave the same 121 dead and 122 undecided results. None yielded a working kernel.
 - **For kernels with rows cut out (part 2) a one-pass map is no better than the habit table**, and at the same beam it loses clearly to the step-by-step network. In equal time a wide beam with either cheap score beats that network at n=6.
 - **The map has to be nearly perfect to help.** Given the true loops alone, the n=6 solver took a median 14.5 steps per loop. Given their attachment classes too, it took one step per loop in the test. With a quarter of that set hidden it already takes 5 times the steps needed at n=6, and with half hidden 21 times.
@@ -57,36 +57,44 @@ Against known loop sets of held-out n=6 kernels the one-pass map reaches AUC 0.7
 
 ## Solver steps and time
 
-Three seeds per kernel and order. Times are on one CPU core. "Total" adds the network's time to the solver's. "Attached" is a simple order: loops that touch the kernel first.
+Three seeds per kernel and order, at most 403,003 steps. Times are on one CPU core. "Total" adds the network's time to the solver's. The simple orders:
+
+- **random** ranks all choices (a loop and the 1-cycle it hangs from) once at random, and every 1-cycle tries its choices in that order. The maps are compared with it, because a map is also one ranking for all.
+- **settle** is the standard solver's own order: each 1-cycle shuffles its choices separately. At n=7 it takes three times the steps of one common ranking.
+- **attached** tries loops that touch the kernel first.
 
 **n=6, 300 held-out working kernels (median 21 loops)**
 
 | Order | Steps, median | Steps, mean | Solver ms | Map ms | Total ms |
 |---|---:|---:|---:|---:|---:|
-| random | 962 | 2,528 | 3.15 | | 3.15 |
-| attached | 921 | 2,062 | 2.62 | 0.01 | 2.63 |
-| n=6 map, 1 pass | 722 | 1,668 | 2.25 | 3.31 | 5.56 |
-| n=6 map, 4 passes | 568 | 1,548 | 2.07 | 10.92 | 12.99 |
-| n=6+7 map, 1 pass | 695 | 1,633 | 2.22 | 2.90 | 5.12 |
+| random | 962 | 2,528 | 2.79 | | 2.79 |
+| settle | 910 | 2,169 | 2.62 | | 2.62 |
+| attached | 921 | 2,062 | 2.31 | 0.01 | 2.32 |
+| n=6 map, 1 pass | 722 | 1,668 | 2.07 | 4.28 | 6.35 |
+| n=6 map, 4 passes | 568 | 1,550 | 1.94 | 14.6 | 16.6 |
+| n=6+7 map, 1 pass | 695 | 1,633 | 2.04 | 3.68 | 5.72 |
 
-On 300 held-out dead n=6 kernels every order takes the same 385 steps on average, and the map adds its 3 ms to a 0.7 ms proof.
+On 300 held-out dead n=6 kernels every order takes 385 to 387 steps on average, and the map adds its 4 ms to a 0.7 ms proof.
 
 **n=7, 36 held-out working kernels of the 5,905 family (`val_ends`, median 65 loops)**
 
 | Order | Steps, median | Steps, mean | Solver ms | Map ms | Total ms |
 |---|---:|---:|---:|---:|---:|
-| random | 10,707 | 28,524 | 43.8 | | 43.8 |
-| attached | 10,708 | 28,526 | 43.4 | 0.02 | 43.4 |
-| n=6 map, 1 pass | 2,100 | 28,834 | 43.0 | 14.6 | 57.6 |
-| n=6 map, 2 passes | 350 | 5,959 | 10.4 | 25.1 | 35.5 |
-| n=6 map, 4 passes | 326 | 415 | 2.4 | 47.0 | 49.5 |
-| n=6 map, 8 passes | 372 | 11,369 | 16.9 | 90.5 | 107.4 |
-| n=6+7 map, 1 pass | 95 | 2,449 | 5.4 | 12.9 | 18.4 |
-| n=6+7 map, 4 passes | 3,501 | 6,757 | 11.5 | 46.1 | 57.6 |
+| random | 10,707 | 28,524 | 40.2 | | 40.2 |
+| settle | 32,667 | 40,810 | 57.8 | | 57.8 |
+| attached | 10,708 | 28,526 | 40.1 | 0.04 | 40.2 |
+| n=6 map, 1 pass | 2,100 | 28,834 | 39.5 | 19.4 | 58.9 |
+| n=6 map, 2 passes | 350 | 5,959 | 9.7 | 36.0 | 45.7 |
+| n=6 map, 4 passes | 326 | 415 | 2.3 | 69.2 | 71.5 |
+| n=6 map, 8 passes | 372 | 11,092 | 15.3 | 137 | 152 |
+| n=6+7 map, 1 pass | 95 | 2,449 | 5.1 | 18.2 | 23.4 |
+| n=6+7 map, 4 passes | 3,501 | 6,757 | 10.6 | 69.1 | 79.7 |
 
-- **The n=6 map carries over to n=7.** It never saw an n=7 kernel. With four passes it needed fewer steps than the random order on all 36 kernels, and the solver's own time fell 18 times. The network's 47 ms uses up the gain at four passes. Two passes gave the lowest mean total for the n=6 map, 35.5 ms against 43.8 ms for random order.
+- **The n=6 map carries over to n=7.** It never saw an n=7 kernel. With four passes it needed fewer steps than the random order on all 36 kernels, and the solver's own time fell 18 times. The network's 69 ms uses up the gain. Two passes gave the lowest mean total for the n=6 map, 45.7 ms against 40.2 ms for the random order, so in time it does not pay.
 - **Refining matters there, but it is not steady.** One pass leaves the mean unchanged, four passes minimise solver steps, and eight are worse again. The comparison covers four settings tried on the same sample.
-- **The n=6+7 map with one pass is 2.4 times faster in total.** 28% of its runs took no wrong turn. These kernels share their middle with its training kernels, so this shows a learned family, not a new one. More passes make it worse.
+- **The n=6+7 map with one pass is 1.7 times faster in total than the random order**, and 2.5 times faster than the standard solver. 28% of its runs took no wrong turn. These kernels share their middle with its training kernels, so this shows a learned family, not a new one. More passes make it worse.
+- **Measured twice.** These tables are from 26 December. The first run, on 23 December on another machine, gave the same steps apart from the ring check below, but its network was quicker: 12.9 ms a pass at n=7 instead of 18.2 ms. There the n=6+7 map was 2.4 times faster than the random order instead of 1.7 times, and the n=6 map with two passes was a little faster (35.5 ms against 43.8 ms). So the steps can be compared between machines, the times cannot.
+- **The ring check.** A map of several passes fixes its most confident loops. In the first version it could fix loops that hang from each other in a ring, which no string allows. That happened in 7 of 1,800 maps at n=6 and in 2 of 216 at n=7. The exact solver refuses such a ring, so no verdict was wrong. The map now refuses it too, and the mean steps changed by 0.1% (n=6, four passes) and 2.4% (n=7, eight passes). The runs below that use a map of several passes (the 8 kernels, the 122 undecided ones, n=8) were repeated with the check and gave the same results.
 
 **n=7, the 8 kernels of another family (`test`: Egan's seven 5,906 kernels and the 5,907 kernel, 116 to 124 loops)**
 

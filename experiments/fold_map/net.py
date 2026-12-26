@@ -6,7 +6,7 @@ import numpy as np
 import torch
 from torch import nn
 
-from common import board
+from common import board, closes_cycle
 
 WIDTH, ROUNDS = 64, 5
 
@@ -74,6 +74,7 @@ def loop_map(net, k, passes=1):
     given = np.zeros((1, b.nq), np.float32)
     score = np.full((b.nq, b.n - 1), -1e9)
     taken = k.on.copy()                                       # on the kernel or brought in by a fixed loop
+    parent = np.full(b.nr, -1, dtype=np.int32)
     for r in range(passes):
         ring, loop, glob, cand = encode(b, on, bad, given)
         p = net(b, ring, loop, glob)[0].numpy()
@@ -90,6 +91,9 @@ def loop_map(net, k, passes=1):
             mem = b.members[q]
             rest = np.delete(mem, a)
             if given[0, q] == 0 and not taken[rest].any():
+                if closes_cycle(parent, mem[a], rest):
+                    continue
+                parent[rest] = mem[a]
                 given[0, q] = 1
                 taken[rest] = True
                 score[q, a] = 1e3 - 100.0 * r + p[q, a]

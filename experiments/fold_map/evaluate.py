@@ -1,7 +1,8 @@
 """Exact solver steps and time on held-out kernels, with the loops tried in different orders.
 usage: evaluate.py OUT.jsonl N SPLIT LABEL COUNT CAP NET.pt [NET.pt ...]
-orders: random (as superperm.forest.settle), attached (loops hung on the kernel first), scarce (loops whose 1-cycles
-have the fewest other loops first), and for each network the map after 1, 2, 4 and 8 passes.
+orders: random (all options ranked once at random), settle (each 1-cycle's options shuffled on their own, as in
+superperm.forest.settle), attached (loops hung on the kernel first), scarce (loops whose 1-cycles have the fewest other
+loops first), and for each network the map after 1, 2, 4 and 8 passes.
 Each order runs with three seeds (the seed breaks ties and sets the restarts). Times are single-threaded; the map's
 time is given apart from the solver's."""
 import json
@@ -43,7 +44,7 @@ with open(out, "w") as f:
     for r in routes:
         k = Kernel(r["route"], n, r["entry"])
         rec = dict(id=r["id"], route=r["route"], need=k.need, family=r["family"], runs={})
-        orders = [("random", lambda: None), ("attached", lambda: attached(k)), ("scarce", lambda: scarce(k))]
+        orders = [("random", lambda: None), ("settle", lambda: "settle"), ("attached", lambda: attached(k)), ("scarce", lambda: scarce(k))]
         orders += [(f"{name}/{p}", lambda net=net, p=p: loop_map(net, k, p)) for name, net in nets.items() for p in (1, 2, 4, 8)]
         for name, fn in orders:
             t0 = time.perf_counter()

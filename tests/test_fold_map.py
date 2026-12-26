@@ -77,6 +77,21 @@ def test_the_stored_loop_maps():
                 assert common.solve(k, net.loop_map(model, k, passes))[0] == "works"
 
 
+def test_a_map_of_several_passes_fixes_no_ring():
+    """Loops that hang from each other in a ring; the first version of loop_map fixed one on this kernel."""
+    k, b, parent = common.Kernel("355325553", 6), common.board(6), {}
+    score = net.loop_map(load(net.MapNet, "loop_map_n67"), k, 2)
+    for q, a in np.argwhere(score > 100):                     # a fixed loop scores about 1,000
+        for c in np.delete(b.members[q], a).tolist():
+            assert c not in parent
+            parent[c] = int(b.members[q][a])
+    assert parent
+    for c in parent:
+        for _ in range(b.nr):
+            c = parent.get(c, -1)
+        assert c == -1
+
+
 def test_the_stored_gap_map_fills_a_gap():
     model, engine = load(gapmap.GapNet, "gap_map_n6"), gapmap.E
     assert sum(p.numel() for p in model.parameters()) == 216_898
