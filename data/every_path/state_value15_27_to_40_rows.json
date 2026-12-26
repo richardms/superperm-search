@@ -11,8 +11,8 @@
    "works": 0,
    "open": 3,
    "barred": {
-    "open": 2,
-    "dead": 1
+    "open": 1,
+    "dead": 2
    },
    "at_most_one_loop": {
     "open": 3
@@ -177,8 +177,8 @@
  ],
  "open_by_symbols": {
   "barred": {
-   "open": 4,
-   "dead": 1862
+   "open": 3,
+   "dead": 1863
   },
   "at_most_one_loop": {
    "open": 67,

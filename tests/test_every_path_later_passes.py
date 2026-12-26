@@ -23,18 +23,19 @@ DATA = ROOT / "data" / "every_path"
 STATE = DATA / "state_value15_27_to_40_rows.jsonl.gz"
 PASSES = DATA / "sat_passes_value15_35_to_40_rows.jsonl.gz"
 BARS = [DATA / "verdicts_value15_27_to_33_rows_one_symbol_barred.jsonl.gz",
-        DATA / "verdicts_value15_34_to_40_rows_one_symbol_barred.jsonl.gz"]
+        DATA / "verdicts_value15_34_to_40_rows_one_symbol_barred.jsonl.gz",
+        ROOT / "data" / "sat_finish" / "mirror_value15_one_bar.jsonl"]           # issue 70's longer barred runs
 FEW = ROOT / "data" / "loop_counts" / "at_most_k_loops.jsonl.gz"
 
 # rows: main paths, dead for any finish, open, of the open barred dead, of the open dead at one loop (the note's table)
-TABLE = {27: (3, 0, 3, 1, 0), 29: (11, 0, 11, 10, 7), 30: (10, 0, 10, 10, 4), 31: (49, 1, 48, 48, 34),
+TABLE = {27: (3, 0, 3, 2, 0), 29: (11, 0, 11, 10, 7), 30: (10, 0, 10, 10, 4), 31: (49, 1, 48, 48, 34),
          32: (93, 7, 86, 86, 79), 33: (272, 8, 264, 264, 247), 34: (121, 0, 121, 121, 114),
          35: (1133, 12, 1121, 1120, 1116), 36: (2807, 2695, 112, 112, 111), 37: (6864, 6793, 71, 71, 71),
          38: (87, 75, 12, 12, 10), 39: (51, 48, 3, 3, 2), 40: (46, 42, 4, 4, 4)}
 
 
 def read(path) -> list[dict]:
-    with gzip.open(path, "rt") as fh:
+    with (gzip.open(path, "rt") if str(path).endswith(".gz") else open(path)) as fh:
         return [json.loads(x) for x in fh]
 
 
@@ -55,7 +56,7 @@ def test_the_table_of_section_7():
     assert {m: tuple(t) for m, t in got.items()} == TABLE
     counts = json.loads((DATA / "state_value15_27_to_40_rows.json").read_text())
     assert (counts["main_paths"], counts["dead"], counts["open"]) == (11547, 9681, 1866)
-    assert counts["open_by_symbols"] == {"barred": {"dead": 1862, "open": 4},
+    assert counts["open_by_symbols"] == {"barred": {"dead": 1863, "open": 3},
                                          "at_most_one_loop": {"dead": 1799, "open": 67}}
 
 

@@ -10,7 +10,7 @@ The lists of [long palindromes](long_palindromes.md), [closed chains with a turn
 - **No whole-2-cycle finish giving 5,904 letters on a listed path through 58 rows.** 164,070 different main paths of value 20 or 25 pass the first test; the exact finishers prove every one dead, 97 in 100 within ten steps. For this make it is a second count, with separate programs, of a part of a published result (section 4).
 - **Value 15, 38 to 40 rows remains open.** Of 92,617 representatives of value 15, this run ruled out 92,433 and timed out on 184. Three timeouts have earlier negative verdicts (section 3.2). At 34 to 37 rows the run tried 954 of 11,735 representatives, ruling out 810 and leaving 144 open.
 - **Value 15, 27 to 33 rows stays open for the general finish:** 438 main paths pass the first test. At least ten already have unrestricted negative verdicts (section 3.3). Of the 438, 435 have no finish in which one symbol never hops, which is the build of every known string of 5,905.
-- **Later passes (section 7).** Of the 11,547 main paths of value 15 that this run left open or untried, 9,681 are now dead for any finish (verdicts of other runs of this repository and longer SAT runs) and none works. Of the 1,866 still open, 1,862 have no finish in which some symbol has no loop and 1,799 none in which some symbol has at most one loop.
+- **Later passes (section 7).** Of the 11,547 main paths of value 15 that this run left open or untried, 9,681 are now dead for any finish (verdicts of other runs of this repository and longer SAT runs) and none works. Of the 1,866 still open, 1,863 have no finish in which some symbol has no loop and 1,799 none in which some symbol has at most one loop.
 - **A wider make gains nothing in value.** With every join of three letters and rows of 5 allowed as well, the largest value for a given number of rows is the same at every length tried (to 48 rows); only the number of main paths grows.
 
 ## 1 What is listed
@@ -164,7 +164,7 @@ The later passes, on my container only:
 
 | rows | main paths | dead for any finish | open | of the open: no finish with a symbol that has no loop | no finish with a symbol of at most one loop |
 |---|---:|---:|---:|---:|---:|
-| 27 | 3 | 0 | 3 | 1 | 0 |
+| 27 | 3 | 0 | 3 | 2 | 0 |
 | 29 | 11 | 0 | 11 | 10 | 7 |
 | 30 | 10 | 0 | 10 | 10 | 4 |
 | 31 | 49 | 1 | 48 | 48 | 34 |
@@ -177,11 +177,11 @@ The later passes, on my container only:
 | 38 | 87 | 75 | 12 | 12 | 10 |
 | 39 | 51 | 48 | 3 | 3 | 2 |
 | 40 | 46 | 42 | 4 | 4 | 4 |
-| all | 11,547 | 9,681 | 1,866 | 1,862 | 1,799 |
+| all | 11,547 | 9,681 | 1,866 | 1,863 | 1,799 |
 
 "No finish with a symbol that has no loop" is the bar of section 3.3. It implies that no finish leaves a symbol without hops, the build of every known string of 5,905 ([never hop](never_hop.md)), but a symbol can also hop on the main path itself, so the bar says more than that (Codex, #139). "At most one loop" allows one loop of the symbol on top of the hops of the main path.
 
-So of the 11,547 main paths, 9,681 are dead for any finish and none works. Of the 1,866 that stay open, 1,862 have no finish in which some symbol has no loop and 1,799 have none in which some symbol has one loop or none: a string on one of those would need every symbol in at least two loops. The four main paths open even with a symbol barred are `666466646664664666466646666` and `666646664664666466466646666` (27 rows), `66664666466466644666466646666` (29 rows) and `6664666466646666[4321]6666364666466646666` (35 rows). Every decided main path is in `data/every_path/state_value15_27_to_40_rows.jsonl.gz` (its result and the sources that decide it, and for the open ones the fields `barred` and `at_most_one_loop`), the totals in `state_value15_27_to_40_rows.json`, the three later passes in `sat_passes_value15_35_to_40_rows.jsonl.gz`, the barred cases of 34 to 40 rows in `verdicts_value15_34_to_40_rows_one_symbol_barred.jsonl.gz` and the cases of at most one loop in `data/loop_counts/at_most_k_loops.jsonl.gz`.
+So of the 11,547 main paths, 9,681 are dead for any finish and none works. Of the 1,866 that stay open, 1,863 have no finish in which some symbol has no loop and 1,799 have none in which some symbol has one loop or none: a string on one of those would need every symbol in at least two loops. The three main paths open even with a symbol barred are `666466646664664666466646666` (27 rows), `66664666466466644666466646666` (29 rows) and `6664666466646666[4321]6666364666466646666` (35 rows). A fourth, the palindrome `666646664664666466466646666` (27 rows), is open with symbol 3 barred in the 20-second pass but was proved dead that way in 52 minutes in #70 (`data/sat_finish/mirror_value15_one_bar.jsonl`; Codex pointed this out in #125). Every decided main path is in `data/every_path/state_value15_27_to_40_rows.jsonl.gz` (its result and the sources that decide it, and for the open ones the fields `barred` and `at_most_one_loop`), the totals in `state_value15_27_to_40_rows.json`, the three later passes in `sat_passes_value15_35_to_40_rows.jsonl.gz`, the barred cases of 34 to 40 rows in `verdicts_value15_34_to_40_rows_one_symbol_barred.jsonl.gz` and the cases of at most one loop in `data/loop_counts/at_most_k_loops.jsonl.gz`.
 
 ```
 python experiments/long_palindromes/decide.py pass.jsonl 1 1000 60 OPEN_36_37.jsonl        # 300 for 38 to 40 rows
@@ -189,5 +189,6 @@ python experiments/sat_finish/sat_bars.py OPEN.jsonl BARRED.jsonl 20 1
 python experiments/sat_finish/sat_few.py OPEN.jsonl FEW.jsonl 1 30 1
 python experiments/every_path/state15.py state.jsonl.gz state.json data/every_path/sat_passes_value15_35_to_40_rows.jsonl.gz \
     bars=data/every_path/verdicts_value15_27_to_33_rows_one_symbol_barred.jsonl.gz \
-    bars=data/every_path/verdicts_value15_34_to_40_rows_one_symbol_barred.jsonl.gz few=data/loop_counts/at_most_k_loops.jsonl.gz
+    bars=data/every_path/verdicts_value15_34_to_40_rows_one_symbol_barred.jsonl.gz \
+    bars=data/sat_finish/mirror_value15_one_bar.jsonl few=data/loop_counts/at_most_k_loops.jsonl.gz
 ```
