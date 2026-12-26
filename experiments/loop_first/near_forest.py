@@ -8,6 +8,10 @@ The model is the SAT finisher's (experiments/sat_finish/satfin.py) with one more
 "left uncovered": every off-path 1-cycle is brought in by exactly one option or left, at most K are left, and
 nothing hangs from a left 1-cycle.  Rings are cut as there (a cut may also be met by leaving a member of the
 ring).  Each forest found is barred as a set of loops, so the list holds different loop sets.  Needs PySAT.
+The solver runs in chunks of conflicts, so the time limit holds inside a hard call too.  The list is the whole
+list only when its status is "complete": the solver proved that no other forest exists.  "count" means COUNT
+forests came first and "time" that the time ran out; both may leave forests out.  The CLI prints the status
+and writes it into every line as `listing`.
 Two forests with the same 1-cycles outside their loops and the same groups give the same search: the second is
 written with `same_as` and not searched again.
 """
@@ -28,8 +32,9 @@ from through import groups_of, join_codes, search  # noqa: E402
 from whole import problem  # noqa: E402
 
 
-def near_forests(text, k, count, seconds=600.0):
-    """-> (list of dict(loops, left), seconds): up to COUNT forests, each leaving at most K 1-cycles."""
+def near_forests(text, k, count, seconds=600.0, chunk=50_000):
+    """-> (list of dict(loops, left), seconds, status): up to COUNT forests, each leaving at most K 1-cycles.
+    status: "complete" (no other forest exists), "count" (stopped at COUNT) or "time" (stopped at SECONDS)."""
     use, hm, on = problem(text)
     hang, brings, who = options(hm, on)
     no = len(on)
@@ -65,12 +70,22 @@ def near_forests(text, k, count, seconds=600.0):
         cls.append([-lv[q]] + by_loop[q])
     card = CardEnc.atmost(lits=[skip[c] for c in off], bound=k, top_id=top, encoding=EncType.seqcounter)
     s = Solver(name='cadical195', bootstrap_with=cls + card.clauses)
-    t0, out = time.time(), []
+    t0, out, status = time.time(), [], None
     onx = on.copy()
     try:
-        while len(out) < count and time.time() - t0 < seconds:
-            r = s.solve()
-            if not r:
+        while status is None:
+            if len(out) >= count:
+                status = "count"
+                break
+            r = None
+            while r is None and time.time() - t0 < seconds:
+                s.conf_budget(chunk)
+                r = s.solve_limited()                            # None: the chunk ran out, not an answer
+            if r is None:
+                status = "time"
+            elif r is False:
+                status = "complete"
+            if status is not None:
                 break
             m = s.get_model()
             chosen = [v - 1 for v in m[:nopt] if v > 0]
@@ -92,7 +107,7 @@ def near_forests(text, k, count, seconds=600.0):
             s.add_clause([-v if q in selected else v for q, v in enumerate(lv)])
     finally:
         s.delete()
-    return out, round(time.time() - t0, 1)
+    return out, round(time.time() - t0, 1), status
 
 
 if __name__ == '__main__':
@@ -103,19 +118,19 @@ if __name__ == '__main__':
     joins = join_codes(sys.argv[8] if len(sys.argv) > 8 else '321,4321')
     rows = [int(c) for c in (sys.argv[9] if len(sys.argv) > 9 else '643')]
     cap = float(sys.argv[10]) if len(sys.argv) > 10 else 2e9
-    forests, secs = near_forests(text, k, count, seconds)
-    print(len(forests), 'forests in', secs, 's', flush=True)
+    forests, secs, status = near_forests(text, k, count, seconds)
+    print(len(forests), 'forests in', secs, 's, listing', status, flush=True)
     first = {}                     # the search sees only the 1-cycles outside the loops and the groups
     with open(outp, 'w') as fh:
         for i, f in enumerate(forests):
             comp, _ = groups_of(f['loops'])
             if first.setdefault(comp.tobytes(), i) != i:
-                fh.write(json.dumps(dict(route=text, forest=i, left=f['left'], loops=f['loops'],
+                fh.write(json.dumps(dict(route=text, forest=i, left=f['left'], loops=f['loops'], listing=status,
                                          same_as=first[comp.tobytes()])) + '\n')
                 continue
             t0 = time.time()
             res = search(f['loops'], joins, rows, 15, cap, ends=ends, tail=tail)
-            line = dict(route=text, forest=i, left=f['left'], loops=f['loops'],
+            line = dict(route=text, forest=i, left=f['left'], loops=f['loops'], listing=status,
                         seconds=round(time.time() - t0, 1), **res)
             fh.write(json.dumps(line) + '\n')
             fh.flush()

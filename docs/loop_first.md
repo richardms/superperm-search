@@ -59,7 +59,7 @@ Through each set the wider make in the window at value 15 or more was run (14,70
 
 ## 6 Through the near misses' forests
 
-On 12 December the kernel searches found 60 main paths of value 20 (75 to 78 rows; the record's middle with other ends) whose best forests leave five 1-cycles uncovered (`near_misses.txt` holds one of each mirror pair). `near_forest.py` lists such forests with the SAT finisher's model and one more variable per 1-cycle, "left uncovered", of which at most K may be true. With K = 5 each main path has exactly four forests (as sets of loops), and with K = 4 none, which proves again that five is the least. Many forests are shared, and some give the same search: 32 different searches in all, with targets 425 to 440 (the main path's 1-cycles and the five left).
+On 12 December the kernel searches found 60 main paths of value 20 (75 to 78 rows; the record's middle with other ends) whose best forests leave five 1-cycles uncovered (`near_misses.txt` holds one of each mirror pair). `near_forest.py` lists such forests with the SAT finisher's model and one more variable per 1-cycle, "left uncovered", of which at most K may be true. With K = 5 the solver lists four forests (as sets of loops) for each main path and then proves that there is no other (`near_miss_lists.jsonl` keeps the status of each list, "complete"). Each of the four leaves exactly five, so none leaves fewer, which proves again that five is the least. Many forests are shared, and some give the same search: 32 different searches in all, with targets 425 to 440 (the main path's 1-cycles and the five left).
 
 A main path through what such a forest leaves would visit the five left 1-cycles as well, so at value 20 it would be a string of 5,904. There is none: the wider make at value 20, with its extras in the first 12 rows or the last 66 1-cycles (the near misses' own ends need 10 and 54), finds 0 main paths (6,462,041,689 steps, 21 minutes). The whole wider make did not finish the first forest in 1,000,000,000 steps. At value 15 the record's make finds 0 (15,577,818,764 steps).
 
@@ -83,4 +83,5 @@ Fixing the loops leaves the main path almost no freedom. Through every set of lo
 - `data/loop_first/every_start_record_make.json`: the search from every first permutation through one known finish.
 - `data/loop_first/side_tests.json`: the side tests of section 7 and the two runs of the whole wider make in sections 2 and 6.
 - `data/loop_first/near_miss_forests.jsonl` and `near_misses.txt`: the 32 forests, the near misses they belong to, the five 1-cycles they leave and both searches (`window_12_66_value_20`, `record_make_15`).
+- `data/loop_first/near_miss_lists.jsonl`: for each of the 30 near misses in `near_misses.txt`, its four forests as the solver listed them and the status of the list ("complete": no other forest leaves five or fewer).
 - `tests/test_loop_first.py`.

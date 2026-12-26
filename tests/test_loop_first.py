@@ -81,12 +81,21 @@ def test_window_search_keeps_the_rule_it_is_given():
 def test_the_near_miss_has_exactly_four_forests_that_leave_five_and_none_that_leaves_fewer():
     pytest.importorskip("pysat")
     from near_forest import near_forests
-    forests, _ = near_forests(K_STAR, 5, 50)
+    forests, _, status = near_forests(K_STAR, 5, 50)
+    assert status == "complete"                             # the solver proved that there is no fifth
     assert len(forests) == 4 and all(len(f["left"]) == 5 for f in forests)
     for f in forests:
         comp, ng = groups_of(f["loops"])
         assert int((comp < 0).sum()) + ng == 425            # its 420 1-cycles and the 5 left
-    assert near_forests(K_STAR, 4, 5)[0] == []
+    assert near_forests(K_STAR, 4, 5)[::2] == ([], "complete")
+
+
+def test_a_forest_list_cut_short_does_not_say_complete():
+    pytest.importorskip("pysat")
+    from near_forest import near_forests
+    forests, _, status = near_forests(K_STAR, 5, 2)
+    assert len(forests) == 2 and status == "count"
+    assert near_forests(K_STAR, 5, 50, seconds=0)[::2] == ([], "time")
 
 
 def test_other_first_permutations_through_the_record_make_finish():
@@ -121,7 +130,8 @@ def test_near_forest_enumeration_does_not_block_strict_supersets(monkeypatch):
             if len(covered) == len(set(covered)) and n - len(covered) <= k:
                 expected.add(ids)
     assert len(expected) == 26
-    forests, _ = near_forest.near_forests("synthetic", k, 500)
+    forests, _, status = near_forest.near_forests("synthetic", k, 500)
+    assert status == "complete"
     assert {tuple(f["loops"]) for f in forests} == expected
     assert len(forests) == len(expected)
 
@@ -158,3 +168,19 @@ def test_stored_searches_through_other_loops():
         assert x["window_8_42_value_15"]["found"] == [] or tuple(x["loops"]) in known_sets
     start = json.loads((DATA / "every_start_record_make.json").read_text())
     assert start["starts"] == 5040 and start["found"] == [dict(start=0, routes=[RECORD_MAKE])] and start["capped"] == []
+
+
+def test_stored_near_miss_lists_are_complete_and_match_the_stored_forests():
+    lists = data("near_miss_lists.jsonl")
+    assert [x["route"] for x in lists] == (DATA / "near_misses.txt").read_text().split()
+    assert all(x["status"] == "complete" and x["left_at_most"] == 5 and len(x["forests"]) == 4 for x in lists)
+    assert all(len(f["left"]) == 5 for x in lists for f in x["forests"])        # so none leaves 4 or fewer
+    # each listed forest gives one of the stored searches (the same 1-cycles outside its loops, the same groups)
+    stored = {groups_of(x["loops"])[0].tobytes(): set(x["near_misses"]) for x in data("near_miss_forests.jsonl")}
+    seen = set()
+    for x in lists:
+        for f in x["forests"]:
+            key = groups_of(f["loops"])[0].tobytes()
+            assert x["route"] in stored[key]
+            seen.add(key)
+    assert seen == set(stored)

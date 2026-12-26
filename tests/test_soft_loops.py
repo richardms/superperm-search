@@ -29,6 +29,19 @@ def test_weights_stay_in_bounds_and_sum_to_the_loops_of_a_finish():
     assert len(cov) == 330
 
 
+def test_projection_is_the_nearest_point_with_weights_in_bounds_and_the_right_sum():
+    rng = np.random.default_rng(7)
+    for _ in range(200):
+        n = int(rng.integers(1, 40))
+        y, total = rng.normal(0, 2, n), float(rng.random() * n)
+        x = softloops.project(y, total)
+        assert x.min() >= 0 and x.max() <= 1 and abs(x.sum() - total) < 1e-9
+        for _ in range(3):                      # nearest point of a convex set: no other point makes an acute angle
+            z = softloops.project(rng.normal(0, 2, n), total)
+            assert (y - x) @ (z - x) <= 1e-9 * (1 + np.abs(y).sum())
+    assert np.allclose(softloops.project(np.array([0.2, 0.9, 3.0]), 1.5), [0.0, 0.5, 1.0])
+
+
 def test_auc_counts_ties_as_one_half():
     assert softloops.auc(np.array([1.0, 2.0, 3.0]), np.array([False, False, True])) == 1.0
     assert softloops.auc(np.array([1.0, 1.0]), np.array([True, False])) == 0.5

@@ -5,7 +5,8 @@ For a main path, x_P is the weight of usable loop P, with sum x_P = (off-path 1-
 a finish has.  Lambda(x) = sum x_P L_P, where L_P is the Laplacian of the six 1-cycles of P joined to each other,
 and all 1-cycles of the main path are merged into one vertex, which is removed.  log det Lambda is concave in x;
 its gradient in x_P is tr(Lambda^-1 L_P).  `soft` runs projected gradient ascent with a quadratic penalty for
-every off-path 1-cycle that the weights cover less than once.  The penalty does not make the cover exact.
+every off-path 1-cycle that the weights cover less than once, projecting each step onto the weights with that
+sum (`project`).  The penalty does not make the cover exact.
 
     python experiments/soft_loops/softloops.py OUT.jsonl [COUNT 91]
     python experiments/soft_loops/softloops.py --random OUT.jsonl [ORDERS 50]
@@ -33,6 +34,19 @@ for sub in ("", "experiments/never_hop", "experiments/mid_lengths"):
 from whole import problem  # noqa: E402
 
 
+def project(y, total, rounds=100):
+    """Euclidean projection of y onto {x : 0 <= x <= 1, sum(x) = total}: x = clip(y - tau, 0, 1), with the one
+    tau (found by bisection) that gives the sum.  Needs 0 <= total <= len(y)."""
+    lo, hi = float(y.min()) - 1.0, float(y.max())               # sum len(y) at lo, 0 at hi
+    for _ in range(rounds):
+        tau = 0.5 * (lo + hi)
+        if np.clip(y - tau, 0.0, 1.0).sum() > total:
+            lo = tau
+        else:
+            hi = tau
+    return np.clip(y - 0.5 * (lo + hi), 0.0, 1.0)
+
+
 def soft(text, iters=400, lr=0.05, mu=20.0):
     """-> (usable loop numbers, their weights, the cover of every off-path 1-cycle)."""
     use, hm, on = problem(text)
@@ -51,8 +65,7 @@ def soft(text, iters=400, lr=0.05, mu=20.0):
         g = 6.0 * (M @ np.diag(inv)) - ((M @ inv) * M).sum(axis=1)
         short = np.minimum(M.T @ x - 1.0, 0.0)
         g -= 2.0 * mu * (M @ short)
-        x = np.clip(x + lr * g / (np.abs(g).max() + 1e-12), 0.0, 1.0)
-        x = np.clip(x * (B / x.sum()), 0.0, 1.0)
+        x = project(x + lr * g / (np.abs(g).max() + 1e-12), B)
     return use, x, M.T @ x
 
 
