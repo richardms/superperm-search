@@ -13,6 +13,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "experiments" / "mixed_finish"))
 
 pytest.importorskip("pysat")
+pytest.importorskip("numba")
 
 import mixed  # noqa: E402
 import parts  # noqa: E402

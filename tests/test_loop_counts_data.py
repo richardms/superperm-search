@@ -106,6 +106,7 @@ def test_the_one_open_case_at_one_loop_among_the_183():
 
 
 def test_a_few_dead_cases_solved_again():
+    pytest.importorskip("numba")
     picked = {}
     for d in cases():
         key = (d["set"], d["k"])
