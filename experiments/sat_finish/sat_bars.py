@@ -58,11 +58,12 @@ if __name__ == "__main__":
         for x in open(out):
             r = json.loads(x)
             done.add((r["route"], r["never_hop"][0]))
-    jobs = []
+    jobs, seen = [], set()
     for x in open(src):
         text = json.loads(x)["route"]
         for z in symbols_to_bar(text):
-            if (text, z + 1) not in done and (text, z, seconds, name) not in jobs:
+            if (text, z + 1) not in done and (text, z) not in seen:
+                seen.add((text, z))
                 jobs.append((text, z, seconds, name))
     t0, tally = time.time(), {}
     with mp.Pool(procs) as pool, open(out, "a") as f:
