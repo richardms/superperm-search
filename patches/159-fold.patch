@@ -1,0 +1,115 @@
+--- a/docs/fold_map.md
++++ b/docs/fold_map.md
+@@ -56,6 +56,22 @@
+ Against known loop sets of held-out n=6 kernels the one-pass map reaches AUC 0.77, and a third of its top choices are right. On training kernels it is no better (AUC 0.79), so the network is not memorising; it cannot work out the answer.
+ 
+ ## Solver steps and time
++
++Here **random** assigns one random score per attachment option, shared across
++all lists where it occurs. In contrast, `forest.settle` shuffles each list
++independently and consumes different random draws before breaking ties.
++The published random rows use the global ranking. To compare on identical
++inputs, repeat the `evaluate.py` sample (Python sampling seed 5) with
++`settle(k.text, n, k.start, 300000, seed)` for seeds 0, 1 and 2. Across
++all kernel–seed pairs the median steps were 962.5 global versus 909.5
++independent at n=6 (300 kernels), and 10,707 versus 32,667 at n=7
++(36 kernels). These are ordering comparisons only.
++
++The historical multi-pass measurements predate the cycle check in
++`loop_map`. Those passes checked disjoint coverage but could prioritise
++a cycle of attachments. The exact search always rejected such cycles.
++The new guard changes heuristic scores, so remeasure multi-pass timings
++and step counts before attributing these numbers to the revised map.
+ 
+ Three seeds per kernel and order. Times are on one CPU core. "Total" adds the network's time to the solver's. "Attached" is a simple order: loops that touch the kernel first.
+ 
+--- a/experiments/fold_map/common.py
++++ b/experiments/fold_map/common.py
+@@ -46,8 +46,8 @@
+ 
+ def solve(k: Kernel, order=None, cap=300_000, seed=0, restarts=(3_000, 100_000), check=True):
+     """Exact search for loops that finish the kernel. order: a score per 2-cycle, or per (2-cycle, place of the
+-    1-cycle it hangs from) as an array (2-cycles, n-1); higher is tried first. None gives the random order of
+-    superperm.forest.settle. -> (status, loops, nodes)"""
++    1-cycle it hangs from) as an array (2-cycles, n-1); higher is tried first. None ranks options randomly once globally.
++    forest.settle instead shuffles the option list of each 1-cycle independently. -> (status, loops, nodes)"""
+     b, n = board(k.n), k.n
+     nr, nb, on = b.nr, n - 2, k.on
+     if k.need < 0:
+@@ -113,3 +113,9 @@
+                 reached[b.members[q]] = True
+         left = rest
+     return out
++
++def closes_cycle(parent, hang, rest):
++    """Would attaching the new 1-cycles to hang close a directed cycle?"""
++    while parent[hang] != -1:
++        hang = parent[hang]
++    return hang in rest
+--- a/experiments/fold_map/evaluate.py
++++ b/experiments/fold_map/evaluate.py
+@@ -1,6 +1,6 @@
+ """Exact solver steps and time on held-out kernels, with the loops tried in different orders.
+ usage: evaluate.py OUT.jsonl N SPLIT LABEL COUNT CAP NET.pt [NET.pt ...]
+-orders: random (as superperm.forest.settle), attached (loops hung on the kernel first), scarce (loops whose 1-cycles
++orders: random (one global option ranking), attached (loops hung on the kernel first), scarce (loops whose 1-cycles
+ have the fewest other loops first), and for each network the map after 1, 2, 4 and 8 passes.
+ Each order runs with three seeds (the seed breaks ties and sets the restarts). Times are single-threaded; the map's
+ time is given apart from the solver's."""
+--- a/experiments/fold_map/net.py
++++ b/experiments/fold_map/net.py
+@@ -6,7 +6,7 @@
+ import torch
+ from torch import nn
+ 
+-from common import board
++from common import board, closes_cycle
+ 
+ WIDTH, ROUNDS = 64, 5
+ 
+@@ -74,6 +74,7 @@
+     given = np.zeros((1, b.nq), np.float32)
+     score = np.full((b.nq, b.n - 1), -1e9)
+     taken = k.on.copy()                                       # on the kernel or brought in by a fixed loop
++    parent = np.full(b.nr, -1, dtype=np.int32)
+     for r in range(passes):
+         ring, loop, glob, cand = encode(b, on, bad, given)
+         p = net(b, ring, loop, glob)[0].numpy()
+@@ -90,6 +91,9 @@
+             mem = b.members[q]
+             rest = np.delete(mem, a)
+             if given[0, q] == 0 and not taken[rest].any():
++                if closes_cycle(parent, mem[a], rest):
++                    continue
++                parent[rest] = mem[a]
+                 given[0, q] = 1
+                 taken[rest] = True
+                 score[q, a] = 1e3 - 100.0 * r + p[q, a]
+--- /dev/null
++++ b/tests/test_fold_order.py
+@@ -0,0 +1,25 @@
++"""Check an actual six-loop cycle, without network weights."""
++import importlib.util
++from pathlib import Path
++
++import numpy as np
++import pytest
++
++pytest.importorskip("numba")
++src = Path(__file__).resolve().parents[1] / "experiments/fold_map/common.py"
++spec = importlib.util.spec_from_file_location("fold_common", src)
++common = importlib.util.module_from_spec(spec)
++spec.loader.exec_module(common)
++
++
++def test_cycle_with_disjoint_brought_sets():
++    board = common.board(6)
++    kernel = common.Kernel("452355", 6)
++    parent = np.full(board.nr, -1)
++    for q, hang in [(6, 98), (106, 40), (126, 42), (78, 24), (134, 54), (44, 110)]:
++        assert not kernel.bad[q] and hang in board.members[q]
++        rest = board.members[q][board.members[q] != hang]
++        assert not kernel.on[rest].any() and (parent[rest] == -1).all()
++        assert common.closes_cycle(parent, hang, rest) == (q == 44)
++        if q != 44:
++            parent[rest] = hang
