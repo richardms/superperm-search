@@ -46,7 +46,7 @@ WIDE = 64                                              # values VMIN .. VMIN + W
 
 @njit(cache=True)
 def _run(joins, rows, mmax, vmin, gain, any_value, stop_first, jt, cost, cyc, w1i, w2, through, part, nparts,
-         keep_all, out, hist):
+         keep_all, out, hist, split_at=SPLIT):
     """Depth-first over the main paths.
     out[i] = rows, value, passes, then row, (join, row), ...; hist[rows, value - vmin] = (main paths, pass the
     first test).  Returns (written, nodes, overflow, found)."""
@@ -97,11 +97,11 @@ def _run(joins, rows, mmax, vmin, gain, any_value, stop_first, jt, cost, cyc, w1
             continue
         jsel[depth], dsel[depth] = j, d
         pp = ps[depth] + d
-        if depth == SPLIT - 1:
+        if depth == split_at - 1:
             split += 1
             if split % nparts != part:
                 continue
-        if depth >= SPLIT - 1 or part == 0:
+        if depth >= split_at - 1 or part == 0:
             nodes += 1
             m = depth + 1
             if vv >= vmin and (any_value or (720 - pp) % 5 == 0):
@@ -174,7 +174,7 @@ def gains(joins, rows, mmax, exact_to=None, known=None):
 
 
 def grow(mmax, vmin, joins, rows, part=0, nparts=1, keep_all=False, room=2_000_000, gain=None, count_only=False,
-         any_value=False):
+         any_value=False, split_at=SPLIT):
     """[(main path text, value, rows, passes)], histogram {(rows, value): [listed, passing]}, nodes.
     Only values that a finish can use (multiples of 5) are listed, unless any_value."""
     assert min(rows) >= 2, "a row of one 1-cycle bars its own 2-cycle: the first test here does not know that"
@@ -184,7 +184,7 @@ def grow(mmax, vmin, joins, rows, part=0, nparts=1, keep_all=False, room=2_000_0
     hist = np.zeros((mmax + 1, WIDE, 2), np.int64)
     n, nodes, over, _ = _run(ji, np.array(sorted(rows, reverse=True), np.int32), mmax, vmin,
                              np.array(gain, np.int32), any_value, False, jt, cost, cyc, w1i, w2, through, part, nparts,
-                             keep_all, out, hist)
+                             keep_all, out, hist, split_at)
     assert not over, "more main paths than room"
     found = []
     for i in range(n):

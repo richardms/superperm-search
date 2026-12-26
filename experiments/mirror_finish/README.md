@@ -1,7 +1,7 @@
 # Mirror finish (issue 70)
 
-Main paths that are their own mirror image, finished with loops in mirror pairs and one or two symbols that never
-hop. Write-up with all results: `docs/mirror_finish.md`. Strings and tables: `data/mirror_finish/`.
+Main paths that are their own mirror image, finished with loops in mirror pairs. A bar restricts only the added loops.
+The main path can still move a barred symbol in a two-letter step. Write-up with all results: `docs/mirror_finish.md`. Strings and tables: `data/mirror_finish/`.
 Tests: `tests/test_mirror_finish.py`.
 
 Everything runs on one core in seconds to minutes; nothing here needs a GPU or the PC.
@@ -15,7 +15,7 @@ python3 experiments/mirror_finish/finish.py ROUTE CAP [SEED] [SYMBOLS]
 - `ROUTE`: a main path as in `superperm/routes.py`, for example `666646646636636646646666` or `66666[4321]66666`.
 - `CAP`: limit on search steps (about 700,000 steps a second).
 - `SYMBOLS`: nothing = try every single symbol the mirror renaming keeps in place; `5` or `1,5` = bar these
-  symbols from hopping; `two` = every pair (two kept symbols, or two the renaming swaps); `plain` = no bar, all
+  symbols in added loops; `two` = every pair (two kept symbols, or two the renaming swaps); `plain` = no bar, all
   finishes in mirror pairs.
 
 ```
@@ -57,7 +57,7 @@ orders mostly give different strings.
 
 | file | content |
 |---|---|
-| `strings_mirror.jsonl` | every string found: length, main path, rows, value, symbols that never hop, steps, loops, `known_before`, the string |
+| `strings_mirror.jsonl` | every string found: length, main path, rows, value, symbols barred in loops (`never_hop`), steps, loops, `known_before`, the string |
 | `verdicts.jsonl.gz` | one line per case (family, main path, barred symbols): works, dead or open, with the steps |
 | `relatives.txt` | output of `relatives.py` |
 | `paths_value10_to_35_rows.jsonl.gz` | 3,364 mirror-symmetric main paths of value 10 or 15, three-letter joins plus an optional central `4321` |

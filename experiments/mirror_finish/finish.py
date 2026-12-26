@@ -1,12 +1,12 @@
-"""Finish a mirror-symmetric main path: loops in mirror pairs, and one symbol that never hops.
+"""Finish a mirror-symmetric main path: loops in mirror pairs with optional symbol bars.
 
 The mirror pairs alone leave the search too hard on short main paths (not one of Egan's 5,906 main paths is
-finished in 100 million steps).  Barring one symbol from hopping as well, a symbol that the mirror renaming
+finished in 100 million steps).  Barring one symbol in the added loops, a symbol that the mirror renaming
 keeps in place, makes it workable: four of Egan's seven main paths finish in 4 to 39 million steps.
 Every loop is a 2-cycle "one symbol hops through the cyclic order of the other six"; barring symbol z leaves
-out the 120 loops in which z hops.
+out the 120 loops in which z hops. The main path may still make z hop.
 
-"dead" is a proof for this family only (mirror pairs, that symbol never hops).  `plain=True` drops the bar and
+"dead" is a proof for this family only (mirror pairs with the requested loop bars).  `plain=True` drops the bar and
 searches all mirror-symmetric finishes.
 
 Barring two symbols (two that the renaming keeps in place, or two that it swaps) is a tighter family still;

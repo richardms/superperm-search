@@ -1,0 +1,190 @@
+[
+ {
+  "set": "109: open for any finish after 60 s, 36 and 37 rows",
+  "k": 1,
+  "main_paths": 183,
+  "run": 183,
+  "dead_for_every_symbol": 182,
+  "cases": 1281,
+  "results": {
+   "dead": 1280,
+   "open": 1
+  },
+  "median_seconds": 0.1,
+  "mean_seconds": 0.77,
+  "by_rows": {
+   "36": {
+    "main paths": 112,
+    "dead for every symbol": 111
+   },
+   "37": {
+    "main paths": 71,
+    "dead for every symbol": 71
+   }
+  }
+ },
+ {
+  "set": "109: open for any finish after 60 s, 36 and 37 rows",
+  "k": 2,
+  "main_paths": 183,
+  "run": 183,
+  "dead_for_every_symbol": 157,
+  "cases": 1281,
+  "results": {
+   "dead": 1248,
+   "open": 33
+  },
+  "median_seconds": 0.4,
+  "mean_seconds": 2.97,
+  "by_rows": {
+   "36": {
+    "main paths": 112,
+    "dead for every symbol": 94
+   },
+   "37": {
+    "main paths": 71,
+    "dead for every symbol": 63
+   }
+  }
+ },
+ {
+  "set": "109: open for any finish, 27 to 35 rows",
+  "k": 1,
+  "main_paths": 1664,
+  "run": 1664,
+  "dead_for_every_symbol": 1601,
+  "cases": 11648,
+  "results": {
+   "dead": 11552,
+   "open": 96
+  },
+  "median_seconds": 0.1,
+  "mean_seconds": 0.73,
+  "by_rows": {
+   "27": {
+    "main paths": 3,
+    "dead for every symbol": 0
+   },
+   "29": {
+    "main paths": 11,
+    "dead for every symbol": 7
+   },
+   "30": {
+    "main paths": 10,
+    "dead for every symbol": 4
+   },
+   "31": {
+    "main paths": 48,
+    "dead for every symbol": 34
+   },
+   "32": {
+    "main paths": 86,
+    "dead for every symbol": 79
+   },
+   "33": {
+    "main paths": 264,
+    "dead for every symbol": 247
+   },
+   "34": {
+    "main paths": 121,
+    "dead for every symbol": 114
+   },
+   "35": {
+    "main paths": 1121,
+    "dead for every symbol": 1116
+   }
+  }
+ },
+ {
+  "set": "109: open for any finish after 300 s, 38 to 40 rows",
+  "k": 1,
+  "main_paths": 19,
+  "run": 19,
+  "dead_for_every_symbol": 16,
+  "cases": 133,
+  "results": {
+   "dead": 129,
+   "open": 4
+  },
+  "median_seconds": 0.1,
+  "mean_seconds": 2.58,
+  "by_rows": {
+   "38": {
+    "main paths": 12,
+    "dead for every symbol": 10
+   },
+   "39": {
+    "main paths": 3,
+    "dead for every symbol": 2
+   },
+   "40": {
+    "main paths": 4,
+    "dead for every symbol": 4
+   }
+  }
+ },
+ {
+  "set": "132: short main paths without a verdict",
+  "k": 1,
+  "main_paths": 498,
+  "run": 498,
+  "dead_for_every_symbol": 484,
+  "cases": 3486,
+  "results": {
+   "dead": 3460,
+   "open": 26
+  },
+  "median_seconds": 0.1,
+  "mean_seconds": 0.63,
+  "by_rows": {
+   "29": {
+    "main paths": 2,
+    "dead for every symbol": 1
+   },
+   "30": {
+    "main paths": 4,
+    "dead for every symbol": 1
+   },
+   "31": {
+    "main paths": 7,
+    "dead for every symbol": 5
+   },
+   "32": {
+    "main paths": 30,
+    "dead for every symbol": 27
+   },
+   "33": {
+    "main paths": 54,
+    "dead for every symbol": 50
+   },
+   "34": {
+    "main paths": 83,
+    "dead for every symbol": 82
+   },
+   "35": {
+    "main paths": 127,
+    "dead for every symbol": 127
+   },
+   "36": {
+    "main paths": 167,
+    "dead for every symbol": 167
+   },
+   "37": {
+    "main paths": 5,
+    "dead for every symbol": 5
+   },
+   "38": {
+    "main paths": 13,
+    "dead for every symbol": 13
+   },
+   "39": {
+    "main paths": 5,
+    "dead for every symbol": 5
+   },
+   "40": {
+    "main paths": 1,
+    "dead for every symbol": 1
+   }
+  }
+ }
+]
