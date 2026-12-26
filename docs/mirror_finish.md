@@ -1,4 +1,4 @@
-# Mirror-symmetric main paths, finished in mirror pairs with symbols that never hop
+# Mirror-symmetric main paths finished with loop pairs and symbol bars
 
 24 December 2026.  Issue 70 (it grew out of issue 47).  Tools in `experiments/mirror_finish/`, data in
 `data/mirror_finish/`, tests in `tests/test_mirror_finish.py`.
@@ -22,7 +22,7 @@ Symbols are named so that the string starts 1234567.
 - A main path that is its own mirror image can be finished in mirror pairs of loops, which halves the problem.
   A short lemma shows which centres can work at all: the join 321, a four-letter join, or the middle of a row
   with an even number of 1-cycles.
-- One 5,906 path finished in plain mirror pairs.  Barring one or two symbols from hopping helped on
+- One 5,906 path finished in plain mirror pairs.  Barring one or two symbols in the added loops helped on
   other paths.  Some searches reached the step limit even with this restriction.
 - New strings, all checked, all their own mirror image, none stored in the repository before: see the table
   in section 6.  They include main paths for 5,907 beyond the corpus path `66666[4321]66666[4321]66666[4321]66666`
@@ -113,12 +113,23 @@ So there is no easy second stage to hand over to; the whole finish has to be mad
 The finishes are also not rule-like in the sense of issue 47: a patchwork of simple rules ("the loop of a
 1-cycle is the one where f(neighbour of s) hops") explains Egan's finishes hardly better than shuffled data.
 
-## 4. What works: one or two symbols never hop
+## 4. Barring one or two symbols in the added loops
 
 In 44 of the 83 published finishes one symbol never hops (table in section 1).  If a symbol never hops in a
 mirror-symmetric finish, neither does its mirror partner, so a single such symbol is one that p keeps, and
 two such symbols are two kept ones or a swapped pair.  `finish.py` leaves out the 120 loops in which a barred
 symbol hops and runs the same exact search on what is left.
+
+The field `never_hop` records the loop bar. The main path can still make that symbol hop. For
+[issue #138](https://github.com/richardms/superperm-search/issues/138), if a symbol already hops
+`h` times along the rows and joins and has `L` added loops, its total is **h + 6L**. Count two-letter
+steps inside joins as well. For example, a 213 join takes a two-letter step followed by a rotation.
+A limit of `k` added loops therefore allows up to `h + 6k` hops.
+
+In section 6 the three strings on `6663[312]65[213]46666[4321]66664[132]56[312]3666` bar 1 and 4
+in the loops, yet each of these symbols hops ten times on the path. Across the 59 strings of 5,907,
+55 have two symbols with zero hops, one has one and three have none, as in the
+[direct census](never_hop.md). The case counts and negative verdicts for the loop restrictions stand.
 
 Published main paths, one random order each, about 700,000 steps a second:
 
@@ -169,23 +180,23 @@ that family.  Printed by `summary.py`:
 <!-- results table: printed by summary.py -->
 | string | family | rows | main paths | cases | finished | proved dead | open |
 |---|---|---|---|---|---|---|---|
-| 5,904 | one symbol never hops | 36 to 52 | 13 | 39 | 0 | 39 | 0 |
+| 5,904 | one symbol barred in loops | 36 to 52 | 13 | 39 | 0 | 39 | 0 |
 | 5,904 | plain mirror pairs | 36 to 52 | 70 | 70 | 0 | 70 | 0 |
-| 5,905 | one symbol never hops | 27 to 35 | 61 | 189 | 0 | 189 | 0 |
+| 5,905 | one symbol barred in loops | 27 to 35 | 61 | 189 | 0 | 189 | 0 |
 | 5,905 | plain mirror pairs | 27 to 35 | 61 | 61 | 0 | 61 | 0 |
 | 5,905 | plain mirror pairs | 36 to 52 | 821 | 821 | 0 | 821 | 0 |
-| 5,905 | two symbols never hop | 27 to 35 | 2 | 10 | 0 | 10 | 0 |
-| 5,906 | one symbol never hops | up to 19 | 2 | 6 | 1 | 2 | 3 |
-| 5,906 | one symbol never hops | 20 to 26 | 101 | 303 | 3 | 295 | 5 |
-| 5,906 | one symbol never hops | 27 to 35 | 3,444 | 10,332 | 2 | 10,326 | 4 |
+| 5,905 | two symbols barred in loops | 27 to 35 | 2 | 10 | 0 | 10 | 0 |
+| 5,906 | one symbol barred in loops | up to 19 | 2 | 6 | 1 | 2 | 3 |
+| 5,906 | one symbol barred in loops | 20 to 26 | 101 | 303 | 3 | 295 | 5 |
+| 5,906 | one symbol barred in loops | 27 to 35 | 3,444 | 10,332 | 2 | 10,326 | 4 |
 | 5,906 | plain mirror pairs | up to 19 | 2 | 2 | 0 | 0 | 2 |
 | 5,906 | plain mirror pairs | 20 to 26 | 101 | 101 | 1 | 58 | 42 |
 | 5,906 | plain mirror pairs | 27 to 35 | 3,444 | 3,444 | 0 | 3,349 | 95 |
-| 5,906 | two symbols never hop | up to 19 | 2 | 10 | 1 | 9 | 0 |
-| 5,906 | two symbols never hop | 20 to 26 | 101 | 505 | 0 | 505 | 0 |
-| 5,906 | two symbols never hop | 27 to 35 | 481 | 2,405 | 0 | 2,405 | 0 |
-| 5,907 | two symbols never hop | up to 19 | 750 | 3,918 | 9 | 2,626 | 1,283 |
-| 5,907 | two symbols never hop | 20 to 26 | 4,247 | 22,513 | 18 | 20,898 | 1,597 |
+| 5,906 | two symbols barred in loops | up to 19 | 2 | 10 | 1 | 9 | 0 |
+| 5,906 | two symbols barred in loops | 20 to 26 | 101 | 505 | 0 | 505 | 0 |
+| 5,906 | two symbols barred in loops | 27 to 35 | 481 | 2,405 | 0 | 2,405 | 0 |
+| 5,907 | two symbols barred in loops | up to 19 | 750 | 3,918 | 9 | 2,626 | 1,283 |
+| 5,907 | two symbols barred in loops | 20 to 26 | 4,247 | 22,513 | 18 | 20,898 | 1,597 |
 <!-- end of results table -->
 
 The value-5 list ends at 23 rows, and the runs with two barred symbols at value 10 or more end at 30 rows.
@@ -227,7 +238,7 @@ own mirror image, and was compared in canonical form with every string stored un
 compared with the public collections and are not added to `data/corpus`.
 
 <!-- strings table: printed by summary.py -->
-| string | main path | rows | never hop | strings | known before |
+| string | main path | rows | barred in loops | strings | known before |
 |---|---|---|---|---|---|
 | 5,906 | `666466646646664666` | 18 | 2 and 4; 4 | 2 | 2 |
 | 5,906 | `666366466646646664663666` | 24 | 4 | 1 | 1 |

@@ -1,13 +1,14 @@
-"""The clause-learning finisher with one symbol barred from hopping, over a list of main paths.
+"""The clause-learning finisher with one symbol barred in added loops, over a list of main paths.
 
 In every published string of 5,905 one symbol never hops (docs/never_hop.md).  Barring a symbol takes its loops
 out of the problem, which makes it smaller and much easier to decide.  For every main path of IN.jsonl each
 symbol is barred in turn; on a main path that is its own mirror image two symbols that the mirror renaming
 swaps give the same case read backwards, so only one of them is run.
-"dead" is a proof only for finishes in which that symbol never hops.
+The bar leaves the main path unchanged. A negative result rules out all finishes without added loops
+of that symbol. For a positive result check the string before concluding that the symbol never hops.
 
 usage: sat_bars.py IN.jsonl OUT.jsonl SECONDS [PROCS 1] [SOLVER cadical195]
-OUT: one line per main path and barred symbol (never_hop, counted from 1); cases already there are skipped.
+OUT: one line per main path and barred symbol (`never_hop`, one-based loop bar); cases already there are skipped.
 """
 from __future__ import annotations
 
