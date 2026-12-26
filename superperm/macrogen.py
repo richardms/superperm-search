@@ -35,15 +35,17 @@ class MacroBuilder:
         self._undo: list[tuple] = []
 
     # -- helpers -------------------------------------------------------------
-    def _walk_free(self) -> bool:
-        """Can the 2-cycle starting from the current permutation be walked in full and return?"""
+    def _walk_free(self, rem: int) -> bool:
+        """Can the 2-cycle starting from the current permutation be walked in full, and the current
+        1-cycle be finished on return? rem = its unseen permutations. A shorter return word would
+        leave the 1-cycle unfinished, and the budget would then ask for one more word."""
         b = self.b
         k = 0
         while k < self.n - 2 and b.push(self.full):
             k += 1
         ok = k == self.n - 2
         if ok:
-            ok = b.push((self.step, 1))
+            ok = b.push((self.step, rem))
             if ok:
                 b.pop()
         for _ in range(k):
@@ -99,7 +101,7 @@ class MacroBuilder:
                 self.rem, self.frames = saved
                 return False
         if commit:
-            if rem <= 0 or not self._walk_free():
+            if rem <= 0 or not self._walk_free(rem):
                 b.pop()
                 self.rem, self.frames = saved
                 return False

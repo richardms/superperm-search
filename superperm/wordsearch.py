@@ -65,6 +65,8 @@ def search(model: Model, n: int, budget: int, first: Word, max_nodes: int,
     stack: list[list[Word]] = []
     nodes = 1
     best = len(b.seen)
+    if b.done:
+        return b.string(), nodes, best
 
     def children():
         lp = model(hist)

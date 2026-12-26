@@ -11,6 +11,11 @@ A word is legal when every free token in its run lands on a permutation that
 has not been seen (so strings that repeat a permutation are not generated),
 except that free tokens directly after a head may land on a non-permutation
 window; the last token of the word must land on a new permutation.
+
+A word is a whole run, so the word after it starts with a costly token. The
+budget check in `push` counts on that. `push` also takes a word with an empty
+head later on, which only makes the current run longer; with a budget, push the
+long word at once instead.
 """
 from __future__ import annotations
 
@@ -128,8 +133,8 @@ class Builder:
         if ok and r and not added:
             ok = False
         if ok and self.budget is not None:
-            # every 1-cycle that still holds an unseen permutation needs one more word,
-            # and every word costs at least one token
+            # every 1-cycle that still holds an unseen permutation needs one more word, the
+            # current one too, and every word after this one costs at least one token
             if self.costly + len(head) + wasted + self.live > self.budget:
                 ok = False
         if not ok:

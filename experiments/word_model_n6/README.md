@@ -21,8 +21,9 @@ choice (0.5 and 1.0 on the command line).
 | Words, left to right | transformer on the words so far | about 520, none complete (6 December only) |
 | Words, left to right | network that sees what is left | free 541, strict 580, best 630, none complete |
 | Words, left to right | the same network, keeping the 200 best beginnings at each word | all are dead after 118 words |
-| Words, with a second network for dead ends | trained on 625,000 proved dead ends | separates them perfectly, but the search stops at 473 (6 December only) |
-| Words and whole loops, left to right | at random, or by how often each choice occurs in known strings | 253, or 453, none complete |
+| Words, with a second network for dead ends | trained on 624,000 proved dead ends | separates them perfectly, but the search does not get further: free 457, strict 495, best 541, none complete |
+| Words and whole loops, left to right | at random | 269, best 424, none complete |
+| Words and whole loops, left to right | by how often each choice occurs in known strings | free 517, strict 612, best 665, with ten times the steps 619 and 686, none complete |
 | Loops hung into a growing string | at random, by a rule, or by a network | 0 of 2,000 complete, 3 to 5 loops short of the 25 |
 | Loops as a set, pieces may join later | at random | 0 of 2,000 complete |
 | Loops as a set | rule: the piece with the fewest choices first | 0.5% of the attempts complete |
@@ -52,4 +53,4 @@ for another go to `out/`. `i1.py` comes first for all scripts beginning with i, 
 | `w3_train.py 5000 6 n6_5k`, then `w4.py dfs transformer 40 5000 0.5` | words with a transformer. The training takes long, more than half an hour on four busy cores |
 | `w5.py train 1000`, then `w6.py policy 40 5000 0.5`, `w7.py 200 0 1` | words with the network that sees what is left: going back at dead ends, or the best 200 at each word |
 | `v1.py`, then `v2.py 40 5000 0.5 0` | the network for dead ends, and the search that uses it |
-| `m1.py`, then `m2.py uniform 40 5000 1` or `m2.py prior 40 5000 1` | words and whole loops together, left to right |
+| `m1.py`, then `m2.py uniform 40 5000 1` or `m2.py prior 40 5000 0.5` | words and whole loops together, left to right |

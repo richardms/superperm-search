@@ -1,9 +1,12 @@
+import random
 from pathlib import Path
 
 import pytest
 
 from superperm import evaluate
+from superperm.macrogen import MacroBuilder
 from superperm.wordgen import Builder, replay, to_words
+from superperm.wordsearch import UniformModel, search
 
 DATA = Path(__file__).resolve().parent.parent / "data"
 N5 = ("123451234152341253412354123145231425314235142315423124531243512431524312543121345213425134215342"
@@ -45,3 +48,15 @@ def test_budget_blocks_overspending():
     assert b.push(("", 4)) is False or b.live > 0   # no budget: nothing beyond the first cycle fits
     b = Builder(5, budget=1)
     assert not b.push(("", 4))                      # 23 more cycles cannot fit in one token
+
+
+def test_a_loop_fits_a_tight_budget():
+    """The builder used to ask for one word more than the way back needs, so the last loop did not fit."""
+    m = MacroBuilder(3, 2, [("1", 3)])
+    assert m.push(("", 0, True)) and m.push(("1", 3, False)) and m.push(("1", 2, False))
+    assert m.done and m.string() == "1232132312" and evaluate(m.string(), 3).valid and m.b.costly == 2
+    assert not MacroBuilder(3, 1, [("1", 3)]).push(("", 0, True))
+
+
+def test_search_sees_a_string_that_the_first_word_completes():
+    assert search(UniformModel([("1", 1)]), 2, 0, ("", 1), 1, random.Random(0)) == ("121", 1, 2)

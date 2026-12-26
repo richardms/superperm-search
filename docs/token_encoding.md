@@ -103,7 +103,8 @@ seen. The table of all methods and the commands are in
 
 - **Left to right, word by word, nothing works.** With no model the search stops at 168 of the 720 permutations (median
   of 40 searches), with a table of which word follows which at 405 to 544, and with a network that also sees which
-  permutations are left at 541 to 580. The best of all these searches reached 655.
+  permutations are left at 541 to 580. Taking a whole loop as one step gets to 612, and with ten times the steps to
+  619. The best of all these searches reached 686.
 - **The strings have a level above the words.** Each of the 45,076 strings without a repeated permutation is a shorter
   string, its skeleton, with loops hung in, each walked from a permutation of the skeleton or of another loop and back.
   There are 4,487 skeletons. The most common one is the main path `5555`: 23,000 of the strings are this path with 25
