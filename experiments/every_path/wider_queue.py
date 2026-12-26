@@ -30,11 +30,11 @@ def reconcile(records, negatives, signature):
         if row["settle"] != "open":
             continue
         route = row["route"]
+        if route in marked or route in queued:
+            raise ValueError(f"duplicate route: {route}")
         if row.get("any_finish"):  # Direct and same-problem markers, both checked below.
             marked.add(route)
             continue
-        if route in queued:
-            raise ValueError(f"duplicate route: {route}")
         queued.add(route)
         key = signature(route)
         job = row.get("same_problem_as", route)
