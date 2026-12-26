@@ -1,10 +1,9 @@
-import sys; sys.path.insert(0,'/home/user/work/superperm'); sys.path.insert(0,'.')
-from corpus import corpus, lines
+from corpus import corpus, lines, ALL6
 from superperm.tokens import *
 from collections import Counter
 import numpy as np, random, math, lzma, zlib, bz2
 c=corpus()
-c['6/872 all 45116']=lines('/home/user/dl/halfar/words/n6/minimal-6-872.txt.xz')
+c['6/872 all 45116']=lines(ALL6)
 rng=random.Random(7)
 def H0(x):
     cn=Counter(x); N=len(x); return -sum(v/N*math.log2(v/N) for v in cn.values())
@@ -39,13 +38,16 @@ for n,L in [(7,5905),(6,872),(5,153)]:
     row(f"random letters n={n} L={L}",[rand_letters(L,n,False) for _ in range(30)],n)
     row(f"random no-repeat n={n} L={L}",[rand_letters(L,n,True) for _ in range(30)],n)
     # random with same token frequencies as record: shuffle tokens of a record
-    base=c[{7:'7/5905 ours',6:'6/872 folder',5:'5/153 all 8'}[n]][0]
+    group={7:'7/5905 ours',6:'6/872 all 45116',5:'5/153 all 8'}[n]
+    if group not in c: continue        # only with a clone of the public collection, see corpus.py
+    base=c[group][0]
     t=list(encode(base,n)[1]); sh=[]
     for _ in range(30):
         u=t[:]; rng.shuffle(u); sh.append(decode(u,None,n))
     row(f"record tokens shuffled n={n}",sh,n)
 print("\nMOD-n structure")
 for k in ['7/5906 Egan 83','7/5905 Halfar 85','7/5905 ours','7/5908-egan','6/872 all 45116','5/153 all 8']:
+    if k not in c: continue
     n=int(k[0]); v=c[k]; vv=v if len(v)<=150 else random.Random(0).sample(v,150)
     posmod=Counter(); gapmod=Counter(); gap=Counter(); auto=np.zeros(30); phase_end=Counter(); m=len(vv)
     for s in vv:

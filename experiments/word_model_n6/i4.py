@@ -1,6 +1,7 @@
 """Model-guided detour insertion on n=6: learn which detour to insert from known optima."""
 import sys, lzma, time, random, pickle, math
-sys.path.insert(0,'/home/user/work/superperm')
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[2]; sys.path.insert(0,str(ROOT)); Path('out').mkdir(exist_ok=True)
 import numpy as np, torch, torch.nn as nn
 from superperm.wordgen import to_words, replay
 from superperm.insertgen import *
@@ -10,7 +11,7 @@ from itertools import permutations
 from multiprocessing import Pool
 N=6;BUDGET=147
 VOCAB=[('23', 3), ('23', 7), ('234', 2), ('234', 6), ('3', 3), ('3', 6), ('3', 7), ('34', 2), ('34', 3), ('34', 5), ('34', 6), ('4', 1), ('4', 2), ('4', 3), ('4', 4), ('4', 5), ('4', 6)]
-L=[l.strip() for l in lzma.open('/home/user/dl/halfar/words/n6/minimal-6-872.txt.xz','rt')]
+L=[l.strip() for l in lzma.open(ROOT/'data/known/n6_minimal_872_all45116.txt.xz','rt')]
 rng=random.Random(2026); idx=list(range(len(L))); rng.shuffle(idx)
 res=pickle.load(open('out/skeletons_n6.pkl','rb'))
 train_idx=idx[:5000]; trainset={L[i] for i in train_idx}; allset=set(L)

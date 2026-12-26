@@ -1,11 +1,12 @@
 import sys, lzma, time, random
-sys.path.insert(0,'/home/user/work/superperm')
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[2]; sys.path.insert(0,str(ROOT))
 from superperm.wordgen import *
 from superperm.macrogen import *
 from collections import Counter
 N=6;BUDGET=147
 VOCAB=[('23', 3), ('23', 7), ('234', 2), ('234', 6), ('3', 3), ('3', 6), ('3', 7), ('34', 2), ('34', 3), ('34', 5), ('34', 6), ('4', 1), ('4', 2), ('4', 3), ('4', 4), ('4', 5), ('4', 6)]
-L=[l.strip() for l in lzma.open('/home/user/dl/halfar/words/n6/minimal-6-872.txt.xz','rt')]
+L=[l.strip() for l in lzma.open(ROOT/'data/known/n6_minimal_872_all45116.txt.xz','rt')]
 t=time.time(); ok=0; tot=0; free=[]; commits=[]; topfree=Counter()
 for s in L[::100]:
     ws=to_words(s,N); tot+=1

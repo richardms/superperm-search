@@ -1,4 +1,3 @@
-import sys; sys.path.insert(0,'/home/user/work/superperm'); sys.path.insert(0,'.')
 from corpus import corpus
 from superperm.tokens import *
 import numpy as np, random
@@ -11,7 +10,7 @@ def grams(s):
     return out
 def fwd(s):
     t=to_text(encode(s,7)[1]); return [t[i:i+K] for i in range(len(t)-K+1)]
-groups={'Egan83':c['7/5906 Egan 83'],'derived':c['7/5906 derived 135'],'Halfar85':c['7/5905 Halfar 85'],'Teo+ours':c['7/5905 Teodorescu+TheoH 9']+c['7/5905 ours'],'5908':c['7/5908-egan'],'5907':c['7/5907-jupiter']}
+groups={'Egan83':c['7/5906 Egan 83'],'derived':c['7/5906 derived'],'Halfar85':c['7/5905 Halfar 85'],'Teo+ours':c['7/5905 Teodorescu+TheoH 9']+c['7/5905 ours'],'5908':c['7/5908-egan'],'5907':c['7/5907-jupiter']}
 G={g:[grams(s) for s in v] for g,v in groups.items()}
 F={g:[fwd(s) for s in v] for g,v in groups.items()}
 print(f"share of a string's {K}-token windows that also occur in (a) one other string, (b) any other string of the group")

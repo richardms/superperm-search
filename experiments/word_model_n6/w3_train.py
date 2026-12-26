@@ -1,12 +1,13 @@
 import sys, lzma, random, time, pickle, math
-sys.path.insert(0,'/home/user/work/superperm')
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[2]; sys.path.insert(0,str(ROOT)); Path('out').mkdir(exist_ok=True)
 import torch
 from superperm.wordgen import *
 from superperm.wordmodel import *
 from superperm.wordsearch import NGramModel
 torch.set_num_threads(4); torch.manual_seed(0)
 N=6
-L=[l.strip() for l in lzma.open('/home/user/dl/halfar/words/n6/minimal-6-872.txt.xz','rt')]
+L=[l.strip() for l in lzma.open(ROOT/'data/known/n6_minimal_872_all45116.txt.xz','rt')]
 rng=random.Random(2026); idx=list(range(len(L))); rng.shuffle(idx)
 ntrain=int(sys.argv[1]); epochs=int(sys.argv[2]); tag=sys.argv[3]
 def seqs_of(strs):

@@ -103,7 +103,7 @@ The chain named in the issue, `46646664666` three times (33 rows, value 15), has
 
 ### Six symbols: no shortest string is symmetric
 
-A string of 872 cut at a 3-letter step would be a closed tour of 869 = 11 x 79 letters, which no order divides. Cut at a 4-letter step the tour has 870 letters and the orders 2, 3, 5 and 6 are possible. `optima_symmetry.py` tests the complete list of the 45,116 strings of 872 (`n6_minimal_872_all45116.txt.xz` in the project files): none has a rotational symmetry, including the 40 that repeat a permutation. Strings of 873 with two-fold and three-fold symmetry do exist (`4` twice, `35` three times). So at six symbols the symmetric strings stop one letter above the optimum.
+A string of 872 cut at a 3-letter step would be a closed tour of 869 = 11 x 79 letters, which no order divides. Cut at a 4-letter step the tour has 870 letters and the orders 2, 3, 5 and 6 are possible. `optima_symmetry.py` tests the complete list of the 45,116 strings of 872 (`data/known/n6_minimal_872_all45116.txt.xz`): none has a rotational symmetry, including the 40 that repeat a permutation. Strings of 873 with two-fold and three-fold symmetry do exist (`4` twice, `35` three times). So at six symbols the symmetric strings stop one letter above the optimum.
 
 ### Checks of the tools
 

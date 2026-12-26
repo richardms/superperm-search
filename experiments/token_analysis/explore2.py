@@ -1,5 +1,4 @@
-import sys; sys.path.insert(0,'/home/user/work/superperm'); sys.path.insert(0,'.')
-from corpus import corpus, lines
+from corpus import corpus
 from superperm.tokens import *
 from collections import Counter
 import re
@@ -17,4 +16,5 @@ def compact(ws,n):
     if k: out.append(str(k))
     return " ".join(out)
 for k,i in [('7/5906 Egan 83',0),('7/5905 Halfar 85',0),('7/5905 ours',0),('7/5908-egan',0),('6/872 folder',0),('5/153 all 8',0),('5/153 all 8',3)]:
+    if k not in c: continue        # only with a clone of the public collection, see corpus.py
     n=int(k[0]); print("\n==",k,i); print(compact(wordstr(c[k][i],n),n)[:1800])

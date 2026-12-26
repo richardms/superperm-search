@@ -1,9 +1,8 @@
-import sys; sys.path.insert(0,'/home/user/work/superperm'); sys.path.insert(0,'.')
-from corpus import corpus, lines
+from corpus import corpus, lines, ALL6
 from superperm.tokens import *
 from collections import Counter
 c=corpus()
-c['6/872 all 45116']=lines('/home/user/dl/halfar/words/n6/minimal-6-872.txt.xz')
+c['6/872 all 45116']=lines(ALL6)
 for k,v in c.items():
     n=int(k[0]); tc=Counter(); wc=Counter(); L=len(v[0])
     for s in v:

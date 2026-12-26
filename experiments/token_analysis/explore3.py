@@ -1,10 +1,9 @@
-import sys; sys.path.insert(0,'/home/user/work/superperm'); sys.path.insert(0,'.')
-from corpus import corpus, lines
+from corpus import corpus, lines, ALL6
 from superperm.tokens import *
 from collections import Counter
 import lzma, numpy as np
 c=corpus()
-c['6/872 all 45116']=lines('/home/user/dl/halfar/words/n6/minimal-6-872.txt.xz')
+c['6/872 all 45116']=lines(ALL6)
 def brackets(ws,n):
     """partial words (run<n, head single top-1) as brackets: push r, pop when top + r == n. returns (unmatched, maxdepth, pairs)"""
     st=[];mx=0;pairs=0;odd=0

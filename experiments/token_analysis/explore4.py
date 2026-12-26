@@ -1,11 +1,10 @@
-import sys; sys.path.insert(0,'/home/user/work/superperm'); sys.path.insert(0,'.')
-from corpus import corpus, lines
+from corpus import corpus, lines, ALL6
 from superperm.tokens import *
 from superperm.perms import parse
 from collections import Counter, defaultdict
 import numpy as np, random, math
 c=corpus()
-c['6/872 all 45116']=lines('/home/user/dl/halfar/words/n6/minimal-6-872.txt.xz')
+c['6/872 all 45116']=lines(ALL6)
 def cycle_segments(s,n):
     a=parse(s,n).tolist(); segs=[]; seen=set()
     for i in range(len(a)-n+1):
@@ -65,11 +64,12 @@ print("\nHELD-OUT BITS PER STRING by context length (tokens)")
 rng=random.Random(1)
 def split(v,ntr,nte):
     v=list(v); rng.shuffle(v); return v[:ntr],v[ntr:ntr+nte]
-for k,ntr,nte in [('7/5906 Egan 83',60,23),('7/5906 derived 135',100,34),('7/5905 Halfar 85',60,25),('6/872 all 45116',3000,300),('5/154 tight',30,9)]:
+for k,ntr,nte in [('7/5906 Egan 83',60,23),('7/5906 derived',100,34),('7/5905 Halfar 85',60,25),('6/872 all 45116',3000,300),('5/154 tight',30,9)]:
+    if k not in c: continue        # only with a clone of the public collection, see corpus.py
     n=int(k[0]); tr,te=split(c[k],ntr,nte)
     enc=lambda v:[encode(s,n)[1] for s in v]
     print(k, "uniform bits", round((len(tr[0])-1)*math.log2(n-1)), ngram_bits(enc(tr),enc(te),48,n))
 # cross-family: train on 5906, test on 5905 and vice versa
 e=lambda v:[encode(s,7)[1] for s in v]
-print("train Egan83+derived -> test Teodorescu", ngram_bits(e(c['7/5906 Egan 83']+c['7/5906 derived 135']), e(c['7/5905 Teodorescu+TheoH 9']),48,7))
+print("train Egan83+derived -> test Teodorescu", ngram_bits(e(c['7/5906 Egan 83']+c['7/5906 derived']), e(c['7/5905 Teodorescu+TheoH 9']),48,7))
 print("train Halfar85 -> test Egan (20)", ngram_bits(e(c['7/5905 Halfar 85']), e(c['7/5906 Egan 83'][::4]),48,7))
