@@ -14,3 +14,6 @@ length, added over the rows). It falls apart into closed trails, and joining tho
 - `pack_sel.json`: the record's plan. `echols_sel.json`: the plan of a 46,178 string (Q 92, J 1).
 
 `run_plans.py` asks for more processes than it may get: under `pcshare` they share whatever processors are free.
+
+`fill_free.py`, `fill_plans.py` and `../tour_anneal/fill_tours.py` started the long runs on a shared PC. They take
+only the threads that nobody else asked for. The paths at their top belong to that PC, and they need its `pcshare` tool.

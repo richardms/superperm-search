@@ -1,9 +1,10 @@
 """Cut rows out of the n=8 record plans and rebuild them; the plans' rows are n=7 rows, so the n=6-trained network reads them as they are.
-Needs the network code and data of branch claude/route-training-set (ROUTE_REPO)."""
+Uses experiments/route_net, data/route_net and data/route_training_set of this repository, or of the checkout named in ROUTE_REPO.
+Needs torch and numba. All cuts take a few minutes on one core."""
 import sys,json,time,collections,math,os
 from pathlib import Path
 HERE=Path(__file__).resolve().parent
-ROOT=os.environ.get('ROUTE_REPO',str(HERE.parents[1]))   # a checkout of branch claude/route-training-set
+ROOT=os.environ.get('ROUTE_REPO',str(HERE.parents[1]))
 sys.path[:0]=[ROOT+'/experiments/route_net',ROOT,str(HERE)]
 from engine import *
 from net import *
