@@ -90,7 +90,12 @@ make with up to 40 rows gives 5,905 with whole 3-cycles, except possibly these 1
 
 `long_palindromes/lister.py 37 15 321,4321 643 ... any` (16 parts; option `any` is new: every value, not only
 multiples of 5): 7,264,348,703 steps, 3,669,802 listed, 37,648 pass the first test (27,845 of them of value 15, the
-loops-only list of issue 102). The 10,100 cases with whole 3-cycles:
+loops-only list of issue 102). The 10,100 cases with whole 3-cycles are shown below.
+
+The `643` argument sets the rows on either side of the centre. The [lister](../experiments/long_palindromes/lister.py)
+also tries a central row of 2. Of the 9,803 distinct paths in this table, 547 have that extra centre.
+All 547 occur at 5,905 and 14 also occur at 5,904 with five fewer whole 3-cycles. Thus **561 cases**
+are outside the row choices in sections 1 and 2. The other **9,539** use only rows of 6, 4 and 3.
 
 | value K | b | cases | dead | open at 30 s |
 |---|---|---|---|---|
@@ -156,8 +161,8 @@ test, 1,617 cases with b, all dead:
 
 ## What is not covered
 
-- The complete lists (sections 1 to 4) use rows of 6, 4 and 3 and the joins 321 and [4321]; rows of 5 and the other
-  three-letter joins appear only around the record (section 5).
+- Sections 1 to 4 use joins 321 and [4321] and rows of 6, 4 and 3, with the additional central 2 in section 3.
+  Rows of 5 and the other three-letter joins appear only around the record (section 5).
 - 5,905 with 3-cycles only to 40 rows (palindromes and rings to about 75); 5,904 to 58 rows.
 - Closed chains of value 6 or less in the sets of section 6 (they are listed in issue 112 but not combined), and sets
   of closed chains next to a main path (only single chains beside main paths were run, issue 112).

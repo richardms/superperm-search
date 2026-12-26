@@ -16,7 +16,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "experiments" / "mixed_finish"))
 
 import mixed  # noqa: E402
-from superperm.routes import lay, mirror  # noqa: E402
+from superperm.routes import lay, mirror, parse  # noqa: E402
 
 DATA = ROOT / "data" / "mixed_finish"
 COUNTS = json.loads((DATA / "counts.json").read_text())
@@ -45,6 +45,23 @@ def test_main_paths_have_their_value_and_t_at_least_15(key):
     for d in cases(key)[:: max(1, COUNTS[key]["cases"] // 300)]:
         assert int(lay(d["route"], 7, 0).score) == d["value"]
         assert d["value"] - d["count"] in (15, 20) and d["count"] % 5 == d["value"] % 5
+
+
+def test_palindrome_centres_and_case_counts():
+    paths = collections.defaultdict(set)
+    for d in cases("palindromes"):
+        text = d["route"]
+        assert text == mirror(text)
+        rows = parse(text)
+        for i, (length, join) in enumerate(rows):
+            assert join in ("", "321", "4321")
+            assert length in (6, 4, 3) or (length == 2 and 2 * i + 1 == len(rows))
+        level = d["value"] - d["count"]
+        assert level not in paths[text]
+        paths[text].add(level)
+    assert len(paths) == 9803
+    extra = [levels for t, levels in paths.items() if any(n == 2 for n, _ in parse(t))]
+    assert collections.Counter(map(frozenset, extra)) == {frozenset([15]): 533, frozenset([15, 20]): 14}
 
 
 def test_nothing_works_but_the_re_readings():
