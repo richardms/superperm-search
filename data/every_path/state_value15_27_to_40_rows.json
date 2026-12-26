@@ -1,0 +1,214 @@
+{
+ "what": "the main paths of value 15 to 40 rows that the run of section 3.2 left open or untried, after every verdict for any finish in this repository, compared by text",
+ "main_paths": 11547,
+ "dead": 9681,
+ "works": 0,
+ "open": 1866,
+ "by_rows": [
+  {
+   "rows": 27,
+   "dead": 0,
+   "works": 0,
+   "open": 3,
+   "barred": {
+    "open": 2,
+    "dead": 1
+   },
+   "at_most_one_loop": {
+    "open": 3
+   }
+  },
+  {
+   "rows": 29,
+   "dead": 0,
+   "works": 0,
+   "open": 11,
+   "barred": {
+    "dead": 10,
+    "open": 1
+   },
+   "at_most_one_loop": {
+    "dead": 7,
+    "open": 4
+   }
+  },
+  {
+   "rows": 30,
+   "dead": 0,
+   "works": 0,
+   "open": 10,
+   "barred": {
+    "dead": 10
+   },
+   "at_most_one_loop": {
+    "open": 6,
+    "dead": 4
+   }
+  },
+  {
+   "rows": 31,
+   "dead": 1,
+   "works": 0,
+   "open": 48,
+   "barred": {
+    "dead": 48
+   },
+   "at_most_one_loop": {
+    "dead": 34,
+    "open": 14
+   }
+  },
+  {
+   "rows": 32,
+   "dead": 7,
+   "works": 0,
+   "open": 86,
+   "barred": {
+    "dead": 86
+   },
+   "at_most_one_loop": {
+    "dead": 79,
+    "open": 7
+   }
+  },
+  {
+   "rows": 33,
+   "dead": 8,
+   "works": 0,
+   "open": 264,
+   "barred": {
+    "dead": 264
+   },
+   "at_most_one_loop": {
+    "dead": 247,
+    "open": 17
+   }
+  },
+  {
+   "rows": 34,
+   "dead": 0,
+   "works": 0,
+   "open": 121,
+   "barred": {
+    "dead": 121
+   },
+   "at_most_one_loop": {
+    "dead": 114,
+    "open": 7
+   }
+  },
+  {
+   "rows": 35,
+   "dead": 12,
+   "works": 0,
+   "open": 1121,
+   "barred": {
+    "dead": 1120,
+    "open": 1
+   },
+   "at_most_one_loop": {
+    "open": 5,
+    "dead": 1116
+   }
+  },
+  {
+   "rows": 36,
+   "dead": 2695,
+   "works": 0,
+   "open": 112,
+   "barred": {
+    "dead": 112
+   },
+   "at_most_one_loop": {
+    "dead": 111,
+    "open": 1
+   }
+  },
+  {
+   "rows": 37,
+   "dead": 6793,
+   "works": 0,
+   "open": 71,
+   "barred": {
+    "dead": 71
+   },
+   "at_most_one_loop": {
+    "dead": 71
+   }
+  },
+  {
+   "rows": 38,
+   "dead": 75,
+   "works": 0,
+   "open": 12,
+   "barred": {
+    "dead": 12
+   },
+   "at_most_one_loop": {
+    "dead": 10,
+    "open": 2
+   }
+  },
+  {
+   "rows": 39,
+   "dead": 48,
+   "works": 0,
+   "open": 3,
+   "barred": {
+    "dead": 3
+   },
+   "at_most_one_loop": {
+    "open": 1,
+    "dead": 2
+   }
+  },
+  {
+   "rows": 40,
+   "dead": 42,
+   "works": 0,
+   "open": 4,
+   "barred": {
+    "dead": 4
+   },
+   "at_most_one_loop": {
+    "dead": 4
+   }
+  }
+ ],
+ "open_by_symbols": {
+  "barred": {
+   "open": 4,
+   "dead": 1862
+  },
+  "at_most_one_loop": {
+   "open": 67,
+   "dead": 1799
+  }
+ },
+ "decided_by": {
+  "SAT finisher, more time": {
+   "all": 9593,
+   "only": 9591
+  },
+  "closed chain (112)": {
+   "all": 27,
+   "only": 20
+  },
+  "one step up from 5,906 (75)": {
+   "all": 16,
+   "only": 14
+  },
+  "palindromes (102)": {
+   "all": 48,
+   "only": 45
+  },
+  "repeated units (103, 105)": {
+   "all": 9,
+   "only": 0
+  }
+ },
+ "cuts_of_closed_chains": {
+  "all": 31,
+  "open": 4
+ }
+}

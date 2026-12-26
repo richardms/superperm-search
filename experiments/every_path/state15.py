@@ -1,6 +1,6 @@
 """Where every main path of value 15 stands that the list of docs/every_path.md left without a verdict (section 7).
 
-    python experiments/every_path/state15.py OUT.jsonl.gz COUNTS.json [PASS.jsonl[.gz] ...]
+    python experiments/every_path/state15.py OUT.jsonl.gz COUNTS.json [PASS.jsonl ...] [bars=FILE ...] [few=FILE ...]
 
 The run over the main paths of value 15 to 40 rows (section 3.2) left 11,547 of them open or untried.  Other runs of
 this repository have decided some of them, because the same main path is a palindrome, a unit walked several times, or
@@ -19,6 +19,12 @@ chain, cut at a join of four letters it has 5 more.  Codex found the same link i
 
 OUT has one line for each of the 11,547: route, rows, result, by (the sources that decide it), and for the closed
 chains the chain; COUNTS the totals.
+
+For the main paths that stay open, bars= files (sat_bars.py, one symbol barred from the loops) and few= files
+(sat_few.py; only its cases of at most one loop are read) add the fields "barred" and "at_most_one_loop": "dead" if in
+one reading direction every symbol that has to be run is dead (one of each pair that the mirror renaming swaps, as in
+sat_bars.py), "open" if they were run but some case is open.  Such a verdict holds only for finishes in which some
+symbol has no loop (barred), or at most one loop.
 """
 from __future__ import annotations
 
@@ -85,6 +91,8 @@ def standing(data: Path, passes=()):
         for name in names:
             for d in read(data / name):
                 note(key(d["route"]), d["result"], source)
+    for d in read(data / "carry_finish/step_up_5906.jsonl"):     # the direct search of #75 (Codex, PR 125)
+        note(key(d["route"]), d["plain_search"], "one step up from 5,906 (75)")
     for d in read(data / CHAINS):
         if d["run"] == "alone_with_loops":
             for _, path, _ in cuts(d["chain"]):
@@ -101,24 +109,58 @@ def standing(data: Path, passes=()):
     return out
 
 
+def symbol_runs(out, files, field, k=None):
+    """Add `field` to the open main paths from cases with one symbol each (see the module text)."""
+    sys.path.insert(0, str(ROOT / "experiments" / "sat_finish"))
+    from sat_bars import symbols_to_bar
+    runs = collections.defaultdict(dict)
+    for name in files:
+        for d in read(name):
+            if k is not None and d.get("k") != k:
+                continue
+            z = d["z"] if "z" in d else d["never_hop"][0]
+            if runs[d["route"]].get(z) != "dead":
+                runs[d["route"]][z] = d["result"]
+    for text, zs in runs.items():
+        line = out.get(key(text))
+        if line is None or line["result"] != "open":
+            continue
+        dead = {z + 1 for z in symbols_to_bar(text)} <= {z for z, v in zs.items() if v == "dead"}
+        if dead or line.get(field) != "dead":
+            line[field] = "dead" if dead else "open"
+
+
 def totals(out) -> dict:
     rows = sorted({d["rows"] for d in out.values()})
     at = collections.Counter((d["rows"], d["result"]) for d in out.values())
     alone = collections.Counter(d["by"][0] for d in out.values() if len(d["by"]) == 1)
+    sym = collections.defaultdict(collections.Counter)
+    for d in out.values():
+        if d["result"] == "open":
+            for f in FIELDS:
+                sym[f, d["rows"]][d.get(f, "not run")] += 1
     any_ = collections.Counter(s for d in out.values() for s in d["by"])
     return dict(
         what="the main paths of value 15 to 40 rows that the run of section 3.2 left open or untried, after every "
              "verdict for any finish in this repository, compared by text",
         main_paths=len(out), dead=sum(d["result"] == "dead" for d in out.values()),
         works=sum(d["result"] == "works" for d in out.values()), open=sum(d["result"] == "open" for d in out.values()),
-        by_rows=[dict(rows=m, dead=at[m, "dead"], works=at[m, "works"], open=at[m, "open"]) for m in rows],
+        by_rows=[dict(rows=m, dead=at[m, "dead"], works=at[m, "works"], open=at[m, "open"],
+                      **{f: dict(sym[f, m]) for f in FIELDS if sym[f, m]}) for m in rows],
+        open_by_symbols={f: dict(sum((sym[f, m] for m in rows), collections.Counter())) for f in FIELDS},
         decided_by={s: dict(all=any_[s], only=alone[s]) for s in sorted(any_)},
         cuts_of_closed_chains=dict(all=sum("closed_chain" in d for d in out.values()),
                                    open=sum("closed_chain" in d and d["result"] == "open" for d in out.values())))
 
 
+FIELDS = ("barred", "at_most_one_loop")
+
+
 if __name__ == "__main__":
-    out = standing(ROOT / "data", sys.argv[3:])
+    rest = sys.argv[3:]
+    out = standing(ROOT / "data", [a for a in rest if "=" not in a])
+    symbol_runs(out, [a[5:] for a in rest if a.startswith("bars=")], "barred")
+    symbol_runs(out, [a[4:] for a in rest if a.startswith("few=")], "at_most_one_loop", k=1)
     counts = totals(out)
     with gzip.GzipFile(sys.argv[1], "wb", mtime=0) as fh:
         for d in sorted(out.values(), key=lambda d: (d["rows"], d["route"])):
