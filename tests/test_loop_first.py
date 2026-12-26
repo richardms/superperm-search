@@ -184,3 +184,11 @@ def test_stored_near_miss_lists_are_complete_and_match_the_stored_forests():
             assert x["route"] in stored[key]
             seen.add(key)
     assert seen == set(stored)
+
+
+def test_stored_value_10_searches_through_the_record_make_finish():
+    side = json.loads((DATA / "side_tests.json").read_text())
+    assert side["main_path"] == RECORD_MAKE
+    for key in ("record_make_value_10", "window_8_42_value_10"):
+        s = side[key]
+        assert not s["capped"] and s["found"] == [dict(route=RECORD_MAKE, value=15, length=5905)]

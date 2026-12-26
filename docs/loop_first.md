@@ -43,7 +43,7 @@ The 364 pairs share their finishes: 96 different sets of loops, used by 1 main p
 
 The record's make was run on all 364 pairs (identical sets gave identical results); the steps above count all of them. The window search took 34 minutes in all, at most 91 seconds for one set; the value-20 search took 91 minutes, at most 1,256,113,217 steps for one set.
 
-The first permutation was freed for one set, the first finish of the one known main path of the record's make: with the record's make, all 5,040 first permutations took 2,928,665,806 steps (12 minutes) and only permutation 0 has a main path, the known one (`every_start_record_make.json`).
+The first permutation was freed for one set, the first finish of the one known main path of the record's make: with the record's make, all 5,040 first permutations took 2,928,665,806 steps (12 minutes) and only permutation 0 has a main path, the known one (`every_start_record_make.json`). The same set was also searched for main paths of value 10 and more (strings of 5,906 and shorter), from the known first permutation: the record's make finds 1 (153,746,026 steps), the wider make in the window of 8 rows and 42 1-cycles 1 (970,582,483 steps), in both cases only the known main path itself, of value 15 (`side_tests.json`).
 
 So from permutation 0 the 91 known main paths are the only ones of those makes through their own loops, apart from main paths read backwards: every main path found is a known one of that set or a known one read backwards, and every string they give is one of the 98 known strings of 5,905. Together with [crossing finishes](cross_finish.md) (#73: each known main path has exactly four finishes, which give exactly the 98 strings), the record's family is closed both ways: keep the main path and change the loops, or keep the loops and change the main path (from the same first permutation), and nothing new appears.
 
@@ -81,7 +81,7 @@ Fixing the loops leaves the main path almost no freedom. Through every set of lo
 - `data/loop_first/egan_5906.jsonl`: Egan's 83 sets of loops and the main path found through each.
 - `data/loop_first/corpus_5906.jsonl`: the 370 sets of loops of corpus strings of 5,906 (with the strings' `sha` in the corpus index) and the search through each.
 - `data/loop_first/every_start_record_make.json`: the search from every first permutation through one known finish.
-- `data/loop_first/side_tests.json`: the side tests of section 7 and the two runs of the whole wider make in sections 2 and 6.
+- `data/loop_first/side_tests.json`: the side tests of section 7, the two runs of the whole wider make in sections 2 and 6, and the two searches at value 10 in section 3.
 - `data/loop_first/near_miss_forests.jsonl` and `near_misses.txt`: the 32 forests, the near misses they belong to, the five 1-cycles they leave and both searches (`window_12_66_value_20`, `record_make_15`).
 - `data/loop_first/near_miss_lists.jsonl`: for each of the 30 near misses in `near_misses.txt`, its four forests as the solver listed them and the status of the list ("complete": no other forest leaves five or fewer).
 - `tests/test_loop_first.py`.
