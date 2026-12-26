@@ -104,19 +104,19 @@ The pass was stopped at 1.9 x 10^9 because most runs had begun to run out of tim
 | rows | our rule | rule 1 | rule 2 | rule 3 |
 |---|---:|---:|---:|---:|
 | 33 | 8.8 | 8.5 | 9.0 | 8.2 |
-| 35 | 9.5 | 9.7 | 9.5 | 9.7 |
-| 35 | 10.3 | 9.7 | 9.9 | 9.5 |
-| 33 | 10.3 | 10.3 | 10.1 | 10.2 |
+| 35 | 9.5 | 9.6 | 9.5 | 9.7 |
+| 35 | 10.3 | 10.2 | 9.9 | 9.5 |
+| 33 | 10.3 | 10.0 | 10.1 | 10.2 |
 | 35 | 8.3 | 8.4 | 8.5 | 7.0 |
-| 35 | 10.0 | 9.6 | 10.2 | 10.1 |
+| 35 | 10.0 | 9.1 | 10.2 | 10.1 |
 | 35 | 8.4 | 8.6 | 8.8 | 6.8 |
-| 35 | 6.8 | 6.8 | 7.7 | 7.8 |
-| 35 | 9.6 | 10.4 | 10.1 | 9.7 |
-| 32 | 8.6 | 8.3 | 8.6 | 7.2 |
-| 35 | 8.5 | 7.3 | 7.3 | 6.6 |
-| 31 | 10.8 | 10.4 | 11.4 | 10.9 |
+| 35 | 6.8 | 7.4 | 7.7 | 7.8 |
+| 35 | 9.6 | 9.1 | 10.1 | 9.7 |
+| 32 | 8.6 | 8.1 | 8.6 | 7.2 |
+| 35 | 8.5 | 7.4 | 7.3 | 6.6 |
+| 31 | 10.8 | 10.8 | 11.4 | 10.9 |
 
-The best other rule gives a 4 times smaller estimate in the middle case and 79 times at most. That is about as much as the estimate of our own rule moves between 1,000 and 2,000 dives on these trees (up to 63 times), and the look-ahead costs more: rule 3 took 1.3 to 2.7 seconds for its 1,000 dives, our rule at most 0.1. None of this moves the cases of 10^10 steps and more into reach.
+The best other rule gives a 6 times smaller estimate in the middle case and 79 times at most. That is about as much as the estimate of our own rule moves between 1,000 and 2,000 dives on these trees (up to 63 times), and the other rules cost more: for 1,000 dives rule 1 took 6.1 to 17.0 seconds (it checks the tree for every uncovered 1-cycle), rule 3 1.3 to 2.7, our rule at most 0.1. None of this moves the cases of 10^10 steps and more into reach.
 
 **The SAT problem in parts** (`side_tests.py cubes`). The first levels of the fewest-options rule split the model into at least 64 parts, each fixing the options of one branch, solved one after the other in one CaDiCaL with assumptions. On 3 main paths that one solve proves dead in about half a minute:
 

@@ -157,7 +157,7 @@ def _cover_search(opt, ostart, olist, N, z1, z2, cap, use_table, tabbits):
     st_pos = np.zeros(maxd, np.int64)
     st_trail = np.zeros(maxd, np.int64)
     st_opt = np.full(maxd, -1, np.int64)
-    size = 1 << tabbits
+    size = (1 << tabbits) if use_table else 1     # no table memory for the plain search
     mask = np.uint64(size - 1)
     tab1 = np.zeros(size, np.uint64)
     tab2 = np.zeros(size, np.uint64)
