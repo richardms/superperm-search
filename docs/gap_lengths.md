@@ -5,7 +5,7 @@ Issue [#140](https://github.com/richardms/superperm-search/issues/140) (26 Decem
 ## In short
 
 - **The gap.** In the census, the 403 strings of 5,906 with recorded main paths have 18 to 28 rows (Egan's family) or 68 to 76 rows (the record's kind); none has 30 to 59. The strings of 5,905 have main paths of 62 to 74 rows, and the complete lists without symmetry stop at 40 rows ([every path](every_path.md)). The samples impose no symmetry or closed-chain condition. Earlier work includes [closed chains](chain_parts.md) §3.16 at 5,906 and [near-palindromes](near_palindromes.md) at 5,905.
-- **5,906, a sample of 1,560 main paths of 30 to 50 rows** from 20 random parts of the complete list. No finish was found. 1,517 have no finish at all, among them 1,418 of the 1,421 of 36 to 50 rows. Of the 43 left open, 30 have none in which some symbol has at most one loop and 9 more none with a barred symbol; for 13 of 30 to 35 rows not even a rare symbol is ruled out.
+- **5,906, a sample of 1,560 main paths of 30 to 50 rows** from 20 random parts of the complete list. No finish was found. 1,517 have no finish at all, among them 1,418 of the 1,421 of 36 to 50 rows. After the longer runs in section 7, all 43 unresolved paths require every symbol in at least one loop. On 42 of them each symbol would need at least two loops.
 - **5,905, a sample of 3,264 main paths of 41 to 58 rows** from 20 random parts: none has a finish. Our exact search decides 3,113 of them and the SAT finisher the other 151, each within a second.
 - These are results for the sampled paths. The draw favours paths from smaller groups and gives no simple frequency bound for either full list.
 
@@ -33,7 +33,9 @@ The step counts start at the 16th row for the selected parts. Each part also wal
 
 No main path of either sample is built like the record ([never hop](never_hop.md), section 6): the most blocked symbol keeps 30 to 72 usable loops in the 5,906 sample and 15 to 57 in the 5,905 one, the record's at most 8. Neither sample holds a palindrome, and Codex's `gap_overlap.py` (pull request #142) finds none of the 1,560 value-10 main paths among the earlier negatives of [#102](long_palindromes.md) and [#112](chain_parts.md), which checks those two sources only. This comparison cannot detect overlap at value 15.
 
-## 3 5,906
+## 3 5,906 — initial runs
+
+The last two columns give the initial results. After the retries in section 7, the 30 to 35 row group has 40 and 39 in those columns. The unrestricted counts stay the same.
 
 | rows | main paths | dead for any finish | open for any finish | of those: no finish with a barred symbol | no finish with a symbol of at most one loop |
 |---|---:|---:|---:|---:|---:|
@@ -41,7 +43,7 @@ No main path of either sample is built like the record ([never hop](never_hop.md
 | 36 to 43 | 721 | 718 (322 in our search, 396 SAT) | 3 | 3 | 3 |
 | 30 to 35 | 139 | 99 (19 in our search, 80 SAT) | 40 | 36 | 27 |
 
-Our exact search (`settle`, 1,000 steps), then the SAT finisher for any finish (30 seconds; 60 at 30 to 35 rows). The SAT finisher with each symbol barred from the loops in turn (4 seconds a case) ran on all 1,560: 10,915 of the 10,920 cases are dead, median 0.1 seconds. With at most one loop of each symbol in turn ([#138](https://github.com/richardms/superperm-search/issues/138), `experiments/sat_finish/sat_few.py`, 20 seconds a case) it ran on the 519 of under 44 rows that our search left open: 3,613 of 3,633 cases dead. The 13 main paths that stay open with a rare symbol have 30 to 35 rows; 4 of them, of 32 and 33 rows, are open even with a barred symbol (the data file lists them all).
+Our exact search (`settle`, 1,000 steps), then the SAT finisher for any finish (30 seconds; 60 at 30 to 35 rows). The SAT finisher with each symbol barred from the loops in turn (4 seconds a case) ran on all 1,560: 10,915 of the 10,920 cases are dead, median 0.1 seconds. With at most one loop of each symbol in turn ([#138](https://github.com/richardms/superperm-search/issues/138), `experiments/sat_finish/sat_few.py`, 20 seconds a case) it ran on the 519 of under 44 rows that our search left open: 3,613 of 3,633 cases dead. These runs left 13 main paths of 30 to 35 rows open with a rare symbol, including 4 of 32 and 33 rows with a barred symbol.
 
 The wall is lower for value 10 than for value 15: at 34 and 35 rows the SAT finisher decides 58 of the 73 that our search leaves open within 60 seconds, most within a few seconds, where 15 of 16 value-15 main paths of 35 rows in [#109](https://github.com/richardms/superperm-search/issues/109) stayed open.
 
@@ -82,4 +84,28 @@ python experiments/sat_finish/sat_few.py IN.jsonl OUT.jsonl 0 4 1             # 
 python experiments/sat_finish/sat_few.py IN.jsonl OUT.jsonl 1 20 1            # at most one loop of a symbol
 ```
 
-PARTS is `sorted(random.Random(seed).sample(range(NPARTS), 20))`. The 5,906 sample was drawn by a scratch copy of `sample_parts.py`; the tests (`tests/test_gap_lengths_data.py`, 8 tests) draw one of its parts again and get the same main paths, and find a few verdicts again. The runs were in my own container, alongside other runs.
+PARTS is `sorted(random.Random(seed).sample(range(NPARTS), 20))`. The 5,906 sample was drawn by a scratch copy of `sample_parts.py`; the tests (`tests/test_gap_lengths_data.py`, 9 tests) draw one of its parts again and get the same main paths, and find a few verdicts again. The runs were in my own container, alongside other runs.
+
+## 7 Longer runs on the open main paths of 5,906 (26 December)
+
+The 13 main paths of 5,906 that stayed open for any finish and had an open case with a symbol barred (4 seconds) or with at most one loop of a symbol (20 seconds) were run again with more time: 600 seconds a barred case, 300 seconds a case of at most one loop, one process. All 5 barred cases are dead (6 to 19 seconds), and 19 of the 20 cases of at most one loop (median 50 seconds); `663464466466466644666466466646666` (33 rows) with symbol 1 is still open after 300 seconds. So each of the 43 open main paths has no finish in which some symbol has no loop, and 42 of them have none in which some symbol has at most one loop: a string on one of them would need every symbol in a loop. The 25 cases are in `data/gap_lengths/longer_runs_5906.jsonl` (`route`, symbol `z` counted from 1, cap `k`, `result`, `seconds`, `conflicts`, `limit_seconds`).
+
+```
+python experiments/sat_finish/sat_few.py ONE.jsonl OUT.jsonl 0 600 1 SYMBOLS     # barred, SYMBOLS e.g. 25
+python experiments/sat_finish/sat_few.py ONE.jsonl OUT.jsonl 1 300 1 SYMBOLS     # at most one loop
+```
+
+**A test for the remaining restricted case.** The zero-loop retry for symbol 1 on the 33-row path was dead. Any finish under the one-loop cap must therefore use exactly one loop of symbol 1. To split the case, run the following from the repository root with `experiments/sat_finish` on the Python path.
+
+```python
+import sat_few
+import satfin
+
+route = "663464466466466644666466466646666"
+use, hm, on, hop = sat_few.problem(route)
+_, _, who = satfin.options(hm, on)
+choices = {i for i, z in enumerate(hop) if z == 0}  # symbol 1 is zero-based here
+assert len(choices) == 73 and sum(i in choices for i in who) == 398
+```
+
+For each of the 73 loop indices, keep the one-loop cap and require at least one of that loop's attachment options (one clause containing the literals `o + 1` where `who[o]` equals the index). Retain the cover constraints and ring checks. The cases are disjoint because two attachments of the same loop would cover some 1-cycles twice. Whether this saves time is untested. A timeout leaves the case open, and even 73 negatives would decide only this restricted question.
