@@ -52,3 +52,12 @@ way, with no kernels, rows or loops assumed.
   not find it again. Two-trail plans with Q 96 (46,182) are common. The crash is fixed and plans are now saved before joining.
 - n=7: 415 runs. 35 strings of 5,908, 6 of 5,909 and 6 of 5,910, all checked; none shorter. 5,908 came from relabelings of types 3,
   3.3, 4, 4.2, 6 and 3.2.2. Orders 5, 7, 10 and 12 did not get below 5,911. Most use 2-letter steps only (862 of them).
+
+## Second long run, 25 to 26 December (PC, 5 threads, 17:18 to 08:25; `n8_plans2.jsonl.gz` in the same folder)
+- 19,849 runs, 25.6 thousand million moves (2.2 times the first run), 96 plans joined, no crash. Shortest 46,174 again; nothing for 46,172.
+- The cheapest plan by estimate, (Q 64, E 27), was reached 92 times, twice with no symmetry imposed. No run ended with Q + E below 91, in
+  either run. The estimate is rough, so this is evidence that the search has run dry, not a proof.
+- New kinds of plan: (92, 2 trails) 46,178 and (92, 3 trails) 46,180. All other kinds were seen in the first run.
+- The unsaved single-trail plan with Q of at most 96 did not come back. The single-trail plans that runs ended on had Q of 108 or more.
+- The best plan of each kind was joined again elsewhere and its string checked with separate code: same lengths, all 40,320 permutations.
+- Reading: more hours of the same search are unlikely to help. A shorter string needs another kind of plan or move.
