@@ -6,7 +6,7 @@ Issue [#158](https://github.com/richardms/superperm-search/issues/158), 26 Decem
 
 - **The network trained at n=6 only carries over in part.** On 5,907 main paths with a four-letter join in the middle it ranks working above dead ones clearly better than chance (AUC 0.83 to 0.90) and a little better than the best simple count (0.73 to 0.82). With other middles it is near chance in one training run and weak in the other (0.53 to 0.62), on only 13 working main paths. There the gain is **not established**.
 - **Retraining on the new main paths did not help overall.** With one family kept out at a time, the retrained network is worse on the kept-out four-letter middles, on 5,906 and on 5,905. It is better on two small groups, middles of the kind `666` (7 working main paths) and closed chains of 5,908 (10), and hardly different on the rest.
-- **More strings are not what is missing.** For 5,906 and 5,907 the gathered corpus holds only 102 different working main paths outside the record's family (84 in the list used here), and 40 of the 59 of 5,907 that could be compared fairly are of one kind.
+- **More strings are not what is missing.** For 5,906 and 5,907 the gathered corpus holds only 100 different working main paths outside the record's family (84 in the list used here and 16 more), and 40 of the 59 of 5,907 that could be compared fairly are of one kind.
 
 ## 1 The working main paths
 
@@ -55,6 +55,8 @@ The corpus of pull request #167 (6,278 strings, main paths read off the strings)
 | 5,908 | 46 | 25 small changes by the annealer, and 21 closed chains with a rotational symmetry, a new kind |
 | 5,909 and 5,910 | 229 | 217 changes by the annealer of the known short main paths, 12 others |
 | other values | 5 | values 2, 12 and 17 |
+
+Two of the 18 are 5,907 main paths of the record's kind (71 and 73 rows, one walked 2-cycle of 122 away from a 5,905), so 16 lie outside the record's family. Codex found this (#173).
 
 The 18 would only repeat families already tested, and longer strings from the annealer have no dead main paths to compare with. So the runs of section 3 were not repeated. The closed chains do have an exact label, whether a finish with the same symmetry exists ([symmetric chains](symmetric_chains.md)), and none of them was used in training. `chains.py` tests them (31 working, 137 dead):
 
