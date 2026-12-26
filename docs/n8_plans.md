@@ -44,9 +44,9 @@ way, with no kernels, rows or loops assumed.
 - `run_tours.py` is the long run over all cyclic symmetries.
 
 ## Overnight run, 23 to 24 December (PC, 3 to 4 threads each; `experiments/tour_anneal/results/overnight/`)
-- n=8: 8,891 runs, 11.5 thousand million moves, 76 plans joined into strings. Shortest 46,174: the known plan again, which the
-  thorough joining takes to 46,173. The search reached that plan 52 times, twice with no symmetry imposed. Next: (80, 9) 46,178, new in
-  our searches; (88, 6) 46,180; (92, 4) 46,181. No plan leaves room for 46,172.
+- n=8: 8,891 runs, 11.5 thousand million moves, 76 joins of 20 distinct plans up to renaming the six symbols. The shortest
+  strings had 46,174 letters, including one from the known plan, which thorough joining takes to 46,173. Next came
+  (80, 9) at 46,178, new in our searches, (88, 6) at 46,180 and (92, 4) at 46,181. No joined string reached 46,172.
 - One gap: a worker crashed at 02:34 on a plan that falls into a single trail, with Q at most 96, and the plan was not saved.
   It would have beaten the record only with Q of 87 or less. About 800 shorter runs aimed at such plans did
   not find it again. Two-trail plans with Q 96 (46,182) are common. The crash is fixed and plans are now saved before joining.
@@ -54,10 +54,18 @@ way, with no kernels, rows or loops assumed.
   3.3, 4, 4.2, 6 and 3.2.2. Orders 5, 7, 10 and 12 did not get below 5,911. Most use 2-letter steps only (862 of them).
 
 ## Second long run, 25 to 26 December (PC, 5 threads, 17:18 to 08:25; `n8_plans2.jsonl.gz` in the same folder)
-- 19,849 runs, 25.6 thousand million moves (2.2 times the first run), 96 plans joined, no crash. Shortest 46,174 again; nothing for 46,172.
-- The cheapest plan by estimate, (Q 64, E 27), was reached 92 times, twice with no symmetry imposed. No run ended with Q + E below 91, in
-  either run. The estimate is rough, so this is evidence that the search has run dry, not a proof.
-- New kinds of plan: (92, 2 trails) 46,178 and (92, 3 trails) 46,180. All other kinds were seen in the first run.
-- The unsaved single-trail plan with Q of at most 96 did not come back. The single-trail plans that runs ended on had Q of 108 or more.
+- 19,849 runs, 25.6 thousand million moves (2.2 times the first run), 96 joins, no crash. Shortest 46,174 again.
+- Of the 27 distinct plans joined, seven were absent from the first log. These were four with (Q 92, 2 trails), shortest
+  46,178, and three with (Q 92, 3 trails), shortest 46,180. To compare plans as in `run_plans.py`, take each `plan`
+  record's selected (start, row length) pairs, sort after each of the 720 renamings and use the least list as the key.
 - The best plan of each kind was joined again elsewhere and its string checked with separate code: same lengths, all 40,320 permutations.
-- Reading: more hours of the same search are unlikely to help. A shorter string needs another kind of plan or move.
+
+## Reading both n=8 logs
+- Each `run` gives Q and E at the first minimum of Q + A × E in that run (`sworm.sanneal`). A varies between runs.
+  This pair can differ from the final state and can miss a smaller Q + E. The lowest Q + E among these records was
+  91 in both logs. The pair (64, 27) occurred in 52 and 92 run records respectively, twice in each with no imposed
+  symmetry. The pair alone does not identify the record plan. Each log contains two distinct joined plans with that pair.
+- Neither log records a single trail with Q at most 96. Among run records with E = 0 the lowest Q was 108 in both.
+  Each worker retains at most six new plans per run from a limited buffer, so the lost plan could have recurred unseen.
+- These runs suggest trying other moves. E only estimates J and the joiner searches trail orders heuristically.
+  The logs cannot rule out a better join or a shorter string from the same search.

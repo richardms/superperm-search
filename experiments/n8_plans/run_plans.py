@@ -1,6 +1,7 @@
 """Long search for n=8 plans that could give a string below 46,173.  usage: run_plans.py PROCESSES STOP_EPOCH OUTDIR
 Each process draws a symmetry group (or none), a weight A for the estimated joining letters E, and a cooling length, anneals from an empty plan,
-keeps every plan with Q + E <= 96 that is new up to relabeling, and turns it into a string at once.
+and joins up to six plans per run that are new to this process up to relabeling. The buffer holds the first
+3,000 accepted changes of row starts with Q + E <= 96. Each run logs Q and E at its first minimum of Q + A*E.
 Stops at STOP_EPOCH or when a file named STOP appears in OUTDIR."""
 import os
 for k in ("NUMBA_NUM_THREADS","OMP_NUM_THREADS","OPENBLAS_NUM_THREADS","MKL_NUM_THREADS"): os.environ[k]="1"
