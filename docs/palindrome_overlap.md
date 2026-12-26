@@ -190,3 +190,24 @@ assert timeouts & ruled_out == {("666646664664666466466646666", (3,))}
 assert timeouts - ruled_out == {("666466646664664666466646666", (4,)),
                                 ("66664666466466644666466646666", (3,))}
 ```
+
+### After the longer SAT passes
+
+[Section 7 at 70bc90d](https://github.com/richardms/superperm-search/blob/70bc90d170823a256bd2e74c5b1c0a6152a301aa/docs/every_path.md#7-later-passes-on-the-value-15-list-25-and-26-december) now records 9,681 unrestricted negatives and **1,866 still open** out of the original 11,547. Its two barred runs leave four of the open paths undecided under that restriction. Including the completed #70 case above changes the 27-row barred count from one to two out of three. Across all rows **1,863 of 1,866** then have no finish with a symbol absent from the loops, leaving three undecided under this restriction. The stronger result that every symbol needs at least two loops still covers 1,799 paths.
+
+Run the preceding barred comparison and this check on 70bc90d. Both runs use the same orientation and one-based symbol. The extra verdict applies only to zero loops of symbol 3. It leaves the unrestricted count unchanged.
+
+```python
+state = {d["route"]: d for d in read("every_path/state_value15_27_to_40_rows")}
+assert Counter(d["result"] for d in state.values()) == {"dead": 9681, "open": 1866}
+left_open = {t for t, d in state.items() if d["result"] == "open"}
+assert sum(state[t]["at_most_one_loop"] == "dead" for t in left_open) == 1799
+long_bars = list(read("every_path/verdicts_value15_34_to_40_rows_one_symbol_barred"))
+assert len(long_bars) == 77679
+missing = {(d["route"], tuple(d["never_hop"])) for d in bars + long_bars
+           if d["result"] == "open" and d["route"] in left_open}
+assert len(missing) == 4
+assert {t for t, z in missing} == {t for t in left_open if state[t]["barred"] == "open"}
+assert missing & ruled_out == {("666646664664666466466646666", (3,))}
+assert len(left_open - {t for t, z in missing - ruled_out}) == 1863
+```
