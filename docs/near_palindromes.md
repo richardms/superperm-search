@@ -7,7 +7,7 @@ The record's 91 main paths are the ends of 13 palindromes combined freely ([long
 ## In short
 
 - **No new string.** Every case of 5,904 and 5,903 is dead, and so is every case of 5,905 of more than 40 rows except 12 that work: they are 12 of the record's own main paths, each the 70-row palindrome that works with one end replaced, and they give published strings again.
-- **5,905 with loops alone:** 928,955 different main paths of 29 to 83 rows. Our exact search proves 911,434 dead, the SAT finisher and other lists 17,011 more. Of the 498 of 29 to 40 rows that stay without a verdict for any finish, 497 have no finish in which a symbol never hops, the build of every known string of 5,905 ([#72](never_hop.md)); the other one has an open case there too.
+- **5,905 with loops alone.** Of 928,955 main paths, 911,434 are dead in the initial search and 17,014 more by SAT or comparison with other lists. The 12 known successes leave 495 undecided. All 495 would need every symbol to hop, unlike the known strings of 5,905 ([#72](never_hop.md)).
 - **5,905 with whole 3-cycles** ([#126](mixed_finish.md)): 309,087 cases, 309,073 dead, 9 more in the longer runs of #126 and 5 open (30 to 36 rows, value 16 with one 3-cycle).
 
 ## 1 What is listed
@@ -33,29 +33,36 @@ The seeds were split into 32 lists of 870 or 871 (list N holds seeds N, N + 32, 
 
 | rows | main paths | dead in our search | dead in the SAT finisher or another list | work | no verdict |
 |---|---:|---:|---:|---:|---:|
-| 29 to 36 | 650 | 74 | 102 | 0 | 474 |
-| 37 to 40 | 4,343 | 1,122 | 3,197 | 0 | 24 |
+| 29 to 36 | 650 | 74 | 103 | 0 | 473 |
+| 37 to 40 | 4,343 | 1,122 | 3,199 | 0 | 22 |
 | 41 to 50 | 110,808 | 99,046 | 11,762 | 0 | 0 |
 | 51 to 60 | 410,480 | 408,600 | 1,880 | 0 | 0 |
 | 61 to 70 | 345,863 | 345,798 | 62 | 3 | 0 |
 | 71 to 83 | 56,811 | 56,794 | 8 | 9 | 0 |
-| all | 928,955 | 911,434 | 17,011 | 12 | 498 |
+| all | 928,955 | 911,434 | 17,014 | 12 | 495 |
 
 The 12 that work are the control: each is one of the 91 known main paths of 5,905 (`data/never_hop/known_5905_paths.jsonl`), the 70-row palindrome with its end `6666446664` replaced, e.g. by `66664[312]6`. Our exact search capped at 1,000 steps left them open; the SAT finisher finished each in a second. The 70-row palindrome has 120 neighbours that pass the first test, and these 12 are exactly the known main paths among them. The 91 known main paths are the 13 ends of the record's palindromes taken in pairs (91 = 13 x 14 / 2): the 12 found are those with the plain end of the 70-row palindrome on one side, the 70-row palindrome itself is a seed, and the other 78 have a special end on both sides, so they are not one stretch away from any seed.
 
-**The short ones.** Of the 3,797 main paths of 29 to 40 rows that our exact search left open, the SAT finisher proves 2,670 dead (it was run with 30 seconds a case on the 2,695 of 37 to 40 rows; 25 stay open), 621 more are dead in the lists of [#109](every_path.md), with the later passes of its section 7, and 8 more in the palindrome lists of #102. The other 498 have no verdict for any finish: the 474 of 29 to 36 rows, where the SAT finisher was not run because a case there takes minutes or does not end (section 7 of [every path](every_path.md)), and 24 of 37 to 40 rows. With each symbol barred from hopping in turn (SAT, 20 seconds a case, one of each pair of symbols that the mirror renaming swaps on a palindrome) the pass on the 3,229 that had no verdict when it started gives 22,475 cases, 22,474 dead. So 497 of the 498 have no finish in which a symbol never hops, and `6664666446664664666466466646666` (31 rows) has an open case with symbol 2 barred.
+**The short ones.** Of 3,797 main paths of 29 to 40 rows left by the initial search, the SAT finisher proved 2,670 dead (30 seconds each on 2,695 paths of 37 to 40 rows). Another 621 were dead in [#109](every_path.md) including later passes, and eight in earlier palindrome searches. This left 498 in the raw results.
+
+**Cross-check of those 498.** The table includes three further unrestricted negatives from earlier archives. The original run files and counts retain their original outcomes. See `tests/test_near_palindromes_overlap.py`.
+
+- The 33-row path formed by repeating `46646664666` three times is dead in [#105](powers.md), `powers/verdicts_three_and_more_copies.jsonl.gz`.
+- Three 37-row paths have the form `6666466646664664[312]` + middle + `[312]4664666466646666`. The middle `5[213]464[132]5` is dead in `sat_finish/mirror_value15_any_finish.jsonl.gz`, which allows asymmetric finishes. The other two middles, `5[213]463[213]6` and `6[132]363[213]6`, give exactly the same 200 occupied 1-cycles and 456 usable loops in the stored direction. Hence the same loop attachments cover the same remaining cycles with the same connectivity condition. The completed negative applies to both, even though their own SAT runs timed out.
+
+**Barred symbols.** The original pass on 3,229 paths gave 22,474 dead cases out of 22,475, with one representative per mirror pair of symbols where applicable. For `6664666446664664666466466646666` (31 rows) with symbol 2 barred, the 20-second pass timed out. The identical case is dead in `every_path/verdicts_value15_27_to_33_rows_one_symbol_barred.jsonl.gz` (55.8 seconds). This settles the last barred case only. All 495 paths remain undecided for unrestricted whole loops.
 
 **5,905 with whole 3-cycles.** The finisher of #126 (loops and exactly b whole 3-cycles, SAT, 30 seconds a case, longest main paths first) on all 309,087 cases (b = 1: 237,743, b = 2: 56,860, b = 3: 10,890, b = 4: 2,437, b = 5: 378, b = 6: 732, b = 7: 16, b = 8: 17, b = 10: 14): 309,073 dead, 9 more that #126 had already proved dead with more time (the same main path and b), and 5 open: `6664666466646646662666466466646666` (34 rows, value 16, b = 1); `6666466466646646662666466466646666` (34 rows, value 16, b = 1); `66664666446664664666466466646666` (32 rows, value 16, b = 1); `666646646664664666466466646666` (30 rows, value 16, b = 1); `664666466646646662666466466646646666` (36 rows, value 16, b = 1).
 
 ## 3 What this says
 
-- Making a palindrome of the record's make asymmetric in one stretch of up to 8 rows, with rows of 5 and every three-letter join allowed, gives no new 5,905 and no 5,904 at any length up to 83 rows. Among nearly a million such main paths only the record's own come back.
-- At 41 rows and more every case is decided, at 37 to 40 rows all but 24. Below that the lists meet the wall of [#126](mixed_finish.md) and [#109](every_path.md): the SAT finisher decides few short main paths for any finish, but with one symbol barred it decides almost all at once.
+- Making a palindrome of the record's make asymmetric in one stretch of up to 8 rows, with rows of 5 and every three-letter join allowed, has produced no new 5,905 so far. All listed cases of 5,904 are dead. Among nearly a million such main paths only the record's own come back.
+- At 41 rows and more every case is decided, at 37 to 40 rows all but 22. Below that the lists meet the wall of [#126](mixed_finish.md) and [#109](every_path.md): the SAT finisher decides few short main paths for any finish, but with one symbol barred it decides almost all at once.
 
 ## 4 Limits
 
 - One stretch of at most 8 rows replaced by at most 9; the seeds are the palindromes of value 15 of the pure list (not the palindromes with special ends, rows of 5 or other four-letter joins of #102).
-- The short main paths: see above. For 497 of the 498 without a verdict only finishes in which every symbol hops are left; the 498th has an open case with a symbol barred.
+- The short main paths: see above. For all 495 undecided paths only finishes in which every symbol hops remain possible.
 - "Dead" is a proof that no set of whole 2-cycles (with the stated number of whole 3-cycles) finishes the main path. Closed chains of rows hung on the main path are not covered.
 
 ## 5 Files and commands
