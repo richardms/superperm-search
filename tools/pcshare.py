@@ -187,11 +187,20 @@ def split(total, wants):
     return shares
 
 
+def processors():
+    """CPU IDs available to this wrapper, including non-contiguous Linux sets."""
+    return sorted(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else list(range(os.cpu_count() or 1))
+
+
 def next_on_gpu(data):
     """The id of the waiting GPU job that may start now, or None."""
     jobs = [j for j in data["jobs"] if j["gpu"]]
-    waiting = [j for j in jobs if not j["running"]]
-    if not data["gpu_on"] or len(waiting) < len(jobs) or not waiting:
+    if any(j["running"] for j in jobs) or not data["gpu_on"]:
+        return None
+    waiting = [j for j in jobs if not j.get("stop") and
+               data["caps"].get(j["owner"], data["limit"]) >
+               sum(c["threads"] for c in data["jobs"] if c["claimed"] and c["owner"] == j["owner"])]
+    if not waiting:
         return None
     # The owner who had the last turn goes behind the other. Otherwise the oldest job is first.
     return min(waiting, key=lambda j: (j["owner"] == data["gpu_last"], j["id"]))["id"]
@@ -203,24 +212,53 @@ def allocate(data, processors):
     # Jobs that wait for the GPU take no threads from the others.
     jobs = [j for j in data["jobs"] if not j["gpu"] or j["running"] or j["id"] == turn]
     limit, caps = data["limit"], data["caps"]
+    ids = list(range(processors)) if isinstance(processors, int) else list(processors)
     fixed = sum(j["threads"] for j in jobs if j["claimed"])
     managed = [j for j in jobs if not j["claimed"]]
     owners = sorted({j["owner"] for j in managed})
-    left = max(0, min(limit, processors) - fixed)
-    wants = []
-    for o in owners:
-        outside = sum(j["threads"] for j in jobs if j["claimed"] and j["owner"] == o)
-        want = sum(j["threads"] for j in managed if j["owner"] == o)
-        wants.append(min(want, max(0, caps.get(o, limit) - outside)))
-    byowner = split(left, wants)
-    # One thread per physical core first (siblings are numbered in pairs), from the last core down.
-    free = list(range(0, processors, 2))[::-1] + list(range(1, processors, 2))[::-1]
+    left = max(0, min(limit, len(ids)) - fixed)
+    outside = [sum(j["threads"] for j in jobs if j["claimed"] and j["owner"] == o) for o in owners]
+    wants = [min(sum(j["threads"] for j in managed if j["owner"] == o),
+                 max(0, caps.get(o, limit) - outside[i])) for i, o in enumerate(owners)]
+    byowner = [0] * len(owners)
+    for _ in range(left):
+        eligible = [i for i, want in enumerate(wants) if byowner[i] < want]
+        if not eligible:
+            break
+        i = min(eligible, key=lambda i: outside[i] + byowner[i])
+        byowner[i] += 1
+    free = sorted(ids, key=lambda c: (c % 2, -c))
     result = {j["id"]: [] for j in data["jobs"] if not j["claimed"]}
     for owner, share in zip(owners, byowner):
         mine = [j for j in managed if j["owner"] == owner]
         for job, n in zip(mine, split(share, [j["threads"] for j in mine])):
             result[job["id"]], free = sorted(free[:n]), free[n:]
+    # A running job cannot be frozen. Share an assigned CPU if its share
+    # shrinks to zero, instead of leaving it on a CPU outside the new budget.
+    shared = next((mask[0] for mask in result.values() if mask), None)
+    if shared is not None:
+        for job in managed:
+            if job["running"] and not result[job["id"]]:
+                result[job["id"]] = [shared]
     return result
+
+
+def supervise(command, fd):
+    """Linux session leader. Keep the command's group ID reserved until cleanup."""
+    import select
+    child = subprocess.Popen(command, preexec_fn=os.setpgrp)
+    try:
+        # The pipe has one writer, held only by the wrapper. EOF also covers
+        # a wrapper killed without running its finally block.
+        while not os.waitid(os.P_PID, child.pid, os.WEXITED | os.WNOHANG | os.WNOWAIT):
+            if select.select([fd], [], [], 0.1)[0]:
+                break
+    finally:
+        with contextlib.suppress(ProcessLookupError):
+            os.killpg(child.pid, signal.SIGKILL)
+        child.wait()
+        os.close(fd)
+    return child.returncode
 
 
 class Confined:
@@ -249,9 +287,16 @@ class Confined:
                 os.setsid()
                 os.nice(10)
                 os.sched_setaffinity(0, cpus)
-                import ctypes
-                ctypes.CDLL(None).prctl(1, signal.SIGKILL)  # end with the wrapper
-            self.process = subprocess.Popen(command, preexec_fn=prepare, env=env)
+            reader, self.writer = os.pipe()
+            try:
+                self.process = subprocess.Popen(
+                    [sys.executable, os.path.abspath(__file__), "_supervise", str(reader), *command],
+                    pass_fds=(reader,), preexec_fn=prepare, env=env)
+            except BaseException:
+                os.close(self.writer)
+                raise
+            finally:
+                os.close(reader)
 
     def place(self, cpus):
         if WINDOWS:
@@ -274,8 +319,7 @@ class Confined:
         if WINDOWS:
             k32.TerminateJobObject(self.job, 1)
         else:
-            with contextlib.suppress(ProcessLookupError):
-                os.killpg(self.process.pid, signal.SIGKILL)
+            os.close(self.writer)
         self.process.wait()
 
 
@@ -300,7 +344,7 @@ def run(args):
         while True:
             with state() as data:
                 job = next(j for j in data["jobs"] if j["id"] == me)
-                cpus, stop = allocate(data, os.cpu_count())[me], job["stop"]
+                cpus, stop = allocate(data, processors())[me], job["stop"]
                 if cpus and not stop and not job["running"]:
                     job["running"] = True
                     if args.gpu:
@@ -326,7 +370,7 @@ def run(args):
             with contextlib.suppress(subprocess.TimeoutExpired):
                 return child.process.wait(POLL)
     finally:
-        if child is not None and child.process.poll() is None:
+        if child is not None:
             child.end()
         with state() as data:
             data["jobs"] = [j for j in data["jobs"] if j["id"] != me]
@@ -340,9 +384,9 @@ def situation(job, shares):
 
 def status():
     with state() as data:
-        shares = allocate(data, os.cpu_count())
+        shares = allocate(data, processors())
         caps = "".join(f", {o} at most {n}" for o, n in sorted(data["caps"].items()))
-        print(f"limit {data['limit']} of {os.cpu_count()} threads{caps}, {len(data['jobs'])} jobs, "
+        print(f"limit {data['limit']} of {len(processors())} threads{caps}, {len(data['jobs'])} jobs, "
               f"GPU jobs {'on' if data['gpu_on'] else 'off'}")
         for j in data["jobs"]:
             got = situation(j, shares) + (", GPU" if j["gpu"] else "")
@@ -354,6 +398,8 @@ def status():
 
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
+    if not WINDOWS and argv[:1] == ["_supervise"]:
+        return supervise(argv[2:], int(argv[1]))
     if argv[:1] == ["_enter"]:       # internal: wait until the parent has put us in the job
         sys.stdin.readline()
         return subprocess.call(argv[1:], stdin=subprocess.DEVNULL)

@@ -119,3 +119,53 @@ def test_live_sharing(tmp_path):
     finally:
         for p in procs:
             p.kill()
+
+
+def test_sparse_cpus_and_shared_fallback():
+    jobs = [job(1, "claude", 1), job(2, "codex", 1)]
+    data = dict(jobs=jobs, limit=1, caps={}, gpu_on=True, gpu_last=None)
+    shares = pcshare.allocate(data, [3, 5, 12])
+    assert shares[1] == shares[2] == [12]
+    data["limit"] = 2
+    shares = pcshare.allocate(data, [3, 5, 12])
+    assert shares == {1: [12], 2: [5]}
+
+
+def test_claims_count_towards_owner_share():
+    jobs = [job(1, "codex", 6, claimed=True), job(2, "codex", 12, running=False),
+            job(3, "claude", 12)]
+    assert sizes(12, jobs) == {2: 0, 3: 6}
+
+
+def test_paused_owner_does_not_block_gpu():
+    jobs = [job(1, "codex", 1, gpu=True, running=False),
+            job(2, "claude", 1, gpu=True, running=False)]
+    assert sizes(2, jobs, caps={"codex": 0}) == {1: 0, 2: 1}
+
+
+@pytest.mark.skipif(not sys.platform.startswith("linux"), reason="Linux process groups")
+@pytest.mark.parametrize("kill_wrapper", [False, True])
+def test_worker_cleanup(tmp_path, kill_wrapper):
+    pidfile = tmp_path / "pid"
+    script = """
+import pathlib, subprocess, sys, time
+p = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(15)'])
+pathlib.Path(sys.argv[1]).write_text(str(p.pid))
+time.sleep(float(sys.argv[2]))
+"""
+    cmd = [sys.executable, pcshare.__file__, "run", "--owner", "test", "--threads", "1",
+           "--name", "test", "--", sys.executable, "-c", script, str(pidfile),
+           "15" if kill_wrapper else "0"]
+    env = dict(os.environ, PCSHARE_DIR=str(tmp_path), PCSHARE_POLL="0.05")
+    with subprocess.Popen(cmd, env=env) as wrapper:
+        deadline = time.monotonic() + 8
+        while not pidfile.exists() or not pidfile.read_text():
+            assert time.monotonic() < deadline
+            time.sleep(0.02)
+        worker = int(pidfile.read_text())
+        if kill_wrapper:
+            wrapper.kill()
+        wrapper.wait(timeout=5)
+        while pcshare.started(worker) is not None:
+            assert time.monotonic() < deadline
+            time.sleep(0.05)
