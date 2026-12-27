@@ -150,7 +150,22 @@ def test_paused_owner_does_not_block_gpu():
     assert sizes(2, jobs, caps={"codex": 0}) == {1: 0, 2: 1}
 
 
-@pytest.mark.skipif(not sys.platform.startswith("linux"), reason="Linux process groups")
+def test_paused_jobs_give_their_threads_away():
+    frozen = {**job(1, "codex", 12), "pause": True, "paused": True}
+    other = job(2, "claude", 12)
+    assert sizes(12, [frozen, other]) == {1: 0, 2: 12}
+    # Asked to pause or to go on, it still needs or again needs its share.
+    assert sizes(12, [{**frozen, "paused": False}, other]) == {1: 6, 2: 6}
+    assert sizes(12, [{**frozen, "pause": False}, other]) == {1: 6, 2: 6}
+    # A frozen GPU job keeps the GPU. One that saved its work has given it back.
+    waiting = job(3, "claude", 2, gpu=True, running=False)
+    assert sizes(12, [{**frozen, "gpu": True}, waiting]) == {1: 0, 3: 0}
+    assert sizes(12, [{**frozen, "gpu": True, "running": False}, waiting]) == {1: 0, 3: 2}
+    # Before a restart nothing new begins.
+    data = {"limit": 12, "jobs": [other, waiting], "caps": {}, "gpu_on": True, "gpu_last": None, "restart": True}
+    assert {i: len(c) for i, c in pcshare.allocate(data, 24).items()} == {2: 12, 3: 0}
+
+
 @pytest.mark.parametrize("kill_wrapper", [False, True])
 def test_worker_cleanup(tmp_path, kill_wrapper):
     pidfile = tmp_path / "pid"

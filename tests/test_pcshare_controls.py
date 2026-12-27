@@ -23,7 +23,8 @@ time.sleep(.1)
 print("saved", flush=True)
 """
 ORDINARY = """
-import time
+import os,time
+print('worker',os.getpid(),flush=True)
 while True:
     print('tick',flush=True)
     time.sleep(.04)
@@ -72,6 +73,17 @@ class Controls(unittest.TestCase):
         p = pc.console_file({"console": i})
         return p.read_bytes() if p.exists() else b""
 
+    def worker(self):
+        """The process id of an ordinary worker that has begun."""
+        self.wait(lambda d: b"tick" in self.log())
+        return int(self.log().split(b"worker ")[1].split()[0])
+
+    def gone(self, pid):
+        end = time.monotonic() + 6
+        while pc.started(pid) is not None:
+            self.assertLess(time.monotonic(), end, "the worker is still there")
+            time.sleep(.05)
+
     def action(self, i, action):
         with pc.state() as d:
             pc.request(d, i, action)
@@ -109,6 +121,24 @@ class Controls(unittest.TestCase):
         self.wait(lambda d: self.log().count(b"tick") > n)
         self.action(1, "stop")
         self.assertEqual(p.wait(5), 1)
+
+    def test_paused_ordinary_job_can_be_stopped(self):
+        p = self.start(worker=ORDINARY)
+        pid = self.worker()
+        self.action(1, "pause")
+        self.wait(lambda d: d["jobs"][0]["paused"])
+        self.action(1, "stop")
+        self.assertEqual(p.wait(5), 1)
+        self.gone(pid)
+
+    def test_paused_ordinary_job_ends_with_its_wrapper(self):
+        p = self.start(worker=ORDINARY)
+        pid = self.worker()
+        self.action(1, "pause")
+        self.wait(lambda d: d["jobs"][0]["paused"])
+        p.kill()
+        self.gone(pid)
+        self.wait(lambda d: not d["jobs"])
 
     def test_gpu_pause_yields_and_requeues(self):
         p = self.start(gpu=True)

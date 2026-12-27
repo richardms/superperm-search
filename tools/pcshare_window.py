@@ -6,7 +6,6 @@ It only edits the shared state. Jobs follow within a few seconds, and closing th
 changes nothing. Python 3.10+, standard library only.
 """
 import datetime as dt
-import os
 import sys
 import tkinter as tk
 from pathlib import Path
@@ -29,7 +28,7 @@ def when(moment, now):
 
 class Window:
     def __init__(self, root):
-        self.root, self.processors, self.held = root, os.cpu_count(), None
+        self.root, self.processors, self.held = root, len(pcshare.processors()), None
         root.title("PC Share  ·  Claude and Codex")
         root.columnconfigure(0, weight=1)
         root.rowconfigure(1, weight=1)
@@ -345,7 +344,7 @@ class Window:
     def draw(self):
         now = dt.datetime.now()
         with pcshare.state() as data:
-            shares = pcshare.allocate(data, self.processors)
+            shares = pcshare.allocate(data, pcshare.processors())
         if self.held is None:
             for owner, scale in self.scales.items():
                 value = data["limit"] if owner is None else min(data["caps"].get(owner, data["limit"]), data["limit"])
