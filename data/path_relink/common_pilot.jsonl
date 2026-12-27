@@ -1,0 +1,5 @@
+{"band": [1, 10], "a": "006dc35ea776cc7c", "b": "786f96dba5bda368", "broken": 3, "greedy_cycles": 1, "cycle_nodes": 10, "common_nodes": 4, "status": "none", "archived_tours": 2, "seconds": 0.06}
+{"band": [41, 80], "a": "0311f43d3f77590c", "b": "8b424f49d902ebb1", "broken": 55, "greedy_cycles": 25, "cycle_nodes": 181, "common_nodes": 56, "status": "none", "archived_tours": 2, "seconds": 2.773}
+{"band": [81, 120], "a": "006dc35ea776cc7c", "b": "92d8a307f9bf0572", "broken": 96, "greedy_cycles": 47, "cycle_nodes": 344, "common_nodes": 97, "status": "time", "archived_tours": 0, "seconds": 10.006}
+{"band": [121, 200], "a": "006dc35ea776cc7c", "b": "19e8ddbf31719c5f", "broken": 123, "greedy_cycles": 59, "cycle_nodes": 438, "common_nodes": 124, "status": "time", "archived_tours": 0, "seconds": 10.003}
+{"band": [201, 560], "a": "006dc35ea776cc7c", "b": "a5c2e41c67023929", "broken": 216, "greedy_cycles": 101, "cycle_nodes": 737, "common_nodes": 217, "status": "time", "archived_tours": 0, "seconds": 10.008}
