@@ -1,11 +1,14 @@
 """How small can a region be that turns string A into string B?  (issue 191)
 
 A region re-solve frees every permutation of some 1-cycles and keeps the rest of the route as pieces that it may
-join again in any order.  It can turn A into B only if every step of A (two permutations next to each other in order
-of first occurrence) that B does not take has a freed permutation at one end.  So the fewest 1-cycles a re-solve must
-free to reach B is a smallest vertex cover of those steps, taken over 1-cycles.  This is a lower bound for any
-region shape; the regions of `region.py` are grown at random and are larger still.  (The joins of B must also have at
-most `maxw` letters for `region.py` to find it; that is not checked here.)
+join again in any order.  It can turn the route of A (its order of first occurrences) into the route of B only if
+every step of A (two permutations next to each other in that order) that B's route does not take has a freed
+permutation at one end.  So the fewest 1-cycles a re-solve must free to reach B's route is a smallest vertex cover of
+those steps, taken over 1-cycles.  This is a lower bound for any region shape that reaches B's route; the regions of
+`region.py` are grown at random and are larger still.  The count is about routes: a route can also spell a string
+whose own order of first occurrences is another route (a permutation can turn up early, inside a join), so a
+re-solve might reach the string B by another route with fewer 1-cycles freed.  (The joins of B must also have at most
+`maxw` letters for `region.py` to find it; that is not checked here.)
 
     python experiments/region_control/region_cover.py near N TARGETS.txt QUERIES.txt OUT.jsonl
         every target in both directions and every relabelling (for N <= 5): the most shared steps and the fewest
