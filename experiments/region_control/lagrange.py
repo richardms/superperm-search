@@ -12,9 +12,10 @@ into the costs with multipliers lam >= 0 (Lagrangian relaxation):
                                         + sum_S lam[S]
 
 is at most the cost of every route, for any lam >= 0 (a route leaves every set at least once).  The multipliers are
-raised by subgradient steps (Polyak's step towards budget + 1, halved every 40 steps), one assignment problem a step.
-The sets: each freed 1-cycle, each 2-cycle whose 1-cycles are all freed, and, if `grow`, the node set of every cycle
-of an assignment met along the way (constraints of the Held-Karp kind).  The bound is computed exactly in the end:
+raised by subgradient steps (Polyak's step towards budget + 1, its factor halved after 20 steps without a better
+bound), one assignment problem a step, until the bound passes the budget or reaches `stop`.  The sets: each freed
+1-cycle and, if `grow`, the node set of every cycle of an assignment met along the way (constraints of the Held-Karp
+kind).  The bound is computed exactly in the end:
 multipliers rounded down to multiples of 1/SCALE, integer costs, an integer assignment.  A bound above the budget
 proves that no route of the region fits the budget.  Otherwise a route's cost is at least the bound plus the reduced
 costs of its joins (from the potentials of that last assignment), so a join whose reduced cost exceeds the room
@@ -76,14 +77,12 @@ def hungarian(cost: list) -> tuple:
 
 
 def exit_sets(nodes: list, free_cycles: set) -> list:
-    """Node sets every route must leave: each freed 1-cycle, and each 2-cycle whose 1-cycles are all freed."""
-    one, two = {}, {}
+    """Node sets every route must leave: the nodes of each freed 1-cycle."""
+    one = {}
     for v, nd in enumerate(nodes):
         if len(nd) == 1 and R.one_cycle(nd[0]) in free_cycles:
             one.setdefault(R.one_cycle(nd[0]), set()).add(v)
-            two.setdefault(R.two_cycle(nd[0]), set()).add(v)
-    n = len(nodes[0][0])
-    return [frozenset(s) for s in one.values()] + [frozenset(s) for s in two.values() if len(s) == n * (n - 1)]
+    return [frozenset(s) for s in one.values()]
 
 
 def _costs(m: int, w_of: dict, sets: list, lam: list, scale: int = 1) -> list:

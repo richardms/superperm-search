@@ -1,0 +1,134 @@
+{
+ "record_5904_k60": {
+  "size": 60,
+  "target": 5904,
+  "novel": 0,
+  "every": 1,
+  "regions": 720,
+  "by": {
+   "assignment": 2,
+   "lagrange": 718
+  },
+  "status": {
+   "none": 720
+  },
+  "found": 0,
+  "seconds": 638.8,
+  "max_seconds": 10.94,
+  "nodes": [
+   446,
+   472
+  ],
+  "min_margin": 0.000504,
+  "sat_bound_at_budget": 0,
+  "sat_joins": null,
+  "forbidden": 0,
+  "again": 0,
+  "most_forbidden": 0
+ },
+ "record_5904_k80": {
+  "size": 80,
+  "target": 5904,
+  "novel": 0,
+  "every": 1,
+  "regions": 720,
+  "by": {
+   "lagrange": 718,
+   "sat": 2
+  },
+  "status": {
+   "none": 720
+  },
+  "found": 0,
+  "seconds": 4123.0,
+  "max_seconds": 375.65,
+  "nodes": [
+   597,
+   631
+  ],
+  "min_margin": 0.000184,
+  "sat_bound_at_budget": 0,
+  "sat_joins": [
+   1593,
+   2444
+  ],
+  "forbidden": 0,
+  "again": 0,
+  "most_forbidden": 0
+ },
+ "novel_5905_k60": {
+  "size": 60,
+  "target": 5905,
+  "novel": 20,
+  "every": 1,
+  "regions": 720,
+  "by": {
+   "sat": 720
+  },
+  "status": {
+   "none": 720
+  },
+  "found": 0,
+  "seconds": 2216.3,
+  "max_seconds": 85.5,
+  "nodes": [
+   446,
+   472
+  ],
+  "min_margin": null,
+  "sat_bound_at_budget": 715,
+  "sat_joins": [
+   970,
+   1890
+  ],
+  "forbidden": 1050,
+  "again": 390,
+  "most_forbidden": 5
+ },
+ "egan_5905_le55": {
+  "minc": 0,
+  "maxc": 55,
+  "target": 5905,
+  "pairs": 65,
+  "regions": 65,
+  "by": {
+   "assignment": 2,
+   "lagrange": 57,
+   "sat": 6
+  },
+  "status": {
+   "none": 65
+  },
+  "found": 0,
+  "seconds": 2092.3,
+  "max_seconds": 443.69,
+  "nodes": [
+   19,
+   393
+  ],
+  "min_margin": 0.00024,
+  "sat_bound_at_budget": 0,
+  "sat_joins": [
+   1717,
+   5355
+  ],
+  "forbidden": 0,
+  "again": 0,
+  "most_forbidden": 0,
+  "sat_faster_than_issue_202": 4,
+  "sat_slower_than_issue_202": 2,
+  "seconds_issue_202": 10135.8
+ },
+ "egan_33_78": {
+  "a": 33,
+  "b": 78,
+  "cover": 48,
+  "nodes": 351,
+  "budget": 417,
+  "bound": 417.011643409729,
+  "steps": 194,
+  "by": "lagrange",
+  "status": "none",
+  "seconds": 10.22
+ }
+}
