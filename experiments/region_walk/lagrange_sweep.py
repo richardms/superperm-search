@@ -24,14 +24,17 @@ string by default, as issue 197 did around the other stored strings).
 lists under FIELD ("pairs" or "family"): each unordered pair once, from the end with the smaller cover
 (`region_relink.jobs`), covers of MINC to MAXC 1-cycles, the cover as the region, nothing forbidden.
 
-One line per region: `cycle` (its seed 1-cycle; `around` adds `a`, `a_sha` and `every`) or `a`, `b`, `a_sha`,
-`b_sha`, `cover`, `broken`, `region` (pairs); `size`,
+One line per region: `cycle` (its seed 1-cycle; `sweep` adds `start`, the first 16 hex digits of the sha256 of its
+string; `around` adds `a`, `a_sha` and `every`) or `a`, `b`, `a_sha`, `b_sha`, `cover`, `broken`, `region`
+(pairs); `size`,
 `target`, `seed`, `novel` (MOST, or 0); `nodes`, `budget` (letters the joins may take), `bound` (the Lagrangian
 bound; the plain assignment bound when that alone is above the budget; null when the budget is below the number of
 joins), `steps` (of the subgradient search), `proved` (by a bound alone, without SAT), `by` ("joins", "assignment",
 "lagrange" or "sat": what decided it), `joins` (kept for SAT), `forbidden`, `expressible`, `again` (as issue 197),
 `status` ("none", "time" or "found"), `found` (the strings) and `seconds`.  Workers take the seed 1-cycles (or the
-starts) at their place modulo WORKERS; regions already in OUT are skipped, and OUT must hold the same settings.
+starts) at their place modulo WORKERS; regions already in OUT are skipped.  Every line of OUT must hold the same
+settings and come from the same input as this call would give its region (the same `start`; the same `a_sha` and
+`b_sha`; for pairs the same cover), else the tool stops before it solves anything.
 """
 from __future__ import annotations
 
@@ -122,12 +125,15 @@ def one(route: list, free: set, target: int, seconds: float, forbid: list = (), 
                 seconds=round(time.time() - t0, 2))
 
 
-def _done(out: str, settings: dict, key) -> set:
+def _done(out: str, settings: dict, key, same=lambda r: True) -> set:
+    """The keys of the regions OUT already holds.  Every line must hold `settings`, and `same(line)` must be true:
+    the line was computed from the input this call would use for its region."""
     done = set()
     if os.path.exists(out):
         for x in open(out):
             r = json.loads(x)
-            assert {k: r[k] for k in settings} == settings, "OUT holds other settings"
+            assert {k: r.get(k) for k in settings} == settings, "OUT holds other settings"
+            assert same(r), "OUT holds a region computed from other input"
             done.add(key(r))
     return done
 
@@ -138,7 +144,7 @@ def sweep(a) -> None:
     route = R.route_of(s, n)
     assert R.string_of(route) == s, "the string must spell its own order of first occurrences"
     nb = R.neighbours(n)
-    settings = dict(size=a.size, target=a.target, seed=a.seed, novel=a.novel)
+    settings = dict(start=RL.sha(s), size=a.size, target=a.target, seed=a.seed, novel=a.novel)
     done = _done(a.out, settings, lambda r: r["cycle"])
     reach, known = None, set()
     if a.novel:
@@ -160,7 +166,9 @@ def around(a) -> None:
     nb = R.neighbours(7)
     chosen = sorted(nb)[::a.every]
     settings = dict(size=a.size, target=a.target, seed=a.seed, novel=a.novel, every=a.every)
-    done = _done(a.out, settings, lambda r: (r["a"], r["cycle"]))
+    shas = [RL.sha(k) for k in keys]
+    done = _done(a.out, settings, lambda r: (r["a"], r["cycle"]),
+                 lambda r: 0 <= r["a"] < len(keys) and r["a_sha"] == shas[r["a"]])
     pub = RL.published() if a.novel else []
     jobs = [(s, c) for s in range(len(keys)) for c in chosen]
     with open(a.out, "a") as fh:
@@ -184,7 +192,17 @@ def pairs(a) -> None:
     rows = [json.loads(x) for x in (gzip.open(a.pairs, "rt") if a.pairs.endswith(".gz") else open(a.pairs))]
     jobs = [c for c in RL.jobs([dict(a=r["a"], pairs=r[a.field]) for r in rows], a.maxc) if c[0] >= a.minc]
     settings = dict(target=a.target, seed=0, novel=0)
-    done = _done(a.out, settings, lambda r: (r["a"], r["b"]))
+    shas = [RL.sha(k) for k in keys]
+    cover_of = {(s, b): (size, sorted(cover)) for size, s, b, cover, broken in jobs}
+
+    def same(r):
+        if not (0 <= r["a"] < len(keys) and 0 <= r["b"] < len(keys)):
+            return False
+        if (r["a_sha"], r["b_sha"]) != (shas[r["a"]], shas[r["b"]]):
+            return False
+        return (r["a"], r["b"]) not in cover_of or cover_of[(r["a"], r["b"])] == (r["cover"], r["region"])
+
+    done = _done(a.out, settings, lambda r: (r["a"], r["b"]), same)
     with open(a.out, "a") as fh:
         for size, s, b, cover, broken in jobs:
             if s % a.workers != a.worker or (s, b) in done:

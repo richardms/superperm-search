@@ -58,9 +58,12 @@ def test_every_sweep_holds_its_regions_once(sweeps, summary):
         if run.startswith("around"):
             # 8 regions around each of the 98 published classes
             assert [(r["a"], r["cycle"]) for r in rows] == [(a, c) for a in range(98) for c in cycles[::s["every"]]]
+            keys = sweep.RL.published()
+            assert all(r["a_sha"] == sweep.RL.sha(keys[r["a"]]) for r in rows)
         else:
             # every seed 1-cycle of the record, or every `every`-th
             assert [r["cycle"] for r in rows] == cycles[::s.get("every", 1)]
+            assert {r["start"] for r in rows} == {sweep.RL.sha(RECORD.read_text().split()[0])}
 
 
 def test_the_summary_counts_the_rows(sweeps, pairs, summary):

@@ -197,6 +197,9 @@ def test_the_pairs_mode_takes_the_regions_of_issue_202_and_decides_them(tmp_path
                 str(out2), "--worker", "0", "--workers", "98"])
     rows = [json.loads(x) for x in out2.read_text().splitlines()]
     assert rows and all(r["a"] == 0 and r["status"] == "none" and r["proved"] for r in rows)
+    sweep.main(["pairs", "published", str(WALK / "relink_pairs.jsonl.gz"), "pairs", "0", "6", "5904", "120",
+                str(out2), "--worker", "0", "--workers", "98"])
+    assert len(out2.read_text().splitlines()) == len(rows)  # resumed: every pair is already there
     with pytest.raises(AssertionError):
         sweep.main(["pairs", "published", str(WALK / "relink_pairs.jsonl.gz"), "pairs", "0", "6", "5905", "120",
                     str(out2)])
@@ -214,6 +217,54 @@ def test_around_takes_a_few_regions_of_each_published_string(tmp_path):
         assert r["status"] == "none" and r["found"] == []
     with pytest.raises(AssertionError):
         sweep.main(["around", "published", "8", "5905", "120", str(out), "--every", "180", "--novel", "2"])
+
+
+def test_resuming_reuses_only_lines_from_the_same_input(tmp_path):
+    """A line of OUT stands in for its region only if it came from the same string, strings or cover (review of PR
+    213): otherwise the tool stops before it solves anything."""
+    s = (CONTROL / "near_n5_154.txt").read_text().split()[0]
+    src = tmp_path / "s.txt"
+    src.write_text(s + "\n")
+    nb5 = sorted(region.neighbours(5))
+    line = dict(cycle=nb5[0], start=sweep.RL.sha(s), size=6, target=153, seed=1, novel=0, status="none")
+    out = tmp_path / "sweep.jsonl"
+    args = ["sweep", str(src), "6", "153", "60", str(out), "--worker", "0", "--workers", str(len(nb5))]
+    out.write_text(json.dumps(line) + "\n")
+    sweep.main(args)  # worker 0 has only the region of nb5[0], which OUT holds: nothing to do
+    assert out.read_text().splitlines() == [json.dumps(line)]
+    for bad in (dict(line, start=sweep.RL.sha(s[::-1])), {k: v for k, v in line.items() if k != "start"}):
+        out.write_text(json.dumps(bad) + "\n")
+        with pytest.raises(AssertionError, match="other settings"):
+            sweep.main(args)
+
+    keys = sweep.RL.published()
+    nb7 = sorted(region.neighbours(7))
+    line = dict(a=0, a_sha=sweep.RL.sha(keys[0]), cycle=nb7[0], size=8, target=5905, seed=1, novel=0, every=360,
+                status="none")
+    out = tmp_path / "around.jsonl"
+    args = ["around", "published", "8", "5905", "120", str(out), "--every", "360", "--worker", "0", "--workers",
+            str(2 * len(keys))]
+    out.write_text(json.dumps(line) + "\n")
+    sweep.main(args)  # worker 0 has only (0, nb7[0])
+    assert out.read_text().splitlines() == [json.dumps(line)]
+    for bad in (dict(line, a_sha=sweep.RL.sha(keys[1])), dict(line, a=len(keys))):
+        out.write_text(json.dumps(bad) + "\n")
+        with pytest.raises(AssertionError, match="other input"):
+            sweep.main(args)
+
+    keys = sweep.FR.family(EGAN)
+    rows = [json.loads(x) for x in gzip.open(WALK / "egan_pairs.jsonl.gz", "rt")]
+    size, a, b, cover, broken = sweep.RL.jobs([dict(a=r["a"], pairs=r["family"]) for r in rows], 24)[0]
+    line = dict(a=a, b=b, a_sha=sweep.RL.sha(keys[a]), b_sha=sweep.RL.sha(keys[b]), cover=size, broken=broken,
+                region=sorted(cover), size=size, target=5905, seed=0, novel=0, status="none")
+    other = next(c for c in sorted(region.neighbours(7)) if c not in cover)
+    out = tmp_path / "pairs.jsonl"
+    args = ["pairs", str(EGAN), str(WALK / "egan_pairs.jsonl.gz"), "family", "0", "24", "5905", "120", str(out)]
+    for bad in (dict(line, region=sorted(cover)[1:] + [other]), dict(line, cover=size + 1),
+                dict(line, b_sha=sweep.RL.sha(keys[a]))):
+        out.write_text(json.dumps(bad) + "\n")
+        with pytest.raises(AssertionError, match="other input"):
+            sweep.main(args)
 
 
 def test_the_bit_rows_of_reach_give_the_same_forbidden_strings_as_near():
