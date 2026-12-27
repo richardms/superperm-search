@@ -21,7 +21,7 @@ def test_search_against_brute_force_and_holdout():
     a = ("123", "231", "312", "321", "213", "132")
     b = ("312", "321", "213", "123", "231", "132")
     pieces = common_fragments(a, b)
-    for cap in (1, 2, 3):
+    for cap in (1, 2, 3, 4, 7):
         for target in (9, 10, 13):
             possible = set()
             for ordered in permutations(pieces):
@@ -58,3 +58,11 @@ def test_validation():
         common_fragments(("123",), ("231",))
     with pytest.raises(ValueError):
         first_route("123", 3)
+
+
+def test_default_join_cap_on_small_instances():
+    a = first_route("123121321", 3)
+    assert search(a, a, set(), 9).status == "novel"
+    assert search(a, a, {canonical(render(a))}, 9).status == "none"
+    with pytest.raises(ValueError):
+        search(a, a, set(), 9, max_join=0)

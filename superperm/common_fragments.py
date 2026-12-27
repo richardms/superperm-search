@@ -67,7 +67,8 @@ def search(a, b, archive, target: int, max_join: int = 4,
     archive contains canonical words (not route IDs). Every archived
     returned tour is blocked exactly, including its dummy start/end arcs.
     A novel result is relative to this archive only. A timeout is never
-    an exclusion. The join cap applies to fragment boundaries only.
+    an exclusion. The join cap applies to fragment boundaries only; a cap >= n allows
+    every possible boundary.
     """
     t0 = monotonic()
     fragments = common_fragments(a, b)
@@ -76,7 +77,7 @@ def search(a, b, archive, target: int, max_join: int = 4,
     if (n < 1 or len(alphabet) != n or sum(map(len, fragments)) != factorial(n)
             or any(len(p) != n or set(p) != alphabet for f in fragments for p in f)):
         raise ValueError("parents must be Hamiltonian permutation routes")
-    if not 1 <= max_join <= n or seconds <= 0:
+    if max_join < 1 or seconds <= 0:
         raise ValueError("invalid join cap or time budget")
     archived = set(archive)
     fixed = n + sum(weight(p, q) for f in fragments for p, q in zip(f, f[1:]))
