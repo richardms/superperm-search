@@ -529,5 +529,25 @@
    "71": 7,
    "72": 1
   }
+ },
+ "exact_seeded_replays": {
+  "n7_known_seg": {
+   "generations": 20,
+   "initial_cost": 992123,
+   "final_cost": 992123,
+   "strict_improvements": 0
+  },
+  "n7_known_rand": {
+   "generations": 30,
+   "initial_cost": 992123,
+   "final_cost": 992123,
+   "strict_improvements": 0
+  },
+  "n7_weaker_seg": {
+   "generations": 40,
+   "initial_cost": 591000,
+   "final_cost": 591000,
+   "strict_improvements": 0
+  }
  }
 }

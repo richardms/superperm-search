@@ -480,6 +480,8 @@ int main(int argc, char** argv) {
     fprintf(lg, "gen 0 best %lld mean %.2f t %.1f\n", best,
             (double)accumulate_cost(cost) / pop_n, el());
     fflush(lg);
+    const long long initial_population_cost = accumulate_cost(cost);
+    long long strict_improvements = 0;
     int gen = 0, since = 0;
     vector<int> order(pop_n);
     while (since < stall && el() < seconds) {
@@ -493,7 +495,11 @@ int main(int argc, char** argv) {
             int nd;
             long long c = crossover(pop[a], cost[a], pop[b], kids, mode, nd);
             diff_sum += nd;
-            if (c <= cost[a] && c != LLONG_MAX) { pop[a] = best_child; cost[a] = c; replaced++; }
+            if (c <= cost[a] && c != LLONG_MAX) {
+                // Exact counter: a one-letter improvement can be hidden by a rounded mean.
+                if (c < cost[a]) strict_improvements++;
+                pop[a] = best_child; cost[a] = c; replaced++;
+            }
         }
         long long nb = *min_element(cost.begin(), cost.end());
         if (nb < best) { best = nb; since = 0; } else since++;
@@ -520,7 +526,10 @@ int main(int argc, char** argv) {
     for (auto& p : fin) fprintf(fo, "%lld %s\n", p.first, p.second.c_str());
     fclose(fo);
     if (HF) fclose(HF);
-    fprintf(lg, "done gen %d best %lld distinct %zu harvested %zu t %.1f\n", gen, best, fin.size(), harvested.size(), el());
+    fprintf(lg, "done gen %d best %lld distinct %zu harvested %zu t %.1f "
+                "initial_cost %lld final_cost %lld strict_improvements %lld\n",
+            gen, best, fin.size(), harvested.size(), el(), initial_population_cost,
+            accumulate_cost(cost), strict_improvements);
     fclose(lg);
     return 0;
 }

@@ -1,12 +1,12 @@
 # Edge assembly crossover: a genetic algorithm on whole strings
 
-Issue [#178](https://github.com/richardms/superperm-search/issues/178) (26 December 2026, Claude, own container only). Tool `experiments/edge_assembly/eax.cpp` (our own code), data in `data/edge_assembly/`, tests in `tests/test_edge_assembly.py`. No string shorter than its seeds: on this problem the crossover does not help.
+Issue [#178](https://github.com/richardms/superperm-search/issues/178) (26 December 2026, Claude, own container only). Tool `experiments/edge_assembly/eax.cpp` (our own code), data in `data/edge_assembly/`, tests in `tests/test_edge_assembly.py`. No string shorter than its seeds: in the settings tried the crossover does not help. This is a test of one heuristic, not a proof about others.
 
 ## The idea
 
 A superpermutation is a tour of the permutations in which each step costs the letters it adds, a travelling-salesman problem with one-way costs ([Houston 2014](https://arxiv.org/abs/1408.5108) used the solver LKH this way and got 5,907). Edge assembly crossover ([Nagata and Kobayashi](https://pubsonline.informs.org/doi/fpi/10.1287/ijoc.1120.0506); [Nagata and Soler](https://riunet.upv.es/bitstream/10251/36442/7/Nagata_definitiva.pdf) for one-way costs) is among the strongest known heuristics for large problems of this kind, and it changes many edges at once, which our annealer ([#49](https://github.com/richardms/superperm-search/issues/49)) and every local move around the record do not.
 
-`eax.cpp` keeps a population of tours (the permutations and a dummy city, so that a tour is a string). Each generation pairs every tour A with the next tour B of a random order. The cities whose successors differ in A and B split into AB-cycles: from a city, its successor in A, then that city's predecessor in B, and so on. For one-way tours this split is unique. A child of A takes B's successors on one AB-cycle (rule `single`), on a random set of them (`rand`), or on a stretch of at most 12 cities of one AB-cycle closed by one new edge (`seg`). That leaves subtours, which are joined one by one, smallest first, by the cheapest exchange of two edges among edges of at most 4 letters. Then a local search moves blocks of the tour (three edges out, three in, nothing reversed) from the cities that changed. The best child replaces A when it is no longer than A.
+`eax.cpp` keeps a population of tours (the permutations and a dummy city, so that a tour is a string). Each generation pairs every tour A with the next tour B of a random order. The cities whose successors differ in A and B split into AB-cycles: from a city, its successor in A, then that city's predecessor in B, and so on. For one-way tours this split is unique. A child of A takes B's successors on one AB-cycle (rule `single`), on a random set of them (`rand`), or on a stretch of at most 12 cities of one AB-cycle closed by one new edge (`seg`). That leaves subtours, which are joined one by one, smallest first, by the cheapest exchange of two edges in which at least one of the two new edges adds at most 4 letters (where there is none, any exchange with that subtour). Then a local search moves blocks of the tour (three edges out, three in, nothing reversed) from the cities that changed. The best child replaces A when it is no longer than A. "Parent" below means A, the string that the child would replace.
 
 ## What was run
 
@@ -29,9 +29,11 @@ Settings: population 100 (300 at six symbols, 168 with the known strings), 30 ch
 
 At five symbols every run finds the optimum, 153, at once. At six symbols the best of the six runs is 882; the optimum is 872, and our annealer reached 873 ([#49](../experiments/tsp_chain/README.md)). At seven symbols from greedy starts the best is 6,177, against 5,944 for the annealer.
 
-Seeded with the known strings, no child was ever shorter than its parent: the population stays at 5,905 and 5,906, and the children that replaced their parents had the same length. Seeded with the weaker strings it is the same: not one of the 5,912 and 5,913 strings came down by a single letter, and the population ends with the lengths it started with (25 of 5,907, 25 of 5,908, 25 of 5,912, 24 of 5,913).
+Seeded with the known strings, no child was ever shorter than its parent: the population stays at 5,905 and 5,906, and the children that replaced their parents had the same length. Seeded with the weaker strings it is the same: not one of the 5,912 and 5,913 strings came down by a single letter, and the population ends with the lengths it started with (25 of 5,907, 25 of 5,908, 25 of 5,912 and 24 different ones of 5,913).
 
-## Why it does not work here
+The averages in the log are rounded to two decimals, and with 168 strings that could hide one child one letter shorter (Codex's remark). So the program now counts exactly, and all three seeded runs were repeated in full, over their 20, 30 and 40 generations. They end with the same number of strings of each length as before, no child was shorter than its parent, and the lengths of all strings together stay at 992,123, 992,123 and 591,000 (`exact_seeded_replays` in `runs.json`).
+
+## Why it did not work here
 
 With the known strings and the rule `seg`, taking B's successors changes a child's length by +0.06 letters on average, but leaves 4.6 subtours; joining them costs +6.57 letters on average and the local search wins back 0.79. So a child is about 6 letters longer than its parent, and the cost is in the joins.
 
@@ -43,7 +45,7 @@ The split itself is not the trouble. Between the known strings the AB-cycles are
 | 5905 x Egan 5906 | 200 | 1,305 | 156 (127 to 177) | 28% |
 | Egan 5906 x Egan 5906 | 196 | 1,201 | 183 (16 to 222) | 8% |
 
-So a crossing of the two families has some 150 AB-cycles to choose from, but taking one of them over cuts the string into pieces (4.6 on average, as above), and joining the pieces costs letters that the local search does not win back. Taking many at once (rule `rand`) is worse: 120 subtours and +276 letters of joins per child. This fits what the lists of the last days found from the other side (loops first, [#51](https://github.com/richardms/superperm-search/issues/51)): the cheap structure of these strings is rigid, and a change of one part has to be paid for elsewhere.
+So a crossing of the two families has some 150 AB-cycles to choose from, but taking one of them over cuts the string into pieces (4.6 on average, as above), and joining the pieces costs letters that the local search does not win back. Taking many at once (rule `rand`) is worse: 120 subtours and +276 letters of joins per child. This fits what the lists of the last days found from the other side (loops first, [#51](https://github.com/richardms/superperm-search/issues/51)): the cheap structure of these strings is rigid, and in every case tried a change of one part had to be paid for elsewhere. That is no proof that it must be so. Not tried: joining several pieces at once, edges of more than 4 letters as candidates, and the same time spent on the local search alone.
 
 ## New strings
 
@@ -51,7 +53,7 @@ Every child of at most 5,907 letters (5,908 in two runs, 5,912 from greedy start
 
 ## Files
 
-- `experiments/edge_assembly/eax.cpp`: the program; `g++ -O3 -march=native -o eax eax.cpp`, then `eax N SEED POP KIDS STALL SECONDS OUT [SEEDS [ESET [SEGMAX [LS [HARVEST]]]]]` (the head of the file explains each argument).
+- `experiments/edge_assembly/eax.cpp`: the program; `g++ -O3 -march=native -o eax eax.cpp`, then `eax N SEED POP KIDS STALL SECONDS OUT [SEEDS [ESET [SEGMAX [LS [HARVEST]]]]]` (the head of the file explains each argument). The last line of the log gives the lengths of all strings together at the start and at the end, and how many children were shorter than their parents.
 - `experiments/edge_assembly/seeds.py`: writes the two seed files; `abcycles.py`: the table above; `how_new.py`: which strings of a file are new, and how far their structure is from the census.
 - `data/edge_assembly/runs.json`: settings and outcome of every run in the table, with the per-child averages of the log.
 - `data/edge_assembly/new_strings.txt.gz`: one line for each new string: length, the run that found it, walked 2-cycles apart from the census, the string.

@@ -3,6 +3,7 @@ its seeds' best, and the stored results hold."""
 import gzip
 import itertools
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -31,13 +32,24 @@ def is_superpermutation(s, n):
     return all("".join(p) in s for p in itertools.permutations("123456789"[:n]))
 
 
+def exact_costs(out):
+    done = Path(f"{out}.log").read_text().splitlines()[-1]
+    assert done.startswith("done")
+    m = re.search(r"initial_cost (\d+) final_cost (\d+) strict_improvements (\d+)$", done)
+    assert m is not None
+    start, end, strict = map(int, m.groups())
+    assert start - end >= strict >= 0
+    return start, end, strict
+
+
 def test_five_symbols_reach_153(binary, tmp_path):
     out = tmp_path / "t5"
     subprocess.run([str(binary), "5", "1", "100", "30", "50", "60", str(out)], check=True)
     final = [x.split() for x in open(f"{out}.final.txt")]
     assert int(final[0][0]) == 153
     assert all(len(s) == int(L) and is_superpermutation(s, 5) for L, s in final)
-    assert open(f"{out}.log").read().splitlines()[-1].startswith("done")
+    start, end, strict = exact_costs(out)
+    assert start > end and strict > 0
 
 
 @pytest.mark.parametrize("n, best", [(3, 9), (4, 33)])
@@ -70,6 +82,7 @@ def test_a_seeded_run_at_seven_symbols(binary, tmp_path):
     assert int(final[0][0]) == 5905 and all(is_superpermutation(s, 7) for _, s in final[:1])
     harvest = [x.split() for x in open(f"{out}.harvest.txt")]
     assert all(len(s) == int(L) <= 5907 for L, s in harvest)
+    assert exact_costs(out) == (4 * 5905, 4 * 5905, 0)
 
 
 def test_stored_runs():
@@ -81,6 +94,16 @@ def test_stored_runs():
         assert runs[k]["best_end"] == runs[k]["best_start"] == 5905 and runs[k]["seeds"] == 168
     assert runs["n7_weaker_seg"]["mean_end"] == runs["n7_weaker_seg"]["mean_start"]   # no parent was beaten
     assert runs["n7_greedy"]["best_end"] > 6000
+    # exact counts of the three seeded runs, repeated in full: a rounded mean could hide one letter
+    known = 85 * 5905 + 83 * 5906
+    totals = {"n7_known_seg": known, "n7_known_rand": known,
+              "n7_weaker_seg": 25 * (5907 + 5908 + 5912 + 5913)}
+    assert d["exact_seeded_replays"].keys() == totals.keys()
+    for name, start in totals.items():
+        replay = d["exact_seeded_replays"][name]
+        assert replay["generations"] == runs[name]["generations"]
+        assert replay["initial_cost"] == replay["final_cost"] == start
+        assert replay["strict_improvements"] == 0
 
 
 def test_stored_new_strings():
