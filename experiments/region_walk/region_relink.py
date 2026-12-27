@@ -86,14 +86,14 @@ def pairs_of(a: int, keys: list, P, limit: int = LIMIT) -> list:
     """For start `a`, every other class with its best renaming: broken steps, cover, renamings within the limit."""
     route = R.route_of(keys[a], 7)
     others = [keys[b] for b in range(len(keys)) if b != a]
-    best = {}
+    best, count = {}, collections.Counter()
     for idx, lab in N.near(route, others, P, limit):
         b = keys.index(N.canon(lab))
+        count[b] += 1
         cover = greedy_cover([(route[i], route[i + 1]) for i in idx])
         if b not in best or (len(cover), len(idx)) < (len(best[b]["cover"]), best[b]["broken"]):
-            best[b] = dict(b=b, broken=len(idx), cover=sorted(cover), renamings=0)
-        best[b]["renamings"] += 1
-    return sorted(best.values(), key=lambda x: x["b"])
+            best[b] = dict(b=b, broken=len(idx), cover=sorted(cover))
+    return [dict(best[b], renamings=count[b]) for b in sorted(best)]
 
 
 def jobs(rows: list, maxc: int) -> list:

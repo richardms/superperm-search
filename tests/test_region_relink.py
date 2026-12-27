@@ -91,6 +91,10 @@ def test_the_pairs_file_replays_for_two_starts(keys, pairs):
     by_a = {r["a"]: r for r in pairs}
     for a in (0, 61):
         assert relink.pairs_of(a, keys, P) == by_a[a]["pairs"]
+    # `renamings` counts every renaming and direction within reach, also those met before the best one
+    seen = collections.Counter(keys.index(novel.canon(lab))
+                               for _, lab in novel.near(relink.R.route_of(keys[0], 7), keys[1:], P, relink.LIMIT))
+    assert dict(seen) == {p["b"]: p["renamings"] for p in by_a[0]["pairs"]}
 
 
 def test_the_runs_agree_with_the_summary_and_the_pairs(keys, pairs, runs, summary):
