@@ -5,6 +5,7 @@ from __future__ import annotations
 import collections
 import gzip
 import json
+import statistics
 import sys
 from pathlib import Path
 
@@ -67,6 +68,8 @@ def test_every_sweep_holds_its_regions_once(sweeps, summary):
 
 
 def test_the_summary_counts_the_rows(sweeps, pairs, summary):
+    # every run of the summary has its rows (egan_33_78 is one row of egan_5905_le55, kept apart)
+    assert set(summary) - {"egan_33_78"} == set(sweeps) | set(pairs)
     for run, rows in list(sweeps.items()) + list(pairs.items()):
         s = summary[run]
         assert s["regions"] == len(rows)
@@ -76,6 +79,9 @@ def test_the_summary_counts_the_rows(sweeps, pairs, summary):
         assert s["seconds"] == pytest.approx(sum(r["seconds"] for r in rows), abs=0.1)
         assert s["forbidden"] == sum(r["forbidden"] for r in rows) and s["again"] == sum(r["again"] for r in rows)
         assert s["most_forbidden"] == max(r["forbidden"] for r in rows)
+        assert s["median_seconds"] == pytest.approx(statistics.median(r["seconds"] for r in rows), abs=0.01)
+        assert s["time_rows"] == [{k: r.get(k) for k in ("a", "b", "cycle", "nodes", "budget", "bound", "steps",
+                                                         "joins", "seconds")} for r in rows if r["status"] == "time"]
 
 
 def test_each_answer_agrees_with_its_bound(sweeps, pairs):
@@ -106,6 +112,28 @@ def test_the_egan_regions_are_those_of_issue_202(pairs, summary):
     assert summary["egan_33_78"] == {k: late[0][k] for k in summary["egan_33_78"]}
 
 
+def test_the_far_egan_pairs_are_the_first_of_their_selection(pairs, summary):
+    # a probe of the pairs 56 to 100 1-cycles apart, stopped after the first few in the tool's order
+    rows, s = pairs["egan_5905_56_100"], summary["egan_5905_56_100"]
+    prs = [json.loads(x) for x in gzip.open(DATA / "egan_pairs.jsonl.gz", "rt")]
+    jobs = [c for c in sweep.RL.jobs([dict(a=r["a"], pairs=r["family"]) for r in prs], 100) if c[0] >= 56]
+    assert s["probe"] and s["pairs"] == len(jobs) > len(rows)
+    first = {(c[1], c[2]): c for c in jobs[:len(rows)]}
+    assert {(r["a"], r["b"]) for r in rows} == set(first)
+    sha = {r["a"]: r["a_sha"] for r in prs}  # the pairs file names each of Egan's strings
+    keys = sweep.FR.family(EGAN)
+    for r in rows:
+        c = first[(r["a"], r["b"])]
+        assert (r["cover"], r["region"]) == (c[0], sorted(c[3]))
+        # solved at 5,905 with nothing forbidden, between the strings the pairs file names
+        assert (r["target"], r["novel"], r["seed"], r["forbidden"]) == (5905, 0, 0, 0)
+        assert (r["a_sha"], r["b_sha"]) == (sha[r["a"]], sha[r["b"]]) == (sweep.RL.sha(keys[r["a"]]),
+                                                                         sweep.RL.sha(keys[r["b"]]))
+    assert s["bound_short"] == sorted(round(r["budget"] - r["bound"], 3) for r in rows if r["by"] == "sat")
+    secs = [r["seconds"] for r in rows if r["status"] == "none"]
+    assert s["none_seconds"] == [min(secs), max(secs)]
+
+
 def test_a_few_regions_come_out_the_same(sweeps, pairs):
     s = RECORD.read_text().split()[0]
     route = region.route_of(s, 7)
@@ -133,5 +161,16 @@ def test_a_novelty_region_comes_out_the_same(sweeps):
     free = sweep.region_of(r["cycle"], 60, nb)
     forbid = reach.forbidden(free)
     got = sweep.one(route, free, 5905, 600, forbid, set(pub), 20)
+    keys = ("status", "by", "bound", "steps", "budget", "joins", "forbidden", "expressible", "again", "found")
+    assert {k: got[k] for k in keys} == {k: r[k] for k in keys}
+
+
+def test_a_region_around_a_published_class_comes_out_the_same(sweeps):
+    pub = sweep.RL.published()
+    r = min(sweeps["around_5905_k60"], key=lambda r: r["seconds"])
+    route = region.route_of(pub[r["a"]], 7)
+    reach = sweep.Reach(route, pub, sweep.N.Perms(7), 14 * 60)
+    free = sweep.region_of(r["cycle"], 60, region.neighbours(7))
+    got = sweep.one(route, free, 5905, 600, reach.forbidden(free), set(pub), 20)
     keys = ("status", "by", "bound", "steps", "budget", "joins", "forbidden", "expressible", "again", "found")
     assert {k: got[k] for k in keys} == {k: r[k] for k in keys}
