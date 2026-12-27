@@ -80,10 +80,14 @@ def exit_sets(nodes: list, free_cycles: set) -> list:
     one, two = {}, {}
     for v, nd in enumerate(nodes):
         if len(nd) == 1 and R.one_cycle(nd[0]) in free_cycles:
-            one.setdefault(R.one_cycle(nd[0]), set()).add(v)
-            two.setdefault(R.two_cycle(nd[0]), set()).add(v)
+            c = R.one_cycle(nd[0])
+            one.setdefault(c, set()).add(v)
+            two.setdefault(R.two_cycle(nd[0]), set()).add(c)
     n = len(nodes[0][0])
-    return [frozenset(s) for s in one.values()] + [frozenset(s) for s in two.values() if len(s) == n * (n - 1)]
+    # A two_cycle key labels n-1 sources, in distinct 1-cycles.
+    # The complete 2-cycle contains all n nodes of each of those 1-cycles.
+    return [frozenset(s) for s in one.values()] + [
+        frozenset().union(*(one[c] for c in cs)) for cs in two.values() if len(cs) == n - 1]
 
 
 def _costs(m: int, w_of: dict, sets: list, lam: list, scale: int = 1) -> list:

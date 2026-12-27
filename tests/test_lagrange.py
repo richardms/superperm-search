@@ -236,3 +236,35 @@ def test_the_bit_rows_of_reach_give_the_same_forbidden_strings_as_near():
             ok = mask[r[:-1]] | mask[r[1:]]
             old = [lab for idx, lab in cand if np.all(ok[idx])]
             assert sorted(reach.forbidden(free)) == sorted(old) and old
+
+
+@pytest.mark.parametrize("n", [4, 5, 7])
+def test_exit_sets_include_complete_two_cycles_not_partial_ones(n):
+    symbols = "1234567"[:n]
+    route = ["".join(p) for p in itertools.permutations(symbols)]
+    tail = symbols[1:]
+    free = {"1" + tail[i:] + tail[:i] for i in range(n - 1)}
+    nodes = region.pieces(route, free)
+    expected = frozenset(i for i, nd in enumerate(nodes)
+                         if len(nd) == 1 and region.one_cycle(nd[0]) in free)
+    assert len(expected) == n * (n - 1)
+    sets = L.exit_sets(nodes, free)
+    assert expected in sets
+    assert all(0 < len(s) < len(nodes) + 1 and len(nodes) not in s for s in sets)
+    free.remove(min(free))
+    nodes = region.pieces(route, free)
+    assert all(len(s) == n for s in L.exit_sets(nodes, free))
+
+
+def test_exit_sets_egan_timeout_region():
+    keys = sweep.FR.family(EGAN)
+    row = next(r for line in gzip.open(WALK / "egan_relink.jsonl.gz", "rt")
+               for r in [json.loads(line)]
+               if r["run"] == "egan_5905" and (r["a"], r["b"]) == (33, 78))
+    free = set(row["region"])
+    nodes = region.pieces(region.route_of(keys[33], 7), free)
+    assert row["a_sha"] == sweep.RL.sha(keys[33]) and len(nodes) == 351
+    sets = L.exit_sets(nodes, free)
+    assert sum(len(s) == 7 for s in sets) == 48
+    assert sum(len(s) == 42 for s in sets) == 9
+    assert len(sets) == 57
