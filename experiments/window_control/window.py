@@ -9,8 +9,10 @@ windows and stops a branch as soon as it has wasted more; failed states (letters
 permutations covered) are cached.  A second bound counts the arcs of needed permutations on their 1-cycles (see
 `replace`).  An answer "none" is a proof.
 
-`sweep` makes the move over every window of w letters (moved on by `step`), taking every shorter replacement it
-finds (one letter shorter, then one more, while that works), and repeats until a whole pass changes nothing.  Its
+`sweep` makes the move over sampled windows of up to w letters (moved on by `step`), trying all shorter
+replacement lengths not excluded by the counting bound, and repeats until a whole pass changes nothing.
+A complete final pass proves closure at sampled starts; by containment it proves closure at every start
+for widths <= w - step + 1. An undecided window does not prove closure.  Its
 starting strings are the greedy strings of the control of #182 (`greedy` here is the same generator).
 
     python experiments/window_control/window.py N SEED COUNT W STEP SECONDS OUT.jsonl
@@ -18,9 +20,10 @@ starting strings are the greedy strings of the control of #182 (`greedy` here is
 
 One line per string: `n`, `seed` and `index` (the greedy string's seed and place; for strings from a file `seed` is
 null and `index` is the line number, from 0), `w`, `step`, `limit` (seconds per window), `start` and `end` (lengths),
-`passes`, `gains` (letters gained per pass), `timeouts` (windows left undecided), `seconds`, `end_string`, and for
-strings from a file `source` (the file's name).  Both modes skip strings whose `index` is already in OUT, so a run
-can be stopped and started again.
+`passes`, `gains` (letters gained per pass), `timeouts` (undecided windows in final no-gain pass),
+`timeout_attempts` (all passes), `search` ("all_shorter_lengths"), `seconds`, `end_string`, and for
+strings from a file `source` (the file's name). Both modes skip already recorded indices in OUT for the
+same settings; use a new output file rather than silently mixing historical one-letter runs with these results.
 """
 from __future__ import annotations
 
@@ -62,6 +65,8 @@ def greedy(n: int, rng: random.Random) -> str:
 
 def replace(s: str, a: int, b: int, k: int, deadline: float = math.inf):
     """A middle of exactly k letters for s[a:b], or None if there is none (proved).  Raises Timeout."""
+    if time.time() > deadline:
+        raise Timeout
     sym = sorted(set(s))
     n = len(sym)
     P, S = s[:a], s[b:]
@@ -157,24 +162,41 @@ def replace(s: str, a: int, b: int, k: int, deadline: float = math.inf):
     return go(P, 0, 0, 0, sum(arcs_of[m] for m in left))
 
 
-def sweep(s: str, w: int, step: int, seconds: float = 5.0):
-    """-> (string, passes, letters gained per pass, windows left undecided)."""
+def sweep(s: str, w: int, step: int, seconds: float = 5.0, *, all_lengths: bool = True,
+          with_attempts: bool = False):
+    """Return (string, passes, gains, final undecided), plus cumulative attempts if requested.
+
+    By default try all shorter lengths: infeasibility at k does not in
+    general imply infeasibility at k-1. all_lengths=False reproduces the
+    historical one-letter descent for comparison, not all-length closure.
+    """
+    if w < 1 or step < 1 or seconds < 0:
+        raise ValueError("positive window/step and nonnegative seconds required")
     n = len(set(s))
     total = math.factorial(n)
-    gains, timeouts = [], 0
+    gains, attempts = [], 0
     while True:
-        gained = 0
+        gained, undecided = 0, 0
         a = 0
         while a < len(s):
             b = min(len(s), a + w)
-            for k in range(b - a - 1, -1, -1):
+            deadline = time.time() + seconds
+            # At most k+n-1 starts are not entirely inside P or S.
+            # P,S are unchanged when this window is shortened, so the
+            # bound stays valid through every accepted replacement.
+            need = total - len(permutations_in(s[:a], n) | permutations_in(s[b:], n))
+            lower = max(0, need - n + 1)
+            for k in range(b - a - 1, lower - 1, -1):
                 try:
-                    mid = replace(s, a, b, k, time.time() + seconds)
+                    mid = replace(s, a, b, k, deadline)
                 except Timeout:
-                    timeouts += 1
+                    undecided += 1
+                    attempts += 1
                     break
                 if mid is None:
-                    break
+                    if not all_lengths:
+                        break
+                    continue
                 t = s[:a] + mid + s[b:]
                 assert len(permutations_in(t, n)) == total, "a permutation was lost"
                 gained += len(s) - len(t)
@@ -182,13 +204,19 @@ def sweep(s: str, w: int, step: int, seconds: float = 5.0):
             a += step
         gains.append(gained)
         if not gained:
-            return s, len(gains), gains, timeouts
+            result = s, len(gains), gains, undecided
+            return result + (attempts,) if with_attempts else result
 
 
 def run(n, seed, starts, w, step, seconds, out, source=None):
     try:
         with open(out) as fh:
-            done = {json.loads(line)["index"] for line in fh if line.strip()}
+            previous = [json.loads(line) for line in fh if line.strip()]
+        settings = dict(n=n, seed=seed, w=w, step=step, limit=seconds, source=source,
+                        search="all_shorter_lengths")
+        if any(any(row.get(k) != v for k, v in settings.items()) for row in previous):
+            raise ValueError("different search settings or historical output; use a new output file")
+        done = {row["index"] for row in previous}
     except FileNotFoundError:
         done = set()
     with open(out, "a") as fh:
@@ -196,9 +224,10 @@ def run(n, seed, starts, w, step, seconds, out, source=None):
             if i in done:
                 continue
             t0 = time.time()
-            s, passes, gains, timeouts = sweep(s0, w, step, seconds)
+            s, passes, gains, timeouts, attempts = sweep(s0, w, step, seconds, with_attempts=True)
             d = dict(n=n, seed=seed, index=i, w=w, step=step, limit=seconds, start=len(s0), end=len(s), passes=passes,
-                     gains=gains, timeouts=timeouts, seconds=round(time.time() - t0, 1), end_string=s)
+                     gains=gains, timeouts=timeouts, timeout_attempts=attempts, search="all_shorter_lengths",
+                     seconds=round(time.time() - t0, 1), end_string=s)
             if source is not None:
                 d["source"] = source
             fh.write(json.dumps(d) + "\n")

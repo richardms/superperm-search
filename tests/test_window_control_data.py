@@ -92,8 +92,16 @@ def test_the_summary_agrees_with_the_rows():
             assert g["reached_shortest"] == sum(r["end"] == SHORTEST[g["n"]] for r in rows)
         else:
             assert g["reached_shortest"] is None
-        assert g["undecided_windows"] == sum(r["timeouts"] for r in rows)
-        assert g["strings_with_undecided"] == sum(r["timeouts"] > 0 for r in rows)
+        assert g["timeout_attempts"] == sum(r["timeouts"] for r in rows)
+        assert g["strings_with_timeout_attempts"] == sum(r["timeouts"] > 0 for r in rows)
+        # Only a single-pass row or zero cumulative timeouts determines
+        # the historical final count exactly. Never invent a final count.
+        lower = [r["timeouts"] if r["passes"] == 1 else 0 for r in rows]
+        upper = [min(r["timeouts"], (r["end"] + r["step"] - 1) // r["step"]) for r in rows]
+        assert g["final_undecided_min"] == sum(lower)
+        assert g["final_undecided_max"] == sum(upper)
+        assert g["strings_with_final_undecided_min"] == sum(x > 0 for x in lower)
+        assert g["strings_with_final_undecided_max"] == sum(x > 0 for x in upper)
 
 
 def test_the_start_files():
@@ -123,5 +131,5 @@ def test_rows_come_out_again():
         picked += some[:: max(1, len(some) // 3)][:3]
     assert len(picked) >= 10
     for r in picked:
-        s, passes, gains, timeouts = window.sweep(start_string(r), r["w"], r["step"], r["limit"])
+        s, passes, gains, timeouts = window.sweep(start_string(r), r["w"], r["step"], r["limit"], all_lengths=False)
         assert (s, passes, gains, timeouts) == (r["end_string"], r["passes"], r["gains"], r["timeouts"]), r["index"]

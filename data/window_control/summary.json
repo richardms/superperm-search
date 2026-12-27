@@ -25,9 +25,13 @@
    },
    "shortened": 0,
    "reached_shortest": 12,
-   "undecided_windows": 0,
-   "strings_with_undecided": 0,
-   "seconds": 0.0
+   "seconds": 0.0,
+   "timeout_attempts": 0,
+   "strings_with_timeout_attempts": 0,
+   "final_undecided_min": 0,
+   "final_undecided_max": 0,
+   "strings_with_final_undecided_min": 0,
+   "strings_with_final_undecided_max": 0
   },
   {
    "n": 4,
@@ -48,9 +52,13 @@
    },
    "shortened": 8,
    "reached_shortest": 12,
-   "undecided_windows": 0,
-   "strings_with_undecided": 0,
-   "seconds": 0.0
+   "seconds": 0.0,
+   "timeout_attempts": 0,
+   "strings_with_timeout_attempts": 0,
+   "final_undecided_min": 0,
+   "final_undecided_max": 0,
+   "strings_with_final_undecided_min": 0,
+   "strings_with_final_undecided_max": 0
   },
   {
    "n": 4,
@@ -71,9 +79,13 @@
    },
    "shortened": 8,
    "reached_shortest": 12,
-   "undecided_windows": 0,
-   "strings_with_undecided": 0,
-   "seconds": 0.0
+   "seconds": 0.0,
+   "timeout_attempts": 0,
+   "strings_with_timeout_attempts": 0,
+   "final_undecided_min": 0,
+   "final_undecided_max": 0,
+   "strings_with_final_undecided_min": 0,
+   "strings_with_final_undecided_max": 0
   },
   {
    "n": 4,
@@ -94,9 +106,13 @@
    },
    "shortened": 8,
    "reached_shortest": 12,
-   "undecided_windows": 0,
-   "strings_with_undecided": 0,
-   "seconds": 0.0
+   "seconds": 0.0,
+   "timeout_attempts": 0,
+   "strings_with_timeout_attempts": 0,
+   "final_undecided_min": 0,
+   "final_undecided_max": 0,
+   "strings_with_final_undecided_min": 0,
+   "strings_with_final_undecided_max": 0
   },
   {
    "n": 4,
@@ -117,9 +133,13 @@
    },
    "shortened": 8,
    "reached_shortest": 12,
-   "undecided_windows": 0,
-   "strings_with_undecided": 0,
-   "seconds": 0.0
+   "seconds": 0.0,
+   "timeout_attempts": 0,
+   "strings_with_timeout_attempts": 0,
+   "final_undecided_min": 0,
+   "final_undecided_max": 0,
+   "strings_with_final_undecided_min": 0,
+   "strings_with_final_undecided_max": 0
   },
   {
    "n": 4,
@@ -139,9 +159,13 @@
    },
    "shortened": 18,
    "reached_shortest": 12,
-   "undecided_windows": 0,
-   "strings_with_undecided": 0,
-   "seconds": 0.0
+   "seconds": 0.0,
+   "timeout_attempts": 0,
+   "strings_with_timeout_attempts": 0,
+   "final_undecided_min": 0,
+   "final_undecided_max": 0,
+   "strings_with_final_undecided_min": 0,
+   "strings_with_final_undecided_max": 0
   },
   {
    "n": 4,
@@ -161,9 +185,13 @@
    },
    "shortened": 28,
    "reached_shortest": 37,
-   "undecided_windows": 0,
-   "strings_with_undecided": 0,
-   "seconds": 0.0
+   "seconds": 0.0,
+   "timeout_attempts": 0,
+   "strings_with_timeout_attempts": 0,
+   "final_undecided_min": 0,
+   "final_undecided_max": 0,
+   "strings_with_final_undecided_min": 0,
+   "strings_with_final_undecided_max": 0
   },
   {
    "n": 4,
@@ -183,9 +211,13 @@
    },
    "shortened": 28,
    "reached_shortest": 33,
-   "undecided_windows": 0,
-   "strings_with_undecided": 0,
-   "seconds": 0.0
+   "seconds": 0.0,
+   "timeout_attempts": 0,
+   "strings_with_timeout_attempts": 0,
+   "final_undecided_min": 0,
+   "final_undecided_max": 0,
+   "strings_with_final_undecided_min": 0,
+   "strings_with_final_undecided_max": 0
   },
   {
    "n": 4,
@@ -205,9 +237,13 @@
    },
    "shortened": 28,
    "reached_shortest": 36,
-   "undecided_windows": 0,
-   "strings_with_undecided": 0,
-   "seconds": 0.6
+   "seconds": 0.6,
+   "timeout_attempts": 0,
+   "strings_with_timeout_attempts": 0,
+   "final_undecided_min": 0,
+   "final_undecided_max": 0,
+   "strings_with_final_undecided_min": 0,
+   "strings_with_final_undecided_max": 0
   },
   {
    "n": 4,
@@ -227,9 +263,13 @@
    },
    "shortened": 28,
    "reached_shortest": 30,
-   "undecided_windows": 0,
-   "strings_with_undecided": 0,
-   "seconds": 0.0
+   "seconds": 0.0,
+   "timeout_attempts": 0,
+   "strings_with_timeout_attempts": 0,
+   "final_undecided_min": 0,
+   "final_undecided_max": 0,
+   "strings_with_final_undecided_min": 0,
+   "strings_with_final_undecided_max": 0
   },
   {
    "n": 5,
@@ -256,9 +296,13 @@
    },
    "shortened": 1,
    "reached_shortest": 0,
-   "undecided_windows": 0,
-   "strings_with_undecided": 0,
-   "seconds": 0.0
+   "seconds": 0.0,
+   "timeout_attempts": 0,
+   "strings_with_timeout_attempts": 0,
+   "final_undecided_min": 0,
+   "final_undecided_max": 0,
+   "strings_with_final_undecided_min": 0,
+   "strings_with_final_undecided_max": 0
   },
   {
    "n": 5,
@@ -285,9 +329,13 @@
    },
    "shortened": 6,
    "reached_shortest": 0,
-   "undecided_windows": 0,
-   "strings_with_undecided": 0,
-   "seconds": 3.7
+   "seconds": 3.7,
+   "timeout_attempts": 0,
+   "strings_with_timeout_attempts": 0,
+   "final_undecided_min": 0,
+   "final_undecided_max": 0,
+   "strings_with_final_undecided_min": 0,
+   "strings_with_final_undecided_max": 0
   },
   {
    "n": 5,
@@ -314,9 +362,13 @@
    },
    "shortened": 7,
    "reached_shortest": 0,
-   "undecided_windows": 0,
-   "strings_with_undecided": 0,
-   "seconds": 31.1
+   "seconds": 31.1,
+   "timeout_attempts": 0,
+   "strings_with_timeout_attempts": 0,
+   "final_undecided_min": 0,
+   "final_undecided_max": 0,
+   "strings_with_final_undecided_min": 0,
+   "strings_with_final_undecided_max": 0
   },
   {
    "n": 5,
@@ -344,9 +396,13 @@
    },
    "shortened": 9,
    "reached_shortest": 0,
-   "undecided_windows": 7,
-   "strings_with_undecided": 5,
-   "seconds": 195.5
+   "seconds": 195.5,
+   "timeout_attempts": 7,
+   "strings_with_timeout_attempts": 5,
+   "final_undecided_min": 0,
+   "final_undecided_max": 7,
+   "strings_with_final_undecided_min": 0,
+   "strings_with_final_undecided_max": 5
   },
   {
    "n": 5,
@@ -373,9 +429,13 @@
    },
    "shortened": 10,
    "reached_shortest": 0,
-   "undecided_windows": 69,
-   "strings_with_undecided": 9,
-   "seconds": 710.9
+   "seconds": 710.9,
+   "timeout_attempts": 69,
+   "strings_with_timeout_attempts": 9,
+   "final_undecided_min": 0,
+   "final_undecided_max": 69,
+   "strings_with_final_undecided_min": 0,
+   "strings_with_final_undecided_max": 9
   },
   {
    "n": 5,
@@ -392,9 +452,13 @@
    },
    "shortened": 0,
    "reached_shortest": 0,
-   "undecided_windows": 0,
-   "strings_with_undecided": 0,
-   "seconds": 0.0
+   "seconds": 0.0,
+   "timeout_attempts": 0,
+   "strings_with_timeout_attempts": 0,
+   "final_undecided_min": 0,
+   "final_undecided_max": 0,
+   "strings_with_final_undecided_min": 0,
+   "strings_with_final_undecided_max": 0
   },
   {
    "n": 5,
@@ -411,9 +475,13 @@
    },
    "shortened": 0,
    "reached_shortest": 0,
-   "undecided_windows": 0,
-   "strings_with_undecided": 0,
-   "seconds": 0.0
+   "seconds": 0.0,
+   "timeout_attempts": 0,
+   "strings_with_timeout_attempts": 0,
+   "final_undecided_min": 0,
+   "final_undecided_max": 0,
+   "strings_with_final_undecided_min": 0,
+   "strings_with_final_undecided_max": 0
   },
   {
    "n": 5,
@@ -430,9 +498,13 @@
    },
    "shortened": 0,
    "reached_shortest": 0,
-   "undecided_windows": 0,
-   "strings_with_undecided": 0,
-   "seconds": 0.6
+   "seconds": 0.6,
+   "timeout_attempts": 0,
+   "strings_with_timeout_attempts": 0,
+   "final_undecided_min": 0,
+   "final_undecided_max": 0,
+   "strings_with_final_undecided_min": 0,
+   "strings_with_final_undecided_max": 0
   },
   {
    "n": 5,
@@ -449,9 +521,13 @@
    },
    "shortened": 0,
    "reached_shortest": 0,
-   "undecided_windows": 0,
-   "strings_with_undecided": 0,
-   "seconds": 1.9
+   "seconds": 1.9,
+   "timeout_attempts": 0,
+   "strings_with_timeout_attempts": 0,
+   "final_undecided_min": 0,
+   "final_undecided_max": 0,
+   "strings_with_final_undecided_min": 0,
+   "strings_with_final_undecided_max": 0
   },
   {
    "n": 5,
@@ -468,9 +544,13 @@
    },
    "shortened": 0,
    "reached_shortest": 0,
-   "undecided_windows": 0,
-   "strings_with_undecided": 0,
-   "seconds": 7.0
+   "seconds": 7.0,
+   "timeout_attempts": 0,
+   "strings_with_timeout_attempts": 0,
+   "final_undecided_min": 0,
+   "final_undecided_max": 0,
+   "strings_with_final_undecided_min": 0,
+   "strings_with_final_undecided_max": 0
   },
   {
    "n": 5,
@@ -487,9 +567,13 @@
    },
    "shortened": 0,
    "reached_shortest": 0,
-   "undecided_windows": 0,
-   "strings_with_undecided": 0,
-   "seconds": 22.9
+   "seconds": 22.9,
+   "timeout_attempts": 0,
+   "strings_with_timeout_attempts": 0,
+   "final_undecided_min": 0,
+   "final_undecided_max": 0,
+   "strings_with_final_undecided_min": 0,
+   "strings_with_final_undecided_max": 0
   },
   {
    "n": 5,
@@ -507,9 +591,13 @@
    },
    "shortened": 1,
    "reached_shortest": 1,
-   "undecided_windows": 22,
-   "strings_with_undecided": 6,
-   "seconds": 413.0
+   "seconds": 413.0,
+   "timeout_attempts": 22,
+   "strings_with_timeout_attempts": 6,
+   "final_undecided_min": 9,
+   "final_undecided_max": 22,
+   "strings_with_final_undecided_min": 5,
+   "strings_with_final_undecided_max": 6
   },
   {
    "n": 5,
@@ -526,9 +614,13 @@
    },
    "shortened": 0,
    "reached_shortest": 0,
-   "undecided_windows": 0,
-   "strings_with_undecided": 0,
-   "seconds": 0.0
+   "seconds": 0.0,
+   "timeout_attempts": 0,
+   "strings_with_timeout_attempts": 0,
+   "final_undecided_min": 0,
+   "final_undecided_max": 0,
+   "strings_with_final_undecided_min": 0,
+   "strings_with_final_undecided_max": 0
   },
   {
    "n": 5,
@@ -545,9 +637,13 @@
    },
    "shortened": 0,
    "reached_shortest": 0,
-   "undecided_windows": 0,
-   "strings_with_undecided": 0,
-   "seconds": 0.7
+   "seconds": 0.7,
+   "timeout_attempts": 0,
+   "strings_with_timeout_attempts": 0,
+   "final_undecided_min": 0,
+   "final_undecided_max": 0,
+   "strings_with_final_undecided_min": 0,
+   "strings_with_final_undecided_max": 0
   },
   {
    "n": 5,
@@ -565,9 +661,13 @@
    },
    "shortened": 1,
    "reached_shortest": 0,
-   "undecided_windows": 0,
-   "strings_with_undecided": 0,
-   "seconds": 2.6
+   "seconds": 2.6,
+   "timeout_attempts": 0,
+   "strings_with_timeout_attempts": 0,
+   "final_undecided_min": 0,
+   "final_undecided_max": 0,
+   "strings_with_final_undecided_min": 0,
+   "strings_with_final_undecided_max": 0
   },
   {
    "n": 5,
@@ -585,9 +685,13 @@
    },
    "shortened": 1,
    "reached_shortest": 0,
-   "undecided_windows": 0,
-   "strings_with_undecided": 0,
-   "seconds": 9.2
+   "seconds": 9.2,
+   "timeout_attempts": 0,
+   "strings_with_timeout_attempts": 0,
+   "final_undecided_min": 0,
+   "final_undecided_max": 0,
+   "strings_with_final_undecided_min": 0,
+   "strings_with_final_undecided_max": 0
   },
   {
    "n": 5,
@@ -605,9 +709,13 @@
    },
    "shortened": 1,
    "reached_shortest": 0,
-   "undecided_windows": 0,
-   "strings_with_undecided": 0,
-   "seconds": 37.0
+   "seconds": 37.0,
+   "timeout_attempts": 0,
+   "strings_with_timeout_attempts": 0,
+   "final_undecided_min": 0,
+   "final_undecided_max": 0,
+   "strings_with_final_undecided_min": 0,
+   "strings_with_final_undecided_max": 0
   },
   {
    "n": 5,
@@ -625,9 +733,13 @@
    },
    "shortened": 2,
    "reached_shortest": 0,
-   "undecided_windows": 1,
-   "strings_with_undecided": 1,
-   "seconds": 163.9
+   "seconds": 163.9,
+   "timeout_attempts": 1,
+   "strings_with_timeout_attempts": 1,
+   "final_undecided_min": 1,
+   "final_undecided_max": 1,
+   "strings_with_final_undecided_min": 1,
+   "strings_with_final_undecided_max": 1
   },
   {
    "n": 5,
@@ -645,9 +757,13 @@
    },
    "shortened": 2,
    "reached_shortest": 0,
-   "undecided_windows": 116,
-   "strings_with_undecided": 9,
-   "seconds": 1517.6
+   "seconds": 1517.6,
+   "timeout_attempts": 116,
+   "strings_with_timeout_attempts": 9,
+   "final_undecided_min": 89,
+   "final_undecided_max": 116,
+   "strings_with_final_undecided_min": 7,
+   "strings_with_final_undecided_max": 9
   },
   {
    "n": 6,
@@ -668,9 +784,13 @@
    },
    "shortened": 0,
    "reached_shortest": 0,
-   "undecided_windows": 0,
-   "strings_with_undecided": 0,
-   "seconds": 2.8
+   "seconds": 2.8,
+   "timeout_attempts": 0,
+   "strings_with_timeout_attempts": 0,
+   "final_undecided_min": 0,
+   "final_undecided_max": 0,
+   "strings_with_final_undecided_min": 0,
+   "strings_with_final_undecided_max": 0
   },
   {
    "n": 6,
@@ -691,9 +811,13 @@
    },
    "shortened": 1,
    "reached_shortest": 0,
-   "undecided_windows": 0,
-   "strings_with_undecided": 0,
-   "seconds": 40.3
+   "seconds": 40.3,
+   "timeout_attempts": 0,
+   "strings_with_timeout_attempts": 0,
+   "final_undecided_min": 0,
+   "final_undecided_max": 0,
+   "strings_with_final_undecided_min": 0,
+   "strings_with_final_undecided_max": 0
   },
   {
    "n": 6,
@@ -713,9 +837,13 @@
    },
    "shortened": 2,
    "reached_shortest": 0,
-   "undecided_windows": 11,
-   "strings_with_undecided": 2,
-   "seconds": 349.7
+   "seconds": 349.7,
+   "timeout_attempts": 11,
+   "strings_with_timeout_attempts": 2,
+   "final_undecided_min": 0,
+   "final_undecided_max": 11,
+   "strings_with_final_undecided_min": 0,
+   "strings_with_final_undecided_max": 2
   },
   {
    "n": 6,
@@ -740,9 +868,13 @@
    },
    "shortened": 0,
    "reached_shortest": 0,
-   "undecided_windows": 0,
-   "strings_with_undecided": 0,
-   "seconds": 2.7
+   "seconds": 2.7,
+   "timeout_attempts": 0,
+   "strings_with_timeout_attempts": 0,
+   "final_undecided_min": 0,
+   "final_undecided_max": 0,
+   "strings_with_final_undecided_min": 0,
+   "strings_with_final_undecided_max": 0
   },
   {
    "n": 6,
@@ -767,9 +899,13 @@
    },
    "shortened": 0,
    "reached_shortest": 0,
-   "undecided_windows": 0,
-   "strings_with_undecided": 0,
-   "seconds": 3.5
+   "seconds": 3.5,
+   "timeout_attempts": 0,
+   "strings_with_timeout_attempts": 0,
+   "final_undecided_min": 0,
+   "final_undecided_max": 0,
+   "strings_with_final_undecided_min": 0,
+   "strings_with_final_undecided_max": 0
   },
   {
    "n": 6,
@@ -794,9 +930,13 @@
    },
    "shortened": 0,
    "reached_shortest": 0,
-   "undecided_windows": 0,
-   "strings_with_undecided": 0,
-   "seconds": 5.8
+   "seconds": 5.8,
+   "timeout_attempts": 0,
+   "strings_with_timeout_attempts": 0,
+   "final_undecided_min": 0,
+   "final_undecided_max": 0,
+   "strings_with_final_undecided_min": 0,
+   "strings_with_final_undecided_max": 0
   },
   {
    "n": 6,
@@ -821,9 +961,13 @@
    },
    "shortened": 0,
    "reached_shortest": 0,
-   "undecided_windows": 0,
-   "strings_with_undecided": 0,
-   "seconds": 60.2
+   "seconds": 60.2,
+   "timeout_attempts": 0,
+   "strings_with_timeout_attempts": 0,
+   "final_undecided_min": 0,
+   "final_undecided_max": 0,
+   "strings_with_final_undecided_min": 0,
+   "strings_with_final_undecided_max": 0
   },
   {
    "n": 6,
@@ -848,9 +992,13 @@
    },
    "shortened": 0,
    "reached_shortest": 0,
-   "undecided_windows": 80,
-   "strings_with_undecided": 5,
-   "seconds": 1192.4
+   "seconds": 1192.4,
+   "timeout_attempts": 80,
+   "strings_with_timeout_attempts": 5,
+   "final_undecided_min": 80,
+   "final_undecided_max": 80,
+   "strings_with_final_undecided_min": 5,
+   "strings_with_final_undecided_max": 5
   },
   {
    "n": 7,
@@ -867,9 +1015,13 @@
    },
    "shortened": 0,
    "reached_shortest": null,
-   "undecided_windows": 0,
-   "strings_with_undecided": 0,
-   "seconds": 17.8
+   "seconds": 17.8,
+   "timeout_attempts": 0,
+   "strings_with_timeout_attempts": 0,
+   "final_undecided_min": 0,
+   "final_undecided_max": 0,
+   "strings_with_final_undecided_min": 0,
+   "strings_with_final_undecided_max": 0
   },
   {
    "n": 7,
@@ -886,9 +1038,13 @@
    },
    "shortened": 0,
    "reached_shortest": null,
-   "undecided_windows": 0,
-   "strings_with_undecided": 0,
-   "seconds": 30.6
+   "seconds": 30.6,
+   "timeout_attempts": 0,
+   "strings_with_timeout_attempts": 0,
+   "final_undecided_min": 0,
+   "final_undecided_max": 0,
+   "strings_with_final_undecided_min": 0,
+   "strings_with_final_undecided_max": 0
   },
   {
    "n": 7,
@@ -905,9 +1061,14 @@
    },
    "shortened": 0,
    "reached_shortest": null,
-   "undecided_windows": 0,
-   "strings_with_undecided": 0,
-   "seconds": 147.1
+   "seconds": 147.1,
+   "timeout_attempts": 0,
+   "strings_with_timeout_attempts": 0,
+   "final_undecided_min": 0,
+   "final_undecided_max": 0,
+   "strings_with_final_undecided_min": 0,
+   "strings_with_final_undecided_max": 0
   }
- ]
+ ],
+ "archive_search": "historical one-letter descent (stop at first impossible length); timeouts are cumulative attempts"
 }

@@ -107,19 +107,60 @@ def test_replace_agrees_with_a_sat_model_at_five_symbols(seed):
             assert not sat_middle(s, a, b, k - 1), (s, a, b, k)
 
 
-def test_no_shorter_middle_below_a_length_that_has_none():
-    # the sweep shortens a window one letter at a time while that works; check that no length below one that has
-    # no middle has one, for every length of random windows
-    for n, lo, hi in ((4, 3, 12), (5, 6, 18)):
-        for seed in range(1, 4):
-            rng = random.Random(seed)
-            s = window.greedy(n, rng)
-            for a, b in windows(s, rng, 10, lo, hi):
-                feasible = [window.replace(s, a, b, k) is not None for k in range(b - a + 1)]
-                assert feasible[b - a]
-                first_none = next((k for k in range(b - a, -1, -1) if not feasible[k]), None)
-                if first_none is not None:
-                    assert not any(feasible[:first_none]), (n, seed, a, b, feasible)
+def test_failure_at_one_length_does_not_rule_out_shorter():
+    # Valid n=3 input, delete 31 in the middle: all six permutations stay.
+    # Replacing that pair by any one symbol loses at least one permutation.
+    s = "3231312313213"
+    a, b = 4, 6
+    assert holds_all(s, 3)
+    assert every_middle(s, a, b, 1) is None
+    assert every_middle(s, a, b, 0) == ""
+    assert window.replace(s, a, b, 1) is None
+    assert window.replace(s, a, b, 0) == ""
+
+
+def test_sweep_attempts_smaller_lengths_after_negative(monkeypatch):
+    s = "3231312313213"
+    calls = []
+    original = window.replace
+
+    def only_target(t, a, b, k, deadline):
+        if t == s and (a, b) == (4, 6):
+            calls.append((k, deadline))
+            return original(t, a, b, k, deadline)
+        return None
+
+    monkeypatch.setattr(window, "replace", only_target)
+    end, passes, gains, undecided = window.sweep(s, 2, 1, 5)
+    assert end == s[:4] + s[6:] and gains == [2, 0] and undecided == 0
+    assert [c[0] for c in calls] == [1, 0]
+    assert calls[0][1] == calls[1][1]
+
+
+def test_same_deadline_after_success_and_final_timeout_counts(monkeypatch):
+    # In the changing pass, append-based padding lets one window shorten
+    # twice, then an earlier timeout must not be called a final timeout.
+    s = "123121321111"
+    calls = []
+    original = window.replace
+
+    def fake(t, a, b, k, deadline):
+        if t == s and a == 0:
+            raise window.Timeout
+        if a == 9:
+            if len(t) >= 11:
+                calls.append(deadline)
+                return original(t, a, b, k, deadline)
+            if len(t) == 10 and k == 0:
+                calls.append(deadline)
+                raise window.Timeout
+        return None
+
+    monkeypatch.setattr(window, "replace", fake)
+    end, passes, gains, undecided, attempts = window.sweep(s, 3, 3, 5, with_attempts=True)
+    assert end == "1231213211" and gains == [2, 0]
+    assert passes == 2 and undecided == 1 and attempts == 3
+    assert len(calls) == 4 and calls[0] == calls[1] == calls[2]
 
 
 def test_greedy_strings_are_superpermutations_and_come_out_again():
@@ -156,6 +197,7 @@ def test_the_cli_writes_one_line_per_string_and_skips_done_ones(tmp_path):
     window.main(["4", "1", "3", "8", "3", "5", str(out)])
     rows = [json.loads(line) for line in out.read_text().splitlines()]
     assert [r["index"] for r in rows] == [0, 1, 2]
+    assert all(r["search"] == "all_shorter_lengths" and r["timeout_attempts"] >= r["timeouts"] for r in rows)
     window.main(["4", "1", "3", "8", "3", "5", str(out)])
     assert len(out.read_text().splitlines()) == 3
     starts = tmp_path / "starts.txt"
@@ -165,3 +207,12 @@ def test_the_cli_writes_one_line_per_string_and_skips_done_ones(tmp_path):
     rows2 = [json.loads(line) for line in out2.read_text().splitlines()]
     assert [r["source"] for r in rows2] == ["starts.txt"] * 3 and all(r["seed"] is None for r in rows2)
     assert [r["end_string"] for r in rows2] == [r["end_string"] for r in rows]
+
+
+def test_cli_does_not_silently_resume_historical_rows(tmp_path):
+    import json
+
+    out = tmp_path / "old.jsonl"
+    out.write_text(json.dumps(dict(index=0, n=4, seed=1, w=8, step=3, limit=5.0)) + "\n")
+    with pytest.raises(ValueError, match="historical output"):
+        window.main(["4", "1", "3", "8", "3", "5", str(out)])

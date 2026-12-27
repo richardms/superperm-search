@@ -127,7 +127,7 @@ the technique that made each one. Compared with the superpermutators collection 
 
 | Note | Result |
 |---|---|
-| [Controls for a closed neighbourhood](docs/window_control.md) | Re-solving any window of up to 60 letters exactly shortens none of ten strings one letter above the shortest at five symbols, nor the standard 873 at six. The record survives windows of up to 100 letters too, so that says nothing about 5,904 |
+| [Controls for a closed neighbourhood](docs/window_control.md) | Re-solving any window of up to 60 letters exactly shortens none of ten strings one letter above the shortest at five symbols, nor the standard 873 at six. No window of up to 100 letters of the record can be re-solved one letter shorter either, so that says nothing about 5,904 |
 | [SAT finisher](docs/sat_finish.md), [with minutes per case](docs/sat_finish_second_pass.md) | Poor at finding strings, but the strongest tool here for proving that a main path has no finish |
 | [Training set for networks](docs/route_training_set.md), [a first network](docs/route_net.md) | 203,725 routes with proved labels, and a small network trained on six symbols only |
 | [Cycle rank as a guide](docs/n7_restrictions/rank_pilot.md), [a weighted bound on it](docs/n7_restrictions/weighted_rank.md) | A proved lower bound on the cycles that every completion of a main path closes, where a string has none. A low bound alone says little about how good a route is |

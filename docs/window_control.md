@@ -17,9 +17,11 @@ States that failed (letters placed, last n - 1 letters, permutations met) are ca
 
 Near the ends of the string the count takes only the windows that exist; that is the exact count Codex gave on the issue.
 
-`sweep` tries the move on every window (step 1) or on every third window (step 3), takes each shorter replacement it finds (then tries one letter fewer again), and repeats until a whole pass changes nothing. A window gets 5 seconds; one not decided in time counts as undecided and stays as it is. So a string that ends with no undecided window is proved to have no window of w letters that w - 1 letters can replace. Codex pointed out on the issue that the move is nested in w: a shorter replacement of a window of v letters is one of every wider window that holds it (keep the added letters as they are). So such a string has no such window of any smaller width either.
+The archived `sweep` tried every window (step 1) or every third window (step 3), took each one-letter-shorter replacement it found, tried one letter fewer again, and repeated until a pass changed nothing. It stopped trying a given window on the first infeasible length. Those runs establish **one-letter** shortening negatives only. Codex pointed out that the move is nested in w: extend a shorter replacement to any containing window by retaining the added letters, preserving the amount removed. With step 1 and no timed-out windows in the final pass this proves no one-letter shortening at any width up to w. With step 3 the same conclusion holds at all starts only up to w - 2 (at the sampled starts themselves up to w); the preceding sampled start covers any smaller stretch. No closure is claimed from an incomplete final pass.
 
-Checks in `tests/test_window_control.py`: the search agrees with trying every replacement at three and four symbols and with a separate SAT model at five; in random windows, whenever one letter fewer was impossible, every shorter length was impossible too; greedy strings and the runs come out the same again.
+A negative at one replacement length does not imply a negative at every smaller length. For example the valid n=3 string `3231312313213` permits deleting `31` at [4:6] entirely, but replacing it by any one symbol loses a permutation. The corrected sweep tries all shorter lengths down to the necessary counting bound, uses one deadline per sampled start for all lengths (also after a successful move), and records both final-pass undecided windows and cumulative timeout attempts. A final pass of this corrected sweep with no undecided windows proves all-shorter-length closure in the step-dependent scope above. The published historical lengths and timings below are unchanged; they used a separate time budget for each attempted replacement length.
+
+Checks in `tests/test_window_control.py`: the search agrees with trying every replacement at three and four symbols and with a separate SAT model at five. The corrected sweep has regressions for the nonmonotone example, its shared deadline and final-pass accounting. Legacy zero-timeout quick rows can be replayed in historical one-letter mode.
 
 ## Strings
 
@@ -29,7 +31,7 @@ Checks in `tests/test_window_control.py`: the search agrees with trying every re
 
 ## Results
 
-| Symbols | Strings | Window | Step | Lengths at the end (count) | Shorter | Reached the shortest | Undecided windows |
+| Symbols | Strings | Window | Step | Lengths at the end (count) | Shorter | Reached the shortest | Timed-out attempts (all passes) |
 |---|---|---:|---:|---|---:|---:|---:|
 | 4 | 40 greedy strings | 4 | 1 | 33 (12), 34 (10), 35 (18) | 0 of 40 | 12 | 0 |
 | 4 | 40 greedy strings | 6 | 1 | 33 (12), 34 (18), 35 (10) | 8 of 40 | 12 | 0 |
@@ -72,18 +74,30 @@ Checks in `tests/test_window_control.py`: the search agrees with trying every re
 | 7 | the record | 60 | 1 | 5,905 | 0 of 1 | - | 0 |
 | 7 | the record | 100 | 1 | 5,905 | 0 of 1 | - | 0 |
 
-The shortest lengths are 33, 153 and 872 at four, five and six symbols; at seven symbols the shortest is not known (the record is 5,905). Start lengths: greedy strings at five symbols 158, 159, 160, 161, 163 and 166, at six 916, 921 and 924. All runs: `data/window_control/runs.jsonl.gz`, one line per string and window size with the end string; `summary.json` is the table above. Left out because they take hours a string: windows of 100 letters at five symbols, of 150 at six, and of more than 100 on the record.
+The shortest lengths are 33, 153 and 872 at four, five and six symbols; at seven symbols the shortest is not known (the record is 5,905). Start lengths: greedy strings at five symbols 158, 159, 160, 161, 163 and 166, at six 916, 921 and 924. All historical runs: `data/window_control/runs.jsonl.gz`, one line per string and window size with the end string. Its `timeouts` field is cumulative across passes, not the number of distinct undecided final windows. `summary.json` preserves the counts of attempts and separately gives lower/upper bounds on final undecided windows (and strings with such windows). For rows with one pass, or with zero attempts, the final count is exact. Otherwise it cannot be recovered from the archive; a new final-pass scan is needed, not a guessed count. Here are the affected groups:
+
+| Symbols / set | Window | Cumulative attempts | Final undecided windows (range) |
+|---|---:|---:|---:|
+| 5 greedy | 40 | 7 | 0–7 |
+| 5 greedy | 50 | 69 | 0–69 |
+| 5 near 154 | 80 | 22 | 9–22 |
+| 5 near 155 | 60 | 1 | 1 |
+| 5 near 155 | 80 | 116 | 89–116 |
+| 6 greedy | 30 | 11 | 0–11 |
+| 6 near 873–880 | 100 | 80 | 80 |
+
+Left out because they take hours a string: windows of 100 letters at five symbols, of 150 at six, and of more than 100 on the record.
 
 ## What it says
 
-A string one letter shorter that keeps all of a string but one stretch of at most w letters would have been found: the window of w letters that starts where the stretch starts holds it (with step 3, a stretch of at most w - 2 letters). So when a string ends with no undecided window, every string one letter shorter differs from it over more than w letters.
+For the historical results, a one-letter-shorter string that differs only by replacing a stretch of at most w letters (step 1), or at most w - 2 letters (step 3), would be detected by a fully decided final pass. A sampled start can cover a stretch up to w. This does not rule out a multi-letter shortening, an unchecked width-w start in a step-3 sweep, or a timed-out case. The one-letter no-gain observations on near-shortest controls and the record used step 1 and zero timeouts at the stated widths. For the strings of 154 and the standard 873, one letter above the shortest, one letter is the only shortening there can be, so for them the one-letter scope takes nothing away.
 
 - At four symbols a window has to cover about half the string (16 of 33 to 35 letters) before most greedy strings reach the shortest (37 of 40).
 - At five symbols greedy strings end at 154 and above even with windows of 50 letters, 31% of the string (every third window).
 - No string of 154 got shorter with windows of up to 60 letters (39% of the string), and every one of those windows was decided. With windows of 80 letters (52%) one of the 10 became 153, a shortest string. Of the strings of 155, none got shorter with windows of 10 or 20, one with windows of 30 to 50 and two with windows of 60 and 80; the shortest end was 154.
 - At six symbols every window of up to 60 letters (7% of the string) of the standard 873, one letter above the shortest, and of the annealer strings of 875 to 880 was decided, and none can be re-solved one letter shorter. With windows of 100 letters (11%) none got shorter either, but 80 windows in 5 of the 7 strings stayed undecided. Greedy strings of 916, 921 and 924 letters changed by at most 5 letters with windows of 30.
 - The record survives every window of up to 100 letters (2% of it), with every window decided. After these controls this says nothing about 5,904: strings that are known not to be shortest survive the same move with windows that are a far larger part of the string.
-- The whole-string annealer, whose move changes the order of whole pieces, reaches 153 at five symbols in seconds and 873 at six (`experiments/tsp_chain/README.md`). Here the step from 154 to 153 needed a window of more than 39% of the string: it is not a local repair. A search near the record needs moves of that size, and a closed neighbourhood under local moves is no sign that the record is shortest.
+- The whole-string annealer, whose move changes the order of whole pieces, reaches 153 at five symbols in seconds and 873 at six (`experiments/tsp_chain/README.md`). Here the step from 154 to 153 needed a window of more than 39% of the string: it is not a local repair. This suggests testing larger or qualitatively different moves near the record; it does not prove that all moves below that fractional size fail at seven symbols. A closed neighbourhood under local moves is no sign that the record is shortest.
 
 ## Files
 
