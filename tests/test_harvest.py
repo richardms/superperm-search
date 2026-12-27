@@ -95,3 +95,26 @@ def test_stored_strings_lists_each_class_written_out_once(tmp_path):
     assert stored_strings.stored(len(rec), root=tmp_path, skip=[data / "a" / "x.txt", data / "a" / "y.jsonl.gz"]) == []
     # the repository's own data: every published class of 5,905 is written out somewhere
     assert set(stored_strings.stored(5905)) == set(sweep.RL.published())
+
+
+@pytest.mark.parametrize("dtype", ["U3", "S3"])
+def test_stored_strings_preserves_npz_string_array_elements(tmp_path, dtype):
+    import numpy as np
+
+    data = tmp_path / "data"
+    data.mkdir()
+    # The two adjacent elements are valid relabellings of the same class;
+    # decoding the entire member as raw text joins them into 121212.
+    np.savez(data / "x.npz", words=np.array([["121", "212"]], dtype=dtype))
+    assert stored_strings.stored(3, n=2, root=tmp_path) == ["121"]
+    assert stored_strings.stored(6, n=2, root=tmp_path) == []
+
+
+def test_stored_strings_keeps_raw_archive_member(tmp_path):
+    import zipfile
+
+    data = tmp_path / "data"
+    data.mkdir()
+    with zipfile.ZipFile(data / "raw.npz", "w") as z:
+        z.writestr("words.txt", "121 212")
+    assert stored_strings.stored(3, n=2, root=tmp_path) == ["121"]

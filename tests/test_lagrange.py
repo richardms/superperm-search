@@ -358,3 +358,18 @@ def test_the_compiled_steps_give_the_same_numbers_as_the_plain_ones():
         plain = L.bound(m, w_of, budget, sets, stop=own, fast=False)
         assert fast["steps"] > 20 and fast["sets"] > len(sets)
         assert fast == plain
+
+
+def test_explicit_fast_without_numba_uses_plain_path(monkeypatch):
+    # Simulate a minimal installation even on the machine running compiled tests.
+    monkeypatch.setattr(L, "numba", None)
+
+    def unavailable(*args, **kwargs):
+        pytest.fail("attempted to use the unavailable compiled path")
+
+    monkeypatch.setattr(L, "_Steps", unavailable)
+    w = {(0, 1): 0, (1, 0): 0}
+    sets = [frozenset({0})]
+    expected = L.bound(1, w, 0, sets, fast=False)
+    assert L.bound(1, w, 0, sets) == expected
+    assert L.bound(1, w, 0, sets, fast=True) == expected

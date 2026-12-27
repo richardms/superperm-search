@@ -307,8 +307,7 @@ def bound(m: int, w_of: dict, budget: int, sets: list, steps: int = 1000, theta:
     lam = [0.0] * len(sets)
     best, best_lam, best_sets, since = -math.inf, [], [], 0
     it = 0
-    if fast is None:
-        fast = numba is not None
+    fast = numba is not None and (fast is None or fast)
     if fast:
         steps_of = _Steps(m, w_of)
         for s in sets:

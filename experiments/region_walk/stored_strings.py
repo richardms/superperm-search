@@ -2,7 +2,7 @@
 
     python experiments/region_walk/stored_strings.py LENGTH OUT.txt [--n 7] [--skip PATH ...]
 
-Reads every file under data/ (gzip and xz unpacked; the members of `.npz` files read as UTF-32 and as Latin-1 text),
+Reads every file under data/ (gzip and xz unpacked; the string elements of `.npz` arrays read individually, other members as UTF-32 and as Latin-1 text),
 takes every word of exactly LENGTH digits 1 to N, and writes the canonical forms (`region_novel.canon`) of those that
 are superpermutations of N symbols, one class a line, sorted by sha256 as `family_relink.family` numbers them.  The
 list is what `lagrange_sweep.py --known` excludes in a harvest of other strings of that length.  Strings that the data
@@ -14,11 +14,14 @@ from __future__ import annotations
 import argparse
 import gzip
 import hashlib
+import io
 import lzma
 import re
 import sys
 import zipfile
 from pathlib import Path
+
+import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import region_novel as N  # noqa: E402
@@ -37,6 +40,15 @@ def texts(path: Path):
         with zipfile.ZipFile(path) as z:
             for m in z.namelist():
                 b = z.read(m)
+                if m.endswith(".npy"):
+                    try:
+                        a = np.load(io.BytesIO(b), allow_pickle=False)
+                    except (ValueError, OSError):
+                        a = None
+                    if isinstance(a, np.ndarray) and a.dtype.kind in ("U", "S"):
+                        for x in a.flat:
+                            yield str(x) if a.dtype.kind == "U" else bytes(x).decode("latin-1")
+                        continue
                 yield b.decode("latin-1")
                 yield b[: len(b) - len(b) % 4].decode("utf-32-le", errors="ignore")
         return
