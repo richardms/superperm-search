@@ -164,3 +164,49 @@ def test_the_novelty_cli_resumes_and_writes_one_line_per_region(tmp_path):
     rows = [json.loads(x) for x in out.read_text().splitlines()]
     assert [r["cycle"] for r in rows] == nb[:3]
     assert all(r["status"] == "none" and r["found"] == [] and r["forbidden"] >= 1 for r in rows)
+
+
+def test_a_forbidden_word_whose_order_spells_a_shorter_string_does_not_hide_that_string():
+    # the order of first occurrences of 1231213211 spells 123121321, a letter shorter and not known here
+    word, short = "1231213211", "123121321"
+    assert region.string_of(region.route_of(word, 3)) == short
+    route = region.route_of(short, 3)
+    status, found, _, expressible, again = novel.novel(route, set(), [word], set(), 4, 60)
+    assert (status, expressible, again) == ("none", 1, 0)
+    assert [region.string_of(f) for f in found] == [short]
+
+
+def test_near_with_nothing_stored_lists_nothing():
+    route = region.route_of(SHORTEST5.read_text().split()[0], 5)
+    assert novel.near(route, [], novel.Perms(5), 60) == []
+
+
+def test_stored_words_shorter_than_the_start_are_read_when_asked(tmp_path):
+    s153 = SHORTEST5.read_text().split()[0]
+    s154 = (ROOT / "data" / "region_control" / "near_n5_154.txt").read_text().split()[0]
+    f = tmp_path / "w.txt"
+    f.write_text(f"{s153}\n{s154}\n{'12345' * 30}\n")
+    assert novel.words([str(f)], 154, 5) == [s154]
+    assert sorted(novel.words([str(f)], 154, 5, shorter=True), key=len) == [s153, s154]
+
+
+def test_the_novelty_cli_refuses_a_file_of_other_settings(tmp_path):
+    out = tmp_path / "n.jsonl"
+    nb = sorted(region.neighbours(5))
+    args = ["--n", "5", "--start", str(SHORTEST5), "--stored", str(SHORTEST5), "--size", "4", "--seconds", "60",
+            "--maxw", "5", "--out", str(out), "--cycles", nb[0]]
+    novel.main(args)
+    with pytest.raises(SystemExit):
+        novel.main(args[:-4] + ["--maxw", "4", "--out", str(out), "--cycles", nb[0]])
+    with pytest.raises(SystemExit):
+        novel.main(args + ["--seed", "2"])
+    assert len(out.read_text().splitlines()) == 1
+
+
+def test_a_different_route_below_the_old_length_is_asked_for_without_a_fault():
+    # with a target below the old route's length the bound may drop an old join; the old route cannot come back then
+    route = region.route_of("43214324132431243412341342134231423", 4)
+    status, new, _ = plateau.resolve(route, {"1234"}, 4, 60, target=34, different=True)
+    assert status in ("improved", "none")
+    if new is not None:
+        assert region.length_of(new) <= 34 and sorted(new) == sorted(route)

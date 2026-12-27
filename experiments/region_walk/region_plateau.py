@@ -85,14 +85,15 @@ def resolve(route: list, free_cycles: set, maxw: int = 4, seconds: float = 60.0,
     if len(extra) > budget - (m - 1):
         cls += CardEnc.atmost(lits=extra, bound=budget - (m - 1), vpool=pool, encoding=EncType.mtotalizer).clauses
     if different:
-        # the old route joins its nodes in their order along the string; some old join must go.  A join longer than
-        # maxw letters (the standard 873 has one of 5) is not in the model, so then the old route cannot come back
-        # and no clause is needed.  A join that the model has but the bound dropped would be a fault: the old route
-        # has length target, so every one of its joins fits.
+        # the old route joins its nodes in their order along the string; some old join must go.  When a join of the
+        # old route is not in the model, the old route cannot come back and no clause is needed: the join is longer
+        # than maxw letters (the standard 873 has one of 5), or the bound dropped it because the old route is longer
+        # than the target.  At a target of at least the old route's length every join it has fits.
         old = [(D, 0)] + [(u, u + 1) for u in range(m - 1)] + [(m - 1, D)]
-        if all(e in w_of for e in old):
-            assert all(e in x for e in old), "an old join was filtered out"
+        if all(e in x for e in old):
             cls.append([-x[e] for e in old])
+        else:
+            assert not (all(e in w_of for e in old) and target >= length_of(route)), "an old join was filtered out"
     with Solver(name="cadical195", bootstrap_with=cls) as solver:
         while True:
             if time.time() - t0 > seconds:

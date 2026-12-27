@@ -1,14 +1,16 @@
 """Exact novelty search (issue 197): is every string within one region re-solve of a string a stored one?
 
 A region re-solve (issue 191) in which every stored string that the region can express is forbidden.  A region can
-turn the start string into a string B exactly when every step of the start (two permutations next to each other in
-the order of first occurrence) that B does not take has a freed permutation at one end; `near` lists, once per
-start, every renaming and direction of every stored string with at most 2 x SIZE x N broken steps, and each region
-forbids the routes of those it can express.  A route can also spell a stored string while its own order of first
-occurrences is another route (a permutation met early inside a join), so every route the solver finds is checked by
-its string: a stored one counts as `again` and is forbidden in turn; any other is a new string, listed and forbidden
-in turn.  So each region is enumerated, and its answer "none" proves that every string of at most the start's length
-within the region's reach (joins of at most MAXW letters) is stored or listed.
+turn the start's route into the route of a string B (its order of first occurrences) exactly when every step of the
+start (two permutations next to each other in that order) that B's route does not take has a freed permutation at one
+end; `near` lists, once per start, every renaming and direction of every stored string with at most 2 x SIZE x N
+broken steps, and each region forbids the routes of those it can express (when the route spells exactly that
+string).  The cover test is about routes: a route can also spell a string whose own order of first occurrences is
+another route (a permutation met early inside a join), so a region can reach a string by a route the test does not
+see.  That is why every route the solver finds is checked by its string: a stored one counts as `again` and is
+forbidden in turn; any other is a new string, listed and forbidden in turn.  So each region is enumerated, and its
+answer "none" proves that every string of at most the start's length within the region's reach (joins of at most
+MAXW letters) is stored or listed.  Stored strings of every length up to the start's are read.
 
     python experiments/region_walk/region_novel.py --n N --start FILE --index I --stored FILE [FILE ...]
         --size K --seconds S --out OUT.jsonl [--seed 1] [--hide CANON ...] [--cycles C ...] [--region C ...]
@@ -17,14 +19,17 @@ within the region's reach (joins of at most MAXW letters) is stored or listed.
 The regions are those of `region.sweep` (one per seed 1-cycle, grown with region seed SEED), or one given region.
 `--hide` leaves stored strings out of the clauses, for controls.  One line per region: the seed `cycle`, `region`,
 `nodes`, `forbidden` (stored labelled strings the region can express), `again`, `status` ("none", "time" or "most"),
-`found` (new strings: length, canonical form, whether hidden, the string), `seconds`.  Regions already in OUT are
-skipped, so a run can be stopped and started again.
+`found` (new strings: length, canonical form, whether hidden, the string), `seconds`; each line also carries the
+settings (start, stored and hidden classes by sha256, seed, size, join limit, time limit).  Regions already in OUT are
+skipped, so a run can be stopped and started again; OUT must hold rows of the same settings.
 """
 from __future__ import annotations
 
 import argparse
+import hashlib
 import itertools
 import json
+import math
 import random
 import sys
 import time
@@ -49,13 +54,21 @@ def canon(t: str) -> str:
     return min(out)
 
 
-def words(paths: list, length: int, n: int) -> list:
-    """Every whitespace-separated word of exactly `length` letters over the first n symbols, one per class."""
+def is_superpermutation(w: str, n: int) -> bool:
+    return len({w[i:i + n] for i in range(len(w) - n + 1) if len(set(w[i:i + n])) == n}) == math.factorial(n)
+
+
+def words(paths: list, length: int, n: int, shorter: bool = False) -> list:
+    """Every whitespace-separated word of exactly `length` letters over the first n symbols, one per class; with
+    shorter=True also every shorter one that is a superpermutation (a search for strings of at most `length` letters
+    must know the stored strings that are shorter too)."""
     seen, out = set(), []
     for path in paths:
         for line in open(path):
             for w in line.split():
-                if len(w) == length and set(w) <= set(SYM[:n]):
+                if not set(w) <= set(SYM[:n]):
+                    continue
+                if len(w) == length or (shorter and len(w) < length and is_superpermutation(w, n)):
                     k = canon(w)
                     if k not in seen:
                         seen.add(k)
@@ -85,6 +98,8 @@ def near(route: list, stored: list, P: Perms, limit: int) -> list:
     two permutations next to each other in the order of first occurrence) -> [(indices of the broken steps,
     labelled string)], one entry per different labelled string."""
     n = P.n
+    if not stored:
+        return []
     r = np.array([P.index[p] for p in route])
     a, b = r[:-1], r[1:]
     texts, succ = [], []  # int32 successors: 22,560 classes of 872 in both directions take 130 MB
@@ -202,6 +217,10 @@ def novel(route: list, free_cycles: set, forbid: list, known: set, maxw: int = 4
         seq = node_sequence(s, nodes, n)
         if seq is not None:
             expressible += 1
+            if R.string_of(R.route_of(s, n)) != s:
+                # its order of first occurrences spells another (shorter) string, which may not be known: leave the
+                # route to the check by string
+                continue
             c = block(seq)
             if c is not None:
                 cls.append(c)
@@ -268,7 +287,7 @@ def main(argv=None):
     L = len(s)
     route = R.route_of(s, n)
     assert R.string_of(route) == s or len(R.string_of(route)) <= L
-    stored = words(a.stored, L, n)
+    stored = words(a.stored, L, n, shorter=True)
     hide = set(a.hide)
     stored_keys = {canon(w) for w in stored}
     assert hide <= stored_keys, hide - stored_keys
@@ -284,9 +303,21 @@ def main(argv=None):
     if a.region is not None:
         assert set(a.region) <= set(nb) and len(a.region) <= a.size
         seeds = ['given']
+    # every row carries the settings, and a run resumes only into a file of the same settings
+    settings = dict(n=n, index=a.index, seed=a.seed, size=a.size, maxw=a.maxw, limit=a.seconds,
+                    start=hashlib.sha256(s.encode()).hexdigest()[:16],
+                    hidden=sorted(hashlib.sha256(k.encode()).hexdigest()[:16] for k in hide),
+                    stored=hashlib.sha256("\n".join(sorted(stored_keys)).encode()).hexdigest()[:16])
     done = set()
     try:
-        done = {json.loads(x)['cycle'] for x in open(a.out)}
+        for x in open(a.out):
+            old = json.loads(x)
+            clash = {k: (old[k], v) for k, v in settings.items() if k in old and old[k] != v}
+            if a.region is not None and old['region'] != sorted(a.region):
+                clash['region'] = 'another region'
+            if clash:
+                raise SystemExit(f'{a.out} holds regions of other settings: {clash}')
+            done.add(old['cycle'])
     except FileNotFoundError:
         pass
     r = np.array([P.index[p] for p in route])
@@ -310,7 +341,7 @@ def main(argv=None):
             strings = [R.string_of(f) for f in found]
             for t in strings:
                 assert canon(t) not in (stored_keys - hide), 'a stored string came back'
-            row = dict(n=n, index=a.index, seed=a.seed, size=a.size, cycle=c, region=sorted(free), nodes=m,
+            row = dict(**settings, cycle=c, region=sorted(free), nodes=m,
                        forbidden=len(forbid), expressible=expressible, again=again, status=status,
                        found=[dict(length=len(t), key=canon(t), hidden=canon(t) in hide, string=t) for t in strings],
                        seconds=round(time.time() - t1, 2))
