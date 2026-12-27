@@ -1,0 +1,97 @@
+[
+ {
+  "run": "egan_5905",
+  "max_cover": 55,
+  "target": 5905,
+  "limit": 1800.0,
+  "most": 50,
+  "hide": false,
+  "classes": 83,
+  "pairs": 65,
+  "expected": 65,
+  "status": {
+   "none": 64,
+   "time": 1
+  },
+  "found": 0,
+  "again": 0,
+  "forbidden_max": 0,
+  "seconds_max": 1838.23,
+  "seconds_total": 10135.8,
+  "covers": {
+   "2": 2,
+   "18": 4,
+   "24": 1,
+   "36": 1,
+   "46": 1,
+   "48": 53,
+   "50": 2,
+   "52": 1
+  }
+ },
+ {
+  "run": "egan_5906",
+  "max_cover": 55,
+  "target": 5906,
+  "limit": 1800.0,
+  "most": 50,
+  "hide": false,
+  "classes": 83,
+  "pairs": 65,
+  "expected": 65,
+  "status": {
+   "none": 65
+  },
+  "found": 110,
+  "again": 0,
+  "forbidden_max": 2,
+  "seconds_max": 590.31,
+  "seconds_total": 4321.7,
+  "covers": {
+   "2": 2,
+   "18": 4,
+   "24": 1,
+   "36": 1,
+   "46": 1,
+   "48": 53,
+   "50": 2,
+   "52": 1
+  }
+ },
+ {
+  "run": "egan_control",
+  "max_cover": 55,
+  "target": 5906,
+  "limit": 1800.0,
+  "most": 200,
+  "hide": true,
+  "step": 4,
+  "classes": 83,
+  "pairs": 17,
+  "expected": 17,
+  "status": {
+   "none": 17
+  },
+  "found": 45,
+  "again": 0,
+  "forbidden_max": 1,
+  "seconds_max": 530.55,
+  "seconds_total": 1330.2,
+  "covers": {
+   "2": 1,
+   "18": 1,
+   "46": 1,
+   "48": 13,
+   "52": 1
+  },
+  "came_back": 17
+ },
+ {
+  "run": "new_5906",
+  "found_classes": 55,
+  "stored_by_string": 55,
+  "stored_by_name": 55,
+  "new": 0,
+  "names": []
+ }
+]
