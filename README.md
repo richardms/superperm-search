@@ -129,6 +129,7 @@ the technique that made each one. Compared with the superpermutators collection 
 
 | Note | Result |
 |---|---|
+| [Controls for a closed neighbourhood](docs/window_control.md) | Re-solving any window of up to 60 letters exactly shortens none of ten strings one letter above the shortest at five symbols, nor the standard 873 at six. No window of up to 100 letters of the record can be re-solved one letter shorter either, so that says nothing about 5,904 |
 | [SAT finisher](docs/sat_finish.md), [with minutes per case](docs/sat_finish_second_pass.md) | Poor at finding strings, but the strongest tool here for proving that a main path has no finish |
 | [Strings as tokens](docs/token_encoding.md) | Each letter written as how long it was unused. In this form the known strings are highly ordered. At six symbols no model built a shortest string from left to right, but choosing the loops as a set worked |
 | [Training set for networks](docs/route_training_set.md), [a first network](docs/route_net.md) | 203,725 routes with proved labels, and a small network trained on six symbols only |
