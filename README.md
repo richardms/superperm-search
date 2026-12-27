@@ -133,6 +133,7 @@ the technique that made each one. Compared with the superpermutators collection 
 | [First tests at eight symbols](docs/n8_plans.md) | A fast search finds the plan behind the record of 46,173 again, but nothing shorter in 28,740 runs. The same move on whole strings of seven symbols reaches 5,908 from nothing when a symmetry is imposed |
 | [Whole-string annealer](experiments/tsp_chain/README.md) | From random starts it reaches 873 at six symbols, but only 5,944 at seven |
 | [Message passing](docs/message_passing.md) | Belief propagation estimates the number of finishes of a main path and guides a beam-search finisher: one new string of 5,907, no way through the short main paths |
+| [All loops predicted at once](docs/fold_map.md) | An AlphaFold-style test. A network predicts the whole set of loops in one pass, and the exact solver tries them in that order. This saves many steps on main paths of the known 5,905 family and none on the others |
 | [Tearing out a part](docs/tear_out.md) | A large-neighbourhood search that solves parts of a finish again exactly. It stalls on short main paths |
 | [Counting each symbol's loops](docs/loop_counts.md) | A symbol with at most one loop is about as cheap to rule out as a barred one, but the pigeonhole on loops per symbol does not get through the short main paths |
 
