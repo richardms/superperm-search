@@ -18,6 +18,7 @@ import pcshare  # noqa: E402
 REFRESH = 2000  # milliseconds
 OWNERS = {"All jobs": None, "Claude": "claude", "Codex": "codex"}
 NAMES = {v: k for k, v in OWNERS.items()}
+SEARCH_PAUSE = Path("D:/Projects/superperm-runs/2026-12-22-takeover/PAUSE-AUTO-RESUME")
 
 
 def when(moment, now):
@@ -28,18 +29,59 @@ def when(moment, now):
 
 class Window:
     def __init__(self, root):
-        self.root, self.processors, self.held = root, len(pcshare.processors()), None
-        root.title("PC sharing: Claude and Codex")
+        self.root, self.processors, self.held = root, os.cpu_count(), None
+        root.title("PC Share  ·  Claude and Codex")
         root.columnconfigure(0, weight=1)
         root.rowconfigure(1, weight=1)
-        self.limits(root).grid(row=0, sticky="ew", padx=12, pady=(12, 6))
-        self.jobs(root).grid(row=1, sticky="nsew", padx=12, pady=6)
-        self.schedule(root).grid(row=2, sticky="ew", padx=12, pady=6)
+        self.banner = tk.Frame(root, padx=16, pady=12)
+        self.banner.grid(row=0, sticky="ew")
+        self.banner.columnconfigure(0, weight=1)
+        self.heading = tk.Label(self.banner, font=("Segoe UI", 13, "bold"), anchor="w")
+        self.heading.grid(row=0, column=0, sticky="ew")
+        self.hint = tk.Label(self.banner, anchor="w")
+        self.hint.grid(row=1, column=0, sticky="ew")
+        self.restart_button = ttk.Button(self.banner, command=self.restart)
+        self.restart_button.grid(row=0, column=1, rowspan=2, padx=(12, 0))
+        self.jobs(root).grid(row=1, sticky="nsew", padx=12, pady=(10, 4))
+        self.limits(root).grid(row=2, sticky="ew", padx=12, pady=4)
+        self.schedule(root).grid(row=3, sticky="ew", padx=12, pady=4)
         self.message = ttk.Label(root)
-        self.message.grid(row=3, sticky="w", padx=14, pady=(0, 10))
+        self.message.grid(row=4, sticky="w", padx=14, pady=(0, 10))
         self.refresh()
         root.update_idletasks()
-        root.minsize(root.winfo_reqwidth(), root.winfo_reqheight())
+        root.minsize(max(round(835 * root.winfo_fpixels("1i") / 96), root.winfo_reqwidth()),
+                     min(root.winfo_reqheight(), round(root.winfo_screenheight() * .82)))
+
+    def draw_restart(self, data):
+        self.restarting = data["restart"]
+        bg, fg = ("#ffedcd", "#703b06") if self.restarting else ("#e0eef4", "#103c53")
+        self.banner.configure(bg=bg)
+        self.heading.configure(text=pcshare.restart_label(data), bg=bg, fg=fg)
+        message = ("PC Share will stay on hold after reboot. Restart Windows yourself."
+                   if self.restarting else "Prepare for restart stops managed jobs and blocks new starts.")
+        self.hint.configure(text=message, bg=bg, fg=fg)
+        busy = self.restarting and any(j.get("stop") or j.get("drain") for j in data["jobs"])
+        self.restart_button.configure(text="Allow new jobs" if self.restarting else "Prepare for restart",
+                                      state="disabled" if busy else "normal")
+
+    def restart(self):
+        if self.restarting:
+            if messagebox.askyesno("Allow new jobs", "Release the PC Share restart hold? Scheduled jobs can start again. Individual stops and separate pause files remain in effect."):
+                self.change(lambda d: pcshare.restart(d, False))
+            return
+        ordinary = [j["id"] for j in self.current.values()
+                    if j.get("running") and not j.get("checkpoint") and not j.get("claimed")]
+        prompt = ("Ask checkpoint jobs to save and exit, cancel the queue and block new jobs until you allow them again?\n\n"
+                  "Wait for Ready for restart before restarting Windows. External jobs must be stopped by their owners.")
+        if ordinary:
+            prompt += "\n\nJobs " + ", ".join(map(str, ordinary)) + " cannot checkpoint. Stop them immediately and lose any unsaved work?"
+        if messagebox.askyesno("Prepare for restart", prompt, default="no"):
+            def prepare(data):
+                if any(j["running"] and not j.get("checkpoint") and not j["claimed"]
+                       and j["id"] not in ordinary for j in data["jobs"]):
+                    raise ValueError("Another ordinary job has started. Please review the list again.")
+                pcshare.restart(data, True, stop_ordinary=bool(ordinary))
+            self.change(prepare)
 
     def limits(self, root):
         box = ttk.LabelFrame(root, text="Thread limits", padding=10)
@@ -73,13 +115,135 @@ class Window:
         box = ttk.LabelFrame(root, text="Jobs", padding=10)
         box.columnconfigure(0, weight=1)
         box.rowconfigure(0, weight=1)
-        self.job_table = self.table(box, {"Agent": 70, "Job": 170, "Threads": 110, "GPU": 50, "State": 220,
-                                          "Since": 125, "Process": 70}, 6)
-        self.job_table.grid(row=0, sticky="nsew")
-        self.stop_button = ttk.Button(box, text="Stop selected job", command=self.stop, state="disabled")
-        self.stop_button.grid(row=1, sticky="e", pady=(8, 0))
-        self.job_table.bind("<<TreeviewSelect>>", lambda e: self.buttons())
+        self.rows, self.consoles = {}, {}
+        self.canvas = tk.Canvas(box, highlightthickness=0, borderwidth=0, background="white",
+                                height=round(self.root.winfo_fpixels("1i") * 1.9))
+        scroll = ttk.Scrollbar(box, orient="vertical", command=self.canvas.yview)
+        self.canvas.configure(yscrollcommand=scroll.set)
+        self.canvas.grid(row=0, column=0, sticky="nsew")
+        scroll.grid(row=0, column=1, sticky="ns")
+        self.listing = tk.Frame(self.canvas, bg="white")
+        self.listing.columnconfigure(0, weight=1)
+        item = self.canvas.create_window(0, 0, window=self.listing, anchor="nw")
+        self.canvas.bind("<Configure>", lambda e: self.canvas.itemconfigure(item, width=e.width))
+        self.listing.bind("<Configure>", lambda e: self.canvas.configure(scrollregion=self.canvas.bbox("all")))
+        self.empty = tk.Label(self.listing, text="No jobs registered", bg="white", fg="#566575", pady=24)
+        self.canvas.bind("<MouseWheel>", self.scroll_jobs)
         return box
+
+    def scroll_jobs(self, event):
+        if self.listing.winfo_height() > self.canvas.winfo_height():
+            self.canvas.yview_scroll(-1 if event.delta > 0 else 1, "units")
+
+    def job_row(self, i):
+        row = tk.Frame(self.listing, background="white", padx=8, pady=6)
+        row.columnconfigure(0, weight=1)
+        name = tk.Label(row, bg="white", fg="#182f42", font="TkHeadingFont", anchor="w")
+        name.grid(row=0, column=0, sticky="ew")
+        detail = tk.Label(row, bg="white", fg="#536575", anchor="w")
+        detail.grid(row=1, column=0, sticky="ew")
+        status = tk.Label(row, bg="white", padx=10, anchor="e")
+        status.grid(row=0, column=1, rowspan=2, sticky="e")
+        pause = ttk.Button(row, width=12)
+        stop = ttk.Button(row, text="Stop", width=7)
+        console = ttk.Button(row, text="Open console", width=14)
+        for col, widget in enumerate((pause, stop, console), 2):
+            widget.grid(row=0, rowspan=2, column=col, padx=(5, 0))
+        for widget in [row, *row.winfo_children()]:
+            widget.bind("<MouseWheel>", self.scroll_jobs)
+        stop.configure(command=lambda: self.control(i, "stop"))
+        console.configure(command=lambda: self.open_console(i))
+        return row, name, detail, status, pause, stop, console
+
+    def draw_jobs(self, data, shares):
+        self.current = {j["id"]: j for j in data["jobs"] + data["holds"]}
+        for i in self.rows.keys() - self.current.keys():
+            self.rows.pop(i)[0].destroy()
+        if self.current:
+            self.empty.grid_remove()
+        else:
+            note = "\nSuperperm searches are paused separately by PAUSE-AUTO-RESUME." if SEARCH_PAUSE.exists() else ""
+            self.empty.configure(text="No jobs registered" + note)
+            self.empty.grid(row=0, sticky="ew")
+        used = 0
+        for index, (i, j) in enumerate(self.current.items()):
+            if i not in self.rows:
+                self.rows[i] = self.job_row(i)
+            row, name, detail, status, pause, stop, console = self.rows[i]
+            row.grid(row=index, sticky="ew")
+            held = "reason" in j
+            active = not held and j["running"] and not j.get("paused")
+            n = j["threads"] if j.get("claimed") else (len(shares[i]) or 1) if active else 0
+            used += n
+            name.configure(text=f"#{i}   {j['name'][:35]}   ·   {NAMES.get(j['owner'], j['owner'])}")
+            info = f"{n}/{j['threads']} threads" + ("  ·  GPU" if j["gpu"] else "")
+            if not held:
+                info += f"  ·  PID {j['pid']}  ·  {j['since']}"
+            detail.configure(text=info)
+            state = pcshare.job_label(j)
+            status.configure(text=state, fg="#087050" if state == "Running" else "#924308")
+            can_stop = not (held or j.get("claimed") or j.get("stop") or j.get("drain"))
+            available = not data["restart"] and (held or can_stop and j.get("console")
+                         and bool(j.get("pause")) == bool(j.get("paused")))
+            action = "resume" if held or j.get("paused") else "pause"
+            caption = "Allow again" if held else action.title()
+            if pause["text"] != caption:
+                pause.configure(text=caption, command=lambda job=i, a=action: self.control(job, a))
+            pause.configure(state="normal" if available else "disabled")
+            stop.configure(state="normal" if can_stop else "disabled")
+            console.configure(state="normal" if j.get("console") else "disabled")
+        return used
+
+    def open_console(self, i):
+        j = self.current.get(i)
+        if not j or not j.get("console"):
+            return
+        key = j["console"]
+        if key in self.consoles and self.consoles[key].winfo_exists():
+            self.consoles[key].deiconify()
+            self.consoles[key].lift()
+            return
+        top = self.consoles[key] = tk.Toplevel(self.root)
+        top.title(f"PC Share · {j['name']} · Live console")
+        bar = ttk.Label(top, padding=8)
+        bar.pack(fill="x")
+        scroll = ttk.Scrollbar(top)
+        scroll.pack(side="right", fill="y")
+        view = tk.Text(top, bg="#102131", fg="#e9f3fb", selectbackground="#315b83",
+                       font="TkFixedFont", width=100, height=26, wrap="char", padx=12, pady=10,
+                       state="disabled", yscrollcommand=scroll.set)
+        view.pack(fill="both", expand=True)
+        scroll.configure(command=view.yview)
+        path = pcshare.console_file(j)
+        last = None
+
+        def update():
+            nonlocal last
+            match = next((x for x in self.current.values() if x.get("console") == key), None)
+            label = pcshare.job_label(match) if match else "Finished"
+            bar.configure(text=label + "   ·   Read-only output   ·   Closing this window leaves the job alone")
+            try:
+                stat = path.stat()
+                stamp = stat.st_mtime_ns, stat.st_size
+                if stamp != last:
+                    with path.open("rb") as f:
+                        f.seek(max(0, stat.st_size - 65536))
+                        raw = f.read()
+                    try:
+                        text = raw.decode("utf-8")
+                    except UnicodeError:
+                        text = raw.decode("cp1252", errors="replace")
+                    position, bottom = view.yview()
+                    view.configure(state="normal")
+                    view.delete("1.0", "end")
+                    view.insert("end", text.replace("\r\n", "\n"))
+                    view.configure(state="disabled")
+                    view.yview_moveto(1.0 if bottom >= .999 else position)
+                    last = stamp
+            except OSError:
+                bar.configure(text=f"{label}   ·   Waiting for output")
+            top.after(900, update)
+        update()
 
     def schedule(self, root):
         box = ttk.LabelFrame(root, text="Timed changes", padding=10)
@@ -107,9 +271,6 @@ class Window:
         return box
 
     def buttons(self):
-        chosen = self.job_table.selection()
-        own = chosen and self.stoppable.get(int(chosen[0]))
-        self.stop_button["state"] = "normal" if own else "disabled"
         self.remove_button["state"] = "normal" if self.rule_table.selection() else "disabled"
 
     # Limits follow the mouse on screen and are stored when it is released.
@@ -140,13 +301,19 @@ class Window:
             messagebox.showerror("PC sharing", f"The change was not saved: {error}")
         self.draw()
 
-    def stop(self):
-        chosen = self.job_table.selection()
-        if not chosen:
+    def control(self, i, action):
+        j = self.current.get(i)
+        if not j:
             return
-        i, name = int(chosen[0]), self.job_table.set(chosen[0], "Job")
-        if messagebox.askyesno("Stop job", f"Stop {name}? Work it has not saved is lost."):
-            self.change(lambda d: [j.update(stop=True) for j in d["jobs"] if j["id"] == i and not j["claimed"]])
+        if action == "stop":
+            warning = ("Save and stop this job? Future launches are blocked until you choose Allow again."
+                       if j.get("checkpoint") else "Stop this job? Any unsaved work will be lost.")
+            if not messagebox.askyesno(f"Stop {j['name']}", warning, default="no"):
+                return
+        elif "reason" in j:
+            if not messagebox.askyesno(f"Allow {j['name']}", "Remove this hold? The regular launcher can start the job again. Check any interruption or save failure before continuing."):
+                return
+        self.change(lambda d: pcshare.request(d, i, action))
 
     def add(self):
         try:
@@ -178,24 +345,15 @@ class Window:
     def draw(self):
         now = dt.datetime.now()
         with pcshare.state() as data:
-            shares = pcshare.allocate(data, pcshare.processors())
+            shares = pcshare.allocate(data, self.processors)
         if self.held is None:
             for owner, scale in self.scales.items():
                 value = data["limit"] if owner is None else min(data["caps"].get(owner, data["limit"]), data["limit"])
                 scale.set(value)
                 self.show(owner, value)
         self.gpu.set(data["gpu_on"])
-        rows, self.stoppable, used = {}, {}, 0
-        for j in data["jobs"]:
-            n = j["threads"] if j["claimed"] else (len(shares[j["id"]]) or 1) if j["running"] else 0
-            used += n
-            text = "stopping" if j["stop"] else "started outside, fixed size" if j["claimed"] else \
-                "running" if j["running"] else "waiting for the GPU" if j["gpu"] else "waiting for threads"
-            rows[str(j["id"])] = (NAMES.get(j["owner"], j["owner"]), j["name"],
-                                  n if j["claimed"] else f"{n} of {j['threads']}", "yes" if j["gpu"] else "",
-                                  text, j["since"], j["pid"])
-            self.stoppable[j["id"]] = not j["claimed"] and not j["stop"]
-        self.fill(self.job_table, rows)
+        self.draw_restart(data)
+        used = self.draw_jobs(data, shares)
         due = {x["id"]: pcshare.next_due(x, now) for x in data["schedule"]}
         rules = sorted(data["schedule"], key=lambda x: (x["time"], x["id"]))
         self.fill(self.rule_table, {str(x["id"]): (x["time"], x["days"].capitalize(), NAMES.get(x["owner"], x["owner"]),

@@ -3,7 +3,11 @@
     python tools/pcshare.py status
     python tools/pcshare.py run --owner codex --threads 12 --name peaks -- peaks.exe 12
     python tools/pcshare.py claim --owner codex --threads 12 --name peaks --pid 1234
+    python tools/pcshare.py pause ID         save and pause, or freeze an ordinary job
+    python tools/pcshare.py resume ID        resume a paused job or release its hold
     python tools/pcshare.py stop ID          ask the job's own wrapper to end it
+    python tools/pcshare.py restart prepare  block starts and drain managed jobs
+    python tools/pcshare.py restart clear    release only the PC Share restart hold
     python tools/pcshare.py limit 8          threads for all jobs together
     python tools/pcshare.py limit 4 --owner codex    threads for one owner's jobs together
     python tools/pcshare.py gpu off          start no more GPU jobs until `gpu on`
@@ -13,10 +17,9 @@
 All jobs together stay inside one limit (12 threads unless changed). `run` confines
 the command and its children to a set of processors, so a program cannot exceed its
 share by starting more threads. When one owner is alone it can use the whole limit.
-When several have jobs they get equal shares, and running jobs are squeezed or widened
-within a few seconds. Nothing is killed to make room. An owner is any name: each model
-uses its own. `claim` only records a job that was started without the wrapper, and its
-threads are taken off the limit.
+When both have jobs each owner gets half, and running jobs are squeezed or widened
+within a few seconds. Nothing is killed to make room. `claim` only records a job that
+was started without the wrapper, and its threads are taken off the limit.
 
 Limits can be changed at any time and reach running jobs within a few seconds. At a
 limit of 0 no new job starts, and running jobs drop to one processor each. A limit set by
@@ -37,6 +40,7 @@ import os
 import signal
 import subprocess
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -156,13 +160,22 @@ def state():
             data = json.loads(path.read_text()) if path.exists() else {"limit": DEFAULT_LIMIT, "next": 1, "jobs": []}
             now = dt.datetime.now()
             for key, value in {"caps": {}, "gpu_on": True, "gpu_last": None, "schedule": [],
-                               "seen": now.isoformat()}.items():
+                               "restart": False, "holds": [], "seen": now.isoformat()}.items():
                 data.setdefault(key, value)
             apply_schedule(data, now)
-            data["jobs"] = [j for j in data["jobs"] if started(j["pid"]) == j["started"]]  # drop ended jobs
+            live = []
+            for job in data["jobs"]:
+                if started(job["pid"]) == job["started"]:
+                    live.append(job)
+                elif job.get("checkpoint") and (job.get("running") or job.get("pause")):
+                    remember(data, job, "Interrupted" if job.get("running") else "Paused")
+            data["jobs"] = live
             yield data
             temporary = HOME / "state.tmp"
-            temporary.write_text(json.dumps(data, indent=1))
+            with temporary.open("w") as stream:
+                json.dump(data, stream, indent=1)
+                stream.flush()
+                os.fsync(stream.fileno())
             for attempt in range(20):
                 try:
                     os.replace(temporary, path)
@@ -188,22 +201,143 @@ def split(total, wants):
     return shares
 
 
-def processors():
-    """CPU IDs available to this wrapper, including non-contiguous Linux sets."""
-    return sorted(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else list(range(os.cpu_count() or 1))
+def eligible(data, job):
+    return not (data.get("restart") or job.get("pause") or job.get("paused")
+                or job.get("stop") or job.get("drain"))
+
+
+def remember(data, job, reason):
+    """Only save identities and a log reference. Never persist an executable command."""
+    holds = data.setdefault("holds", [])
+    holds[:] = [h for h in holds if h["id"] != job["id"]]
+    holds.append({**{k: job[k] for k in ("id", "owner", "name", "gpu", "since", "threads")},
+                  "console": job.get("console"), "reason": reason})
+
+
+def blocked(data, owner, name):
+    if data.get("restart"):
+        return "system restart hold"
+    for h in data.get("holds", []):
+        if (h["owner"], h["name"]) == (owner.lower(), name):
+            return f"{h['reason']} (job {h['id']})"
+    return ""
+
+
+def request(data, job_id, action):
+    job = next((j for j in data["jobs"] if j["id"] == job_id), None)
+    if job is None:
+        for h in data.get("holds", []):
+            if h["id"] == job_id and action == "resume" and not data.get("restart"):
+                data["holds"].remove(h)
+                return
+        raise ValueError("Job has ended or is on restart hold. Refresh the list.")
+    if job["claimed"]:
+        raise ValueError("This job runs outside PC Share. Ask its owner to stop it.")
+    if job.get("drain") or job.get("stop"):
+        raise ValueError("Already stopping")
+    if action == "stop":
+        job["stop"] = True
+    elif action == "pause":
+        if not job.get("console"):
+            raise ValueError("This older wrapper cannot pause. Use its own controls.")
+        job["pause"] = True
+    elif action == "resume":
+        if data.get("restart") or not job.get("paused"):
+            raise ValueError("Wait for the pause to finish and clear any restart hold.")
+        job["pause"] = False
+    else:
+        raise ValueError("Unknown job action")
+    job.pop("problem", None)
+
+
+def restart(data, prepare, stop_ordinary=False):
+    """A persistent gate, independent of the thread limits and the GPU switch."""
+    if not prepare:
+        if any(j.get("drain") or j.get("stop") for j in data["jobs"]):
+            raise ValueError("Wait for the jobs to finish stopping.")
+        data["restart"] = False
+        return
+    managed = [j for j in data["jobs"] if not j["claimed"]]
+    if not stop_ordinary and any(j["running"] and not j.get("checkpoint") for j in managed):
+        raise ValueError("Ordinary jobs may lose unsaved work. Stop them first or confirm --stop-ordinary.")
+    data["restart"] = True
+    for job in managed:
+        if job.get("console"):
+            job["drain"] = True
+        else:  # old wrapper, no checkpoint protocol
+            job["stop"] = True
+
+
+def job_label(job):
+    if job.get("reason"):
+        return job["reason"]
+    if job["claimed"]:
+        return "External · owner controls"
+    if job.get("problem"):
+        return job["problem"]
+    if job.get("stop") or job.get("drain"):
+        return "Saving and stopping" if job.get("checkpoint") and job["running"] else "Stopping"
+    if job.get("paused"):
+        return "Paused · GPU reserved" if job["gpu"] and job["running"] else "Paused"
+    if job.get("pause"):
+        return "Saving" if job.get("checkpoint") else "Pausing"
+    return "Running" if job["running"] else "Waiting for GPU" if job["gpu"] else "Waiting for threads"
+
+
+def restart_label(data):
+    if not data.get("restart"):
+        return "Normal scheduling"
+    if data["jobs"]:
+        external = sum(j["claimed"] for j in data["jobs"])
+        note = f" · {external} external, stop separately" if external else ""
+        return f"Preparing for restart · {len(data['jobs'])} remaining{note}"
+    if any(h["reason"] in ("Save failed", "Interrupted") for h in data["holds"]):
+        return "Jobs stopped · check interrupted jobs before restarting"
+    return "Ready for restart · new jobs blocked"
+
+
+def console_file(job):
+    return HOME / "console" / (str(int(job["console"])) + ".log")
+
+
+class Output:
+    """Mirror output to the caller and a bounded log for the manager."""
+    def __init__(self, job):
+        self.lock = threading.Lock()
+        self.path = console_file(job)
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+
+    def append(self, chunk):
+        with self.lock, contextlib.suppress(OSError):
+            with self.path.open("ab") as f:
+                if f.tell() >= 1024 * 1024:
+                    f.truncate(0)
+                f.write(chunk)
+
+    def tell(self, text):
+        self.append((text + "\n").encode())
+        with contextlib.suppress(OSError):
+            print(text, flush=True)
+
+    def copy(self, pipe, dest):
+        with pipe:
+            while chunk := pipe.read1(8192):
+                self.append(chunk)
+                if dest is not None:
+                    try:
+                        dest.buffer.write(chunk)
+                        dest.buffer.flush()
+                    except (OSError, AttributeError):
+                        dest = None
 
 
 def next_on_gpu(data):
     """The id of the waiting GPU job that may start now, or None."""
     jobs = [j for j in data["jobs"] if j["gpu"]]
-    if any(j["running"] for j in jobs) or not data["gpu_on"]:
+    waiting = [j for j in jobs if not j["running"] and eligible(data, j)]
+    if not data["gpu_on"] or any(j["running"] for j in jobs) or not waiting:
         return None
-    waiting = [j for j in jobs if not j.get("stop") and
-               data["caps"].get(j["owner"], data["limit"]) >
-               sum(c["threads"] for c in data["jobs"] if c["claimed"] and c["owner"] == j["owner"])]
-    if not waiting:
-        return None
-    # The owner who had the last turn goes behind the others. Otherwise the oldest job is first.
+    # The owner who had the last turn goes behind the other. Otherwise the oldest job is first.
     return min(waiting, key=lambda j: (j["owner"] == data["gpu_last"], j["id"]))["id"]
 
 
@@ -211,62 +345,39 @@ def allocate(data, processors):
     """Processors for each job id. Claimed jobs keep their threads, the rest share by owner."""
     turn = next_on_gpu(data)
     # Jobs that wait for the GPU take no threads from the others.
-    jobs = [j for j in data["jobs"] if not j["gpu"] or j["running"] or j["id"] == turn]
+    jobs = [j for j in data["jobs"] if j["claimed"] or
+            (j["running"] and (not j.get("paused") or not j.get("pause"))) or
+            (not j["running"] and eligible(data, j) and (not j["gpu"] or j["id"] == turn))]
     limit, caps = data["limit"], data["caps"]
-    ids = list(range(processors)) if isinstance(processors, int) else list(processors)
     fixed = sum(j["threads"] for j in jobs if j["claimed"])
     managed = [j for j in jobs if not j["claimed"]]
     owners = sorted({j["owner"] for j in managed})
-    left = max(0, min(limit, len(ids)) - fixed)
-    outside = [sum(j["threads"] for j in jobs if j["claimed"] and j["owner"] == o) for o in owners]
-    wants = [min(sum(j["threads"] for j in managed if j["owner"] == o),
-                 max(0, caps.get(o, limit) - outside[i])) for i, o in enumerate(owners)]
-    byowner = [0] * len(owners)
-    for _ in range(left):
-        eligible = [i for i, want in enumerate(wants) if byowner[i] < want]
-        if not eligible:
-            break
-        i = min(eligible, key=lambda i: outside[i] + byowner[i])
-        byowner[i] += 1
-    free = sorted(ids, key=lambda c: (c % 2, -c))
+    left = max(0, min(limit, processors) - fixed)
+    wants = []
+    for o in owners:
+        outside = sum(j["threads"] for j in jobs if j["claimed"] and j["owner"] == o)
+        want = sum(j["threads"] for j in managed if j["owner"] == o)
+        wants.append(min(want, max(0, caps.get(o, limit) - outside)))
+    byowner = split(left, wants)
+    # One thread per physical core first (siblings are numbered in pairs), from the last core down.
+    free = list(range(0, processors, 2))[::-1] + list(range(1, processors, 2))[::-1]
     result = {j["id"]: [] for j in data["jobs"] if not j["claimed"]}
     for owner, share in zip(owners, byowner):
         mine = [j for j in managed if j["owner"] == owner]
         for job, n in zip(mine, split(share, [j["threads"] for j in mine])):
             result[job["id"]], free = sorted(free[:n]), free[n:]
-    # A running job cannot be frozen. Share an assigned CPU if its share
-    # shrinks to zero, instead of leaving it on a CPU outside the new budget.
-    shared = next((mask[0] for mask in result.values() if mask), None)
-    if shared is not None:
-        for job in managed:
-            if job["running"] and not result[job["id"]]:
-                result[job["id"]] = [shared]
     return result
-
-
-def supervise(command, fd):
-    """Linux session leader. Keep the command's group ID reserved until cleanup."""
-    import select
-    child = subprocess.Popen(command, preexec_fn=os.setpgrp)
-    try:
-        # The pipe has one writer, held only by the wrapper. EOF also covers
-        # a wrapper killed without running its finally block.
-        while not os.waitid(os.P_PID, child.pid, os.WEXITED | os.WNOHANG | os.WNOWAIT):
-            if select.select([fd], [], [], 0.1)[0]:
-                break
-    finally:
-        with contextlib.suppress(ProcessLookupError):
-            os.killpg(child.pid, signal.SIGKILL)
-        child.wait()
-        os.close(fd)
-    return child.returncode
 
 
 class Confined:
     """A child process tree that can be moved to other processors while it runs."""
 
-    def __init__(self, command, cpus, gpu=False):
+    def __init__(self, command, cpus, gpu, output, control):
         env = dict(os.environ) if gpu else {**os.environ, "CUDA_VISIBLE_DEVICES": "-1"}
+        env.pop("PCSHARE_REQUEST", None)
+        if control:
+            env["PCSHARE_REQUEST"] = str(control.resolve())
+        capture = dict(stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env)
         if WINDOWS:
             self.job = k32.CreateJobObjectW(None, None)
             if not self.job:
@@ -276,7 +387,7 @@ class Confined:
             # A venv's python.exe starts a second process, so use the real interpreter.
             python = getattr(sys, "_base_executable", None) or sys.executable
             launcher = [python, os.path.abspath(__file__), "_enter", *command]
-            self.process = subprocess.Popen(launcher, stdin=subprocess.PIPE, env=env)
+            self.process = subprocess.Popen(launcher, stdin=subprocess.PIPE, **capture)
             if not k32.AssignProcessToJobObject(self.job, int(self.process._handle)):
                 error = ctypes.WinError(ctypes.get_last_error())
                 self.process.kill()
@@ -288,16 +399,30 @@ class Confined:
                 os.setsid()
                 os.nice(10)
                 os.sched_setaffinity(0, cpus)
-            reader, self.writer = os.pipe()
-            try:
-                self.process = subprocess.Popen(
-                    [sys.executable, os.path.abspath(__file__), "_supervise", str(reader), *command],
-                    pass_fds=(reader,), preexec_fn=prepare, env=env)
-            except BaseException:
-                os.close(self.writer)
-                raise
-            finally:
-                os.close(reader)
+                import ctypes
+                ctypes.CDLL(None).prctl(1, signal.SIGKILL)  # end with the wrapper
+            self.process = subprocess.Popen(command, preexec_fn=prepare, **capture)
+        self.pumps = []
+        for pipe, dest in ((self.process.stdout, sys.stdout), (self.process.stderr, sys.stderr)):
+            thread = threading.Thread(target=output.copy, args=(pipe, dest), daemon=True)
+            thread.start()
+            self.pumps.append(thread)
+
+    def freeze(self, pause):
+        # Only the private job object created by this wrapper. Never target a PID by name.
+        if WINDOWS:
+            # JobObjectFreezeInformation, FreezeOperation flag and BOOLEAN Freeze.
+            info = (wt.DWORD * 4)(1, int(pause), 0, 0)
+            if not k32.SetInformationJobObject(self.job, 18, ctypes.byref(info), ctypes.sizeof(info)):
+                raise ctypes.WinError(ctypes.get_last_error())
+        else:
+            os.killpg(self.process.pid, signal.SIGSTOP if pause else signal.SIGCONT)
+
+    def close(self):
+        if WINDOWS:
+            k32.CloseHandle(self.job)
+        for thread in self.pumps:
+            thread.join(timeout=2)
 
     def place(self, cpus):
         if WINDOWS:
@@ -320,7 +445,8 @@ class Confined:
         if WINDOWS:
             k32.TerminateJobObject(self.job, 1)
         else:
-            os.close(self.writer)
+            with contextlib.suppress(ProcessLookupError):
+                os.killpg(self.process.pid, signal.SIGKILL)
         self.process.wait()
 
 
@@ -339,56 +465,130 @@ def run(args):
     if not args.command:
         sys.exit("no command")
     with state() as data:
+        reason = blocked(data, args.owner, args.name)
+        if reason:
+            print(f"pcshare: launch held by {reason}", flush=True)
+            return 4
+        if args.checkpoint and any((j["owner"], j["name"]) == (args.owner.lower(), args.name)
+                                   for j in data["jobs"]):
+            sys.exit("this checkpoint job is already registered")
         me = add(data, args.owner, args.threads, args.name, os.getpid(), False, args.gpu)
+        job = data["jobs"][-1]
+        job.update(console=me, checkpoint=args.checkpoint, paused=False, pause=False)
     child, current, told = None, None, False
+    control = HOME / f"request-{me}-{job['started']}" if args.checkpoint else None
+    code = None
     try:
+        out = Output(job)
         while True:
             with state() as data:
                 job = next(j for j in data["jobs"] if j["id"] == me)
-                cpus, stop = allocate(data, processors())[me], job["stop"]
-                if cpus and not stop and not job["running"]:
+                stop = job["stop"] or job.get("drain")
+                pause = job["pause"]
+                if child is None:
+                    job["paused"] = pause
+                cpus = allocate(data, os.cpu_count())[me]
+                if child is None and cpus and not (stop or pause):
                     job["running"] = True
                     if args.gpu:
                         data["gpu_last"] = job["owner"]
-            if stop:
-                print(f"pcshare: job {me} was asked to stop", flush=True)
-                return 1
+            if stop and (not child or not control):
+                out.tell(f"pcshare: job {me} " + ("stopping for restart" if job.get("drain")
+                                                 else "was asked to stop"))
+                code = 0 if control or not child else 1
+                return code
             if child is None:
-                if cpus:
-                    child = Confined(args.command, cpus, args.gpu)
-                    print(f"pcshare: job {me} started on {len(cpus)} of {args.threads} threads", flush=True)
-                elif not told:
-                    print(f"pcshare: job {me} is waiting for {'the GPU or ' if args.gpu else ''}a free thread", flush=True)
-                    told = True
-            elif cpus != current:
-                # A running job is never frozen: at a limit of zero it keeps one processor until stopped.
+                if not cpus or pause:
+                    if not told:
+                        out.tell(f"pcshare: job {me} " + ("paused" if pause else
+                                 "is waiting for " + ("the GPU or " if args.gpu else "") + "a free thread"))
+                        told = True
+                    time.sleep(POLL)
+                    continue
+                if control:
+                    control.unlink(missing_ok=True)
+                child = Confined(args.command, cpus, args.gpu, out, control)
+                current = cpus
+                out.tell(f"pcshare: job {me} started on {len(cpus)} of {args.threads} threads")
+            if control and (stop or pause) and not control.exists():
+                reason = "stop" if job["stop"] else "restart" if stop else "pause"
+                out.tell(f"pcshare: job {me} requested {reason} · waiting for checkpoint")
+                control.write_text(reason, encoding="ascii")
+            if not control and pause != job["paused"] and (pause or cpus):
+                try:
+                    child.freeze(pause)
+                except OSError as exc:
+                    out.tell(f"pcshare: could not change pause state: {exc}")
+                    with state() as data:
+                        j = next(j for j in data["jobs"] if j["id"] == me)
+                        j.update(problem="Pause failed" if pause else "Resume failed", pause=not pause)
+                else:
+                    with state() as data:
+                        j = next(j for j in data["jobs"] if j["id"] == me)
+                        j["paused"] = pause
+                    job["paused"] = pause
+                    out.tell(f"pcshare: job {me} " + ("paused" if pause else "resumed"))
+            if not job["paused"] and cpus != current:
                 child.place(cpus or current[:1])
-                print(f"pcshare: job {me} now has {len(cpus) or 1} threads", flush=True)
-            current = cpus or (current or [])[:1]
-            if child is None:
-                time.sleep(POLL)
+                current = cpus or current[:1]
+                out.tell(f"pcshare: job {me} now has {len(current)} threads")
+            try:
+                result = child.process.wait(POLL)
+            except subprocess.TimeoutExpired:
                 continue
-            with contextlib.suppress(subprocess.TimeoutExpired):
-                return child.process.wait(POLL)
+            child.close()
+            child = None
+            if control and control.exists() and result == 0:
+                with state() as data:
+                    j = next(j for j in data["jobs"] if j["id"] == me)
+                    if j["pause"] and not (j["stop"] or j.get("drain")):
+                        j.update(running=False, paused=True)
+                        if args.gpu:
+                            # Return the GPU and join the back of the queue with a fresh job ID.
+                            me = j["id"] = data["next"]
+                            data["next"] += 1
+                        out.tell(f"pcshare: checkpoint saved, job {me} paused")
+                        told = True
+                        continue
+                out.tell(f"pcshare: job {me} finished saving")
+            code = result
+            return code
     finally:
         if child is not None:
-            child.end()
+            if child.process.poll() is None:
+                child.end()
+            child.close()
         with state() as data:
+            for j in data["jobs"]:
+                if j["id"] == me and j.get("checkpoint"):
+                    if code != 0:
+                        remember(data, j, "Save failed" if j.get("drain") or j.get("stop") or j.get("pause")
+                                 else "Interrupted")
+                    elif j["stop"] or j.get("pause"):
+                        remember(data, j, "Stopped" if j["stop"] else "Paused")
             data["jobs"] = [j for j in data["jobs"] if j["id"] != me]
+        if control:
+            control.unlink(missing_ok=True)
 
 
 def situation(job, shares):
     if job["claimed"]:
         return "outside the wrapper"
+    if any(job.get(k) for k in ("pause", "paused", "drain", "problem")):
+        return job_label(job)
     return f"has {len(shares[job['id']]) or 1}" if job["running"] else "waiting"
 
 
 def status():
     with state() as data:
-        shares = allocate(data, processors())
+        shares = allocate(data, os.cpu_count())
         caps = "".join(f", {o} at most {n}" for o, n in sorted(data["caps"].items()))
-        print(f"limit {data['limit']} of {len(processors())} threads{caps}, {len(data['jobs'])} jobs, "
+        print(f"limit {data['limit']} of {os.cpu_count()} threads{caps}, {len(data['jobs'])} jobs, "
               f"GPU jobs {'on' if data['gpu_on'] else 'off'}")
+        if data["restart"]:
+            print("  " + restart_label(data))
+        for h in data["holds"]:
+            print(f"  hold {h['id']}: {h['owner']} {h['name']} ({h['reason']})")
         for j in data["jobs"]:
             got = situation(j, shares) + (", GPU" if j["gpu"] else "")
             print(f"  {j['id']}: {j['owner']} {j['name']}, asked {j['threads']}, {got}, pid {j['pid']}, since {j['since']}"
@@ -399,10 +599,9 @@ def status():
 
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
-    if not WINDOWS and argv[:1] == ["_supervise"]:
-        return supervise(argv[2:], int(argv[1]))
     if argv[:1] == ["_enter"]:       # internal: wait until the parent has put us in the job
-        sys.stdin.readline()
+        if sys.stdin.readline().strip() != "go":
+            return 1
         return subprocess.call(argv[1:], stdin=subprocess.DEVNULL)
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     actions = parser.add_subparsers(dest="action", required=True)
@@ -415,7 +614,17 @@ def main(argv=None):
         p.add_argument("--gpu", action="store_true")
         if name == "claim":
             p.add_argument("--pid", required=True, type=int)
-    actions.add_parser("stop").add_argument("id", type=int)
+        else:
+            p.add_argument("--checkpoint", action="store_true",
+                           help="worker saves and exits on PCSHARE_REQUEST, and can restart from saved work")
+    for name in ("stop", "pause", "resume"):
+        actions.add_parser(name).add_argument("id", type=int)
+    p = actions.add_parser("restart")
+    p.add_argument("mode", choices=("prepare", "clear"))
+    p.add_argument("--stop-ordinary", action="store_true")
+    p = actions.add_parser("blocked")
+    p.add_argument("--owner", required=True)
+    p.add_argument("--name", required=True)
     p = actions.add_parser("limit")
     p.add_argument("threads", type=int)
     p.add_argument("--owner")
@@ -439,14 +648,22 @@ def main(argv=None):
     if args.action == "claim":
         with state() as data:
             print("job", add(data, args.owner, args.threads, args.name, args.pid, True, args.gpu))
-    elif args.action == "stop":
+    elif args.action == "blocked":
         with state() as data:
-            job = next((j for j in data["jobs"] if j["id"] == args.id), None)
-            if job is None:
-                sys.exit("no such job")
-            if job["claimed"]:
-                sys.exit("this job runs outside the wrapper. Ask its owner to stop it")
-            job["stop"] = True
+            reason = blocked(data, args.owner, args.name)
+        if reason:
+            print(reason)
+            return 4
+        return 0
+    elif args.action in ("pause", "resume", "stop", "restart"):
+        try:
+            with state() as data:
+                if args.action == "restart":
+                    restart(data, args.mode == "prepare", args.stop_ordinary)
+                else:
+                    request(data, args.id, args.action)
+        except ValueError as error:
+            parser.error(str(error))
     elif args.action == "limit":
         with state() as data:
             set_limit(data, args.threads, args.owner and args.owner.lower())
