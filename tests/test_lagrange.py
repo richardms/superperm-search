@@ -1,0 +1,202 @@
+"""Tests of the Lagrangian bound for region re-solves (issue 206): experiments/region_control/lagrange.py, its use in
+region_novel.novel (`lagrange=True`) and experiments/region_walk/lagrange_sweep.py."""
+from __future__ import annotations
+
+import gzip
+import itertools
+import json
+import random
+import sys
+from pathlib import Path
+
+import pytest
+
+pytest.importorskip("pysat")
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "experiments" / "region_control"))
+sys.path.insert(0, str(ROOT / "experiments" / "region_walk"))
+
+import lagrange as L  # noqa: E402
+import lagrange_sweep as sweep  # noqa: E402
+import region  # noqa: E402
+import region_novel as novel  # noqa: E402
+
+CONTROL = ROOT / "data" / "region_control"
+WALK = ROOT / "data" / "region_walk"
+RECORD = ROOT / "data" / "n7_5905_rebuilt_from_teodorescu_kernel.txt"
+EGAN = ROOT / "data" / "known" / "egan_7_5906_all83.txt"
+
+
+def model(route, free, target, maxw=4):
+    """The region model of `region_novel.novel`: nodes, the dummy node m, budget and joins {(u, v): letters}."""
+    n = len(route[0])
+    nodes = region.pieces(route, free)
+    m = len(nodes)
+    inner = sum(region.weight(p, q) for nd in nodes for p, q in zip(nd, nd[1:]))
+    budget = target - n - inner
+    by_entry = {}
+    for v, nd in enumerate(nodes):
+        by_entry.setdefault(nd[0], []).append(v)
+    w_of = {}
+    for u, nd in enumerate(nodes):
+        p = nd[-1]
+        for k in range(1, min(maxw, budget - (m - 2)) + 1):
+            for tail in itertools.permutations(p[:k]):
+                q = p[k:] + "".join(tail)
+                if region.weight(p, q) == k:
+                    for v in by_entry.get(q, []):
+                        if v != u:
+                            w_of[(u, v)] = k
+    for v in range(m):
+        w_of[(m, v)] = w_of[(v, m)] = 0
+    return nodes, m, budget, w_of
+
+
+def best_orders(route, free, maxw=4):
+    """The cheapest join cost over every order of the region's nodes, and the orders that reach it."""
+    nodes = region.pieces(route, free)
+    best, orders = None, []
+    for order in itertools.permutations(range(len(nodes))):
+        cost = 0
+        for a, b in zip(order, order[1:]):
+            w = region.weight(nodes[a][-1], nodes[b][0])
+            if w > maxw:
+                break
+            cost += w
+        else:
+            if best is None or cost < best:
+                best, orders = cost, [order]
+            elif cost == best:
+                orders.append(order)
+    return best, orders
+
+
+def test_hungarian_is_exact_and_agrees_with_the_assignment_of_issue_191():
+    rng = random.Random(1)
+    for m in range(1, 9):
+        for _ in range(6):
+            cost = [[rng.randrange(-5, 30) if rng.random() < 0.8 else 10 ** 6 for _ in range(m)] for _ in range(m)]
+            val, u, v, col = L.hungarian(cost)
+            assert sorted(col) == list(range(m)) and sum(cost[i][col[i]] for i in range(m)) == val
+            assert val == region.assignment(cost)[0] == sum(u) + sum(v)
+            assert all(cost[i][j] - u[i] - v[j] >= 0 for i in range(m) for j in range(m))
+            assert val == min(sum(cost[i][p[i]] for i in range(m)) for p in itertools.permutations(range(m)))
+
+
+def test_the_bound_never_passes_the_best_route_and_keeps_its_joins():
+    nb = region.neighbours(4)
+    checked = proved = 0
+    for seed in range(1, 9):
+        rng = random.Random(seed)
+        route = region.route_of(region.greedy(4, rng), 4)
+        for _ in range(6):
+            free = region.region_around(rng.choice(sorted(nb)), rng.choice([1, 2]), nb, rng)
+            if len(region.pieces(route, free)) > 8:
+                continue
+            best, orders = best_orders(route, free)
+            if best is None:
+                continue
+            nodes = region.pieces(route, free)
+            inner = sum(region.weight(p, q) for nd in nodes for p, q in zip(nd, nd[1:]))
+            length = 4 + inner + best
+            checked += 1
+            # at the best length the bound proves nothing, and every best route keeps to its room
+            nodes, m, budget, w_of = model(route, free, length)
+            lb = L.bound(m, w_of, budget, L.exit_sets(nodes, free))
+            assert not lb["proved"] and lb["value"] <= budget * L.SCALE
+            for order in orders:
+                joins = [(m, order[0])] + list(zip(order, order[1:])) + [(order[-1], m)]
+                assert sum(lb["reduced"][e] for e in joins) <= lb["room"]
+            # one letter less: a proof, where there is one, agrees with the search
+            nodes, m, budget, w_of = model(route, free, length - 1)
+            if budget >= m - 1:
+                lb = L.bound(m, w_of, budget, L.exit_sets(nodes, free))
+                proved += lb["proved"]
+                assert region.resolve(route, free, 4, 60, target=length - 1)[0] == "none"
+    assert checked >= 20 and proved >= 1
+
+
+def test_the_bound_keeps_every_shorter_string_of_the_controls_at_five_symbols():
+    words = {name: (CONTROL / f"{name}.txt").read_text().split() for name in ("near_n5_154", "near_n5_155")}
+    for x in (CONTROL / "cover_n5.jsonl").read_text().splitlines():
+        r = json.loads(x)
+        s = words[r["set"]][r["index"]]
+        route = region.route_of(s, 5)
+        info = {}
+        status, found, _, _, _ = novel.novel(route, set(r["region"]), [], set(), 4, 120, target=r["reached"], most=1,
+                                             lagrange=True, info=info)
+        assert status == "most" and len(region.string_of(found[0])) <= r["reached"] == 153
+        assert not info["proved"] and info["bound"] <= info["budget"]
+
+
+@pytest.mark.parametrize("n,size", [(5, 6), (6, 12)])
+def test_novel_answers_the_same_with_the_bound(n, size):
+    s = (CONTROL / ("near_n5_154.txt" if n == 5 else "near_n6.txt")).read_text().split()[0]
+    route = region.route_of(s, n)
+    nb = region.neighbours(n)
+    rng = random.Random(206)
+    for target in (len(s) - 1, len(s)):
+        for c in rng.sample(sorted(nb), 4):
+            free = region.region_around(c, size, nb, rng)
+            got = [novel.novel(route, free, [], set(), 4, 120, target=target, most=30, lagrange=lag)
+                   for lag in (False, True)]
+            assert got[0][0] == got[1][0] and got[0][0] in ("none", "most")
+            assert sorted(region.string_of(f) for f in got[0][1]) == sorted(region.string_of(f) for f in got[1][1])
+
+
+def test_the_sweep_grows_the_regions_of_issue_191_and_writes_one_line_a_region(tmp_path):
+    nb = region.neighbours(5)
+    for c in sorted(nb)[:5]:
+        assert sweep.region_of(c, 6, nb) == region.region_around(c, 6, nb, random.Random(f"1:6:{c}"))
+    out = tmp_path / "out.jsonl"
+    src = tmp_path / "s.txt"
+    src.write_text((CONTROL / "near_n5_154.txt").read_text().split()[0] + "\n")
+    sweep.main(["sweep", str(src), "6", "153", "60", str(out), "--worker", "1", "--workers", "6"])
+    rows = [json.loads(x) for x in out.read_text().splitlines()]
+    assert [r["cycle"] for r in rows] == sorted(nb)[1::6]
+    assert all(r["status"] in ("none", "found", "time") and (r["status"] == "none") >= r["proved"] for r in rows)
+    sweep.main(["sweep", str(src), "6", "153", "60", str(out), "--worker", "1", "--workers", "6"])
+    assert len(out.read_text().splitlines()) == len(rows)
+    with pytest.raises(AssertionError):
+        sweep.main(["sweep", str(src), "7", "153", "60", str(out)])
+
+
+def test_the_novelty_sweep_forbids_the_published_strings_and_finds_them_without(tmp_path):
+    out = tmp_path / "novel.jsonl"
+    sweep.main(["sweep", str(RECORD), "8", "5905", "120", str(out), "--novel", "3", "--worker", "0", "--workers",
+                "240"])
+    rows = [json.loads(x) for x in out.read_text().splitlines()]
+    nb = region.neighbours(7)
+    assert [r["cycle"] for r in rows] == sorted(nb)[::240]
+    for r in rows:
+        # the record itself is published, so every region can express it and forbids it
+        assert r["novel"] == 3 and r["forbidden"] >= r["expressible"] >= 1
+        assert r["status"] == "none" and r["found"] == [] and r["by"] == "sat"
+        assert r["bound"] <= r["budget"]
+    s = RECORD.read_text().split()[0]
+    route = region.route_of(s, 7)
+    back = sweep.one(route, sweep.region_of(rows[0]["cycle"], 8, nb), 5905, 120)
+    assert back["status"] == "found" and len(back["found"][0]) == 5905 and back["forbidden"] == 0
+
+
+def test_the_pairs_mode_takes_the_regions_of_issue_202_and_decides_them(tmp_path):
+    out = tmp_path / "pairs.jsonl"
+    sweep.main(["pairs", str(EGAN), str(WALK / "egan_pairs.jsonl.gz"), "family", "0", "24", "5905", "120",
+                str(out)])
+    rows = [json.loads(x) for x in out.read_text().splitlines()]
+    old = {(r["a"], r["b"]): r for x in gzip.open(WALK / "egan_relink.jsonl.gz", "rt")
+           for r in [json.loads(x)] if r["run"] == "egan_5905"}
+    assert len(rows) == len([r for r in old.values() if r["cover"] <= 24]) >= 5
+    for r in rows:
+        o = old[(r["a"], r["b"])]
+        assert (r["a_sha"], r["b_sha"], r["cover"], r["region"]) == (o["a_sha"], o["b_sha"], o["cover"], o["region"])
+        assert r["status"] == o["status"] == "none" and r["target"] == 5905
+    out2 = tmp_path / "pub.jsonl"
+    sweep.main(["pairs", "published", str(WALK / "relink_pairs.jsonl.gz"), "pairs", "0", "6", "5904", "120",
+                str(out2), "--worker", "0", "--workers", "98"])
+    rows = [json.loads(x) for x in out2.read_text().splitlines()]
+    assert rows and all(r["a"] == 0 and r["status"] == "none" and r["proved"] for r in rows)
+    with pytest.raises(AssertionError):
+        sweep.main(["pairs", "published", str(WALK / "relink_pairs.jsonl.gz"), "pairs", "0", "6", "5905", "120",
+                    str(out2)])
