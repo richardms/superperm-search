@@ -12,6 +12,8 @@ answer "none" proves that the region, with joins of at most 4 letters, holds no 
         [--seed 1] [--novel MOST] [--known KNOWN] [--worker W] [--workers K]
     python experiments/region_walk/lagrange_sweep.py pairs STRINGS PAIRS.jsonl FIELD MINC MAXC TARGET SECONDS OUT.jsonl
         [--worker W] [--workers K]
+    python experiments/region_walk/lagrange_sweep.py twice STRINGS SIZE TARGET SECONDS OUT.jsonl [--every 90] [--seed 1]
+        [--worker W] [--workers K]
 
 `sweep` takes the string of FILE (its first word) and the regions of `region.sweep` (issue 191): one grown from each
 1-cycle over 1-cycles that share a 2-cycle, with region seed SEED (1 for strings from a file, as there).  It asks for
@@ -27,17 +29,22 @@ string by default, as issue 197 did around the other stored strings).
 `pairs` re-solves the regions between two strings of STRINGS that a pairs file of issue 199 or 202
 lists under FIELD ("pairs" or "family"): each unordered pair once, from the end with the smaller cover
 (`region_relink.jobs`), covers of MINC to MAXC 1-cycles, the cover as the region, nothing forbidden.
+`twice` frees two regions at once (issue 223): for each string of STRINGS and each pair of the seed 1-cycles that
+`around` would take (every EVERY-th: 28 pairs of 8 by default), the 1-cycles of both regions of SIZE grown from them
+are re-solved together, nothing forbidden.  The pieces between the two regions may then be joined in another order,
+which neither region alone allows.
 
 One line per region: `cycle` (its seed 1-cycle; `sweep` adds `start`, the first 16 hex digits of the sha256 of its
 string; `around` adds `a`, `a_sha` and `every`) or `a`, `b`, `a_sha`, `b_sha`, `cover`, `broken`, `region`
-(pairs); `known` (with `--known`: the first 16 hex digits of the sha256 of its classes, sorted and joined by
-newlines); `size`,
-`target`, `seed`, `novel` (MOST, or 0); `nodes`, `budget` (letters the joins may take), `bound` (the Lagrangian
-bound; the plain assignment bound when that alone is above the budget; null when the budget is below the number of
-joins), `steps` (of the subgradient search), `proved` (by a bound alone, without SAT), `by` ("joins", "assignment",
-"lagrange" or "sat": what decided it), `joins` (kept for SAT), `forbidden`, `expressible`, `again` (as issue 197),
-`status` ("none", "time" or "found"), `found` (the strings) and `seconds`.  Workers take the seed 1-cycles (or the
-starts) at their place modulo WORKERS; regions already in OUT are skipped.  Every line of OUT must hold the same
+(pairs) or `a`, `a_sha`, `every`, `cycle` and `cycle2` (the two seeds, in sorted order), `overlap` (1-cycles in
+both regions) and `free` (in either) for `twice`; `known` (with `--known`: the first 16 hex digits of the sha256 of
+its classes, sorted and joined by newlines); `size`, `target`, `seed`, `novel` (MOST, or 0; `twice` lines have
+none); `nodes`, `budget` (letters the joins may take), `bound` (the Lagrangian bound; the plain assignment bound when
+that alone is above the budget; null when the budget is below the number of joins), `steps` (of the subgradient
+search), `proved` (by a bound alone, without SAT), `by` ("joins", "assignment", "lagrange" or "sat": what decided
+it), `joins` (kept for SAT), `forbidden`, `expressible`, `again` (as issue 197), `status` ("none", "time" or
+"found"), `found` (the strings) and `seconds`.  Workers take the seed 1-cycles (or the starts, or for `twice` the
+pairs of seeds) at their place modulo WORKERS; regions already in OUT are skipped.  Every line of OUT must hold the same
 settings and come from the same input as this call would give its region (the same `start`; the same `a_sha` and
 `b_sha`; for pairs the same cover; the same `known`, or none), else the tool stops before it solves anything.
 """
@@ -234,6 +241,31 @@ def pairs(a) -> None:
             fh.flush()
 
 
+def twice(a) -> None:
+    keys = RL.published() if a.strings == "published" else FR.family(a.strings)
+    nb = R.neighbours(7)
+    chosen = sorted(nb)[::a.every]
+    settings = dict(size=a.size, target=a.target, seed=a.seed, every=a.every)
+    shas = [RL.sha(k) for k in keys]
+    done = _done(a.out, settings, lambda r: (r["a"], r["cycle"], r["cycle2"]),
+                 lambda r: 0 <= r["a"] < len(keys) and r["a_sha"] == shas[r["a"]])
+    jobs = [(s, c, d) for s in range(len(keys)) for c, d in itertools.combinations(chosen, 2)]
+    with open(a.out, "a") as fh:
+        for s in range(len(keys)):
+            todo = [(c, d) for j, (s2, c, d) in enumerate(jobs)
+                    if s2 == s and j % a.workers == a.worker and (s, c, d) not in done]
+            if not todo:
+                continue
+            route = R.route_of(keys[s], 7)
+            assert R.string_of(route) == keys[s], "each string must spell its own order of first occurrences"
+            for c, d in todo:
+                x, y = region_of(c, a.size, nb, a.seed), region_of(d, a.size, nb, a.seed)
+                row = one(route, x | y, a.target, a.seconds)
+                fh.write(_line(a=s, a_sha=shas[s], cycle=c, cycle2=d, overlap=len(x & y), free=len(x | y),
+                               **settings, **row))
+                fh.flush()
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="mode", required=True)
@@ -265,11 +297,19 @@ def main(argv=None):
     pa.add_argument("target", type=int)
     pa.add_argument("seconds", type=float)
     pa.add_argument("out")
-    for p in (sw, ar, pa):
+    tw = sub.add_parser("twice")
+    tw.add_argument("strings")
+    tw.add_argument("size", type=int)
+    tw.add_argument("target", type=int)
+    tw.add_argument("seconds", type=float)
+    tw.add_argument("out")
+    tw.add_argument("--every", type=int, default=90)
+    tw.add_argument("--seed", type=int, default=1)
+    for p in (sw, ar, pa, tw):
         p.add_argument("--worker", type=int, default=0)
         p.add_argument("--workers", type=int, default=1)
     a = ap.parse_args(argv)
-    dict(sweep=sweep, around=around, pairs=pairs)[a.mode](a)
+    dict(sweep=sweep, around=around, pairs=pairs, twice=twice)[a.mode](a)
 
 
 if __name__ == "__main__":

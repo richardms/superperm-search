@@ -219,6 +219,31 @@ def test_around_takes_a_few_regions_of_each_published_string(tmp_path):
         sweep.main(["around", "published", "8", "5905", "120", str(out), "--every", "180", "--novel", "2"])
 
 
+def test_twice_frees_two_regions_at_once(tmp_path):
+    out = tmp_path / "twice.jsonl"
+    args = ["twice", "published", "6", "5904", "120", str(out), "--every", "360", "--worker", "0", "--workers", "98"]
+    sweep.main(args)  # every 360th 1-cycle: 2 seeds, 1 pair a class; worker 0 of 98 has the first class only
+    rows = [json.loads(x) for x in out.read_text().splitlines()]
+    nb = region.neighbours(7)
+    c, d = sorted(nb)[::360]
+    assert [(r["a"], r["cycle"], r["cycle2"]) for r in rows] == [(0, c, d)]
+    x, y = sweep.region_of(c, 6, nb), sweep.region_of(d, 6, nb)
+    r = rows[0]
+    assert (r["overlap"], r["free"], r["every"], r["size"], r["target"]) == (len(x & y), len(x | y), 360, 6, 5904)
+    assert "novel" not in r and r["a_sha"] == sweep.RL.sha(sweep.RL.published()[0])
+    # the line is the answer for the union of the two regions
+    back = sweep.one(region.route_of(sweep.RL.published()[0], 7), x | y, 5904, 120)
+    assert {k: r[k] for k in back if k != "seconds"} == {k: v for k, v in back.items() if k != "seconds"}
+    assert r["status"] == "none" and r["found"] == []
+    sweep.main(args)  # resumed: the region is in OUT already
+    assert len(out.read_text().splitlines()) == 1
+    with pytest.raises(AssertionError, match="other settings"):
+        sweep.main(["twice", "published", "6", "5904", "120", str(out), "--every", "180"])
+    out.write_text(json.dumps(dict(r, a_sha=sweep.RL.sha(sweep.RL.published()[1]))) + "\n")
+    with pytest.raises(AssertionError, match="other input"):
+        sweep.main(args)
+
+
 def test_resuming_reuses_only_lines_from_the_same_input(tmp_path):
     """A line of OUT stands in for its region only if it came from the same string, strings or cover (review of PR
     213): otherwise the tool stops before it solves anything."""
