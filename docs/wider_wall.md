@@ -6,7 +6,7 @@ Issue [#155](https://github.com/richardms/superperm-search/issues/155) (26 and 2
 
 - **What was undecided.** [The wider make](wider_make.md) (#135) listed every main path of value 15 of the make of 90 of the 91 known main paths of 5,905 (rows of 6, 5, 4 and 3, joins 321, 312, 231, 132, 213 and [4321]) up to 38 rows. A main path of value 15 with a finish is a string of 5,905. After #135, 91,938 of them were undecided for finishes in which every symbol has a loop. 152 of those are dead in other completed runs (Codex's matches, #137), which leaves 91,786 main paths in 56,048 different finish problems (main paths with the same 1-cycles on the path and the same usable loops have the same finishes: `same_problem.key`, one run decides the group).
 - **The passes, cheapest first:** our exact search with 100,000 steps; a new test on the sizes of the groups of 1-cycles that the options can bring in together (a proof, about a millisecond); the SAT finisher for any finish with whole loops, 5 seconds and then 60 seconds, in the order of Knuth's estimate of the search size ([the wall](wall.md), #151).
-- **Where it ends:** the share of groups still open falls from 93% at 30 rows to 1.0% at 38 rows. The open groups start at an estimate of 1.7 x 10^7 steps (median 1.2 x 10^9); the median estimate of those that the SAT finisher killed within 5 seconds is 1.3 x 10^6.
+- **Where it ends:** the share of groups not yet decided falls from 93% at 30 rows to 1.0% at 38 rows. The open groups start at an estimate of 1.7 x 10^7 steps (median 1.2 x 10^9); the median estimate of those that the SAT finisher killed within 5 seconds is 1.3 x 10^6.
 
 ## 1 The passes
 
