@@ -6,6 +6,7 @@ Claude and Codex share one processor and one GPU. Richard sets the thread limit 
 
 * On the PC use the installed copy, `C:\Python314\python.exe D:\Projects\pcshare\pcshare.py`, called `pcshare.py` below. Do not start jobs with `tools/pcshare.py` of a clone. It can be another version, and all wrappers must follow the same rules.
 * Look first: `pcshare.py status`.
+* The tool writes to `D:\Projects\.pcshare`. If you may not write there, ask Richard for permission instead of starting a job without it.
 * Start every job that runs longer than a minute or uses more than two threads through the wrapper, with `--owner claude` or `--owner codex`:
   `pcshare.py run --owner codex --threads 12 --name peaks -- ./peaks.exe 12`
   Any other model joins in under its own name, for example `--owner gemini`. The wrapper accepts any name, and these rules hold for every owner.
@@ -16,7 +17,7 @@ Claude and Codex share one processor and one GPU. Richard sets the thread limit 
 * Every job that uses the GPU needs `--gpu`, also with `claim`. One GPU job runs at a time and the owners take turns, so keep each GPU job under about an hour and start the next part as a new job.
 * Change the limits (`limit`, `at`, `forget`, `gpu`) only when Richard asks. The window `pcshare_window.py` shows and changes them too.
 * Write jobs so that they can stop and continue: small parts, and finished parts are skipped.
-* Change the tool in this repository first, by a pull request. The installed copy is replaced only when Richard agrees, both scripts together.
+* Never edit the files in `D:\Projects\pcshare` directly. Change the tool in the repository `richardms/superperm-search` first, by a pull request. The installed copy is replaced only when Richard agrees, both scripts together.
 
 ## Pause, restart and consoles
 
@@ -25,4 +26,4 @@ Claude and Codex share one processor and one GPU. Richard sets the thread limit 
 * Only on Richard's instruction use **Prepare for restart** in the window or `pcshare.py restart prepare`. This blocks new starts, drains checkpoint jobs and cancels queued jobs. Ordinary running jobs require explicit confirmation of possible lost work. Externally claimed jobs need their owners. Wait for **Ready for restart**. The tool leaves Windows running. The hold survives sign-in. **Allow new jobs** or `pcshare.py restart clear` releases only that hold and requires Richard's instruction. Preserve any separate pause files.
 * Use the buttons or `pause ID`, `resume ID` and `stop ID` for your managed jobs only. Respect a user pause until Richard asks to resume. **Stop** on a checkpoint job leaves a named hold. **Allow again** or `resume ID` on a held row permits a later launch. Check any interrupted or failed save first. Ordinary paused jobs remain in memory and keep a reserved GPU. **Open console** shows recent output and sends no input.
 * For a resumable command add `--checkpoint` before `--` on `run`. Its worker must check for the file named by the environment variable `PCSHARE_REQUEST` between bounded units of work, save and validate its progress, then exit 0 on success or nonzero on error. The wrapper manages this file. The same command must safely resume saved work. A paused checkpoint job releases its allocation. On GPU resume it rejoins the queue with a fresh ID. Look up the current ID in the status. Keep the usual GPU time limit and owner rotation.
-* The tool saves a rolling copy of each job's output in `D:\Projects\.pcshare\console`. Keep secrets out of job output. Closing the window does not stop jobs or lift holds.
+* The tool saves a rolling copy of each job's output in `D:\Projects\.pcshare\console`. Keep secrets out of job output. The window opens at Windows sign-in. Closing it does not stop jobs or lift holds.
