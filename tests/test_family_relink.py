@@ -5,7 +5,10 @@ from __future__ import annotations
 import collections
 import gzip
 import json
+import lzma
+import re
 import sys
+import zipfile
 from pathlib import Path
 
 import pytest
@@ -22,6 +25,8 @@ import region_novel as novel  # noqa: E402
 
 DATA = ROOT / "data" / "region_walk"
 EGAN = ROOT / "data" / "known" / "egan_7_5906_all83.txt"
+OUTS = {DATA / x for x in ("egan_pairs.jsonl.gz", "egan_relink.jsonl.gz", "egan_relink_summary.json",
+                           "egan_new_5906.txt")}
 
 
 @pytest.fixture(scope="module")
@@ -127,3 +132,49 @@ def test_a_few_regions_replay(keys, pub, runs):
         for k in ("region", "nodes", "forbidden", "expressible", "again", "status"):
             assert got[k] == r[k], k
         assert [f["key"] for f in got["found"]] == [f["key"] for f in r["found"]]
+
+
+def stored(length, paths):
+    """Canonical forms of every word of `length` digits 1-7 written out in these files (gzip unpacked)."""
+    pat = re.compile("(?<![1-9])[1-7]{%d}(?![1-9])" % length)
+    keys = set()
+    for path in paths:
+        op = gzip.open if path.suffix == ".gz" else open
+        with op(path, "rt") as fh:
+            for line in fh:
+                keys.update(novel.canon(w) for w in pat.findall(line))
+    return keys
+
+
+def named_in_data(names):
+    """Which of these short names a file of data/ holds, other than this run's own files (gzip, xz, npz unpacked)."""
+    seen = set()
+    for p in sorted((ROOT / "data").rglob("*")):
+        if not p.is_file() or p in OUTS:
+            continue
+        raw = [p.read_bytes()]
+        if p.suffix == ".gz":
+            raw = [gzip.decompress(raw[0])]
+        elif p.suffix == ".xz":
+            raw = [lzma.decompress(raw[0])]
+        elif p.suffix == ".npz":
+            with zipfile.ZipFile(p) as z:
+                raw = [z.read(m) for m in z.namelist()]
+        seen |= {n for n in names for b in raw if n.encode() in b or n.encode("utf-32-le") in b}
+    return seen
+
+
+def test_every_class_of_5906_found_is_checked_against_the_data(keys, runs, summary):
+    found = {f["key"] for r in runs["egan_5906"] for f in r["found"]}
+    found |= {f["key"] for r in runs["egan_control"] for f in r["found"] if f["key"] != keys[r["b"]]}
+    every = [p for p in (ROOT / "data").rglob("*")
+             if p.is_file() and p not in OUTS and p.suffix in (".txt", ".jsonl", ".json", ".gz", ".md")]
+    by_string = found & stored(5906, every)
+    by_name = named_in_data({fam.RL.sha(k) for k in found})
+    s = summary["new_5906"]
+    assert (s["found_classes"], s["stored_by_string"], s["stored_by_name"]) == (len(found), len(by_string),
+                                                                                  len(by_name))
+    fresh = {k for k in found if k not in by_string and fam.RL.sha(k) not in by_name}
+    path = DATA / "egan_new_5906.txt"
+    listed = {novel.canon(x) for x in path.read_text().split()} if path.exists() else set()
+    assert fresh == listed and s["new"] == len(fresh) and s["names"] == sorted(fam.RL.sha(k) for k in fresh)
