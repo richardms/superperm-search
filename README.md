@@ -140,6 +140,7 @@ the technique that made each one. Compared with the superpermutators collection 
 | [Message passing](docs/message_passing.md) | Belief propagation estimates the number of finishes of a main path and guides a beam-search finisher: one new string of 5,907, no way through the short main paths |
 | [All loops predicted at once](docs/fold_map.md) | An AlphaFold-style test. A network predicts the whole set of loops in one pass, and the exact solver tries them in that order. This saves many steps on main paths of the known 5,905 family and none on the others |
 | [Tearing out a part](docs/tear_out.md) | A large-neighbourhood search that solves parts of a finish again exactly. It stalls on short main paths |
+| [One symbol taken out and put back](docs/symbol_reinsert.md) | An exact move on the whole string. Every symbol of the best strings tested already sits in its fewest places, but so do most symbols of random greedy strings 3 to 8% longer: the move is too small to search with. One copy more and back gives 90 new strings of 5,906 from the record, none shorter |
 | [Counting each symbol's loops](docs/loop_counts.md) | A symbol with at most one loop is about as cheap to rule out as a barred one, but the pigeonhole on loops per symbol does not get through the short main paths |
 | [Soft loops](docs/soft_loops.md) | Weights from a weighted count of spanning trees rank the loops of the known finishes a little better than simple rules, but as an order for the exact finisher they do worse than a random order |
 
