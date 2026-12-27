@@ -92,3 +92,25 @@ def test_the_open_main_paths_are_the_sets_of_issue_138():
             sets[d["set"]].add(state15.key(d["route"]))
     assert sorted(len(s) for s in sets.values()) == [19, 183, 1664]
     assert set().union(*sets.values()) == open_
+
+
+def test_lower_bound_and_split_results_do_not_count_as_caps(tmp_path):
+    """A "dead" at least k loops (least) or in the first-symbol split (first) is no verdict for "at most k"."""
+    sys.path.insert(0, str(ROOT / "experiments" / "sat_finish"))
+    from sat_bars import symbols_to_bar
+    line = next(d for d in read(STATE) if d["result"] == "open" and d.get("at_most_one_loop") == "open")
+    text = line["route"]
+    zs = [z + 1 for z in symbols_to_bar(text)]
+    few = tmp_path / "few.jsonl"
+    with open(few, "w") as fh:
+        for z in zs:
+            fh.write(json.dumps(dict(route=text, z=z, k=1, least=True, first=False, result="dead")) + "\n")
+            fh.write(json.dumps(dict(route=text, z=z, k=1, least=False, first=True, result="dead")) + "\n")
+    out = {line["route"]: dict(line, at_most_one_loop="open")}
+    state15.symbol_runs(out, [str(few)], "at_most_one_loop", k=1)
+    assert out[line["route"]]["at_most_one_loop"] == "open"
+    with open(few, "a") as fh:
+        for z in zs:
+            fh.write(json.dumps(dict(route=text, z=z, k=1, least=False, first=False, result="dead")) + "\n")
+    state15.symbol_runs(out, [str(few)], "at_most_one_loop", k=1)
+    assert out[line["route"]]["at_most_one_loop"] == "dead"

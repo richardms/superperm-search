@@ -111,7 +111,7 @@ def probe(oa, orr, ro, rn, onk, prio, NB, nprobe, seed, mode):
                 bc = 1 << 30
                 bp = 0
                 for q in range(NR):
-                    if cov[q] or cn[q] > bc:
+                    if cov[q]:
                         continue
                     t = 0
                     for i in range(rn[q]):
