@@ -114,7 +114,7 @@ One more fact from the same tools: a main path made of whole 3-cycles (`66666`) 
 
 ```
 cd experiments/between_ends
-python census6.py n6_minimal_872_all45116.txt.xz profiles.csv   # the list is in the project files, data/known
+python census6.py ../../data/known/n6_minimal_872_all45116.txt.xz profiles.csv
 python extend.py 5905 10 0 all3 100000 2 ext.jsonl              # value-neutral extensions of the known main paths
 python extend.py 5905 3 0 all3 100000 2 ctl.jsonl 3             # control: cut three rows and find the ends again
 python extend.py 5905 4 -5 all3 100000 2 ext5906.jsonl          # one letter up

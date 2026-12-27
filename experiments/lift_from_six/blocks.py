@@ -29,7 +29,7 @@ from superperm.corpus import decode  # noqa: E402
 from superperm.kernel import make_kernel, tables  # noqa: E402
 from superperm.routes import lay  # noqa: E402
 
-SIX = Path("/mnt/project-files/superperm/data/known/n6_minimal_872_all45116.txt.xz")
+SIX = ROOT / "data/known/n6_minimal_872_all45116.txt.xz"
 
 
 def hop_symbols(n: int = 7) -> np.ndarray:

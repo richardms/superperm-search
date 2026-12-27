@@ -128,6 +128,7 @@ the technique that made each one. Compared with the superpermutators collection 
 | Note | Result |
 |---|---|
 | [SAT finisher](docs/sat_finish.md), [with minutes per case](docs/sat_finish_second_pass.md) | Poor at finding strings, but the strongest tool here for proving that a main path has no finish |
+| [Strings as tokens](docs/token_encoding.md) | Each letter written as how long it was unused. In this form the known strings are highly ordered. At six symbols no model built a shortest string from left to right, but choosing the loops as a set worked |
 | [Training set for networks](docs/route_training_set.md), [a first network](docs/route_net.md) | 203,725 routes with proved labels, and a small network trained on six symbols only |
 | [Cycle rank as a guide](docs/n7_restrictions/rank_pilot.md), [a weighted bound on it](docs/n7_restrictions/weighted_rank.md) | A proved lower bound on the cycles that every completion of a main path closes, where a string has none. A low bound alone says little about how good a route is |
 | [First tests at eight symbols](docs/n8_plans.md) | A fast search finds the plan behind the record of 46,173 again, but nothing shorter in 28,740 runs. The same move on whole strings of seven symbols reaches 5,908 from nothing when a symmetry is imposed |

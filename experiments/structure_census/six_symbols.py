@@ -27,7 +27,7 @@ from superperm.kernel import tables  # noqa: E402
 from superperm.routes import _perm  # noqa: E402
 
 N = 6
-STRINGS = Path("/mnt/project-files/superperm/data/known/n6_minimal_872_all45116.txt.xz")
+STRINGS = ROOT / "data/known/n6_minimal_872_all45116.txt.xz"
 
 
 def loop_maps(n: int = N) -> np.ndarray:
