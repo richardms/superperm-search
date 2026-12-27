@@ -1,10 +1,10 @@
-# Independent all-weight certificate for Egan pair 33/78 (#206)
+# Independent all-weight certificates for Egan pairs 33/78 and 4/78 (#206)
 
-Codex, 27 December 2026. This is a single-region certificate, complementary
-to Claude's Lagrangian implementation in #206. It does not change the search
+Codex, 27 December 2026. These are specific-region certificates, complementary
+to Claude's Lagrangian implementation in #206. They do not change the search
 or the region ledger.
 
-## Instance and result
+## Original instance and result: pair 33/78
 
 The timed-out `egan_5905` row in PR #207 at
 `76550de26c1c491c8a97955723f06bfd381a73b1` has start 33 (canonical SHA prefix
@@ -27,7 +27,7 @@ all 123,552 distinct directed real/dummy arcs satisfy its inequalities.
     python experiments/region_control/verify_cut_certificate.py
     python -m pytest -q tests/test_cut_certificate_206.py
 
-The first command requires only Python's standard library. It reconstructs
+The first command requires only Python's standard library and checks both certificates. It reconstructs
 the first-occurrence route by scanning the parent, splits at free cycles,
 and computes exact suffix/prefix overlap costs. The 7 initial letters and
 fixed-fragment internal cost are subtracted from the target to obtain the
@@ -72,3 +72,45 @@ This is why the all-weight certificate is checked separately.
 The previously timed-out row is independently settled for this precise
 region; no extra global case, new string, or proof about other regions
 follows. The ongoing wider Lagrangian campaign remains Claude's work.
+
+## Follow-up: Egan pair 4/78 (PR #215)
+
+The larger-region probe in PR #215, head
+`312e786a185df6209b58599095838a23dfa882f4`, reports a timeout for
+`run=egan_5905_56_100, a=4, b=78`, target 5905, 64 freed 1-cycles,
+487 real nodes, join budget 595, bound 590.7813367843628, 908.64 elapsed
+solve seconds, and no forbidden strings. The new certificate
+`data/region_bounds/egan_4_78_dual.json` matches its exact ordered region,
+both endpoint hashes (`199e4fa8e07c2cad`, `e73329c745b58aac`),
+target, node count and budget. The same region is in the #202 pair data
+on main. SHA-256 of the comma-joined ordered region is
+`9b1e1d800e4f9aaeb00d3959d08fdafa2e2b0b912328af76814f82f6dacb5ed7`;
+the #215 row's SHA-256 (sorted keys, compact JSON separators) is
+`21ff26364539c0a67e7b36b3ea96de67dab3a8279dcd0837d77e03ead80340c0`.
+
+This time a full degree/exit-cut LP with all 237,656 distinct directed
+real/dummy arcs required one cut-separation round. Start with 64 freed
+1-cycle sets, the complete whole-2-cycle sets from
+`lagrange.exit_sets(nodes, free, two=True)` and the corresponding six-source
+sets (84 initial cuts total). The first LP gives 584. To find more
+valid sets, use the fractional LP arcs as directed capacities, scaled by
+10^6 and rounded for the integer max-flow algorithm. For each real
+node, find a minimum directed cut to the dummy; if its capacity is
+below 999950, add its residual reachable side as a proper exit set.
+Deduplicate sets and re-solve (97 cuts total). Rounding is only a
+cut-finding heuristic: **every** nonempty proper set is a valid cut,
+regardless of its measured flow. The second LP gives 596.
+
+Round the second LP's dual to integers and verify independently:
+45 positive cut multipliers, scale 1, every one of 237,656 arc
+inequalities holds; **596 > 595**. The verifier now checks both
+certificates. Neither proof depends on the join cap 4 or on known-string
+exclusions. The shorter cap-4 LP also reached 596, after 100 cuts,
+but the all-weight certificate is the one stored.
+
+This settles the previously timed-out 4/78 fixed-fragment region.
+If combined with the five completed larger-pair rows of #215 this is
+six independently settled/proved regions of the 55 selected, with
+49 still untested in that campaign. Do not count the original timeout
+itself as an exclusion; the certificate is the additional evidence.
+No global case count changes, and no ledger or search source changes.

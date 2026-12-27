@@ -1,4 +1,4 @@
-"""Solver-independent integer dual check for the Egan region in issue #206.
+"""Solver-independent integer dual check for the Egan regions in issue #206.
 
 The dummy closes an arbitrary Hamiltonian path. Every proper nonempty set
 has at least one outgoing arc; its nonnegative multiplier is therefore
@@ -92,10 +92,11 @@ def verify(cert, family):
 
 
 def main():
-    cert = json.loads((ROOT / "data/region_bounds/egan_33_78_dual.json").read_text())
     family = (ROOT / "data/known/egan_7_5906_all83.txt").read_text().split()
-    budget, bound, scale, arcs = verify(cert, family)
-    print(f"EXACT: {bound}/{scale} > {budget}; {arcs} real/dummy arcs checked (all weights)")
+    for name in ("egan_33_78_dual.json", "egan_4_78_dual.json"):
+        cert = json.loads((ROOT / "data/region_bounds" / name).read_text())
+        budget, bound, scale, arcs = verify(cert, family)
+        print(f"{name}: EXACT: {bound}/{scale} > {budget}; {arcs} real/dummy arcs checked (all weights)")
 
 
 if __name__ == "__main__":
