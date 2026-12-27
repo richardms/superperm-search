@@ -41,6 +41,7 @@ from pysat.formula import IDPool
 from pysat.solvers import Solver
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "region_control"))
+import lagrange as L  # noqa: E402
 import region as R  # noqa: E402
 
 SYM = '123456789'
@@ -140,7 +141,7 @@ def node_sequence(s: str, nodes: list, n: int) -> list | None:
 
 
 def novel(route: list, free_cycles: set, forbid: list, known: set, maxw: int = 4, seconds: float = 60.0,
-          target: int | None = None, most: int = 20):
+          target: int | None = None, most: int = 20, lagrange: bool = False, info: dict | None = None):
     """-> (status, [new routes], number of nodes, number of forbidden strings that the region can express, number of
     other routes met that spell a known string).
     status 'none': every route of length at most target (default: the route's own length) within the region's reach,
@@ -148,7 +149,11 @@ def novel(route: list, free_cycles: set, forbid: list, known: set, maxw: int = 4
     stopped after `most` new routes.  `forbid` holds labelled strings whose routes are forbidden from the start (only
     those that keep every piece of the region matter).  A route can spell a string whose own order of first
     occurrences is another route (a permutation met early inside a join), so every route found is also checked by
-    its string, and forbidden in turn."""
+    its string, and forbidden in turn.
+    `lagrange` (issue 206): first the Lagrangian bound of `lagrange.py`; above the budget it answers "none" at once,
+    otherwise it drops every join whose reduced cost does not fit and limits the reduced costs of the joins taken to
+    the room.  `info`, a dict, gets the budget, the bound, the joins kept and `by`: what decided the region
+    ("joins": too few letters for the joins, "assignment", "lagrange", or "sat" when the SAT model ran)."""
     n = len(route[0])
     t0 = time.time()
     nodes = R.pieces(route, free_cycles)
@@ -158,6 +163,8 @@ def novel(route: list, free_cycles: set, forbid: list, known: set, maxw: int = 4
     inner = sum(R.weight(p, q) for nd in nodes for p, q in zip(nd, nd[1:]))
     budget = target - n - inner
     if budget < m - 1:
+        if info is not None:
+            info.update(budget=budget, proved=True, by="joins")
         return "none", [], m, 0, 0
     D = m
     by_entry = {}
@@ -181,10 +188,26 @@ def novel(route: list, free_cycles: set, forbid: list, known: set, maxw: int = 4
         cost[u][v] = k
     value, ru, rv = R.assignment(cost)
     if value > budget:
+        if info is not None:
+            info.update(budget=budget, bound=value, proved=True, by="assignment")
         return "none", [], m, 0, 0
     room = budget - value
+    keep = None
+    if lagrange:
+        # the route itself costs `own` letters of joins; when it fits, no bound can pass that
+        own = len(R.string_of(route)) - n - inner
+        lb = L.bound(m, w_of, budget, L.exit_sets(nodes, free_cycles), stop=own if own <= budget else None)
+        if info is not None:
+            info.update(bound=lb["bound"], budget=budget, proved=lb["proved"], sets=lb["sets"], steps=lb["steps"],
+                        by="lagrange" if lb["proved"] else "sat")
+        if lb["proved"]:
+            return "none", [], m, 0, 0
+        keep = {e: r // L.SCALE for e, r in lb["reduced"].items() if r <= lb["room"]}
     pool = IDPool()
-    x = {e: pool.id(("x",) + e) for e in w_of if cost[e[0]][e[1]] - ru[e[0]] - rv[e[1]] <= room}
+    x = {e: pool.id(("x",) + e) for e in w_of if cost[e[0]][e[1]] - ru[e[0]] - rv[e[1]] <= room
+         and (keep is None or e in keep)}
+    if info is not None:
+        info.update(joins=len(x))
     outs = {u: [] for u in range(m + 1)}
     ins = {u: [] for u in range(m + 1)}
     for (u, v), lit in x.items():
@@ -204,6 +227,17 @@ def novel(route: list, free_cycles: set, forbid: list, known: set, maxw: int = 4
             extra.append(y)
     if len(extra) > budget - (m - 1):
         cls += CardEnc.atmost(lits=extra, bound=budget - (m - 1), vpool=pool, encoding=EncType.mtotalizer).clauses
+    if keep is not None:
+        # a route that fits costs at least the bound plus the reduced costs of its joins (`lagrange.py`)
+        units = []
+        for e, lit in x.items():
+            for j in range(keep[e]):
+                z = pool.id(("z",) + e + (j,))
+                cls += [[-lit, z], [lit, -z]]
+                units.append(z)
+        if len(units) > lb["room"] // L.SCALE:
+            cls += CardEnc.atmost(lits=units, bound=lb["room"] // L.SCALE, vpool=pool,
+                                  encoding=EncType.mtotalizer).clauses
 
     def block(seq):
         arcs = [(D, seq[0])] + list(zip(seq, seq[1:])) + [(seq[-1], D)]
