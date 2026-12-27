@@ -1,0 +1,377 @@
+{
+ "shortest": {
+  "4": 33,
+  "5": 153,
+  "6": 872
+ },
+ "groups": [
+  {
+   "n": 5,
+   "set": "greedy",
+   "size": 2,
+   "maxw": 4,
+   "limit": 60.0,
+   "strings": 10,
+   "start": {
+    "158": 1,
+    "159": 2,
+    "160": 2,
+    "161": 2,
+    "163": 2,
+    "166": 1
+   },
+   "end": {
+    "155": 1,
+    "158": 1,
+    "159": 3,
+    "160": 1,
+    "161": 2,
+    "163": 1,
+    "165": 1
+   },
+   "shortened": 6,
+   "reached_shortest": 0,
+   "regions": 384,
+   "proved": 377,
+   "timeouts": 0,
+   "undecided": 0,
+   "seconds": 7.2
+  },
+  {
+   "n": 5,
+   "set": "greedy",
+   "size": 4,
+   "maxw": 4,
+   "limit": 60.0,
+   "strings": 10,
+   "start": {
+    "158": 1,
+    "159": 2,
+    "160": 2,
+    "161": 2,
+    "163": 2,
+    "166": 1
+   },
+   "end": {
+    "154": 1,
+    "156": 2,
+    "157": 3,
+    "158": 2,
+    "159": 1,
+    "161": 1
+   },
+   "shortened": 9,
+   "reached_shortest": 0,
+   "regions": 600,
+   "proved": 565,
+   "timeouts": 0,
+   "undecided": 0,
+   "seconds": 172.7
+  },
+  {
+   "n": 5,
+   "set": "greedy",
+   "size": 6,
+   "maxw": 4,
+   "limit": 60.0,
+   "strings": 10,
+   "start": {
+    "158": 1,
+    "159": 2,
+    "160": 2,
+    "161": 2,
+    "163": 2,
+    "166": 1
+   },
+   "end": {
+    "153": 1,
+    "154": 1,
+    "155": 2,
+    "156": 4,
+    "157": 1,
+    "159": 1
+   },
+   "shortened": 10,
+   "reached_shortest": 1,
+   "regions": 648,
+   "proved": 599,
+   "timeouts": 0,
+   "undecided": 0,
+   "seconds": 3598.4
+  },
+  {
+   "n": 5,
+   "set": "near_n5_154",
+   "size": 2,
+   "maxw": 4,
+   "limit": 60.0,
+   "strings": 10,
+   "start": {
+    "154": 10
+   },
+   "end": {
+    "154": 10
+   },
+   "shortened": 0,
+   "reached_shortest": 0,
+   "regions": 240,
+   "proved": 240,
+   "timeouts": 0,
+   "undecided": 0,
+   "seconds": 2.7
+  },
+  {
+   "n": 5,
+   "set": "near_n5_154",
+   "size": 4,
+   "maxw": 4,
+   "limit": 60.0,
+   "strings": 10,
+   "start": {
+    "154": 10
+   },
+   "end": {
+    "154": 10
+   },
+   "shortened": 0,
+   "reached_shortest": 0,
+   "regions": 240,
+   "proved": 240,
+   "timeouts": 0,
+   "undecided": 0,
+   "seconds": 67.7
+  },
+  {
+   "n": 5,
+   "set": "near_n5_154",
+   "size": 6,
+   "maxw": 4,
+   "limit": 60.0,
+   "strings": 10,
+   "start": {
+    "154": 10
+   },
+   "end": {
+    "153": 1,
+    "154": 9
+   },
+   "shortened": 1,
+   "reached_shortest": 1,
+   "regions": 264,
+   "proved": 263,
+   "timeouts": 0,
+   "undecided": 0,
+   "seconds": 880.7
+  },
+  {
+   "n": 5,
+   "set": "near_n5_154",
+   "size": 2,
+   "maxw": 5,
+   "limit": 600.0,
+   "strings": 10,
+   "start": {
+    "154": 10
+   },
+   "end": {
+    "154": 10
+   },
+   "shortened": 0,
+   "reached_shortest": 0,
+   "regions": 240,
+   "proved": 240,
+   "timeouts": 0,
+   "undecided": 0,
+   "seconds": 5.8
+  },
+  {
+   "n": 5,
+   "set": "near_n5_154",
+   "size": 4,
+   "maxw": 5,
+   "limit": 600.0,
+   "strings": 10,
+   "start": {
+    "154": 10
+   },
+   "end": {
+    "154": 10
+   },
+   "shortened": 0,
+   "reached_shortest": 0,
+   "regions": 240,
+   "proved": 240,
+   "timeouts": 0,
+   "undecided": 0,
+   "seconds": 489.3
+  },
+  {
+   "n": 5,
+   "set": "near_n5_154",
+   "size": 6,
+   "maxw": 5,
+   "limit": 600.0,
+   "strings": 10,
+   "start": {
+    "154": 10
+   },
+   "end": {
+    "153": 1,
+    "154": 9
+   },
+   "shortened": 1,
+   "reached_shortest": 1,
+   "regions": 264,
+   "proved": 263,
+   "timeouts": 0,
+   "undecided": 0,
+   "seconds": 686.1
+  },
+  {
+   "n": 5,
+   "set": "near_n5_155",
+   "size": 2,
+   "maxw": 4,
+   "limit": 60.0,
+   "strings": 10,
+   "start": {
+    "155": 10
+   },
+   "end": {
+    "153": 1,
+    "154": 2,
+    "155": 7
+   },
+   "shortened": 3,
+   "reached_shortest": 1,
+   "regions": 312,
+   "proved": 309,
+   "timeouts": 0,
+   "undecided": 0,
+   "seconds": 3.8
+  },
+  {
+   "n": 5,
+   "set": "near_n5_155",
+   "size": 4,
+   "maxw": 4,
+   "limit": 60.0,
+   "strings": 10,
+   "start": {
+    "155": 10
+   },
+   "end": {
+    "154": 2,
+    "155": 8
+   },
+   "shortened": 2,
+   "reached_shortest": 0,
+   "regions": 288,
+   "proved": 286,
+   "timeouts": 0,
+   "undecided": 0,
+   "seconds": 59.2
+  },
+  {
+   "n": 5,
+   "set": "near_n5_155",
+   "size": 6,
+   "maxw": 4,
+   "limit": 60.0,
+   "strings": 10,
+   "start": {
+    "155": 10
+   },
+   "end": {
+    "153": 1,
+    "154": 6,
+    "155": 3
+   },
+   "shortened": 7,
+   "reached_shortest": 1,
+   "regions": 408,
+   "proved": 400,
+   "timeouts": 0,
+   "undecided": 0,
+   "seconds": 1108.1
+  },
+  {
+   "n": 6,
+   "set": "near_n6",
+   "size": 6,
+   "maxw": 4,
+   "limit": 60.0,
+   "strings": 7,
+   "start": {
+    "873": 1,
+    "875": 1,
+    "876": 1,
+    "879": 3,
+    "880": 1
+   },
+   "end": {
+    "873": 1,
+    "875": 1,
+    "876": 1,
+    "879": 4
+   },
+   "shortened": 1,
+   "reached_shortest": 0,
+   "regions": 960,
+   "proved": 959,
+   "timeouts": 0,
+   "undecided": 0,
+   "seconds": 4.0
+  },
+  {
+   "n": 6,
+   "set": "near_n6",
+   "size": 13,
+   "maxw": 4,
+   "limit": 60.0,
+   "strings": 7,
+   "start": {
+    "873": 1,
+    "875": 1,
+    "876": 1,
+    "879": 3,
+    "880": 1
+   },
+   "end": {
+    "873": 1,
+    "875": 1,
+    "876": 1,
+    "878": 1,
+    "879": 3
+   },
+   "shortened": 2,
+   "reached_shortest": 0,
+   "regions": 1080,
+   "proved": 1078,
+   "timeouts": 0,
+   "undecided": 0,
+   "seconds": 437.4
+  },
+  {
+   "n": 6,
+   "set": "std_n6_873",
+   "size": 20,
+   "maxw": 4,
+   "limit": 60.0,
+   "strings": 1,
+   "start": {
+    "873": 1
+   },
+   "end": {
+    "873": 1
+   },
+   "shortened": 0,
+   "reached_shortest": 0,
+   "regions": 120,
+   "proved": 120,
+   "timeouts": 0,
+   "undecided": 0,
+   "seconds": 2153.7
+  }
+ ]
+}
