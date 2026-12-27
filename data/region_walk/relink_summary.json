@@ -1,0 +1,196 @@
+[
+ {
+  "run": "k40",
+  "kind": "all",
+  "max_cover": 40,
+  "limit": 300.0,
+  "start": "smaller cover",
+  "stored_classes": 98,
+  "pairs": 1952,
+  "expected": 1952,
+  "status": {
+   "none": 1952
+  },
+  "found": 0,
+  "again": 55176,
+  "forbidden_max": 35,
+  "seconds_max": 27.49,
+  "seconds_total": 13538.7,
+  "covers": {
+   "1": 140,
+   "2": 190,
+   "3": 198,
+   "4": 188,
+   "5": 72,
+   "6": 4,
+   "25": 48,
+   "26": 68,
+   "27": 246,
+   "28": 254,
+   "29": 286,
+   "30": 210,
+   "31": 48
+  }
+ },
+ {
+  "run": "control_k40",
+  "kind": "control",
+  "max_cover": 40,
+  "step": 40,
+  "limit": 300.0,
+  "start": "smaller cover",
+  "stored_classes": 98,
+  "pairs": 49,
+  "expected": 49,
+  "status": {
+   "none": 49
+  },
+  "found": 114,
+  "again": 1113,
+  "forbidden_max": 34,
+  "seconds_max": 25.91,
+  "seconds_total": 339.7,
+  "covers": {
+   "1": 4,
+   "2": 5,
+   "3": 5,
+   "4": 4,
+   "5": 2,
+   "25": 1,
+   "26": 2,
+   "27": 6,
+   "28": 7,
+   "29": 7,
+   "30": 5,
+   "31": 1
+  },
+  "came_back": 49
+ },
+ {
+  "run": "sample_41_62",
+  "kind": "sample",
+  "lo": 41,
+  "hi": 62,
+  "limit": 1800.0,
+  "start": "smaller cover",
+  "stored_classes": 98,
+  "pairs": 8,
+  "expected": 8,
+  "status": {
+   "none": 8
+  },
+  "found": 0,
+  "again": 8,
+  "forbidden_max": 6,
+  "seconds_max": 314.68,
+  "seconds_total": 1479.6,
+  "covers": {
+   "47": 4,
+   "51": 2,
+   "55": 2
+  },
+  "chosen": [
+   [
+    0,
+    59
+   ],
+   [
+    2,
+    72
+   ],
+   [
+    13,
+    22
+   ],
+   [
+    68,
+    42
+   ],
+   [
+    42,
+    67
+   ],
+   [
+    68,
+    24
+   ],
+   [
+    1,
+    72
+   ],
+   [
+    2,
+    13
+   ]
+  ],
+  "structures": [
+   [
+    1,
+    0
+   ],
+   [
+    3,
+    5
+   ],
+   [
+    4,
+    2
+   ],
+   [
+    7,
+    6
+   ],
+   [
+    6,
+    0
+   ],
+   [
+    7,
+    1
+   ],
+   [
+    2,
+    5
+   ],
+   [
+    3,
+    4
+   ]
+  ]
+ },
+ {
+  "run": "probe_63_90",
+  "kind": "sample",
+  "lo": 63,
+  "hi": 90,
+  "count": 1,
+  "limit": 1800.0,
+  "start": "smaller cover",
+  "stored_classes": 98,
+  "pairs": 1,
+  "expected": 1,
+  "status": {
+   "time": 1
+  },
+  "found": 0,
+  "again": 0,
+  "forbidden_max": 4,
+  "seconds_max": 1812.99,
+  "seconds_total": 1813.0,
+  "covers": {
+   "72": 1
+  },
+  "chosen": [
+   [
+    2,
+    54
+   ]
+  ],
+  "structures": [
+   [
+    3,
+    0
+   ]
+  ]
+ }
+]
