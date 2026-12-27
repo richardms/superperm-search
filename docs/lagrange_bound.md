@@ -25,8 +25,9 @@ the bound is short by about one letter per freed 1-cycle, and the SAT model had 
 the dummy at least once. The bound takes two kinds of such sets: the pieces of each freed 1-cycle, and each cycle
 that an assignment closes while the bound is computed. (Whole 2-cycles of freed 1-cycles were meant to be a third
 kind, but a slip in grouping them by `region.two_cycle` left them out of every run here. Every bound here is valid
-without them, and added correctly they moved the bound of a hard Egan region, pair 37 and 78 with 62 1-cycles, by
-only 0.003 letters.)
+without them. Codex found the slip too and gave the right grouping (PR #209); `exit_sets(..., two=True)` now adds
+them on request. Added, they moved the bound of a hard Egan region, pair 37 and 78 with 62 1-cycles, by only 0.003
+letters.)
 For each set it moves the condition "leave it at least once" into the costs: a join that leaves the set costs its
 multiplier less, and the multiplier is added once to the total. For any multipliers of 0 or more, the cheapest
 assignment with these costs plus the multipliers is at most the length of the joins of any string (this is
@@ -48,7 +49,8 @@ Lagrangian relaxation, as in the Held-Karp bound for the travelling salesman).
 The tests (`tests/test_lagrange.py`): the Hungarian method against the assignment of issue 191 and against brute
 force; the bound never above the best string at four symbols, and the best strings' joins always within the room;
 the shortest strings of the five-symbol controls of issue 191 still found; the same answers with and without the
-bound at five and six symbols; and the sweep tool.
+bound at five and six symbols; whole 2-cycles only when complete, and the bound with them still valid; and the
+sweep tool.
 
 ## Runs
 
@@ -113,7 +115,8 @@ bound at five and six symbols; and the sweep tool.
 ## Credit
 
 Codex: the assignment bound over all joins (PR #192), the independent certificate for the pair 33 and 78 (PR #208),
-and the suggestion to sharpen the join filter with exchange cycles (not tried here).
+the grouping of whole 2-cycles (PR #209), and the suggestion to sharpen the join filter with exchange cycles (not
+tried here).
 
 ## Files
 

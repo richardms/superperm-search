@@ -236,3 +236,40 @@ def test_the_bit_rows_of_reach_give_the_same_forbidden_strings_as_near():
             ok = mask[r[:-1]] | mask[r[1:]]
             old = [lab for idx, lab in cand if np.all(ok[idx])]
             assert sorted(reach.forbidden(free)) == sorted(old) and old
+
+
+@pytest.mark.parametrize("n", [4, 5, 7])
+def test_whole_two_cycles_are_exit_sets_only_on_request_and_only_when_complete(n):
+    # one 2-cycle: the n-1 1-cycles "1" + a rotation of the other symbols (the grouping of Codex's PR #209)
+    symbols = "1234567"[:n]
+    route = ["".join(p) for p in itertools.permutations(symbols)]
+    tail = symbols[1:]
+    free = {"1" + tail[i:] + tail[:i] for i in range(n - 1)}
+    nodes = region.pieces(route, free)
+    whole = frozenset(i for i, nd in enumerate(nodes) if len(nd) == 1 and region.one_cycle(nd[0]) in free)
+    assert len(whole) == n * (n - 1)
+    assert whole in L.exit_sets(nodes, free, two=True) and whole not in L.exit_sets(nodes, free)
+    assert sorted(map(len, L.exit_sets(nodes, free))) == [n] * (n - 1)
+    free.remove(min(free))
+    nodes = region.pieces(route, free)
+    assert all(len(s) == n for s in L.exit_sets(nodes, free, two=True))
+
+
+def test_whole_two_cycles_keep_the_bound_valid():
+    s = (CONTROL / "near_n5_154.txt").read_text().split()[0]
+    route = region.route_of(s, 5)
+    nb = region.neighbours(5)
+    rng = random.Random(209)
+    whole = 0
+    for c in rng.sample(sorted(nb), 6):
+        free = region.region_around(c, 6, nb, rng)
+        nodes = region.pieces(route, free)
+        sets = L.exit_sets(nodes, free, two=True)
+        whole += sum(len(x) == 20 for x in sets)
+        # the shortest length the region reaches (SAT re-solve): the bound must not rule it out
+        best = len(s)
+        while region.resolve(route, free, 4, 60, target=best - 1)[0] != "none":
+            best -= 1
+        nodes, m, budget, w_of = model(route, free, best)
+        assert not L.bound(m, w_of, budget, sets)["proved"]
+    assert whole >= 1
