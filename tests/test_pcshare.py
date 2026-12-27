@@ -32,6 +32,10 @@ def test_shares():
     assert sizes(0, [job(1, "codex", 4)]) == {1: 0}
     # A cap on one owner leaves the rest to the other.
     assert sizes(12, [job(1, "codex", 12), job(2, "claude", 12)], caps={"codex": 4}) == {1: 4, 2: 8}
+    # Any further model is an owner like the first two.
+    three = [job(1, "codex", 12), job(2, "claude", 12), job(3, "gemini", 12)]
+    assert sizes(12, three) == {1: 4, 2: 4, 3: 4}
+    assert sizes(12, three, caps={"gemini": 2}) == {1: 5, 2: 5, 3: 2}
 
 
 def test_gpu_turns():
@@ -39,6 +43,9 @@ def test_gpu_turns():
     assert sizes(12, waiting) == {1: 2, 2: 0}
     assert sizes(12, waiting, gpu_last="codex") == {1: 0, 2: 2}
     assert sizes(12, waiting, gpu_on=False) == {1: 0, 2: 0}
+    third = job(3, "gemini", 2, gpu=True, running=False)
+    assert sizes(12, [*waiting, third], gpu_last="codex") == {1: 0, 2: 2, 3: 0}
+    assert sizes(12, [waiting[1], third], gpu_last="claude") == {2: 0, 3: 2}
     # A running or claimed GPU job keeps the GPU. CPU jobs are not held up.
     assert sizes(12, [job(3, "claude", 2, gpu=True), *waiting, job(4, "codex", 12)]) == {3: 2, 1: 0, 2: 0, 4: 10}
     assert sizes(12, [job(3, "claude", 1, claimed=True, gpu=True), *waiting]) == {1: 0, 2: 0}

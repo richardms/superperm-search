@@ -13,9 +13,10 @@
 All jobs together stay inside one limit (12 threads unless changed). `run` confines
 the command and its children to a set of processors, so a program cannot exceed its
 share by starting more threads. When one owner is alone it can use the whole limit.
-When both have jobs each owner gets half, and running jobs are squeezed or widened
-within a few seconds. Nothing is killed to make room. `claim` only records a job that
-was started without the wrapper, and its threads are taken off the limit.
+When several have jobs they get equal shares, and running jobs are squeezed or widened
+within a few seconds. Nothing is killed to make room. An owner is any name: each model
+uses its own. `claim` only records a job that was started without the wrapper, and its
+threads are taken off the limit.
 
 Limits can be changed at any time and reach running jobs within a few seconds. At a
 limit of 0 no new job starts, and running jobs drop to one processor each. A limit set by
@@ -202,7 +203,7 @@ def next_on_gpu(data):
                sum(c["threads"] for c in data["jobs"] if c["claimed"] and c["owner"] == j["owner"])]
     if not waiting:
         return None
-    # The owner who had the last turn goes behind the other. Otherwise the oldest job is first.
+    # The owner who had the last turn goes behind the others. Otherwise the oldest job is first.
     return min(waiting, key=lambda j: (j["owner"] == data["gpu_last"], j["id"]))["id"]
 
 
