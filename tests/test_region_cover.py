@@ -1,4 +1,4 @@
-"""Tests of experiments/region_control/cover.py (issue 191): the smallest region that turns one string into another."""
+"""Tests of experiments/region_control/region_cover.py (issue 191): the fewest 1-cycles from one string to another."""
 from __future__ import annotations
 
 import itertools
@@ -15,7 +15,8 @@ pytest.importorskip("pysat")
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "experiments" / "region_control"))
 
-import cover  # noqa: E402
+# region_cover, not cover: experiments/never_hop/cover.py has that name, and one test run imports both
+import region_cover as cover  # noqa: E402
 import region  # noqa: E402
 
 
@@ -114,3 +115,18 @@ def test_nearest_cpp_agrees_with_near(tmp_path):
         sa = cover.steps(cover.relabel(oq, dict(zip("1234", perms[int(r)]))))
         sb = cover.steps(cover.order(lines[int(li)], 4))
         assert int(shared) == sum(1 for p, q in sa.items() if sb.get(p) == q)
+
+
+@pytest.mark.skipif(shutil.which("g++") is None, reason="needs g++")
+def test_nearest_cpp_refuses_unreadable_or_empty_input(tmp_path):
+    exe = tmp_path / "nearest"
+    subprocess.run(["g++", "-O2", "-o", str(exe), str(ROOT / "experiments" / "region_control" / "nearest.cpp")],
+                   check=True)
+    good = tmp_path / "list.txt"
+    good.write_text(region.greedy(4, random.Random(1)) + "\n")
+    empty = tmp_path / "empty.txt"
+    empty.write_text("")
+    missing = tmp_path / "missing.txt"
+    for args in ((missing, good), (good, missing), (empty, good)):
+        run = subprocess.run([str(exe), "4", str(args[0]), str(args[1])], capture_output=True, text=True)
+        assert run.returncode == 1 and run.stdout == "" and run.stderr

@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data" / "region_control"
 sys.path.insert(0, str(ROOT / "experiments" / "region_control"))
 
-import cover  # noqa: E402
+import region_cover as cover  # noqa: E402
 import region  # noqa: E402
 
 ROWS = [json.loads(line) for line in gzip.open(DATA / "runs.jsonl.gz", "rt")]

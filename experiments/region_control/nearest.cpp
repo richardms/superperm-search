@@ -2,7 +2,7 @@
 //
 // A step is a pair of permutations next to each other in order of first occurrence. For each query string this
 // prints the most steps it shares with any list string under any relabelling of the symbols, and (with a threshold
-// T) every (list line, relabelling) pair that shares at least T steps, for `cover.py pairs`. The list should hold
+// T) every (list line, relabelling) pair that shares at least T steps, for `region_cover.py pairs`. The list should hold
 // every string in both reading directions. Relabelling r maps symbol x (0-based) to the r-th permutation of
 // 0..n-1 in lexicographic order, applied to the query.
 //
@@ -59,6 +59,7 @@ int main(int argc, char** argv) {
     vector<vector<int>> succ;
     {
         ifstream f(argv[2]);
+        if (!f) { fprintf(stderr, "cannot read %s\n", argv[2]); return 1; }
         string line;
         while (getline(f, line)) {
             if (line.size() < (size_t)n) continue;
@@ -68,8 +69,11 @@ int main(int argc, char** argv) {
             for (int i = 0; i + 1 < N; i++) sc[o[i]] = o[i + 1];
             succ.push_back(sc);
         }
+        if (f.bad()) { fprintf(stderr, "error reading %s\n", argv[2]); return 1; }
+        if (succ.empty()) { fprintf(stderr, "no string in %s\n", argv[2]); return 1; }
     }
     ifstream q(argv[3]);
+    if (!q) { fprintf(stderr, "cannot read %s\n", argv[3]); return 1; }
     string line;
     int qi = 0;
     while (getline(q, line)) {
@@ -91,5 +95,6 @@ int main(int argc, char** argv) {
         fflush(stdout);
         qi++;
     }
+    if (q.bad()) { fprintf(stderr, "error reading %s\n", argv[3]); return 1; }
     return 0;
 }

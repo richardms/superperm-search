@@ -7,10 +7,10 @@ free to reach B is a smallest vertex cover of those steps, taken over 1-cycles. 
 region shape; the regions of `region.py` are grown at random and are larger still.  (The joins of B must also have at
 most `maxw` letters for `region.py` to find it; that is not checked here.)
 
-    python experiments/region_control/cover.py near N TARGETS.txt QUERIES.txt OUT.jsonl
+    python experiments/region_control/region_cover.py near N TARGETS.txt QUERIES.txt OUT.jsonl
         every target in both directions and every relabelling (for N <= 5): the most shared steps and the fewest
         1-cycles, per query
-    python experiments/region_control/cover.py pairs N TARGETS.txt QUERY.txt PAIRS.txt OUT.json
+    python experiments/region_control/region_cover.py pairs N TARGETS.txt QUERY.txt PAIRS.txt OUT.json
         the fewest 1-cycles over the (target line, relabelling) pairs that `nearest.cpp` listed
 """
 from __future__ import annotations

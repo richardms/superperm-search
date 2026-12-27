@@ -47,7 +47,7 @@ Codex's pull request #192 gives an exact assignment bound for joins of every len
 
 ## The smallest region that would do
 
-`experiments/region_control/cover.py`. A re-solve keeps every step (two permutations next to each other in the order of first occurrence) that joins two kept permutations. So it can turn a string A into a string B only if every step of A that B does not take has a freed permutation at one end. The fewest 1-cycles a re-solve must free to reach B is therefore a smallest vertex cover of those steps, counted in 1-cycles (found by SAT, with a matching of the steps as a lower bound). Codex reached the same count on issue 194 and showed that it is exact: a set of freed 1-cycles lets the re-solve express B exactly when it covers every such step, as long as the joins of B stay within the join limit. The count is the fewest for that B; for a string not on our lists it says nothing.
+`experiments/region_control/region_cover.py`. A re-solve keeps every step (two permutations next to each other in the order of first occurrence) that joins two kept permutations. So it can turn a string A into a string B only if every step of A that B does not take has a freed permutation at one end. The fewest 1-cycles a re-solve must free to reach B is therefore a smallest vertex cover of those steps, counted in 1-cycles (found by SAT, with a matching of the steps as a lower bound). Codex reached the same count on issue 194 and showed that it is exact: a set of freed 1-cycles lets the re-solve express B exactly when it covers every such step, as long as the joins of B stay within the join limit. The count is the fewest for that B; for a string not on our lists it says nothing.
 
 At five symbols B runs over the six different strings of 153 that our runs found (`shortest_n5_153.txt`, up to renaming the symbols and reading backwards; the list is not claimed complete), in both directions and under every renaming. For every one of the 20 strings a connected set of the same size works too (1-cycles that share 2-cycles, the shape of the sweep's regions), and re-solving exactly that region with joins of every length gave a string of 153 each time.
 
@@ -88,7 +88,7 @@ Re-solving the 873 with exactly its 37 1-cycles freed ran out of time after 17 m
 ## Files
 
 - `experiments/region_control/region.py`: the re-solve and the sweep; usage at its top.
-- `experiments/region_control/cover.py`: the fewest 1-cycles from one string to another; `experiments/region_control/nearest.cpp`: shared steps under every renaming, for long lists.
+- `experiments/region_control/region_cover.py`: the fewest 1-cycles from one string to another; `experiments/region_control/nearest.cpp`: shared steps under every renaming, for long lists.
 - `data/region_control/`: `runs.jsonl.gz`, `summary.json`, the start strings, `cover_n5.jsonl` and `cover_n6.jsonl` (the counts above, with the set of 1-cycles and the string reached or aimed at), `shortest_n5_153.txt`, `cover_check_n6.jsonl`.
 - `tests/test_region_control.py`, `tests/test_region_cover.py`, `tests/test_region_control_data.py`.
 

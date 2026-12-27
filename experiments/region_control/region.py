@@ -13,20 +13,21 @@ region of 30 1-cycles at six symbols); subtours are cut away as they come up.  B
 reduced cost alone does not fit.  An answer "none" is a proof (for joins of at most `maxw` letters).
 
 `sweep` tries one region for every 1-cycle as its seed, takes every shorter string it finds, and repeats until a
-whole pass changes nothing.  The region of each seed depends only on the seed, the size and `seed` of the run, so
-an end string whose last pass left no region undecided has no shorter re-solve for any of these regions.  (A region
+whole pass changes nothing.  The region of each seed 1-cycle depends only on that 1-cycle, the size and the
+region seed (`seed` of the run; 1 for strings from a file), so an end string whose last pass left no region
+undecided has no shorter re-solve for any of these regions.  (A region
 that timed out in an earlier pass may have been decided in a later one, so `timeouts`, over all passes, says less.)
 
     python experiments/region_control/region.py N SEED COUNT SIZE MAXW SECONDS OUT.jsonl
     python experiments/region_control/region.py file STRINGS.txt SIZE MAXW SECONDS OUT.jsonl
 
 The first form takes greedy strings (the generator of the controls of #182 and #189), the second the strings of a
-file, one per line.  One line per string: `n`, `seed` (null for strings from a file), `index`, `source` (file name,
-strings from a file only), `size`, `maxw`, `limit` (seconds per region), `start` and `end` (lengths), `passes`,
-`gains` (letters gained per pass), `regions`, `proved` (regions answered "none"), `timeouts` (re-solves that ran
-out of time, over all passes), `undecided` (regions that ran out of time in the last pass), `seconds`, `end_string`.
-Strings whose `index` is already in OUT are skipped, so a run can be stopped and started again; OUT must hold rows of
-the same settings only.
+file, one per line.  SEED seeds both the greedy strings and the regions; strings from a file get region seed 1.  One
+line per string: `n`, `seed` (null for strings from a file), `index`, `source` (file name, strings from a file only),
+`size`, `maxw`, `limit` (seconds per region), `start` and `end` (lengths), `passes`, `gains` (letters gained per
+pass), `regions`, `proved` (regions answered "none"), `timeouts` (re-solves that ran out of time, over all passes),
+`undecided` (regions that ran out of time in the last pass), `seconds`, `end_string`. Strings whose `index` is
+already in OUT are skipped, so a run can be stopped and started again; OUT must hold rows of the same settings only.
 """
 from __future__ import annotations
 
@@ -319,7 +320,8 @@ def run(n, seed, starts, size, maxw, seconds, out, source=None):
             if i in done:
                 continue
             t0 = time.time()
-            s, passes, gains, tried, proved, timeouts, undecided = sweep(s0, size, maxw, seconds)
+            s, passes, gains, tried, proved, timeouts, undecided = sweep(s0, size, maxw, seconds,
+                                                                          seed=1 if seed is None else seed)
             d = dict(n=n, seed=seed, index=i, size=size, maxw=maxw, limit=seconds, start=len(s0), end=len(s),
                      passes=passes, gains=gains, regions=tried, proved=proved, timeouts=timeouts, undecided=undecided,
                      seconds=round(time.time() - t0, 1), end_string=s)

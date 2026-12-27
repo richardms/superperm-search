@@ -152,3 +152,19 @@ def test_the_cli_writes_one_line_per_string_and_skips_done_ones(tmp_path):
     rows2 = [json.loads(line) for line in out2.read_text().splitlines()]
     assert [r["source"] for r in rows2] == ["starts.txt"] * 3 and all(r["seed"] is None for r in rows2)
     assert [r["end_string"] for r in rows2] == [r["end_string"] for r in rows]
+
+
+def test_the_cli_seed_also_seeds_the_regions(tmp_path, monkeypatch):
+    seen = []
+    real = region.sweep
+
+    def spy(s, size, maxw=4, seconds=60.0, seed=1):
+        seen.append(seed)
+        return real(s, size, maxw, seconds, seed=seed)
+
+    monkeypatch.setattr(region, "sweep", spy)
+    region.main(["4", "7", "1", "2", "4", "60", str(tmp_path / "g.jsonl")])
+    starts = tmp_path / "s.txt"
+    starts.write_text(json.loads((tmp_path / "g.jsonl").read_text())["end_string"] + "\n")
+    region.main(["file", str(starts), "2", "4", "60", str(tmp_path / "f.jsonl")])
+    assert seen == [7, 1]
