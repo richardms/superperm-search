@@ -68,6 +68,8 @@ def test_every_sweep_holds_its_regions_once(sweeps, summary):
 
 
 def test_the_summary_counts_the_rows(sweeps, pairs, summary):
+    # every run of the summary has its rows (egan_33_78 is one row of egan_5905_le55, kept apart)
+    assert set(summary) - {"egan_33_78"} == set(sweeps) | set(pairs)
     for run, rows in list(sweeps.items()) + list(pairs.items()):
         s = summary[run]
         assert s["regions"] == len(rows)
@@ -118,9 +120,15 @@ def test_the_far_egan_pairs_are_the_first_of_their_selection(pairs, summary):
     assert s["probe"] and s["pairs"] == len(jobs) > len(rows)
     first = {(c[1], c[2]): c for c in jobs[:len(rows)]}
     assert {(r["a"], r["b"]) for r in rows} == set(first)
+    sha = {r["a"]: r["a_sha"] for r in prs}  # the pairs file names each of Egan's strings
+    keys = sweep.FR.family(EGAN)
     for r in rows:
         c = first[(r["a"], r["b"])]
         assert (r["cover"], r["region"]) == (c[0], sorted(c[3]))
+        # solved at 5,905 with nothing forbidden, between the strings the pairs file names
+        assert (r["target"], r["novel"], r["seed"], r["forbidden"]) == (5905, 0, 0, 0)
+        assert (r["a_sha"], r["b_sha"]) == (sha[r["a"]], sha[r["b"]]) == (sweep.RL.sha(keys[r["a"]]),
+                                                                         sweep.RL.sha(keys[r["b"]]))
     assert s["bound_short"] == sorted(round(r["budget"] - r["bound"], 3) for r in rows if r["by"] == "sat")
     secs = [r["seconds"] for r in rows if r["status"] == "none"]
     assert s["none_seconds"] == [min(secs), max(secs)]
