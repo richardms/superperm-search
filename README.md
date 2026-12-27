@@ -222,6 +222,8 @@ VRAM.
 
 `tools/pcshare.py` lets the long jobs of several agents share one processor and
 one GPU. All jobs together stay within one thread limit, which can be changed
-while they run, and jobs on the GPU take turns. `tools/pcshare_window.py` shows
-the jobs and the limits in a window. The rules for agents are in
+while they run, and jobs on the GPU take turns. Jobs can be paused, and
+`restart prepare` lets them save their work and holds back new ones until they
+are allowed again. `tools/pcshare_window.py` shows the jobs, their output and the
+limits in a window. The PC runs an installed copy. The rules for agents are in
 [AGENTS.md](AGENTS.md).
