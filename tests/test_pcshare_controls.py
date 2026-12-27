@@ -140,6 +140,28 @@ class Controls(unittest.TestCase):
         self.gone(pid)
         self.wait(lambda d: not d["jobs"])
 
+    def test_look_from_a_sandbox_does_not_end_jobs(self):
+        def look():  # as if no process of the others could be seen
+            with patch.object(pc, "started", lambda pid: None), pc.state() as d:
+                self.assertFalse(d["jobs"])
+                return d["holds"]
+        p = self.start(worker=ORDINARY)
+        self.worker()
+        self.assertFalse(look())
+        self.wait(lambda d: [j["id"] for j in d["jobs"]] == [1])
+        n = self.log().count(b"tick")
+        self.wait(lambda d: self.log().count(b"tick") > n)
+        self.action(1, "stop")
+        self.assertEqual(p.wait(5), 1)
+        q = self.start()
+        self.wait(lambda d: b"ready" in self.log(2))
+        self.assertTrue(look())  # it seems interrupted
+        self.wait(lambda d: [j["id"] for j in d["jobs"]] == [2] and not d["holds"])
+        self.action(2, "pause")
+        self.wait(lambda d: d["jobs"][0]["paused"] and b"saved" in self.log(2))
+        self.action(2, "stop")
+        self.assertEqual(q.wait(5), 0)
+
     def test_gpu_pause_yields_and_requeues(self):
         p = self.start(gpu=True)
         self.wait(lambda d: b"ready" in self.log())

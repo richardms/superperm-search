@@ -516,6 +516,18 @@ def add(data, owner, threads, name, pid, claimed, gpu):
     return job["id"]
 
 
+def own(data, job):
+    """This wrapper's entry. Put it back if someone dropped it who cannot see our process,
+    for example `status` from inside a sandbox. Without an entry the job would end."""
+    found = next((j for j in data["jobs"] if j["id"] == job["id"]), None)
+    if found is None:
+        found = job
+        data["jobs"].append(job)
+        data["next"] = max(data["next"], job["id"] + 1)
+        data["holds"] = [h for h in data["holds"] if h["id"] != job["id"]]
+    return found
+
+
 def run(args):
     if not args.command:
         sys.exit("no command")
@@ -537,7 +549,7 @@ def run(args):
         out = Output(job)
         while True:
             with state() as data:
-                job = next(j for j in data["jobs"] if j["id"] == me)
+                job = own(data, job)
                 stop = job["stop"] or job.get("drain")
                 pause = job["pause"]
                 if child is None:
@@ -575,13 +587,12 @@ def run(args):
                 except OSError as exc:
                     out.tell(f"pcshare: could not change pause state: {exc}")
                     with state() as data:
-                        j = next(j for j in data["jobs"] if j["id"] == me)
-                        j.update(problem="Pause failed" if pause else "Resume failed", pause=not pause)
+                        job = own(data, job)
+                        job.update(problem="Pause failed" if pause else "Resume failed", pause=not pause)
                 else:
                     with state() as data:
-                        j = next(j for j in data["jobs"] if j["id"] == me)
-                        j["paused"] = pause
-                    job["paused"] = pause
+                        job = own(data, job)
+                        job["paused"] = pause
                     out.tell(f"pcshare: job {me} " + ("paused" if pause else "resumed"))
             if not job["paused"] and cpus != current:
                 child.place(cpus or current[:1])
@@ -595,12 +606,12 @@ def run(args):
             child = None
             if control and control.exists() and result == 0:
                 with state() as data:
-                    j = next(j for j in data["jobs"] if j["id"] == me)
-                    if j["pause"] and not (j["stop"] or j.get("drain")):
-                        j.update(running=False, paused=True)
+                    job = own(data, job)
+                    if job["pause"] and not (job["stop"] or job.get("drain")):
+                        job.update(running=False, paused=True)
                         if args.gpu:
                             # Return the GPU and join the back of the queue with a fresh job ID.
-                            me = j["id"] = data["next"]
+                            me = job["id"] = data["next"]
                             data["next"] += 1
                         out.tell(f"pcshare: checkpoint saved, job {me} paused")
                         told = True
@@ -612,14 +623,14 @@ def run(args):
         if child is not None:
             child.end()
         with state() as data:
-            for j in data["jobs"]:
-                if j["id"] == me and j.get("checkpoint"):
-                    if code != 0:
-                        remember(data, j, "Save failed" if j.get("drain") or j.get("stop") or j.get("pause")
-                                 else "Interrupted")
-                    elif j["stop"] or j.get("pause"):
-                        remember(data, j, "Stopped" if j["stop"] else "Paused")
-            data["jobs"] = [j for j in data["jobs"] if j["id"] != me]
+            job = own(data, job)
+            if job["checkpoint"]:
+                if code != 0:
+                    remember(data, job, "Save failed" if job.get("drain") or job["stop"] or job["pause"]
+                             else "Interrupted")
+                elif job["stop"] or job["pause"]:
+                    remember(data, job, "Stopped" if job["stop"] else "Paused")
+            data["jobs"].remove(job)
         if control:
             control.unlink(missing_ok=True)
 
