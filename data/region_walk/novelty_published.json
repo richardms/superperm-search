@@ -1,0 +1,244 @@
+{
+ "source": "data/cross_finish/every_finish_5905.jsonl (issue 73): main path and finish of each of the 98 published classes of 5,905, named in data/cross_finish/strings_5905_reached.txt",
+ "published_classes": 98,
+ "forbidden_classes": 92,
+ "pull_request_57": {
+  "source": "data/known/5905_pr57 of PR #170 (pull request 57 of the public collection)",
+  "classes_in_files": 5,
+  "not_forbidden": 3
+ },
+ "regions_checked": 720,
+ "classes": [
+  {
+   "class_sha": "37f22c8bcf77b835",
+   "pull_request_57": false,
+   "renamings_within_560": 2,
+   "fewest_broken": 106,
+   "greedy_cover": 53,
+   "greedy_cover_broken": 106,
+   "covering_regions": 0,
+   "found_by": [
+    {
+     "run": "n7_others_k40",
+     "index": 46,
+     "cycle": "1735624"
+    },
+    {
+     "run": "n7_others_k40",
+     "index": 46,
+     "cycle": "1735624"
+    },
+    {
+     "run": "n7_others_k40",
+     "index": 48,
+     "cycle": "1376542"
+    },
+    {
+     "run": "n7_others_k40",
+     "index": 48,
+     "cycle": "1376542"
+    },
+    {
+     "run": "n7_others_k40",
+     "index": 53,
+     "cycle": "1436527"
+    },
+    {
+     "run": "n7_others_k40",
+     "index": 53,
+     "cycle": "1436527"
+    },
+    {
+     "run": "n7_others_k40",
+     "index": 53,
+     "cycle": "1436527"
+    },
+    {
+     "run": "n7_others_k40",
+     "index": 53,
+     "cycle": "1436527"
+    },
+    {
+     "run": "n7_others_k40",
+     "index": 53,
+     "cycle": "1724356"
+    },
+    {
+     "run": "n7_others_k40",
+     "index": 53,
+     "cycle": "1724356"
+    },
+    {
+     "run": "n7_others_k40",
+     "index": 53,
+     "cycle": "1724356"
+    },
+    {
+     "run": "n7_others_k40",
+     "index": 53,
+     "cycle": "1724356"
+    }
+   ]
+  },
+  {
+   "class_sha": "71dae954d3c50d12",
+   "pull_request_57": false,
+   "renamings_within_560": 2,
+   "fewest_broken": 99,
+   "greedy_cover": 50,
+   "greedy_cover_broken": 99,
+   "covering_regions": 0,
+   "found_by": [
+    {
+     "run": "n7_others_k40",
+     "index": 52,
+     "cycle": "1562743"
+    },
+    {
+     "run": "n7_others_k40",
+     "index": 88,
+     "cycle": "1245367"
+    },
+    {
+     "run": "n7_others_k40",
+     "index": 88,
+     "cycle": "1245367"
+    }
+   ]
+  },
+  {
+   "class_sha": "85b5a62a7c81e71c",
+   "pull_request_57": true,
+   "renamings_within_560": 2,
+   "fewest_broken": 101,
+   "greedy_cover": 51,
+   "greedy_cover_broken": 101,
+   "covering_regions": 0,
+   "found_by": [
+    {
+     "run": "n7_others_k40",
+     "index": 53,
+     "cycle": "1436527"
+    },
+    {
+     "run": "n7_others_k40",
+     "index": 53,
+     "cycle": "1724356"
+    },
+    {
+     "run": "n7_pr57_2",
+     "index": 0,
+     "cycle": "given"
+    },
+    {
+     "run": "n7_pr57_2",
+     "index": 0,
+     "cycle": "given"
+    },
+    {
+     "run": "n7_pr57_2",
+     "index": 0,
+     "cycle": "given"
+    },
+    {
+     "run": "n7_pr57_2",
+     "index": 0,
+     "cycle": "given"
+    }
+   ]
+  },
+  {
+   "class_sha": "b643b0ed896af612",
+   "pull_request_57": true,
+   "renamings_within_560": 2,
+   "fewest_broken": 99,
+   "greedy_cover": 50,
+   "greedy_cover_broken": 99,
+   "covering_regions": 0,
+   "found_by": [
+    {
+     "run": "n7_others_k40",
+     "index": 87,
+     "cycle": "1627435"
+    },
+    {
+     "run": "n7_pr57_0",
+     "index": 0,
+     "cycle": "given"
+    },
+    {
+     "run": "n7_pr57_0",
+     "index": 0,
+     "cycle": "given"
+    },
+    {
+     "run": "n7_pr57_2",
+     "index": 0,
+     "cycle": "given"
+    },
+    {
+     "run": "n7_pr57_2",
+     "index": 0,
+     "cycle": "given"
+    }
+   ]
+  },
+  {
+   "class_sha": "bd1abaaa4627c548",
+   "pull_request_57": false,
+   "renamings_within_560": 2,
+   "fewest_broken": 99,
+   "greedy_cover": 50,
+   "greedy_cover_broken": 99,
+   "covering_regions": 0,
+   "found_by": [
+    {
+     "run": "n7_others_k40",
+     "index": 43,
+     "cycle": "1436527"
+    }
+   ]
+  },
+  {
+   "class_sha": "cec3af369d34136c",
+   "pull_request_57": true,
+   "renamings_within_560": 2,
+   "fewest_broken": 99,
+   "greedy_cover": 50,
+   "greedy_cover_broken": 99,
+   "covering_regions": 0,
+   "found_by": [
+    {
+     "run": "n7_others_k40",
+     "index": 14,
+     "cycle": "1436275"
+    },
+    {
+     "run": "n7_others_k40",
+     "index": 57,
+     "cycle": "1435672"
+    },
+    {
+     "run": "n7_pr57_1",
+     "index": 0,
+     "cycle": "given"
+    },
+    {
+     "run": "n7_pr57_1",
+     "index": 0,
+     "cycle": "given"
+    },
+    {
+     "run": "n7_pr57_2",
+     "index": 0,
+     "cycle": "given"
+    },
+    {
+     "run": "n7_pr57_2",
+     "index": 0,
+     "cycle": "given"
+    }
+   ]
+  }
+ ]
+}

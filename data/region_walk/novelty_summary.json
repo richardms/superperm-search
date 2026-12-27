@@ -1,0 +1,1033 @@
+[
+ {
+  "run": "n5_all",
+  "n": 5,
+  "start_file": "data/region_control/shortest_n5_153.txt",
+  "start_index": 0,
+  "stored": [
+   "data/region_control/shortest_n5_153.txt"
+  ],
+  "stored_classes": 6,
+  "size": 6,
+  "maxw": 5,
+  "limit": 60.0,
+  "hidden": null,
+  "regions": 24,
+  "expected": 24,
+  "status": {
+   "none": 24
+  },
+  "found": 0,
+  "found_hidden": 0,
+  "again": 0,
+  "forbidden_max": 3,
+  "seconds_max": 10.86
+ },
+ {
+  "run": "n5_hide0",
+  "n": 5,
+  "start_file": "data/region_control/shortest_n5_153.txt",
+  "start_index": 0,
+  "stored": [
+   "data/region_control/shortest_n5_153.txt"
+  ],
+  "stored_classes": 6,
+  "size": 6,
+  "maxw": 5,
+  "limit": 60.0,
+  "hidden": {
+   "start_file_index": 0
+  },
+  "regions": 24,
+  "expected": 24,
+  "status": {
+   "none": 24
+  },
+  "found": 32,
+  "found_hidden": 32,
+  "again": 0,
+  "forbidden_max": 1,
+  "seconds_max": 12.34
+ },
+ {
+  "run": "n5_hide1",
+  "n": 5,
+  "start_file": "data/region_control/shortest_n5_153.txt",
+  "start_index": 0,
+  "stored": [
+   "data/region_control/shortest_n5_153.txt"
+  ],
+  "stored_classes": 6,
+  "size": 6,
+  "maxw": 5,
+  "limit": 60.0,
+  "hidden": {
+   "start_file_index": 1
+  },
+  "regions": 24,
+  "expected": 24,
+  "status": {
+   "none": 24
+  },
+  "found": 13,
+  "found_hidden": 13,
+  "again": 0,
+  "forbidden_max": 2,
+  "seconds_max": 10.85
+ },
+ {
+  "run": "n5_hide2",
+  "n": 5,
+  "start_file": "data/region_control/shortest_n5_153.txt",
+  "start_index": 0,
+  "stored": [
+   "data/region_control/shortest_n5_153.txt"
+  ],
+  "stored_classes": 6,
+  "size": 6,
+  "maxw": 5,
+  "limit": 60.0,
+  "hidden": {
+   "start_file_index": 2
+  },
+  "regions": 24,
+  "expected": 24,
+  "status": {
+   "none": 24
+  },
+  "found": 0,
+  "found_hidden": 0,
+  "again": 0,
+  "forbidden_max": 3,
+  "seconds_max": 12.73
+ },
+ {
+  "run": "n5_hide3",
+  "n": 5,
+  "start_file": "data/region_control/shortest_n5_153.txt",
+  "start_index": 0,
+  "stored": [
+   "data/region_control/shortest_n5_153.txt"
+  ],
+  "stored_classes": 6,
+  "size": 6,
+  "maxw": 5,
+  "limit": 60.0,
+  "hidden": {
+   "start_file_index": 3
+  },
+  "regions": 24,
+  "expected": 24,
+  "status": {
+   "none": 24
+  },
+  "found": 0,
+  "found_hidden": 0,
+  "again": 0,
+  "forbidden_max": 3,
+  "seconds_max": 13.32
+ },
+ {
+  "run": "n5_hide4",
+  "n": 5,
+  "start_file": "data/region_control/shortest_n5_153.txt",
+  "start_index": 0,
+  "stored": [
+   "data/region_control/shortest_n5_153.txt"
+  ],
+  "stored_classes": 6,
+  "size": 6,
+  "maxw": 5,
+  "limit": 60.0,
+  "hidden": {
+   "start_file_index": 4
+  },
+  "regions": 24,
+  "expected": 24,
+  "status": {
+   "none": 24
+  },
+  "found": 0,
+  "found_hidden": 0,
+  "again": 0,
+  "forbidden_max": 3,
+  "seconds_max": 12.52
+ },
+ {
+  "run": "n5_hide5",
+  "n": 5,
+  "start_file": "data/region_control/shortest_n5_153.txt",
+  "start_index": 0,
+  "stored": [
+   "data/region_control/shortest_n5_153.txt"
+  ],
+  "stored_classes": 6,
+  "size": 6,
+  "maxw": 5,
+  "limit": 60.0,
+  "hidden": {
+   "start_file_index": 5
+  },
+  "regions": 24,
+  "expected": 24,
+  "status": {
+   "none": 24
+  },
+  "found": 0,
+  "found_hidden": 0,
+  "again": 0,
+  "forbidden_max": 3,
+  "seconds_max": 9.27
+ },
+ {
+  "run": "n5_from0_k6",
+  "n": 5,
+  "start_file": "data/region_control/shortest_n5_153.txt",
+  "start_index": 0,
+  "stored": [
+   "data/region_control/shortest_n5_153.txt"
+  ],
+  "stored_classes": 6,
+  "size": 6,
+  "maxw": 5,
+  "limit": 120.0,
+  "hidden": null,
+  "regions": 24,
+  "expected": 24,
+  "status": {
+   "none": 24
+  },
+  "found": 0,
+  "found_hidden": 0,
+  "again": 0,
+  "forbidden_max": 3,
+  "seconds_max": 10.37
+ },
+ {
+  "run": "n5_from1_k6",
+  "n": 5,
+  "start_file": "data/region_control/shortest_n5_153.txt",
+  "start_index": 1,
+  "stored": [
+   "data/region_control/shortest_n5_153.txt"
+  ],
+  "stored_classes": 6,
+  "size": 6,
+  "maxw": 5,
+  "limit": 120.0,
+  "hidden": null,
+  "regions": 24,
+  "expected": 24,
+  "status": {
+   "none": 24
+  },
+  "found": 0,
+  "found_hidden": 0,
+  "again": 0,
+  "forbidden_max": 6,
+  "seconds_max": 6.3
+ },
+ {
+  "run": "n5_from2_k6",
+  "n": 5,
+  "start_file": "data/region_control/shortest_n5_153.txt",
+  "start_index": 2,
+  "stored": [
+   "data/region_control/shortest_n5_153.txt"
+  ],
+  "stored_classes": 6,
+  "size": 6,
+  "maxw": 5,
+  "limit": 120.0,
+  "hidden": null,
+  "regions": 24,
+  "expected": 24,
+  "status": {
+   "none": 24
+  },
+  "found": 0,
+  "found_hidden": 0,
+  "again": 0,
+  "forbidden_max": 3,
+  "seconds_max": 12.39
+ },
+ {
+  "run": "n5_from3_k6",
+  "n": 5,
+  "start_file": "data/region_control/shortest_n5_153.txt",
+  "start_index": 3,
+  "stored": [
+   "data/region_control/shortest_n5_153.txt"
+  ],
+  "stored_classes": 6,
+  "size": 6,
+  "maxw": 5,
+  "limit": 120.0,
+  "hidden": null,
+  "regions": 24,
+  "expected": 24,
+  "status": {
+   "none": 24
+  },
+  "found": 0,
+  "found_hidden": 0,
+  "again": 0,
+  "forbidden_max": 4,
+  "seconds_max": 10.67
+ },
+ {
+  "run": "n5_from4_k6",
+  "n": 5,
+  "start_file": "data/region_control/shortest_n5_153.txt",
+  "start_index": 4,
+  "stored": [
+   "data/region_control/shortest_n5_153.txt"
+  ],
+  "stored_classes": 6,
+  "size": 6,
+  "maxw": 5,
+  "limit": 120.0,
+  "hidden": null,
+  "regions": 24,
+  "expected": 24,
+  "status": {
+   "none": 24
+  },
+  "found": 0,
+  "found_hidden": 0,
+  "again": 0,
+  "forbidden_max": 3,
+  "seconds_max": 8.35
+ },
+ {
+  "run": "n5_from5_k6",
+  "n": 5,
+  "start_file": "data/region_control/shortest_n5_153.txt",
+  "start_index": 5,
+  "stored": [
+   "data/region_control/shortest_n5_153.txt"
+  ],
+  "stored_classes": 6,
+  "size": 6,
+  "maxw": 5,
+  "limit": 120.0,
+  "hidden": null,
+  "regions": 24,
+  "expected": 24,
+  "status": {
+   "none": 24
+  },
+  "found": 0,
+  "found_hidden": 0,
+  "again": 0,
+  "forbidden_max": 4,
+  "seconds_max": 9.08
+ },
+ {
+  "run": "n5_from0_k8",
+  "n": 5,
+  "start_file": "data/region_control/shortest_n5_153.txt",
+  "start_index": 0,
+  "stored": [
+   "data/region_control/shortest_n5_153.txt"
+  ],
+  "stored_classes": 6,
+  "size": 8,
+  "maxw": 5,
+  "limit": 120.0,
+  "hidden": null,
+  "regions": 24,
+  "expected": 24,
+  "status": {
+   "none": 24
+  },
+  "found": 0,
+  "found_hidden": 0,
+  "again": 0,
+  "forbidden_max": 3,
+  "seconds_max": 29.96
+ },
+ {
+  "run": "n5_from1_k8",
+  "n": 5,
+  "start_file": "data/region_control/shortest_n5_153.txt",
+  "start_index": 1,
+  "stored": [
+   "data/region_control/shortest_n5_153.txt"
+  ],
+  "stored_classes": 6,
+  "size": 8,
+  "maxw": 5,
+  "limit": 120.0,
+  "hidden": null,
+  "regions": 24,
+  "expected": 24,
+  "status": {
+   "none": 24
+  },
+  "found": 0,
+  "found_hidden": 0,
+  "again": 0,
+  "forbidden_max": 6,
+  "seconds_max": 38.49
+ },
+ {
+  "run": "n5_from2_k8",
+  "n": 5,
+  "start_file": "data/region_control/shortest_n5_153.txt",
+  "start_index": 2,
+  "stored": [
+   "data/region_control/shortest_n5_153.txt"
+  ],
+  "stored_classes": 6,
+  "size": 8,
+  "maxw": 5,
+  "limit": 120.0,
+  "hidden": null,
+  "regions": 24,
+  "expected": 24,
+  "status": {
+   "none": 24
+  },
+  "found": 0,
+  "found_hidden": 0,
+  "again": 0,
+  "forbidden_max": 3,
+  "seconds_max": 24.98
+ },
+ {
+  "run": "n5_from3_k8",
+  "n": 5,
+  "start_file": "data/region_control/shortest_n5_153.txt",
+  "start_index": 3,
+  "stored": [
+   "data/region_control/shortest_n5_153.txt"
+  ],
+  "stored_classes": 6,
+  "size": 8,
+  "maxw": 5,
+  "limit": 120.0,
+  "hidden": null,
+  "regions": 24,
+  "expected": 24,
+  "status": {
+   "none": 24
+  },
+  "found": 0,
+  "found_hidden": 0,
+  "again": 0,
+  "forbidden_max": 4,
+  "seconds_max": 24.57
+ },
+ {
+  "run": "n5_from4_k8",
+  "n": 5,
+  "start_file": "data/region_control/shortest_n5_153.txt",
+  "start_index": 4,
+  "stored": [
+   "data/region_control/shortest_n5_153.txt"
+  ],
+  "stored_classes": 6,
+  "size": 8,
+  "maxw": 5,
+  "limit": 120.0,
+  "hidden": null,
+  "regions": 24,
+  "expected": 24,
+  "status": {
+   "none": 24
+  },
+  "found": 0,
+  "found_hidden": 0,
+  "again": 0,
+  "forbidden_max": 3,
+  "seconds_max": 20.84
+ },
+ {
+  "run": "n5_from5_k8",
+  "n": 5,
+  "start_file": "data/region_control/shortest_n5_153.txt",
+  "start_index": 5,
+  "stored": [
+   "data/region_control/shortest_n5_153.txt"
+  ],
+  "stored_classes": 6,
+  "size": 8,
+  "maxw": 5,
+  "limit": 120.0,
+  "hidden": null,
+  "regions": 24,
+  "expected": 24,
+  "status": {
+   "none": 24
+  },
+  "found": 0,
+  "found_hidden": 0,
+  "again": 0,
+  "forbidden_max": 6,
+  "seconds_max": 30.8
+ },
+ {
+  "run": "n7_control_hide0",
+  "n": 7,
+  "start_file": "data/n7_5905_rebuilt_from_teodorescu_kernel.txt",
+  "start_index": 0,
+  "stored": [
+   "data/known/5905/*.txt",
+   "data/corpus/strings_5905.txt",
+   "data/corpus/gathered/strings_5905.txt"
+  ],
+  "stored_classes": 92,
+  "size": 40,
+  "maxw": 4,
+  "limit": 590.0,
+  "hidden": {
+   "class_sha": "a5c2e41c67023929",
+   "cover": [
+    "1265437",
+    "1765432"
+   ],
+   "broken": 5
+  },
+  "regions": 1,
+  "expected": 1,
+  "status": {
+   "none": 1
+  },
+  "found": 1,
+  "found_hidden": 1,
+  "again": 5,
+  "forbidden_max": 4,
+  "seconds_max": 0.05
+ },
+ {
+  "run": "n7_control_hide1",
+  "n": 7,
+  "start_file": "data/n7_5905_rebuilt_from_teodorescu_kernel.txt",
+  "start_index": 0,
+  "stored": [
+   "data/known/5905/*.txt",
+   "data/corpus/strings_5905.txt",
+   "data/corpus/gathered/strings_5905.txt"
+  ],
+  "stored_classes": 92,
+  "size": 40,
+  "maxw": 4,
+  "limit": 590.0,
+  "hidden": {
+   "class_sha": "445e29e65e846df5",
+   "cover": [
+    "1365427",
+    "1365472",
+    "1365742",
+    "1367542",
+    "1376542",
+    "1635427",
+    "1635472",
+    "1635742",
+    "1637542",
+    "1653427",
+    "1653472",
+    "1653742",
+    "1654237",
+    "1654273",
+    "1654327",
+    "1654372",
+    "1654723",
+    "1654732",
+    "1657342",
+    "1657423",
+    "1657432",
+    "1673542",
+    "1675342",
+    "1675423",
+    "1675432",
+    "1726543",
+    "1736542",
+    "1763542",
+    "1765342",
+    "1765423",
+    "1765432"
+   ],
+   "broken": 59
+  },
+  "regions": 1,
+  "expected": 1,
+  "status": {
+   "none": 1
+  },
+  "found": 1,
+  "found_hidden": 1,
+  "again": 2,
+  "forbidden_max": 6,
+  "seconds_max": 31.92
+ },
+ {
+  "run": "n7_control_hide2",
+  "n": 7,
+  "start_file": "data/n7_5905_rebuilt_from_teodorescu_kernel.txt",
+  "start_index": 0,
+  "stored": [
+   "data/known/5905/*.txt",
+   "data/corpus/strings_5905.txt",
+   "data/corpus/gathered/strings_5905.txt"
+  ],
+  "stored_classes": 92,
+  "size": 40,
+  "maxw": 4,
+  "limit": 590.0,
+  "hidden": {
+   "class_sha": "180f926759dfdb48",
+   "cover": [
+    "1234567",
+    "1234576",
+    "1234756",
+    "1235467",
+    "1235476",
+    "1235647",
+    "1235674",
+    "1235746",
+    "1235764",
+    "1237456",
+    "1237546",
+    "1237564",
+    "1243567",
+    "1243576",
+    "1243756",
+    "1247356",
+    "1265437",
+    "1273456",
+    "1273546",
+    "1273564",
+    "1274356",
+    "1423567",
+    "1423576",
+    "1423756",
+    "1427356",
+    "1472356",
+    "1723456",
+    "1723546",
+    "1723564",
+    "1724356",
+    "1742356",
+    "1743562",
+    "1765432"
+   ],
+   "broken": 64
+  },
+  "regions": 1,
+  "expected": 1,
+  "status": {
+   "none": 1
+  },
+  "found": 2,
+  "found_hidden": 2,
+  "again": 94,
+  "forbidden_max": 34,
+  "seconds_max": 23.04
+ },
+ {
+  "run": "n7_control_all0",
+  "n": 7,
+  "start_file": "data/n7_5905_rebuilt_from_teodorescu_kernel.txt",
+  "start_index": 0,
+  "stored": [
+   "data/known/5905/*.txt",
+   "data/corpus/strings_5905.txt",
+   "data/corpus/gathered/strings_5905.txt"
+  ],
+  "stored_classes": 92,
+  "size": 40,
+  "maxw": 4,
+  "limit": 590.0,
+  "hidden": null,
+  "regions": 1,
+  "expected": 1,
+  "status": {
+   "none": 1
+  },
+  "found": 0,
+  "found_hidden": 0,
+  "again": 5,
+  "forbidden_max": 5,
+  "seconds_max": 0.03
+ },
+ {
+  "run": "n7_control_all1",
+  "n": 7,
+  "start_file": "data/n7_5905_rebuilt_from_teodorescu_kernel.txt",
+  "start_index": 0,
+  "stored": [
+   "data/known/5905/*.txt",
+   "data/corpus/strings_5905.txt",
+   "data/corpus/gathered/strings_5905.txt"
+  ],
+  "stored_classes": 92,
+  "size": 40,
+  "maxw": 4,
+  "limit": 590.0,
+  "hidden": null,
+  "regions": 1,
+  "expected": 1,
+  "status": {
+   "none": 1
+  },
+  "found": 0,
+  "found_hidden": 0,
+  "again": 2,
+  "forbidden_max": 7,
+  "seconds_max": 37.63
+ },
+ {
+  "run": "n7_control_all2",
+  "n": 7,
+  "start_file": "data/n7_5905_rebuilt_from_teodorescu_kernel.txt",
+  "start_index": 0,
+  "stored": [
+   "data/known/5905/*.txt",
+   "data/corpus/strings_5905.txt",
+   "data/corpus/gathered/strings_5905.txt"
+  ],
+  "stored_classes": 92,
+  "size": 40,
+  "maxw": 4,
+  "limit": 590.0,
+  "hidden": null,
+  "regions": 1,
+  "expected": 1,
+  "status": {
+   "none": 1
+  },
+  "found": 0,
+  "found_hidden": 0,
+  "again": 95,
+  "forbidden_max": 35,
+  "seconds_max": 27.74
+ },
+ {
+  "run": "n7_record_k40",
+  "n": 7,
+  "start_file": "data/n7_5905_rebuilt_from_teodorescu_kernel.txt",
+  "start_index": 0,
+  "stored": [
+   "data/known/5905/*.txt",
+   "data/corpus/strings_5905.txt",
+   "data/corpus/gathered/strings_5905.txt"
+  ],
+  "stored_classes": 92,
+  "size": 40,
+  "maxw": 4,
+  "limit": 300.0,
+  "hidden": null,
+  "regions": 720,
+  "expected": 720,
+  "status": {
+   "none": 720
+  },
+  "found": 0,
+  "found_hidden": 0,
+  "again": 257,
+  "forbidden_max": 5,
+  "seconds_max": 131.57
+ },
+ {
+  "run": "n6_872_k13",
+  "n": 6,
+  "start_file": "data/region_walk/n6_start_872.txt",
+  "start_index": 0,
+  "stored": [
+   "project files: data/known/n6_minimal_872_all45116.txt.xz"
+  ],
+  "stored_classes": 22560,
+  "size": 13,
+  "maxw": 4,
+  "limit": 60.0,
+  "hidden": null,
+  "regions": 120,
+  "expected": 120,
+  "status": {
+   "none": 120
+  },
+  "found": 0,
+  "found_hidden": 0,
+  "again": 0,
+  "forbidden_max": 1,
+  "seconds_max": 18.78
+ },
+ {
+  "run": "n7_others_k40",
+  "n": 7,
+  "start_file": "canonical forms of the stored classes of 5,905, sorted by sha256; index = place in that order",
+  "start_index": null,
+  "stored": [
+   "data/known/5905/*.txt",
+   "data/corpus/strings_5905.txt",
+   "data/corpus/gathered/strings_5905.txt"
+  ],
+  "stored_classes": 92,
+  "size": 40,
+  "maxw": 4,
+  "limit": 300.0,
+  "hidden": null,
+  "regions": 728,
+  "expected": 728,
+  "status": {
+   "none": 728
+  },
+  "found": 21,
+  "found_hidden": 0,
+  "again": 189,
+  "forbidden_max": 5,
+  "seconds_max": 95.51
+ },
+ {
+  "run": "n7_pr57_0",
+  "n": 7,
+  "start_file": "data/n7_5905_rebuilt_from_teodorescu_kernel.txt",
+  "start_index": 0,
+  "stored": [
+   "data/known/5905/*.txt",
+   "data/corpus/strings_5905.txt",
+   "data/corpus/gathered/strings_5905.txt"
+  ],
+  "stored_classes": 92,
+  "size": 51,
+  "maxw": 4,
+  "limit": 1800.0,
+  "hidden": {
+   "class_sha": "b643b0ed896af612",
+   "cover": [
+    "1243567",
+    "1245637",
+    "1245673",
+    "1245763",
+    "1247563",
+    "1274563",
+    "1324567",
+    "1324576",
+    "1324756",
+    "1372456",
+    "1425637",
+    "1456237",
+    "1456372",
+    "1456732",
+    "1457632",
+    "1475632",
+    "1546327",
+    "1546372",
+    "1546732",
+    "1547632",
+    "1563247",
+    "1563427",
+    "1563472",
+    "1563724",
+    "1563742",
+    "1564327",
+    "1564372",
+    "1564732",
+    "1567324",
+    "1567342",
+    "1567432",
+    "1574632",
+    "1576324",
+    "1576342",
+    "1576432",
+    "1632457",
+    "1632475",
+    "1637245",
+    "1673245",
+    "1724563",
+    "1732456",
+    "1742563",
+    "1745263",
+    "1745623",
+    "1745632",
+    "1754632",
+    "1756324",
+    "1756342",
+    "1756432",
+    "1763245"
+   ],
+   "broken": 99,
+   "forbidden": false,
+   "source": "data/known/5905_pr57 of PR #170"
+  },
+  "regions": 1,
+  "expected": 1,
+  "status": {
+   "time": 1
+  },
+  "found": 2,
+  "found_hidden": 0,
+  "again": 1,
+  "forbidden_max": 3,
+  "seconds_max": 1800.19
+ },
+ {
+  "run": "n7_pr57_1",
+  "n": 7,
+  "start_file": "data/n7_5905_rebuilt_from_teodorescu_kernel.txt",
+  "start_index": 0,
+  "stored": [
+   "data/known/5905/*.txt",
+   "data/corpus/strings_5905.txt",
+   "data/corpus/gathered/strings_5905.txt"
+  ],
+  "stored_classes": 92,
+  "size": 51,
+  "maxw": 4,
+  "limit": 1800.0,
+  "hidden": {
+   "class_sha": "cec3af369d34136c",
+   "cover": [
+    "1245637",
+    "1245673",
+    "1245763",
+    "1247563",
+    "1274563",
+    "1324567",
+    "1324576",
+    "1324756",
+    "1372456",
+    "1425637",
+    "1456237",
+    "1456372",
+    "1456732",
+    "1457632",
+    "1475632",
+    "1546327",
+    "1546372",
+    "1546732",
+    "1547632",
+    "1563247",
+    "1563427",
+    "1563472",
+    "1563724",
+    "1563742",
+    "1564327",
+    "1564372",
+    "1564732",
+    "1567324",
+    "1567342",
+    "1567432",
+    "1574632",
+    "1576324",
+    "1576342",
+    "1576432",
+    "1632457",
+    "1632475",
+    "1637245",
+    "1673245",
+    "1724563",
+    "1732456",
+    "1742563",
+    "1743562",
+    "1745263",
+    "1745623",
+    "1745632",
+    "1754632",
+    "1756324",
+    "1756342",
+    "1756432",
+    "1763245"
+   ],
+   "broken": 99,
+   "forbidden": false,
+   "source": "data/known/5905_pr57 of PR #170"
+  },
+  "regions": 1,
+  "expected": 1,
+  "status": {
+   "none": 1
+  },
+  "found": 2,
+  "found_hidden": 0,
+  "again": 1,
+  "forbidden_max": 3,
+  "seconds_max": 1388.61
+ },
+ {
+  "run": "n7_pr57_2",
+  "n": 7,
+  "start_file": "data/n7_5905_rebuilt_from_teodorescu_kernel.txt",
+  "start_index": 0,
+  "stored": [
+   "data/known/5905/*.txt",
+   "data/corpus/strings_5905.txt",
+   "data/corpus/gathered/strings_5905.txt"
+  ],
+  "stored_classes": 92,
+  "size": 51,
+  "maxw": 4,
+  "limit": 1800.0,
+  "hidden": {
+   "class_sha": "85b5a62a7c81e71c",
+   "cover": [
+    "1243567",
+    "1245637",
+    "1245673",
+    "1245763",
+    "1247563",
+    "1274563",
+    "1324567",
+    "1324576",
+    "1324756",
+    "1372456",
+    "1425637",
+    "1456237",
+    "1456372",
+    "1456732",
+    "1457632",
+    "1475632",
+    "1546327",
+    "1546372",
+    "1546732",
+    "1547632",
+    "1563247",
+    "1563427",
+    "1563472",
+    "1563724",
+    "1563742",
+    "1564327",
+    "1564372",
+    "1564732",
+    "1567324",
+    "1567342",
+    "1567432",
+    "1574632",
+    "1576324",
+    "1576342",
+    "1576432",
+    "1632457",
+    "1632475",
+    "1637245",
+    "1673245",
+    "1724563",
+    "1732456",
+    "1742563",
+    "1743562",
+    "1745263",
+    "1745623",
+    "1745632",
+    "1754632",
+    "1756324",
+    "1756342",
+    "1756432",
+    "1763245"
+   ],
+   "broken": 101,
+   "forbidden": false,
+   "source": "data/known/5905_pr57 of PR #170"
+  },
+  "regions": 1,
+  "expected": 1,
+  "status": {
+   "none": 1
+  },
+  "found": 8,
+  "found_hidden": 0,
+  "again": 5,
+  "forbidden_max": 7,
+  "seconds_max": 1033.67
+ }
+]

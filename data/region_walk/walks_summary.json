@@ -1,0 +1,72 @@
+{
+ "walks": 199,
+ "complete": 194,
+ "five_symbols": [
+  {
+   "start": 154,
+   "kind": "focused",
+   "walks": 30,
+   "reached": 13,
+   "strings": 10,
+   "strings_reached": 7,
+   "median_step": 182,
+   "mean_distinct": 19.2,
+   "timeouts": 0
+  },
+  {
+   "start": 154,
+   "kind": "random",
+   "walks": 30,
+   "reached": 13,
+   "strings": 10,
+   "strings_reached": 6,
+   "median_step": 144,
+   "mean_distinct": 17.9,
+   "timeouts": 0
+  },
+  {
+   "start": 154,
+   "kind": "up",
+   "walks": 30,
+   "reached": 13,
+   "strings": 10,
+   "strings_reached": 7,
+   "median_step": 137,
+   "mean_distinct": 65.1,
+   "timeouts": 0
+  },
+  {
+   "start": 155,
+   "kind": "focused",
+   "walks": 30,
+   "reached": 14,
+   "strings": 10,
+   "strings_reached": 8,
+   "median_step": 183,
+   "mean_distinct": 20.8,
+   "timeouts": 0
+  },
+  {
+   "start": 155,
+   "kind": "random",
+   "walks": 30,
+   "reached": 15,
+   "strings": 10,
+   "strings_reached": 8,
+   "median_step": 129,
+   "mean_distinct": 23.5,
+   "timeouts": 0
+  },
+  {
+   "start": 155,
+   "kind": "up",
+   "walks": 30,
+   "reached": 22,
+   "strings": 10,
+   "strings_reached": 10,
+   "median_step": 204,
+   "mean_distinct": 74.3,
+   "timeouts": 0
+  }
+ ]
+}
