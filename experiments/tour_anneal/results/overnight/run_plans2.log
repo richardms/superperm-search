@@ -1,0 +1,13 @@
+17:17:21 fill_plans pid 29160
+17:17:21 others ask 16 of 21: started part 0, now 1 threads
+17:17:36 others ask 16 of 21: started part 1, now 2 threads
+17:17:51 others ask 16 of 21: started part 2, now 3 threads
+17:18:07 others ask 16 of 21: started part 3, now 4 threads
+17:18:22 others ask 16 of 21: started part 4, now 5 threads
+08:25:00 time is up: stopping own job 181 (part0)
+08:25:02 time is up: stopping own job 182 (part1)
+08:25:03 time is up: stopping own job 183 (part2)
+08:25:05 time is up: stopping own job 184 (part3)
+08:25:05 time is up: stopping own job 185 (part4)
+no such job
+08:25:06 finished

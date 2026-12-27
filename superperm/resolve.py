@@ -12,8 +12,9 @@ allowed, including the ones the kernel method never uses (other weight-3 and
 weight-4 arrangements, and steps that pass over an already-visited permutation).
 So an improvement found here may lie outside the kernel family.
 
-If the solver proves optimality with no improvement, that region is locally
-optimal: no re-arrangement of it can shorten the string.
+If the solver proves optimality with no improvement, the fixed-fragment
+neighbourhood is locally optimal within the max_weight join cap. Heavier
+joins are not ruled out unless separately proved unnecessary.
 """
 from __future__ import annotations
 

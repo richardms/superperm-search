@@ -10,7 +10,7 @@ B = (120 - M) / 4 whole 2-cycles, such a string has
 A repeated permutation is read as a three-letter join written as a 1-step and a 2-step (joins 132, 213).
 
 usage: census6.py STRINGS.txt[.xz] [OUT.csv]
-       the complete list is data/known/n6_minimal_872_all45116.txt.xz in the project files
+       the complete list is data/known/n6_minimal_872_all45116.txt.xz
 """
 from __future__ import annotations
 

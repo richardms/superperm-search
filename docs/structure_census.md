@@ -173,7 +173,7 @@ near duplicates of each other.
 ## 7. The same census on six symbols
 
 `experiments/structure_census/six_symbols.py` runs the same census on the 45,116 known strings of 872 letters
-on six symbols (project files, `data/known/n6_minimal_872_all45116.txt.xz`; the file holds every string in both
+on six symbols (`data/known/n6_minimal_872_all45116.txt.xz`; the file holds every string in both
 directions of reading, 22,560 different strings up to renaming and direction, 4 of them their own mirror
 image). Walked means at least 3 of the 5 two-letter steps of a 2-cycle; strings are compared under the 720
 renamings and both directions. It takes 5 minutes.

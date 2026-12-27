@@ -118,6 +118,8 @@ def symbol_runs(out, files, field, k=None):
         for d in read(name):
             if k is not None and d.get("k") != k:
                 continue
+            if d.get("least") or d.get("first"):       # only plain caps ("at most k loops of z") count here
+                continue
             z = d["z"] if "z" in d else d["never_hop"][0]
             if runs[d["route"]].get(z) != "dead":
                 runs[d["route"]][z] = d["result"]

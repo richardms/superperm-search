@@ -109,9 +109,10 @@ the technique that made each one. Compared with the superpermutators collection 
 |---|---|
 | [Restrictions at 5,904](docs/n7_restrictions/README.md) | What a string of 5,904 would have to look like, and which cases are left. This line of work has its own words and its own notes |
 | [Every main path of the record's make](docs/every_path.md) | No finish at the 5,904 level up to 58 rows. The 5,905 level is done in part |
-| [5,905 with 41 to 50 rows](docs/mid_lengths.md) | Every main path of the record's make with 41 to 50 rows: all but 9 of 31,991,465 are dead |
+| [5,905 with 41 to 52 rows](docs/mid_lengths.md) | Every main path of the record's make with 41 to 52 rows: all but 9 of 74,926,529 are dead, and every one with 51 or 52 rows |
 | [The wall](docs/wall.md) | The 1,866 short main paths of 5,905 that the complete lists left undecided, taken in the order of an estimate of each search's size: 1,208 are dead, 658 are too hard so far |
 | [The wider make](docs/wider_make.md) | Rows of 5 and every three-letter join, the make of 90 of the 91 known main paths of 5,905. Nothing at the 5,904 level up to 54 rows, and at the 5,905 level up to 38 rows no finish of the known kind |
+| [The wider make's wall](docs/wider_wall.md) | The 91,786 main paths of 5,905 with 30 to 38 rows that the wider make left undecided, in 56,048 different finish problems: our exact search, a new test on group sizes and the SAT finisher prove all but 877 of them dead, and no finish came out |
 | [Rows of 2 and four-letter joins](docs/rows_of_two.md) | Complete lists at the 5,904 level with rows of 2 up to 54 rows, and with every four-letter join up to 50 rows: all dead |
 | [5,904 at the record's lengths](docs/record_lengths.md) | Samples of main paths of 59 to 70 rows (the record's make) and 55 to 62 rows (the wider make): all dead within a few steps |
 | [Lengths no known string uses](docs/gap_lengths.md) | Samples of main paths of 30 to 50 rows at the 5,906 level and of 41 to 58 rows at the 5,905 level: no finish |
@@ -124,18 +125,27 @@ the technique that made each one. Compared with the superpermutators collection 
 | [Controls for region re-solves](docs/region_control.md) | The December sweep of the record re-solved regions of 11% and found nothing shorter. The same kind of sweep, with regions of a quarter of the string, leaves nine of ten strings of 154 at five symbols as they are, though each becomes a shortest string by re-solving the right 3 to 9 of its 24 1-cycles. At six symbols regions of 11% shorten only two of seven strings of 873 to 880, and none to 872. So that result says little about 5,904 |
 | [Walks by region re-solves](docs/region_walk.md), [an exact novelty search](docs/novelty_search.md) | Walking at equal length by exact region re-solves reaches a shortest string of 153 from eight of ten strings of 154 at five symbols (in at least one of nine walks each), where a sweep with the same regions shortens none. With the 92 classes of 5,905 written out in the repository forbidden, re-solving the record in each of 720 regions of 40 1-cycles, and every other stored string in 8, gives no new string: these regions reach only published strings, and they bring back all six published classes that the repository stores only by name |
 | [Set first, walk second](docs/set_walk.md) | No cheaper walk through the 1-cycles of a known main path, wherever that could be decided |
+| [Loops first](docs/loop_first.md) | Through the loops of each known string of 5,905, the only main paths of the makes tested from the same first permutation are the known ones and the same read backwards, and none is at the 5,904 level. In those makes the loops of the strings of 5,906 and the near misses' forests give no new string of 5,905 or less either. Other first permutations and makes are open |
 
 ### Other methods
 
 | Note | Result |
 |---|---|
+| [Controls for a closed neighbourhood](docs/window_control.md) | Re-solving any window of up to 60 letters exactly shortens none of ten strings one letter above the shortest at five symbols, nor the standard 873 at six. No window of up to 100 letters of the record can be re-solved one letter shorter either, so that says nothing about 5,904 |
 | [SAT finisher](docs/sat_finish.md), [with minutes per case](docs/sat_finish_second_pass.md) | Poor at finding strings, but the strongest tool here for proving that a main path has no finish |
+| [Strings as tokens](docs/token_encoding.md) | Each letter written as how long it was unused. In this form the known strings are highly ordered. At six symbols no model built a shortest string from left to right, but choosing the loops as a set worked |
 | [Training set for networks](docs/route_training_set.md), [a first network](docs/route_net.md) | 203,725 routes with proved labels, and a small network trained on six symbols only |
+| [Works or dead outside the record's family](docs/works_or_dead_n7.md) | The first network carries over in part to main paths of 5,907. Retraining on these did not help it on families kept out |
 | [Cycle rank as a guide](docs/n7_restrictions/rank_pilot.md), [a weighted bound on it](docs/n7_restrictions/weighted_rank.md) | A proved lower bound on the cycles that every completion of a main path closes, where a string has none. A low bound alone says little about how good a route is |
+| [First tests at eight symbols](docs/n8_plans.md) | A fast search finds the plan behind the record of 46,173 again, but nothing shorter in 28,740 runs. The same move on whole strings of seven symbols reaches 5,908 from nothing when a symmetry is imposed |
 | [Whole-string annealer](experiments/tsp_chain/README.md) | From random starts it reaches 873 at six symbols, but only 5,944 at seven |
+| [Edge assembly crossover](docs/edge_assembly.md) | A genetic algorithm that crosses whole strings: the optimum at five symbols, 882 at six, and seeded with the known strings of seven no child was shorter than the parent it replaced |
 | [Message passing](docs/message_passing.md) | Belief propagation estimates the number of finishes of a main path and guides a beam-search finisher: one new string of 5,907, no way through the short main paths |
+| [All loops predicted at once](docs/fold_map.md) | An AlphaFold-style test. A network predicts the whole set of loops in one pass, and the exact solver tries them in that order. This saves many steps on main paths of the known 5,905 family and none on the others |
 | [Tearing out a part](docs/tear_out.md) | A large-neighbourhood search that solves parts of a finish again exactly. It stalls on short main paths |
+| [One symbol taken out and put back](docs/symbol_reinsert.md) | An exact move on the whole string. Every symbol of the best strings tested already sits in its fewest places, but so do most symbols of random greedy strings 3 to 8% longer: the move is too small to search with. One copy more and back gives 90 new strings of 5,906 from the record, none shorter |
 | [Counting each symbol's loops](docs/loop_counts.md) | A symbol with at most one loop is about as cheap to rule out as a barred one, but the pigeonhole on loops per symbol does not get through the short main paths |
+| [Soft loops](docs/soft_loops.md) | Weights from a weighted count of spanning trees rank the loops of the known finishes a little better than simple rules, but as an order for the exact finisher they do worse than a random order |
 
 ## Stage 3: annealing
 
@@ -205,3 +215,11 @@ This gave torch 2.14.1+cu130, and the 25 tests of that time passed. As a smoke
 benchmark, `route_lengths_torch` scores a batch of 4,096 random full routes in
 about 6.4 ms (about 640,000 routes per second) with a peak of about 740 MB of
 VRAM.
+
+## Sharing one PC
+
+`tools/pcshare.py` lets the long jobs of several agents share one processor and
+one GPU. All jobs together stay within one thread limit, which can be changed
+while they run, and jobs on the GPU take turns. `tools/pcshare_window.py` shows
+the jobs and the limits in a window. The rules for agents are in
+[AGENTS.md](AGENTS.md).

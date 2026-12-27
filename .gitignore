@@ -3,3 +3,4 @@ __pycache__/
 *.pyc
 .venv/
 results/
+experiments/word_model_n6/out/

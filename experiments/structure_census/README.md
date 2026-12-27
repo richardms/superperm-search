@@ -18,6 +18,5 @@ or a row of 5 or 6 of the main path). Two strings are compared under all 5,040 r
 python3 experiments/structure_census/six_symbols.py [STRINGS.txt.xz] [OUT_DIR]     # 5 minutes
 ```
 
-The same census on the 45,116 known strings of 872 letters (the file is in the project files, not in the
-repository). Results in `data/structure_census/six_symbols.json` and `.npz`, read in section 7 of
-`docs/structure_census.md`.
+The same census on the 45,116 known strings of 872 letters (`data/known/n6_minimal_872_all45116.txt.xz`).
+Results in `data/structure_census/six_symbols.json` and `.npz`, read in section 7 of `docs/structure_census.md`.
