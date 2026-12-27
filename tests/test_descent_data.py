@@ -139,8 +139,8 @@ def test_the_two_passes_over_egans_strings_agree(runs, summary):
         q = now[(r["a"], r["cycle"])]
         if any(r[k] != q[k] for k in r if k not in ("run", "seconds")):
             assert r["status"] == "time"
-            differ.append(dict(a=r["a"], cycle=r["cycle"], first=r["status"], first_seconds=r["seconds"],
-                               now=q["status"], now_by=q["by"], now_seconds=q["seconds"]))
+            differ.append(dict(a=r["a"], a_sha=r["a_sha"], cycle=r["cycle"], first=r["status"],
+                               first_seconds=r["seconds"], now=q["status"], now_by=q["by"], now_seconds=q["seconds"]))
     fp = summary["egan_k100"]["first_pass"]
     assert fp == dict(regions=len(runs["egan_k100_first"]), same=len(runs["egan_k100_first"]) - len(differ),
                       differ=differ)

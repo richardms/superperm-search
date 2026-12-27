@@ -19,6 +19,8 @@ where they differ from it. The 70 regions grown from 1-cycle 1523467 hold nothin
   `family_relink.family`. The other 70 strings of 5,906 there, issue 73's complete lists, are 1 apart: record-type,
   and the control (`data/descent/control_record_type_5906.txt`).
 - Each string spells its own order of first occurrences, so its route is the string itself.
+- The tools number the strings of a file as `family_relink.family` does, by the sha256 of their canonical form: field
+  `a` of each line, with `a_sha` the first 16 hex digits of that sha256 (the string's name).
 
 ## The regions
 
@@ -37,8 +39,9 @@ strings. Joins of at most 4 letters, as before; at most 900 seconds a region.
 - Egan's regions were first run with the bound in plain Python, which changed to the compiled bound part way through,
   then all again with the compiled bound. The table reports the second pass. 593 regions have both: 591 agree in every
   field but the time, and the other 2 ran out of time in the first pass, where the plain bound used most of the 900
-  seconds (string 34 around 1-cycle 1567234: "time" after 916 seconds, now "none" by SAT in 784 seconds; string 34
-  around 1-cycle 1734256: "time" after 914 seconds, now "none" by SAT in 326 seconds).
+  seconds (string 34 (`680cc9a7a060a469`) around 1-cycle 1567234: "time" after 916 seconds, now "none" by SAT in 784
+  seconds; string 34 (`680cc9a7a060a469`) around 1-cycle 1734256: "time" after 914 seconds, now "none" by SAT in 326
+  seconds).
 
 | Run | Regions | Decided by the bound alone | By SAT | "none" | Found | Out of time | Minutes of solving | Median seconds | Most seconds |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
