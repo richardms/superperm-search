@@ -130,6 +130,7 @@ the technique that made each one. Compared with the superpermutators collection 
 | [SAT finisher](docs/sat_finish.md), [with minutes per case](docs/sat_finish_second_pass.md) | Poor at finding strings, but the strongest tool here for proving that a main path has no finish |
 | [Training set for networks](docs/route_training_set.md), [a first network](docs/route_net.md) | 203,725 routes with proved labels, and a small network trained on six symbols only |
 | [Cycle rank as a guide](docs/n7_restrictions/rank_pilot.md), [a weighted bound on it](docs/n7_restrictions/weighted_rank.md) | A proved lower bound on the cycles that every completion of a main path closes, where a string has none. A low bound alone says little about how good a route is |
+| [First tests at eight symbols](docs/n8_plans.md) | A fast search finds the plan behind the record of 46,173 again, but nothing shorter in 28,740 runs. The same move on whole strings of seven symbols reaches 5,908 from nothing when a symmetry is imposed |
 | [Whole-string annealer](experiments/tsp_chain/README.md) | From random starts it reaches 873 at six symbols, but only 5,944 at seven |
 | [Message passing](docs/message_passing.md) | Belief propagation estimates the number of finishes of a main path and guides a beam-search finisher: one new string of 5,907, no way through the short main paths |
 | [Tearing out a part](docs/tear_out.md) | A large-neighbourhood search that solves parts of a finish again exactly. It stalls on short main paths |
