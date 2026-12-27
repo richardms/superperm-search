@@ -17,7 +17,7 @@ Claude and Codex share one processor and one GPU. Richard sets the thread limit 
 * Every job that uses the GPU needs `--gpu`, also with `claim`. One GPU job runs at a time and the owners take turns, so keep each GPU job under about an hour and start the next part as a new job.
 * Change the limits (`limit`, `at`, `forget`, `gpu`) only when Richard asks. The window `pcshare_window.py` shows and changes them too.
 * Write jobs so that they can stop and continue: small parts, and finished parts are skipped.
-* Change the tool in this repository first, by a pull request. The installed copy is replaced only when Richard agrees, both scripts together.
+* Never edit the files in `D:\Projects\pcshare` directly. Change the tool in the repository `richardms/superperm-search` first, by a pull request. The installed copy is replaced only when Richard agrees, both scripts together.
 
 ## Pause, restart and consoles
 
