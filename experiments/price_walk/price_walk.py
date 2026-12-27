@@ -1,0 +1,241 @@
+"""Walks by exact region re-solves with a changed price for heavy joins (issue 140, 27 December 2026).
+
+A join of k letters costs D*k + MU*max(0, k - 2) instead of k.  With MU > 0 a re-solve that trades a row of the main
+path for a loop pays even when the string grows, so a walk from a published 5,905 moves towards fewer rows (towards
+Egan's end of the scale of issue 50); with MU < 0 it moves towards more rows.  With D 1, MU 0 and a cap the walk is a
+descent at the true length that keeps Y, the letters of joins beyond two over the whole string, at most the cap, so
+that the rows cannot come back.
+
+    python experiments/price_walk/price_walk.py START D MU SIZE SECONDS STEPS SEED OUT.jsonl [--cap Y|start]
+
+START is `published:I` (the I-th of `region_relink.published()`), `FILE:I` (the I-th string of FILE in
+`family_relink.family` order) or `WALK.jsonl:I` (the I-th string a walk took, -1 for its last).  Each step grows a
+region of SIZE 1-cycles (`lagrange_sweep.region_of`, from a 1-cycle and a region seed drawn from
+random.Random(SEED)) and asks for a route of the region whose changed cost is at least one below the string's,
+with joins of at most 4 letters: the model of `region.resolve` (issue 191) with the Lagrangian bound of issue 206
+on the changed costs (`lagrange.bound`), SAT (CaDiCaL) with the joins whose reduced cost fits, and at most SECONDS
+(checked between SAT calls).  A route found is taken: the walk goes on from the string it spells (from that
+string's own order of first occurrences, which can only be shorter).
+
+OUT gets a first line with the settings and the start's counts, then one line a step: `step`, `cycle`, `region_seed`,
+`status` ("found", "none" or "time"), `seconds`, `nodes`, `by` (what decided it: "joins", "assignment", "lagrange",
+"degree", "cap" or "sat"), `bound`, `budget`, `joins` (kept for SAT); a step taken adds the string's counts and
+`string`.  The counts, from the route as in issue 50: `L` (letters), `X` (visits to 1-cycles minus 720: the loops),
+`Y`, `w3`, `w4`, `more` (joins of three, four, more letters), `cost` (the changed cost).  Rows = 1 + w3 + w4 + more,
+and the main path holds 720 - 5 X of the 1-cycles.
+"""
+from __future__ import annotations
+
+import argparse
+import itertools
+import json
+import random
+import sys
+import time
+from pathlib import Path
+
+from pysat.card import CardEnc, EncType
+from pysat.formula import IDPool
+from pysat.solvers import Solver
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "experiments" / "region_walk"))
+sys.path.insert(0, str(ROOT / "experiments" / "region_control"))
+import family_relink as FR  # noqa: E402
+import lagrange as L  # noqa: E402
+import lagrange_sweep as LS  # noqa: E402
+import region as R  # noqa: E402
+import region_relink as RL  # noqa: E402
+
+
+def price(k: int, d: int, mu: int) -> int:
+    """The changed cost of a join of k letters."""
+    return d * k + mu * max(0, k - 2)
+
+
+def cost_of(route: list, d: int, mu: int) -> int:
+    return d * len(route[0]) + sum(price(R.weight(p, q), d, mu) for p, q in zip(route, route[1:]))
+
+
+def counts(route: list) -> dict:
+    """Letters, loops X, letters of joins beyond two Y and joins by length, from the route (issue 50's convention)."""
+    w = [R.weight(p, q) for p, q in zip(route, route[1:])]
+    return dict(L=len(route[0]) + sum(w), X=1 + sum(1 for k in w if k >= 2) - 720, Y=sum(max(0, k - 2) for k in w),
+                w3=w.count(3), w4=w.count(4), more=sum(1 for k in w if k > 4))
+
+
+def resolve(route: list, free: set, d: int, mu: int, seconds: float, maxw: int = 4, cap: int | None = None):
+    """-> (status, new route or None, info): a route of the region whose changed cost is at least one below the
+    route's ("found"), a proof that there is none ("none"), or "time".  With `cap`, only routes whose Y is at most
+    cap."""
+    n = len(route[0])
+    t0 = time.time()
+    nodes = R.pieces(route, free)
+    m = len(nodes)
+    target = cost_of(route, d, mu) - 1
+    inner = sum(price(R.weight(p, q), d, mu) for nd in nodes for p, q in zip(nd, nd[1:]))
+    budget = target - d * n - inner          # the changed cost the m - 1 joins may take together
+    info = dict(nodes=m, budget=budget)
+    if budget < d * (m - 1):
+        return "none", None, dict(info, by="joins")
+    D = m                                    # the dummy node: the two ends of the string
+    by_entry = {}
+    for v, nd in enumerate(nodes):
+        by_entry.setdefault(nd[0], []).append(v)
+    w_of, letters = {}, {}
+    for u, nd in enumerate(nodes):
+        p = nd[-1]
+        for k in range(1, maxw + 1):
+            if price(k, d, mu) > budget - d * (m - 2):
+                break
+            for tail in itertools.permutations(p[:k]):
+                q = p[k:] + "".join(tail)
+                if R.weight(p, q) == k:
+                    for v in by_entry.get(q, []):
+                        if v != u:
+                            w_of[(u, v)] = price(k, d, mu)
+                            letters[(u, v)] = k
+    for v in range(m):
+        w_of[(D, v)] = w_of[(v, D)] = 0
+    huge = 10 ** 6
+    cost = [[huge] * (m + 1) for _ in range(m + 1)]
+    for (u, v), k in w_of.items():
+        cost[u][v] = k
+    value, ru, rv = R.assignment(cost)
+    if value > budget:
+        return "none", None, dict(info, by="assignment", bound=value)
+    room = budget - value
+    lb = L.bound(m, w_of, budget, L.exit_sets(nodes, free))
+    info.update(bound=lb["bound"])
+    if lb["proved"]:
+        return "none", None, dict(info, by="lagrange")
+    keep = {e: r // L.SCALE for e, r in lb["reduced"].items() if r <= lb["room"]}
+    pool = IDPool()
+    x = {e: pool.id(("x",) + e) for e in w_of if cost[e[0]][e[1]] - ru[e[0]] - rv[e[1]] <= room and e in keep}
+    info.update(joins=len(x))
+    outs = {u: [] for u in range(m + 1)}
+    ins = {u: [] for u in range(m + 1)}
+    for (u, v), lit in x.items():
+        outs[u].append(lit)
+        ins[v].append(lit)
+    cls = []
+    for u in range(m + 1):
+        for lits in (outs[u], ins[u]):
+            if not lits:
+                return "none", None, dict(info, by="degree")
+            cls += CardEnc.equals(lits=lits, bound=1, vpool=pool, encoding=EncType.seqcounter).clauses
+
+    def atmost(lits, k):
+        if len(lits) > k:
+            cls.extend(CardEnc.atmost(lits=lits, bound=k, vpool=pool, encoding=EncType.mtotalizer).clauses)
+
+    def units(name, per):
+        out = []
+        for e, lit in x.items():
+            for j in range(per(e)):
+                y = pool.id((name,) + e + (j,))
+                cls.extend([[-lit, y], [lit, -y]])
+                out.append(y)
+        return out
+
+    # the changed cost of the joins beyond the least (d a join), as in region.resolve
+    atmost(units("y", lambda e: max(0, w_of[e] - d) if D not in e else 0), budget - d * (m - 1))
+    # a route that fits costs at least the bound plus the reduced costs of its joins (lagrange.py)
+    atmost(units("z", lambda e: keep[e]), lb["room"] // L.SCALE)
+    if cap is not None:
+        yin = sum(max(0, R.weight(p, q) - 2) for nd in nodes for p, q in zip(nd, nd[1:]))
+        if cap < yin:
+            return "none", None, dict(info, by="cap")
+        atmost(units("h", lambda e: max(0, letters[e] - 2) if D not in e else 0), cap - yin)
+    info.update(by="sat")
+    with Solver(name="cadical195", bootstrap_with=cls) as solver:
+        while True:
+            if time.time() - t0 > seconds:
+                return "time", None, info
+            solver.conf_budget(100_000)
+            r = solver.solve_limited()
+            if r is None:
+                continue
+            if not r:
+                return "none", None, info
+            model = {lit for lit in solver.get_model() if lit > 0}
+            succ = {u: v for (u, v), lit in x.items() if lit in model}
+            seen, cycles = set(), []
+            for start in range(m + 1):
+                if start not in seen:
+                    cyc, u = [], start
+                    while u not in seen:
+                        seen.add(u)
+                        cyc.append(u)
+                        u = succ[u]
+                    cycles.append(cyc)
+            if len(cycles) == 1:
+                new, u = [], succ[D]
+                while u != D:
+                    new += nodes[u]
+                    u = succ[u]
+                assert sorted(new) == sorted(route) and cost_of(new, d, mu) <= target
+                return "found", new, info
+            for cyc in cycles:
+                inside = set(cyc)
+                solver.add_clause([lit for (u, v), lit in x.items() if u in inside and v not in inside])
+
+
+def start_string(start: str) -> str:
+    src, i = start.rsplit(":", 1)
+    if src.endswith(".jsonl"):
+        return [json.loads(x)["string"] for x in open(src) if '"string"' in x][int(i)]
+    keys = RL.published() if src == "published" else FR.family(src)
+    return keys[int(i)]
+
+
+def settle(s: str) -> list:
+    """The route of a string, taken again from the string it spells until that no longer changes."""
+    while R.string_of(R.route_of(s, 7)) != s:
+        s = R.string_of(R.route_of(s, 7))
+    return R.route_of(s, 7)
+
+
+def walk(start: str, d: int, mu: int, size: int, seconds: float, steps: int, seed: int, out: str,
+         cap: str | None = None) -> None:
+    route = settle(start_string(start))
+    nb = R.neighbours(7)
+    cycles = sorted(nb)
+    rng = random.Random(seed)
+    ymax = None if cap is None else (counts(route)["Y"] if cap == "start" else int(cap))
+    with open(out, "w") as fh:
+        head = dict(step=0, start=start, D=d, MU=mu, size=size, seconds=seconds, seed=seed, cap=ymax,
+                    **counts(route), cost=cost_of(route, d, mu))
+        fh.write(json.dumps(head) + "\n")
+        for step in range(1, steps + 1):
+            cyc = rng.choice(cycles)
+            region_seed = rng.randrange(10 ** 9)
+            free = LS.region_of(cyc, size, nb, region_seed)
+            t0 = time.time()
+            status, new, info = resolve(route, free, d, mu, seconds, cap=ymax)
+            row = dict(step=step, cycle=cyc, region_seed=region_seed, status=status,
+                       seconds=round(time.time() - t0, 2), **info)
+            if status == "found":
+                route = settle(R.string_of(new))
+                row.update(**counts(route), cost=cost_of(route, d, mu), string=R.string_of(route))
+            fh.write(json.dumps(row) + "\n")
+            fh.flush()
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("start")
+    ap.add_argument("d", type=int)
+    ap.add_argument("mu", type=int)
+    ap.add_argument("size", type=int)
+    ap.add_argument("seconds", type=float)
+    ap.add_argument("steps", type=int)
+    ap.add_argument("seed", type=int)
+    ap.add_argument("out")
+    ap.add_argument("--cap", default=None, help="most letters of joins beyond two: a number, or 'start'")
+    a = ap.parse_args(argv)
+    walk(a.start, a.d, a.mu, a.size, a.seconds, a.steps, a.seed, a.out, a.cap)
+
+
+if __name__ == "__main__":
+    main()
