@@ -1,0 +1,1016 @@
+diff --git a/README.md b/README.md
+index bd7f388..5371bc5 100644
+--- a/README.md
++++ b/README.md
+@@ -127,7 +127,7 @@ the technique that made each one. Compared with the superpermutators collection
+ 
+ | Note | Result |
+ |---|---|
+-| [Controls for a closed neighbourhood](docs/window_control.md) | Re-solving any window of up to 60 letters exactly shortens none of ten strings one letter above the shortest at five symbols, nor the standard 873 at six. The record survives windows of up to 100 letters too, so that says nothing about 5,904 |
++| [Controls for a closed neighbourhood](docs/window_control.md) | No one-letter shortening by re-solving a window of up to 60 letters in ten strings one letter above the shortest at five symbols, nor the standard 873 at six. The record survives the same test up to 100 letters, so that says nothing about 5,904 |
+ | [SAT finisher](docs/sat_finish.md), [with minutes per case](docs/sat_finish_second_pass.md) | Poor at finding strings, but the strongest tool here for proving that a main path has no finish |
+ | [Training set for networks](docs/route_training_set.md), [a first network](docs/route_net.md) | 203,725 routes with proved labels, and a small network trained on six symbols only |
+ | [Cycle rank as a guide](docs/n7_restrictions/rank_pilot.md), [a weighted bound on it](docs/n7_restrictions/weighted_rank.md) | A proved lower bound on the cycles that every completion of a main path closes, where a string has none. A low bound alone says little about how good a route is |
+diff --git a/experiments/window_control/window.py b/experiments/window_control/window.py
+index 1d6a479..72ca1c3 100644
+--- a/experiments/window_control/window.py
++++ b/experiments/window_control/window.py
+@@ -9,8 +9,10 @@ windows and stops a branch as soon as it has wasted more; failed states (letters
+ permutations covered) are cached.  A second bound counts the arcs of needed permutations on their 1-cycles (see
+ `replace`).  An answer "none" is a proof.
+ 
+-`sweep` makes the move over every window of w letters (moved on by `step`), taking every shorter replacement it
+-finds (one letter shorter, then one more, while that works), and repeats until a whole pass changes nothing.  Its
++`sweep` makes the move over sampled windows of up to w letters (moved on by `step`), trying all shorter
++replacement lengths not excluded by the counting bound, and repeats until a whole pass changes nothing.
++A complete final pass proves closure at sampled starts; by containment it proves closure at every start
++for widths <= w - step + 1. An undecided window does not prove closure.  Its
+ starting strings are the greedy strings of the control of #182 (`greedy` here is the same generator).
+ 
+     python experiments/window_control/window.py N SEED COUNT W STEP SECONDS OUT.jsonl
+@@ -18,9 +20,10 @@ starting strings are the greedy strings of the control of #182 (`greedy` here is
+ 
+ One line per string: `n`, `seed` and `index` (the greedy string's seed and place; for strings from a file `seed` is
+ null and `index` is the line number, from 0), `w`, `step`, `limit` (seconds per window), `start` and `end` (lengths),
+-`passes`, `gains` (letters gained per pass), `timeouts` (windows left undecided), `seconds`, `end_string`, and for
+-strings from a file `source` (the file's name).  Both modes skip strings whose `index` is already in OUT, so a run
+-can be stopped and started again.
++`passes`, `gains` (letters gained per pass), `timeouts` (undecided windows in final no-gain pass),
++`timeout_attempts` (all passes), `search` ("all_shorter_lengths"), `seconds`, `end_string`, and for
++strings from a file `source` (the file's name). Both modes skip already recorded indices in OUT for the
++same settings; use a new output file rather than silently mixing historical one-letter runs with these results.
+ """
+ from __future__ import annotations
+ 
+@@ -62,6 +65,8 @@ def greedy(n: int, rng: random.Random) -> str:
+ 
+ def replace(s: str, a: int, b: int, k: int, deadline: float = math.inf):
+     """A middle of exactly k letters for s[a:b], or None if there is none (proved).  Raises Timeout."""
++    if time.time() > deadline:
++        raise Timeout
+     sym = sorted(set(s))
+     n = len(sym)
+     P, S = s[:a], s[b:]
+@@ -157,24 +162,41 @@ def replace(s: str, a: int, b: int, k: int, deadline: float = math.inf):
+     return go(P, 0, 0, 0, sum(arcs_of[m] for m in left))
+ 
+ 
+-def sweep(s: str, w: int, step: int, seconds: float = 5.0):
+-    """-> (string, passes, letters gained per pass, windows left undecided)."""
++def sweep(s: str, w: int, step: int, seconds: float = 5.0, *, all_lengths: bool = True,
++          with_attempts: bool = False):
++    """Return (string, passes, gains, final undecided), plus cumulative attempts if requested.
++
++    By default try all shorter lengths: infeasibility at k does not in
++    general imply infeasibility at k-1. all_lengths=False reproduces the
++    historical one-letter descent for comparison, not all-length closure.
++    """
++    if w < 1 or step < 1 or seconds < 0:
++        raise ValueError("positive window/step and nonnegative seconds required")
+     n = len(set(s))
+     total = math.factorial(n)
+-    gains, timeouts = [], 0
++    gains, attempts = [], 0
+     while True:
+-        gained = 0
++        gained, undecided = 0, 0
+         a = 0
+         while a < len(s):
+             b = min(len(s), a + w)
+-            for k in range(b - a - 1, -1, -1):
++            deadline = time.time() + seconds
++            # At most k+n-1 starts are not entirely inside P or S.
++            # P,S are unchanged when this window is shortened, so the
++            # bound stays valid through every accepted replacement.
++            need = total - len(permutations_in(s[:a], n) | permutations_in(s[b:], n))
++            lower = max(0, need - n + 1)
++            for k in range(b - a - 1, lower - 1, -1):
+                 try:
+-                    mid = replace(s, a, b, k, time.time() + seconds)
++                    mid = replace(s, a, b, k, deadline)
+                 except Timeout:
+-                    timeouts += 1
++                    undecided += 1
++                    attempts += 1
+                     break
+                 if mid is None:
+-                    break
++                    if not all_lengths:
++                        break
++                    continue
+                 t = s[:a] + mid + s[b:]
+                 assert len(permutations_in(t, n)) == total, "a permutation was lost"
+                 gained += len(s) - len(t)
+@@ -182,13 +204,19 @@ def sweep(s: str, w: int, step: int, seconds: float = 5.0):
+             a += step
+         gains.append(gained)
+         if not gained:
+-            return s, len(gains), gains, timeouts
++            result = s, len(gains), gains, undecided
++            return result + (attempts,) if with_attempts else result
+ 
+ 
+ def run(n, seed, starts, w, step, seconds, out, source=None):
+     try:
+         with open(out) as fh:
+-            done = {json.loads(line)["index"] for line in fh if line.strip()}
++            previous = [json.loads(line) for line in fh if line.strip()]
++        settings = dict(n=n, seed=seed, w=w, step=step, limit=seconds, source=source,
++                        search="all_shorter_lengths")
++        if any(any(row.get(k) != v for k, v in settings.items()) for row in previous):
++            raise ValueError("different search settings or historical output; use a new output file")
++        done = {row["index"] for row in previous}
+     except FileNotFoundError:
+         done = set()
+     with open(out, "a") as fh:
+@@ -196,9 +224,10 @@ def run(n, seed, starts, w, step, seconds, out, source=None):
+             if i in done:
+                 continue
+             t0 = time.time()
+-            s, passes, gains, timeouts = sweep(s0, w, step, seconds)
++            s, passes, gains, timeouts, attempts = sweep(s0, w, step, seconds, with_attempts=True)
+             d = dict(n=n, seed=seed, index=i, w=w, step=step, limit=seconds, start=len(s0), end=len(s), passes=passes,
+-                     gains=gains, timeouts=timeouts, seconds=round(time.time() - t0, 1), end_string=s)
++                     gains=gains, timeouts=timeouts, timeout_attempts=attempts, search="all_shorter_lengths",
++                     seconds=round(time.time() - t0, 1), end_string=s)
+             if source is not None:
+                 d["source"] = source
+             fh.write(json.dumps(d) + "\n")
+diff --git a/docs/window_control.md b/docs/window_control.md
+index 9d9d7ba..1f4f445 100644
+--- a/docs/window_control.md
++++ b/docs/window_control.md
+@@ -17,9 +17,11 @@ States that failed (letters placed, last n - 1 letters, permutations met) are ca
+ 
+ Near the ends of the string the count takes only the windows that exist; that is the exact count Codex gave on the issue.
+ 
+-`sweep` tries the move on every window (step 1) or on every third window (step 3), takes each shorter replacement it finds (then tries one letter fewer again), and repeats until a whole pass changes nothing. A window gets 5 seconds; one not decided in time counts as undecided and stays as it is. So a string that ends with no undecided window is proved to have no window of w letters that w - 1 letters can replace. Codex pointed out on the issue that the move is nested in w: a shorter replacement of a window of v letters is one of every wider window that holds it (keep the added letters as they are). So such a string has no such window of any smaller width either.
++The archived `sweep` tried every window (step 1) or every third window (step 3), took each one-letter-shorter replacement it found, tried one letter fewer again, and repeated until a pass changed nothing. It stopped trying a given window on the first infeasible length. Those runs establish **one-letter** shortening negatives only. Codex pointed out that the move is nested in w: extend a shorter replacement to any containing window by retaining the added letters, preserving the amount removed. With step 1 and no timed-out windows in the final pass this proves no one-letter shortening at any width up to w. With step 3 the same conclusion holds at all starts only up to w - 2 (at the sampled starts themselves up to w); the preceding sampled start covers any smaller stretch. No closure is claimed from an incomplete final pass.
+ 
+-Checks in `tests/test_window_control.py`: the search agrees with trying every replacement at three and four symbols and with a separate SAT model at five; in random windows, whenever one letter fewer was impossible, every shorter length was impossible too; greedy strings and the runs come out the same again.
++A negative at one replacement length does not imply a negative at every smaller length. For example the valid n=3 string `3231312313213` permits deleting `31` at [4:6] entirely, but replacing it by any one symbol loses a permutation. The corrected sweep tries all shorter lengths down to the necessary counting bound, uses one deadline per sampled start for all lengths (also after a successful move), and records both final-pass undecided windows and cumulative timeout attempts. A final pass of this corrected sweep with no undecided windows proves all-shorter-length closure in the step-dependent scope above. The published historical lengths and timings below are unchanged; they used a separate time budget for each attempted replacement length.
++
++Checks in `tests/test_window_control.py`: the search agrees with trying every replacement at three and four symbols and with a separate SAT model at five. The corrected sweep has regressions for the nonmonotone example, its shared deadline and final-pass accounting. Legacy zero-timeout quick rows can be replayed in historical one-letter mode.
+ 
+ ## Strings
+ 
+@@ -29,7 +31,7 @@ Checks in `tests/test_window_control.py`: the search agrees with trying every re
+ 
+ ## Results
+ 
+-| Symbols | Strings | Window | Step | Lengths at the end (count) | Shorter | Reached the shortest | Undecided windows |
++| Symbols | Strings | Window | Step | Lengths at the end (count) | Shorter | Reached the shortest | Timed-out attempts (all passes) |
+ |---|---|---:|---:|---|---:|---:|---:|
+ | 4 | 40 greedy strings | 4 | 1 | 33 (12), 34 (10), 35 (18) | 0 of 40 | 12 | 0 |
+ | 4 | 40 greedy strings | 6 | 1 | 33 (12), 34 (18), 35 (10) | 8 of 40 | 12 | 0 |
+@@ -72,18 +74,30 @@ Checks in `tests/test_window_control.py`: the search agrees with trying every re
+ | 7 | the record | 60 | 1 | 5,905 | 0 of 1 | - | 0 |
+ | 7 | the record | 100 | 1 | 5,905 | 0 of 1 | - | 0 |
+ 
+-The shortest lengths are 33, 153 and 872 at four, five and six symbols; at seven symbols the shortest is not known (the record is 5,905). Start lengths: greedy strings at five symbols 158, 159, 160, 161, 163 and 166, at six 916, 921 and 924. All runs: `data/window_control/runs.jsonl.gz`, one line per string and window size with the end string; `summary.json` is the table above. Left out because they take hours a string: windows of 100 letters at five symbols, of 150 at six, and of more than 100 on the record.
++The shortest lengths are 33, 153 and 872 at four, five and six symbols; at seven symbols the shortest is not known (the record is 5,905). Start lengths: greedy strings at five symbols 158, 159, 160, 161, 163 and 166, at six 916, 921 and 924. All historical runs: `data/window_control/runs.jsonl.gz`, one line per string and window size with the end string. Its `timeouts` field is cumulative across passes, not the number of distinct undecided final windows. `summary.json` preserves the counts of attempts and separately gives lower/upper bounds on final undecided windows (and strings with such windows). For rows with one pass, or with zero attempts, the final count is exact. Otherwise it cannot be recovered from the archive; a new final-pass scan is needed, not a guessed count. Here are the affected groups:
++
++| Symbols / set | Window | Cumulative attempts | Final undecided windows (range) |
++|---|---:|---:|---:|
++| 5 greedy | 40 | 7 | 0–7 |
++| 5 greedy | 50 | 69 | 0–69 |
++| 5 near 154 | 80 | 22 | 9–22 |
++| 5 near 155 | 60 | 1 | 1 |
++| 5 near 155 | 80 | 116 | 89–116 |
++| 6 greedy | 30 | 11 | 0–11 |
++| 6 near 873–880 | 100 | 80 | 80 |
++
++Left out because they take hours a string: windows of 100 letters at five symbols, of 150 at six, and of more than 100 on the record.
+ 
+ ## What it says
+ 
+-A string one letter shorter that keeps all of a string but one stretch of at most w letters would have been found: the window of w letters that starts where the stretch starts holds it (with step 3, a stretch of at most w - 2 letters). So when a string ends with no undecided window, every string one letter shorter differs from it over more than w letters.
++For the historical results, a one-letter-shorter string that differs only by replacing a stretch of at most w letters (step 1), or at most w - 2 letters (step 3), would be detected by a fully decided final pass. A sampled start can cover a stretch up to w. This does not rule out a multi-letter shortening, an unchecked width-w start in a step-3 sweep, or a timed-out case. The one-letter no-gain observations on near-shortest controls and the record used step 1 and zero timeouts at the stated widths.
+ 
+ - At four symbols a window has to cover about half the string (16 of 33 to 35 letters) before most greedy strings reach the shortest (37 of 40).
+ - At five symbols greedy strings end at 154 and above even with windows of 50 letters, 31% of the string (every third window).
+ - No string of 154 got shorter with windows of up to 60 letters (39% of the string), and every one of those windows was decided. With windows of 80 letters (52%) one of the 10 became 153, a shortest string. Of the strings of 155, none got shorter with windows of 10 or 20, one with windows of 30 to 50 and two with windows of 60 and 80; the shortest end was 154.
+ - At six symbols every window of up to 60 letters (7% of the string) of the standard 873, one letter above the shortest, and of the annealer strings of 875 to 880 was decided, and none can be re-solved one letter shorter. With windows of 100 letters (11%) none got shorter either, but 80 windows in 5 of the 7 strings stayed undecided. Greedy strings of 916, 921 and 924 letters changed by at most 5 letters with windows of 30.
+ - The record survives every window of up to 100 letters (2% of it), with every window decided. After these controls this says nothing about 5,904: strings that are known not to be shortest survive the same move with windows that are a far larger part of the string.
+-- The whole-string annealer, whose move changes the order of whole pieces, reaches 153 at five symbols in seconds and 873 at six (`experiments/tsp_chain/README.md`). Here the step from 154 to 153 needed a window of more than 39% of the string: it is not a local repair. A search near the record needs moves of that size, and a closed neighbourhood under local moves is no sign that the record is shortest.
++- The whole-string annealer, whose move changes the order of whole pieces, reaches 153 at five symbols in seconds and 873 at six (`experiments/tsp_chain/README.md`). Here the step from 154 to 153 needed a window of more than 39% of the string: it is not a local repair. This suggests testing larger or qualitatively different moves near the record; it does not prove that all moves below that fractional size fail at seven symbols. A closed neighbourhood under local moves is no sign that the record is shortest.
+ 
+ ## Files
+ 
+diff --git a/tests/test_window_control.py b/tests/test_window_control.py
+index c3e6ca6..eb25f99 100644
+--- a/tests/test_window_control.py
++++ b/tests/test_window_control.py
+@@ -107,19 +107,60 @@ def test_replace_agrees_with_a_sat_model_at_five_symbols(seed):
+             assert not sat_middle(s, a, b, k - 1), (s, a, b, k)
+ 
+ 
+-def test_no_shorter_middle_below_a_length_that_has_none():
+-    # the sweep shortens a window one letter at a time while that works; check that no length below one that has
+-    # no middle has one, for every length of random windows
+-    for n, lo, hi in ((4, 3, 12), (5, 6, 18)):
+-        for seed in range(1, 4):
+-            rng = random.Random(seed)
+-            s = window.greedy(n, rng)
+-            for a, b in windows(s, rng, 10, lo, hi):
+-                feasible = [window.replace(s, a, b, k) is not None for k in range(b - a + 1)]
+-                assert feasible[b - a]
+-                first_none = next((k for k in range(b - a, -1, -1) if not feasible[k]), None)
+-                if first_none is not None:
+-                    assert not any(feasible[:first_none]), (n, seed, a, b, feasible)
++def test_failure_at_one_length_does_not_rule_out_shorter():
++    # Valid n=3 input, delete 31 in the middle: all six permutations stay.
++    # Replacing that pair by any one symbol loses at least one permutation.
++    s = "3231312313213"
++    a, b = 4, 6
++    assert holds_all(s, 3)
++    assert every_middle(s, a, b, 1) is None
++    assert every_middle(s, a, b, 0) == ""
++    assert window.replace(s, a, b, 1) is None
++    assert window.replace(s, a, b, 0) == ""
++
++
++def test_sweep_attempts_smaller_lengths_after_negative(monkeypatch):
++    s = "3231312313213"
++    calls = []
++    original = window.replace
++
++    def only_target(t, a, b, k, deadline):
++        if t == s and (a, b) == (4, 6):
++            calls.append((k, deadline))
++            return original(t, a, b, k, deadline)
++        return None
++
++    monkeypatch.setattr(window, "replace", only_target)
++    end, passes, gains, undecided = window.sweep(s, 2, 1, 5)
++    assert end == s[:4] + s[6:] and gains == [2, 0] and undecided == 0
++    assert [c[0] for c in calls] == [1, 0]
++    assert calls[0][1] == calls[1][1]
++
++
++def test_same_deadline_after_success_and_final_timeout_counts(monkeypatch):
++    # In the changing pass, append-based padding lets one window shorten
++    # twice, then an earlier timeout must not be called a final timeout.
++    s = "123121321111"
++    calls = []
++    original = window.replace
++
++    def fake(t, a, b, k, deadline):
++        if t == s and a == 0:
++            raise window.Timeout
++        if a == 9:
++            if len(t) >= 11:
++                calls.append(deadline)
++                return original(t, a, b, k, deadline)
++            if len(t) == 10 and k == 0:
++                calls.append(deadline)
++                raise window.Timeout
++        return None
++
++    monkeypatch.setattr(window, "replace", fake)
++    end, passes, gains, undecided, attempts = window.sweep(s, 3, 3, 5, with_attempts=True)
++    assert end == "1231213211" and gains == [2, 0]
++    assert passes == 2 and undecided == 1 and attempts == 3
++    assert len(calls) == 4 and calls[0] == calls[1] == calls[2]
+ 
+ 
+ def test_greedy_strings_are_superpermutations_and_come_out_again():
+@@ -156,6 +197,7 @@ def test_the_cli_writes_one_line_per_string_and_skips_done_ones(tmp_path):
+     window.main(["4", "1", "3", "8", "3", "5", str(out)])
+     rows = [json.loads(line) for line in out.read_text().splitlines()]
+     assert [r["index"] for r in rows] == [0, 1, 2]
++    assert all(r["search"] == "all_shorter_lengths" and r["timeout_attempts"] >= r["timeouts"] for r in rows)
+     window.main(["4", "1", "3", "8", "3", "5", str(out)])
+     assert len(out.read_text().splitlines()) == 3
+     starts = tmp_path / "starts.txt"
+@@ -165,3 +207,12 @@ def test_the_cli_writes_one_line_per_string_and_skips_done_ones(tmp_path):
+     rows2 = [json.loads(line) for line in out2.read_text().splitlines()]
+     assert [r["source"] for r in rows2] == ["starts.txt"] * 3 and all(r["seed"] is None for r in rows2)
+     assert [r["end_string"] for r in rows2] == [r["end_string"] for r in rows]
++
++
++def test_cli_does_not_silently_resume_historical_rows(tmp_path):
++    import json
++
++    out = tmp_path / "old.jsonl"
++    out.write_text(json.dumps(dict(index=0, n=4, seed=1, w=8, step=3, limit=5.0)) + "\n")
++    with pytest.raises(ValueError, match="historical output"):
++        window.main(["4", "1", "3", "8", "3", "5", str(out)])
+diff --git a/tests/test_window_control_data.py b/tests/test_window_control_data.py
+index 67bbc4f..69394bb 100644
+--- a/tests/test_window_control_data.py
++++ b/tests/test_window_control_data.py
+@@ -92,8 +92,16 @@ def test_the_summary_agrees_with_the_rows():
+             assert g["reached_shortest"] == sum(r["end"] == SHORTEST[g["n"]] for r in rows)
+         else:
+             assert g["reached_shortest"] is None
+-        assert g["undecided_windows"] == sum(r["timeouts"] for r in rows)
+-        assert g["strings_with_undecided"] == sum(r["timeouts"] > 0 for r in rows)
++        assert g["timeout_attempts"] == sum(r["timeouts"] for r in rows)
++        assert g["strings_with_timeout_attempts"] == sum(r["timeouts"] > 0 for r in rows)
++        # Only a single-pass row or zero cumulative timeouts determines
++        # the historical final count exactly. Never invent a final count.
++        lower = [r["timeouts"] if r["passes"] == 1 else 0 for r in rows]
++        upper = [min(r["timeouts"], (r["end"] + r["step"] - 1) // r["step"]) for r in rows]
++        assert g["final_undecided_min"] == sum(lower)
++        assert g["final_undecided_max"] == sum(upper)
++        assert g["strings_with_final_undecided_min"] == sum(x > 0 for x in lower)
++        assert g["strings_with_final_undecided_max"] == sum(x > 0 for x in upper)
+ 
+ 
+ def test_the_start_files():
+@@ -123,5 +131,5 @@ def test_rows_come_out_again():
+         picked += some[:: max(1, len(some) // 3)][:3]
+     assert len(picked) >= 10
+     for r in picked:
+-        s, passes, gains, timeouts = window.sweep(start_string(r), r["w"], r["step"], r["limit"])
++        s, passes, gains, timeouts = window.sweep(start_string(r), r["w"], r["step"], r["limit"], all_lengths=False)
+         assert (s, passes, gains, timeouts) == (r["end_string"], r["passes"], r["gains"], r["timeouts"]), r["index"]
+diff --git a/data/window_control/summary.json b/data/window_control/summary.json
+index 4db16c7..3a10370 100644
+--- a/data/window_control/summary.json
++++ b/data/window_control/summary.json
+@@ -25,9 +25,13 @@
+    },
+    "shortened": 0,
+    "reached_shortest": 12,
+-   "undecided_windows": 0,
+-   "strings_with_undecided": 0,
+-   "seconds": 0.0
++   "seconds": 0.0,
++   "timeout_attempts": 0,
++   "strings_with_timeout_attempts": 0,
++   "final_undecided_min": 0,
++   "final_undecided_max": 0,
++   "strings_with_final_undecided_min": 0,
++   "strings_with_final_undecided_max": 0
+   },
+   {
+    "n": 4,
+@@ -48,9 +52,13 @@
+    },
+    "shortened": 8,
+    "reached_shortest": 12,
+-   "undecided_windows": 0,
+-   "strings_with_undecided": 0,
+-   "seconds": 0.0
++   "seconds": 0.0,
++   "timeout_attempts": 0,
++   "strings_with_timeout_attempts": 0,
++   "final_undecided_min": 0,
++   "final_undecided_max": 0,
++   "strings_with_final_undecided_min": 0,
++   "strings_with_final_undecided_max": 0
+   },
+   {
+    "n": 4,
+@@ -71,9 +79,13 @@
+    },
+    "shortened": 8,
+    "reached_shortest": 12,
+-   "undecided_windows": 0,
+-   "strings_with_undecided": 0,
+-   "seconds": 0.0
++   "seconds": 0.0,
++   "timeout_attempts": 0,
++   "strings_with_timeout_attempts": 0,
++   "final_undecided_min": 0,
++   "final_undecided_max": 0,
++   "strings_with_final_undecided_min": 0,
++   "strings_with_final_undecided_max": 0
+   },
+   {
+    "n": 4,
+@@ -94,9 +106,13 @@
+    },
+    "shortened": 8,
+    "reached_shortest": 12,
+-   "undecided_windows": 0,
+-   "strings_with_undecided": 0,
+-   "seconds": 0.0
++   "seconds": 0.0,
++   "timeout_attempts": 0,
++   "strings_with_timeout_attempts": 0,
++   "final_undecided_min": 0,
++   "final_undecided_max": 0,
++   "strings_with_final_undecided_min": 0,
++   "strings_with_final_undecided_max": 0
+   },
+   {
+    "n": 4,
+@@ -117,9 +133,13 @@
+    },
+    "shortened": 8,
+    "reached_shortest": 12,
+-   "undecided_windows": 0,
+-   "strings_with_undecided": 0,
+-   "seconds": 0.0
++   "seconds": 0.0,
++   "timeout_attempts": 0,
++   "strings_with_timeout_attempts": 0,
++   "final_undecided_min": 0,
++   "final_undecided_max": 0,
++   "strings_with_final_undecided_min": 0,
++   "strings_with_final_undecided_max": 0
+   },
+   {
+    "n": 4,
+@@ -139,9 +159,13 @@
+    },
+    "shortened": 18,
+    "reached_shortest": 12,
+-   "undecided_windows": 0,
+-   "strings_with_undecided": 0,
+-   "seconds": 0.0
++   "seconds": 0.0,
++   "timeout_attempts": 0,
++   "strings_with_timeout_attempts": 0,
++   "final_undecided_min": 0,
++   "final_undecided_max": 0,
++   "strings_with_final_undecided_min": 0,
++   "strings_with_final_undecided_max": 0
+   },
+   {
+    "n": 4,
+@@ -161,9 +185,13 @@
+    },
+    "shortened": 28,
+    "reached_shortest": 37,
+-   "undecided_windows": 0,
+-   "strings_with_undecided": 0,
+-   "seconds": 0.0
++   "seconds": 0.0,
++   "timeout_attempts": 0,
++   "strings_with_timeout_attempts": 0,
++   "final_undecided_min": 0,
++   "final_undecided_max": 0,
++   "strings_with_final_undecided_min": 0,
++   "strings_with_final_undecided_max": 0
+   },
+   {
+    "n": 4,
+@@ -183,9 +211,13 @@
+    },
+    "shortened": 28,
+    "reached_shortest": 33,
+-   "undecided_windows": 0,
+-   "strings_with_undecided": 0,
+-   "seconds": 0.0
++   "seconds": 0.0,
++   "timeout_attempts": 0,
++   "strings_with_timeout_attempts": 0,
++   "final_undecided_min": 0,
++   "final_undecided_max": 0,
++   "strings_with_final_undecided_min": 0,
++   "strings_with_final_undecided_max": 0
+   },
+   {
+    "n": 4,
+@@ -205,9 +237,13 @@
+    },
+    "shortened": 28,
+    "reached_shortest": 36,
+-   "undecided_windows": 0,
+-   "strings_with_undecided": 0,
+-   "seconds": 0.6
++   "seconds": 0.6,
++   "timeout_attempts": 0,
++   "strings_with_timeout_attempts": 0,
++   "final_undecided_min": 0,
++   "final_undecided_max": 0,
++   "strings_with_final_undecided_min": 0,
++   "strings_with_final_undecided_max": 0
+   },
+   {
+    "n": 4,
+@@ -227,9 +263,13 @@
+    },
+    "shortened": 28,
+    "reached_shortest": 30,
+-   "undecided_windows": 0,
+-   "strings_with_undecided": 0,
+-   "seconds": 0.0
++   "seconds": 0.0,
++   "timeout_attempts": 0,
++   "strings_with_timeout_attempts": 0,
++   "final_undecided_min": 0,
++   "final_undecided_max": 0,
++   "strings_with_final_undecided_min": 0,
++   "strings_with_final_undecided_max": 0
+   },
+   {
+    "n": 5,
+@@ -256,9 +296,13 @@
+    },
+    "shortened": 1,
+    "reached_shortest": 0,
+-   "undecided_windows": 0,
+-   "strings_with_undecided": 0,
+-   "seconds": 0.0
++   "seconds": 0.0,
++   "timeout_attempts": 0,
++   "strings_with_timeout_attempts": 0,
++   "final_undecided_min": 0,
++   "final_undecided_max": 0,
++   "strings_with_final_undecided_min": 0,
++   "strings_with_final_undecided_max": 0
+   },
+   {
+    "n": 5,
+@@ -285,9 +329,13 @@
+    },
+    "shortened": 6,
+    "reached_shortest": 0,
+-   "undecided_windows": 0,
+-   "strings_with_undecided": 0,
+-   "seconds": 3.7
++   "seconds": 3.7,
++   "timeout_attempts": 0,
++   "strings_with_timeout_attempts": 0,
++   "final_undecided_min": 0,
++   "final_undecided_max": 0,
++   "strings_with_final_undecided_min": 0,
++   "strings_with_final_undecided_max": 0
+   },
+   {
+    "n": 5,
+@@ -314,9 +362,13 @@
+    },
+    "shortened": 7,
+    "reached_shortest": 0,
+-   "undecided_windows": 0,
+-   "strings_with_undecided": 0,
+-   "seconds": 31.1
++   "seconds": 31.1,
++   "timeout_attempts": 0,
++   "strings_with_timeout_attempts": 0,
++   "final_undecided_min": 0,
++   "final_undecided_max": 0,
++   "strings_with_final_undecided_min": 0,
++   "strings_with_final_undecided_max": 0
+   },
+   {
+    "n": 5,
+@@ -344,9 +396,13 @@
+    },
+    "shortened": 9,
+    "reached_shortest": 0,
+-   "undecided_windows": 7,
+-   "strings_with_undecided": 5,
+-   "seconds": 195.5
++   "seconds": 195.5,
++   "timeout_attempts": 7,
++   "strings_with_timeout_attempts": 5,
++   "final_undecided_min": 0,
++   "final_undecided_max": 7,
++   "strings_with_final_undecided_min": 0,
++   "strings_with_final_undecided_max": 5
+   },
+   {
+    "n": 5,
+@@ -373,9 +429,13 @@
+    },
+    "shortened": 10,
+    "reached_shortest": 0,
+-   "undecided_windows": 69,
+-   "strings_with_undecided": 9,
+-   "seconds": 710.9
++   "seconds": 710.9,
++   "timeout_attempts": 69,
++   "strings_with_timeout_attempts": 9,
++   "final_undecided_min": 0,
++   "final_undecided_max": 69,
++   "strings_with_final_undecided_min": 0,
++   "strings_with_final_undecided_max": 9
+   },
+   {
+    "n": 5,
+@@ -392,9 +452,13 @@
+    },
+    "shortened": 0,
+    "reached_shortest": 0,
+-   "undecided_windows": 0,
+-   "strings_with_undecided": 0,
+-   "seconds": 0.0
++   "seconds": 0.0,
++   "timeout_attempts": 0,
++   "strings_with_timeout_attempts": 0,
++   "final_undecided_min": 0,
++   "final_undecided_max": 0,
++   "strings_with_final_undecided_min": 0,
++   "strings_with_final_undecided_max": 0
+   },
+   {
+    "n": 5,
+@@ -411,9 +475,13 @@
+    },
+    "shortened": 0,
+    "reached_shortest": 0,
+-   "undecided_windows": 0,
+-   "strings_with_undecided": 0,
+-   "seconds": 0.0
++   "seconds": 0.0,
++   "timeout_attempts": 0,
++   "strings_with_timeout_attempts": 0,
++   "final_undecided_min": 0,
++   "final_undecided_max": 0,
++   "strings_with_final_undecided_min": 0,
++   "strings_with_final_undecided_max": 0
+   },
+   {
+    "n": 5,
+@@ -430,9 +498,13 @@
+    },
+    "shortened": 0,
+    "reached_shortest": 0,
+-   "undecided_windows": 0,
+-   "strings_with_undecided": 0,
+-   "seconds": 0.6
++   "seconds": 0.6,
++   "timeout_attempts": 0,
++   "strings_with_timeout_attempts": 0,
++   "final_undecided_min": 0,
++   "final_undecided_max": 0,
++   "strings_with_final_undecided_min": 0,
++   "strings_with_final_undecided_max": 0
+   },
+   {
+    "n": 5,
+@@ -449,9 +521,13 @@
+    },
+    "shortened": 0,
+    "reached_shortest": 0,
+-   "undecided_windows": 0,
+-   "strings_with_undecided": 0,
+-   "seconds": 1.9
++   "seconds": 1.9,
++   "timeout_attempts": 0,
++   "strings_with_timeout_attempts": 0,
++   "final_undecided_min": 0,
++   "final_undecided_max": 0,
++   "strings_with_final_undecided_min": 0,
++   "strings_with_final_undecided_max": 0
+   },
+   {
+    "n": 5,
+@@ -468,9 +544,13 @@
+    },
+    "shortened": 0,
+    "reached_shortest": 0,
+-   "undecided_windows": 0,
+-   "strings_with_undecided": 0,
+-   "seconds": 7.0
++   "seconds": 7.0,
++   "timeout_attempts": 0,
++   "strings_with_timeout_attempts": 0,
++   "final_undecided_min": 0,
++   "final_undecided_max": 0,
++   "strings_with_final_undecided_min": 0,
++   "strings_with_final_undecided_max": 0
+   },
+   {
+    "n": 5,
+@@ -487,9 +567,13 @@
+    },
+    "shortened": 0,
+    "reached_shortest": 0,
+-   "undecided_windows": 0,
+-   "strings_with_undecided": 0,
+-   "seconds": 22.9
++   "seconds": 22.9,
++   "timeout_attempts": 0,
++   "strings_with_timeout_attempts": 0,
++   "final_undecided_min": 0,
++   "final_undecided_max": 0,
++   "strings_with_final_undecided_min": 0,
++   "strings_with_final_undecided_max": 0
+   },
+   {
+    "n": 5,
+@@ -507,9 +591,13 @@
+    },
+    "shortened": 1,
+    "reached_shortest": 1,
+-   "undecided_windows": 22,
+-   "strings_with_undecided": 6,
+-   "seconds": 413.0
++   "seconds": 413.0,
++   "timeout_attempts": 22,
++   "strings_with_timeout_attempts": 6,
++   "final_undecided_min": 9,
++   "final_undecided_max": 22,
++   "strings_with_final_undecided_min": 5,
++   "strings_with_final_undecided_max": 6
+   },
+   {
+    "n": 5,
+@@ -526,9 +614,13 @@
+    },
+    "shortened": 0,
+    "reached_shortest": 0,
+-   "undecided_windows": 0,
+-   "strings_with_undecided": 0,
+-   "seconds": 0.0
++   "seconds": 0.0,
++   "timeout_attempts": 0,
++   "strings_with_timeout_attempts": 0,
++   "final_undecided_min": 0,
++   "final_undecided_max": 0,
++   "strings_with_final_undecided_min": 0,
++   "strings_with_final_undecided_max": 0
+   },
+   {
+    "n": 5,
+@@ -545,9 +637,13 @@
+    },
+    "shortened": 0,
+    "reached_shortest": 0,
+-   "undecided_windows": 0,
+-   "strings_with_undecided": 0,
+-   "seconds": 0.7
++   "seconds": 0.7,
++   "timeout_attempts": 0,
++   "strings_with_timeout_attempts": 0,
++   "final_undecided_min": 0,
++   "final_undecided_max": 0,
++   "strings_with_final_undecided_min": 0,
++   "strings_with_final_undecided_max": 0
+   },
+   {
+    "n": 5,
+@@ -565,9 +661,13 @@
+    },
+    "shortened": 1,
+    "reached_shortest": 0,
+-   "undecided_windows": 0,
+-   "strings_with_undecided": 0,
+-   "seconds": 2.6
++   "seconds": 2.6,
++   "timeout_attempts": 0,
++   "strings_with_timeout_attempts": 0,
++   "final_undecided_min": 0,
++   "final_undecided_max": 0,
++   "strings_with_final_undecided_min": 0,
++   "strings_with_final_undecided_max": 0
+   },
+   {
+    "n": 5,
+@@ -585,9 +685,13 @@
+    },
+    "shortened": 1,
+    "reached_shortest": 0,
+-   "undecided_windows": 0,
+-   "strings_with_undecided": 0,
+-   "seconds": 9.2
++   "seconds": 9.2,
++   "timeout_attempts": 0,
++   "strings_with_timeout_attempts": 0,
++   "final_undecided_min": 0,
++   "final_undecided_max": 0,
++   "strings_with_final_undecided_min": 0,
++   "strings_with_final_undecided_max": 0
+   },
+   {
+    "n": 5,
+@@ -605,9 +709,13 @@
+    },
+    "shortened": 1,
+    "reached_shortest": 0,
+-   "undecided_windows": 0,
+-   "strings_with_undecided": 0,
+-   "seconds": 37.0
++   "seconds": 37.0,
++   "timeout_attempts": 0,
++   "strings_with_timeout_attempts": 0,
++   "final_undecided_min": 0,
++   "final_undecided_max": 0,
++   "strings_with_final_undecided_min": 0,
++   "strings_with_final_undecided_max": 0
+   },
+   {
+    "n": 5,
+@@ -625,9 +733,13 @@
+    },
+    "shortened": 2,
+    "reached_shortest": 0,
+-   "undecided_windows": 1,
+-   "strings_with_undecided": 1,
+-   "seconds": 163.9
++   "seconds": 163.9,
++   "timeout_attempts": 1,
++   "strings_with_timeout_attempts": 1,
++   "final_undecided_min": 1,
++   "final_undecided_max": 1,
++   "strings_with_final_undecided_min": 1,
++   "strings_with_final_undecided_max": 1
+   },
+   {
+    "n": 5,
+@@ -645,9 +757,13 @@
+    },
+    "shortened": 2,
+    "reached_shortest": 0,
+-   "undecided_windows": 116,
+-   "strings_with_undecided": 9,
+-   "seconds": 1517.6
++   "seconds": 1517.6,
++   "timeout_attempts": 116,
++   "strings_with_timeout_attempts": 9,
++   "final_undecided_min": 89,
++   "final_undecided_max": 116,
++   "strings_with_final_undecided_min": 7,
++   "strings_with_final_undecided_max": 9
+   },
+   {
+    "n": 6,
+@@ -668,9 +784,13 @@
+    },
+    "shortened": 0,
+    "reached_shortest": 0,
+-   "undecided_windows": 0,
+-   "strings_with_undecided": 0,
+-   "seconds": 2.8
++   "seconds": 2.8,
++   "timeout_attempts": 0,
++   "strings_with_timeout_attempts": 0,
++   "final_undecided_min": 0,
++   "final_undecided_max": 0,
++   "strings_with_final_undecided_min": 0,
++   "strings_with_final_undecided_max": 0
+   },
+   {
+    "n": 6,
+@@ -691,9 +811,13 @@
+    },
+    "shortened": 1,
+    "reached_shortest": 0,
+-   "undecided_windows": 0,
+-   "strings_with_undecided": 0,
+-   "seconds": 40.3
++   "seconds": 40.3,
++   "timeout_attempts": 0,
++   "strings_with_timeout_attempts": 0,
++   "final_undecided_min": 0,
++   "final_undecided_max": 0,
++   "strings_with_final_undecided_min": 0,
++   "strings_with_final_undecided_max": 0
+   },
+   {
+    "n": 6,
+@@ -713,9 +837,13 @@
+    },
+    "shortened": 2,
+    "reached_shortest": 0,
+-   "undecided_windows": 11,
+-   "strings_with_undecided": 2,
+-   "seconds": 349.7
++   "seconds": 349.7,
++   "timeout_attempts": 11,
++   "strings_with_timeout_attempts": 2,
++   "final_undecided_min": 0,
++   "final_undecided_max": 11,
++   "strings_with_final_undecided_min": 0,
++   "strings_with_final_undecided_max": 2
+   },
+   {
+    "n": 6,
+@@ -740,9 +868,13 @@
+    },
+    "shortened": 0,
+    "reached_shortest": 0,
+-   "undecided_windows": 0,
+-   "strings_with_undecided": 0,
+-   "seconds": 2.7
++   "seconds": 2.7,
++   "timeout_attempts": 0,
++   "strings_with_timeout_attempts": 0,
++   "final_undecided_min": 0,
++   "final_undecided_max": 0,
++   "strings_with_final_undecided_min": 0,
++   "strings_with_final_undecided_max": 0
+   },
+   {
+    "n": 6,
+@@ -767,9 +899,13 @@
+    },
+    "shortened": 0,
+    "reached_shortest": 0,
+-   "undecided_windows": 0,
+-   "strings_with_undecided": 0,
+-   "seconds": 3.5
++   "seconds": 3.5,
++   "timeout_attempts": 0,
++   "strings_with_timeout_attempts": 0,
++   "final_undecided_min": 0,
++   "final_undecided_max": 0,
++   "strings_with_final_undecided_min": 0,
++   "strings_with_final_undecided_max": 0
+   },
+   {
+    "n": 6,
+@@ -794,9 +930,13 @@
+    },
+    "shortened": 0,
+    "reached_shortest": 0,
+-   "undecided_windows": 0,
+-   "strings_with_undecided": 0,
+-   "seconds": 5.8
++   "seconds": 5.8,
++   "timeout_attempts": 0,
++   "strings_with_timeout_attempts": 0,
++   "final_undecided_min": 0,
++   "final_undecided_max": 0,
++   "strings_with_final_undecided_min": 0,
++   "strings_with_final_undecided_max": 0
+   },
+   {
+    "n": 6,
+@@ -821,9 +961,13 @@
+    },
+    "shortened": 0,
+    "reached_shortest": 0,
+-   "undecided_windows": 0,
+-   "strings_with_undecided": 0,
+-   "seconds": 60.2
++   "seconds": 60.2,
++   "timeout_attempts": 0,
++   "strings_with_timeout_attempts": 0,
++   "final_undecided_min": 0,
++   "final_undecided_max": 0,
++   "strings_with_final_undecided_min": 0,
++   "strings_with_final_undecided_max": 0
+   },
+   {
+    "n": 6,
+@@ -848,9 +992,13 @@
+    },
+    "shortened": 0,
+    "reached_shortest": 0,
+-   "undecided_windows": 80,
+-   "strings_with_undecided": 5,
+-   "seconds": 1192.4
++   "seconds": 1192.4,
++   "timeout_attempts": 80,
++   "strings_with_timeout_attempts": 5,
++   "final_undecided_min": 80,
++   "final_undecided_max": 80,
++   "strings_with_final_undecided_min": 5,
++   "strings_with_final_undecided_max": 5
+   },
+   {
+    "n": 7,
+@@ -867,9 +1015,13 @@
+    },
+    "shortened": 0,
+    "reached_shortest": null,
+-   "undecided_windows": 0,
+-   "strings_with_undecided": 0,
+-   "seconds": 17.8
++   "seconds": 17.8,
++   "timeout_attempts": 0,
++   "strings_with_timeout_attempts": 0,
++   "final_undecided_min": 0,
++   "final_undecided_max": 0,
++   "strings_with_final_undecided_min": 0,
++   "strings_with_final_undecided_max": 0
+   },
+   {
+    "n": 7,
+@@ -886,9 +1038,13 @@
+    },
+    "shortened": 0,
+    "reached_shortest": null,
+-   "undecided_windows": 0,
+-   "strings_with_undecided": 0,
+-   "seconds": 30.6
++   "seconds": 30.6,
++   "timeout_attempts": 0,
++   "strings_with_timeout_attempts": 0,
++   "final_undecided_min": 0,
++   "final_undecided_max": 0,
++   "strings_with_final_undecided_min": 0,
++   "strings_with_final_undecided_max": 0
+   },
+   {
+    "n": 7,
+@@ -905,9 +1061,14 @@
+    },
+    "shortened": 0,
+    "reached_shortest": null,
+-   "undecided_windows": 0,
+-   "strings_with_undecided": 0,
+-   "seconds": 147.1
++   "seconds": 147.1,
++   "timeout_attempts": 0,
++   "strings_with_timeout_attempts": 0,
++   "final_undecided_min": 0,
++   "final_undecided_max": 0,
++   "strings_with_final_undecided_min": 0,
++   "strings_with_final_undecided_max": 0
+   }
+- ]
+-}
+\ No newline at end of file
++ ],
++ "archive_search": "historical one-letter descent (stop at first impossible length); timeouts are cumulative attempts"
++}
