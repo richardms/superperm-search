@@ -121,6 +121,7 @@ the technique that made each one. Compared with the superpermutators collection 
 | [Closed chains with a half turn](docs/long_rings.md), [repeated units](docs/powers.md) | Chains of up to 74 rows and main paths of up to 75 rows. Every listed one is dead |
 | [Six 16-row chains](docs/six_chain_bound.md) | With six such chains, one main path and otherwise only loops there is no string of 5,905 or less |
 | [Pieces of the record](docs/path_pieces.md), [finishes carried over](docs/carry_finish.md) | The record's main paths cut shorter, and known main paths with one end changed. Nothing new in substance, but many cases are open |
+| [Controls for region re-solves](docs/region_control.md) | The December sweep of the record re-solved regions of 11% and found nothing shorter. The same kind of sweep, with regions of a quarter of the string, leaves nine of ten strings of 154 at five symbols as they are, though each becomes a shortest string by re-solving the right 3 to 9 of its 24 1-cycles. At six symbols regions of 11% shorten only two of seven strings of 873 to 880, and none to 872. So that result says little about 5,904 |
 | [Set first, walk second](docs/set_walk.md) | No cheaper walk through the 1-cycles of a known main path, wherever that could be decided |
 
 ### Other methods
