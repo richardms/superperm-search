@@ -8,6 +8,8 @@ answer "none" proves that the region, with joins of at most 4 letters, holds no 
 
     python experiments/region_walk/lagrange_sweep.py sweep FILE SIZE TARGET SECONDS OUT.jsonl [--seed 1] [--novel MOST]
         [--worker W] [--workers K]
+    python experiments/region_walk/lagrange_sweep.py around STRINGS SIZE TARGET SECONDS OUT.jsonl [--every 90]
+        [--seed 1] [--novel MOST] [--worker W] [--workers K]
     python experiments/region_walk/lagrange_sweep.py pairs STRINGS PAIRS.jsonl FIELD MINC MAXC TARGET SECONDS OUT.jsonl
         [--worker W] [--workers K]
 
@@ -15,13 +17,15 @@ answer "none" proves that the region, with joins of at most 4 letters, holds no 
 1-cycle over 1-cycles that share a 2-cycle, with region seed SEED (1 for strings from a file, as there).  It asks for
 any string of at most TARGET letters, nothing forbidden; with `--novel MOST` it forbids instead the 98 published
 classes of 5,905 (their renamings within reach, as issue 197) and enumerates up to MOST other strings a region.
-`pairs` re-solves the regions between two strings of STRINGS ("published" for the 98 published classes, or a file
-of strings such as Egan's 83 of 5,906, numbered as `family_relink.family`) that a pairs file of issue 199 or 202
+`around` does the same for each string of STRINGS ("published" for the 98 published classes, or a file of strings
+such as Egan's 83 of 5,906, numbered as `family_relink.family`), with every EVERY-th seed 1-cycle only (8 regions a
+string by default, as issue 197 did around the other stored strings).
+`pairs` re-solves the regions between two strings of STRINGS that a pairs file of issue 199 or 202
 lists under FIELD ("pairs" or "family"): each unordered pair once, from the end with the smaller cover
 (`region_relink.jobs`), covers of MINC to MAXC 1-cycles, the cover as the region, nothing forbidden.
 
-One line per region: `cycle` (its seed 1-cycle) or `a`, `b`, `a_sha`, `b_sha`, `cover`, `broken`, `region` (pairs);
-`size`,
+One line per region: `cycle` (its seed 1-cycle; `around` adds `a`, `a_sha` and `every`) or `a`, `b`, `a_sha`,
+`b_sha`, `cover`, `broken`, `region` (pairs); `size`,
 `target`, `seed`, `novel` (MOST, or 0); `nodes`, `budget` (letters the joins may take), `bound` (the Lagrangian
 bound; the plain assignment bound when that alone is above the budget; null when the budget is below the number of
 joins), `steps` (of the subgradient search), `proved` (by a bound alone, without SAT), `by` ("joins", "assignment",
@@ -33,6 +37,7 @@ from __future__ import annotations
 
 import argparse
 import gzip
+import itertools
 import json
 import os
 import random
@@ -55,12 +60,52 @@ def region_of(cycle: str, size: int, nb: dict, seed: int = 1) -> set:
     return R.region_around(cycle, size, nb, random.Random(f"{seed}:{size}:{cycle}"))
 
 
-def forbidden_in(route: list, free: set, cand: list, P) -> list:
-    """The labelled strings of `cand` (from `region_novel.near`) whose broken steps all touch a freed 1-cycle."""
-    mask = np.array([R.one_cycle(p) in free for p in P.list])
-    r = np.array([P.index[p] for p in route])
-    ok = mask[r[:-1]] | mask[r[1:]]
-    return [lab for idx, lab in cand if np.all(ok[idx])]
+class Reach:
+    """The renamings and directions of `stored` strings that break at most `limit` steps of `route`, as in
+    `region_novel.near`, kept as bit rows of their broken steps (a few hundred MB where near's index lists would take
+    many GB: most renamings of a string of 5,905 break only 800 to 1,500 steps, as every step of one letter survives
+    any renaming)."""
+
+    def __init__(self, route: list, stored: list, P, limit: int):
+        self.P, self.n = P, P.n
+        self.r = np.array([P.index[p] for p in route])
+        a, b = self.r[:-1], self.r[1:]
+        self.texts, succ = [], []
+        for s in stored:
+            for u in (s, s[::-1]):
+                idx = [P.index[p] for p in R.route_of(u, self.n)]
+                sa = np.full(len(P.list), -1, dtype=np.int32)
+                sa[idx[:-1]] = idx[1:]
+                self.texts.append(u)
+                succ.append(sa)
+        rows, who = [], []
+        if succ:
+            SUCC = np.stack(succ)
+            self.pis = list(itertools.permutations(range(self.n)))
+            for k, pi in enumerate(self.pis):
+                A = P.apply(np.argsort(pi))
+                bad = SUCC[:, A[a]] != A[b][None, :]
+                sel = np.nonzero(bad.sum(1) <= limit)[0]
+                if sel.size:
+                    rows.append(np.packbits(bad[sel], axis=1))
+                    who += [(k, int(j)) for j in sel]
+        self.bits = np.concatenate(rows) if rows else np.zeros((0, (len(route) + 6) // 8), dtype=np.uint8)
+        self.who = who
+
+    def forbidden(self, free: set) -> list:
+        """The labelled strings whose broken steps all touch a freed 1-cycle (one entry per labelled string)."""
+        mask = np.array([R.one_cycle(p) in free for p in self.P.list])
+        ok = mask[self.r[:-1]] | mask[self.r[1:]]
+        outside = np.packbits(~ok)
+        hit = np.nonzero(~(self.bits & outside[None, :]).any(1))[0]
+        out, seen = [], set()
+        for i in hit:
+            k, j = self.who[i]
+            lab = ''.join(N.SYM[self.pis[k][int(c) - 1]] for c in self.texts[j])
+            if lab not in seen:
+                seen.add(lab)
+                out.append(lab)
+        return out
 
 
 def one(route: list, free: set, target: int, seconds: float, forbid: list = (), known: set = frozenset(),
@@ -95,20 +140,43 @@ def sweep(a) -> None:
     nb = R.neighbours(n)
     settings = dict(size=a.size, target=a.target, seed=a.seed, novel=a.novel)
     done = _done(a.out, settings, lambda r: r["cycle"])
-    cand, known, P = [], set(), None
+    reach, known = None, set()
     if a.novel:
         pub = RL.published()
-        P = N.Perms(n)
-        cand, known = N.near(route, pub, P, 14 * a.size), set(pub)
+        reach, known = Reach(route, pub, N.Perms(n), 14 * a.size), set(pub)
     with open(a.out, "a") as fh:
         for i, c in enumerate(sorted(nb)):
             if i % a.workers != a.worker or c in done:
                 continue
             free = region_of(c, a.size, nb, a.seed)
-            forbid = forbidden_in(route, free, cand, P) if a.novel else []
+            forbid = reach.forbidden(free) if a.novel else []
             row = one(route, free, a.target, a.seconds, forbid, known, a.novel or 1)
             fh.write(json.dumps(dict(cycle=c, **settings, **row)) + "\n")
             fh.flush()
+
+
+def around(a) -> None:
+    keys = RL.published() if a.strings == "published" else FR.family(a.strings)
+    nb = R.neighbours(7)
+    chosen = sorted(nb)[::a.every]
+    settings = dict(size=a.size, target=a.target, seed=a.seed, novel=a.novel, every=a.every)
+    done = _done(a.out, settings, lambda r: (r["a"], r["cycle"]))
+    pub = RL.published() if a.novel else []
+    jobs = [(s, c) for s in range(len(keys)) for c in chosen]
+    with open(a.out, "a") as fh:
+        for s in range(len(keys)):
+            todo = [c for j, (s2, c) in enumerate(jobs) if s2 == s and j % a.workers == a.worker and (s, c) not in done]
+            if not todo:
+                continue
+            route = R.route_of(keys[s], 7)
+            assert R.string_of(route) == keys[s], "each string must spell its own order of first occurrences"
+            reach = Reach(route, pub, N.Perms(7), 14 * a.size) if a.novel else None
+            for c in todo:
+                free = region_of(c, a.size, nb, a.seed)
+                forbid = reach.forbidden(free) if a.novel else []
+                row = one(route, free, a.target, a.seconds, forbid, set(pub), a.novel or 1)
+                fh.write(json.dumps(dict(a=s, a_sha=RL.sha(keys[s]), cycle=c, **settings, **row)) + "\n")
+                fh.flush()
 
 
 def pairs(a) -> None:
@@ -139,6 +207,15 @@ def main(argv=None):
     sw.add_argument("out")
     sw.add_argument("--seed", type=int, default=1)
     sw.add_argument("--novel", type=int, default=0)
+    ar = sub.add_parser("around")
+    ar.add_argument("strings")
+    ar.add_argument("size", type=int)
+    ar.add_argument("target", type=int)
+    ar.add_argument("seconds", type=float)
+    ar.add_argument("out")
+    ar.add_argument("--every", type=int, default=90)
+    ar.add_argument("--seed", type=int, default=1)
+    ar.add_argument("--novel", type=int, default=0)
     pa = sub.add_parser("pairs")
     pa.add_argument("strings")
     pa.add_argument("pairs")
@@ -148,11 +225,11 @@ def main(argv=None):
     pa.add_argument("target", type=int)
     pa.add_argument("seconds", type=float)
     pa.add_argument("out")
-    for p in (sw, pa):
+    for p in (sw, ar, pa):
         p.add_argument("--worker", type=int, default=0)
         p.add_argument("--workers", type=int, default=1)
     a = ap.parse_args(argv)
-    (sweep if a.mode == "sweep" else pairs)(a)
+    dict(sweep=sweep, around=around, pairs=pairs)[a.mode](a)
 
 
 if __name__ == "__main__":

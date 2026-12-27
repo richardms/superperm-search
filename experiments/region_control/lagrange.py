@@ -98,10 +98,11 @@ def _costs(m: int, w_of: dict, sets: list, lam: list, scale: int = 1) -> list:
 
 
 def bound(m: int, w_of: dict, budget: int, sets: list, steps: int = 1000, theta: float = 2.0,
-          patience: int = 20, grow: bool = True) -> dict:
+          patience: int = 20, grow: bool = True, stop: float | None = None) -> dict:
     """Lagrangian bound of a region model: nodes 0..m-1 and the dummy node m, joins `w_of` {(u, v): letters}.
     Subgradient steps towards budget + 1; the step factor `theta` halves after `patience` steps without a better
-    bound, and the search stops at `steps` steps, at a bound above the budget, or once theta is below 1e-4.
+    bound, and the search stops at `steps` steps, at a bound above the budget, once theta is below 1e-4, or at a
+    bound of `stop` (the cost of a route known to fit, which no bound can pass).
     -> dict(proved: bound > budget, bound: exact bound as a float, value: exact bound times SCALE, room: (budget -
     bound) times SCALE, reduced: {join: reduced cost times SCALE}, sets: number of sets, steps: steps taken)."""
     sets = list(sets)
@@ -118,7 +119,7 @@ def bound(m: int, w_of: dict, budget: int, sets: list, steps: int = 1000, theta:
             since += 1
             if since >= patience:
                 theta, since = theta / 2, 0
-        if best > budget + 1e-6 or theta < 1e-4:
+        if best > budget + 1e-6 or theta < 1e-4 or (stop is not None and best >= stop - 1e-9):
             break
         g = [1.0] * len(sets)
         for k, s in enumerate(sets):

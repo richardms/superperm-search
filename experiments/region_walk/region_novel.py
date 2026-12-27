@@ -194,7 +194,9 @@ def novel(route: list, free_cycles: set, forbid: list, known: set, maxw: int = 4
     room = budget - value
     keep = None
     if lagrange:
-        lb = L.bound(m, w_of, budget, L.exit_sets(nodes, free_cycles))
+        # the route itself costs `own` letters of joins; when it fits, no bound can pass that
+        own = len(R.string_of(route)) - n - inner
+        lb = L.bound(m, w_of, budget, L.exit_sets(nodes, free_cycles), stop=own if own <= budget else None)
         if info is not None:
             info.update(bound=lb["bound"], budget=budget, proved=lb["proved"], sets=lb["sets"], steps=lb["steps"],
                         by="lagrange" if lb["proved"] else "sat")

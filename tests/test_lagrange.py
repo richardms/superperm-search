@@ -200,3 +200,39 @@ def test_the_pairs_mode_takes_the_regions_of_issue_202_and_decides_them(tmp_path
     with pytest.raises(AssertionError):
         sweep.main(["pairs", "published", str(WALK / "relink_pairs.jsonl.gz"), "pairs", "0", "6", "5905", "120",
                     str(out2)])
+
+
+def test_around_takes_a_few_regions_of_each_published_string(tmp_path):
+    out = tmp_path / "around.jsonl"
+    sweep.main(["around", "published", "8", "5905", "120", str(out), "--every", "360", "--novel", "2", "--worker", "0",
+                "--workers", "98"])
+    rows = [json.loads(x) for x in out.read_text().splitlines()]
+    nb = sorted(region.neighbours(7))
+    assert [(r["a"], r["cycle"]) for r in rows] == [(0, nb[0]), (49, nb[0])]
+    for r in rows:
+        assert r["every"] == 360 and r["novel"] == 2 and r["forbidden"] >= r["expressible"] >= 1
+        assert r["status"] == "none" and r["found"] == []
+    with pytest.raises(AssertionError):
+        sweep.main(["around", "published", "8", "5905", "120", str(out), "--every", "180", "--novel", "2"])
+
+
+def test_the_bit_rows_of_reach_give_the_same_forbidden_strings_as_near():
+    import numpy as np
+
+    s = RECORD.read_text().split()[0]
+    route = region.route_of(s, 7)
+    P = novel.Perms(7)
+    pub = sweep.RL.published()
+    nb = region.neighbours(7)
+    rng = random.Random(206)
+    for size in (8, 30):
+        reach = sweep.Reach(route, pub, P, 14 * size)
+        cand = novel.near(route, pub, P, 14 * size)
+        assert len(reach.who) >= len(cand)
+        r = np.array([P.index[p] for p in route])
+        for c in rng.sample(sorted(nb), 3):
+            free = sweep.region_of(c, size, nb)
+            mask = np.array([region.one_cycle(p) in free for p in P.list])
+            ok = mask[r[:-1]] | mask[r[1:]]
+            old = [lab for idx, lab in cand if np.all(ok[idx])]
+            assert sorted(reach.forbidden(free)) == sorted(old) and old
