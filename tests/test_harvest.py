@@ -95,3 +95,16 @@ def test_stored_strings_lists_each_class_written_out_once(tmp_path):
     assert stored_strings.stored(len(rec), root=tmp_path, skip=[data / "a" / "x.txt", data / "a" / "y.jsonl.gz"]) == []
     # the repository's own data: every published class of 5,905 is written out somewhere
     assert set(stored_strings.stored(5905)) == set(sweep.RL.published())
+
+
+def test_stored_strings_reads_each_element_of_an_npz_array(tmp_path):
+    """Elements of the same length must not run together (review of #218): ['121', '212'] are two strings of 3, both
+    superpermutations of 2 symbols and one class; rows of a one-byte array likewise."""
+    import numpy as np
+    (tmp_path / "data").mkdir()
+    np.savez(tmp_path / "data" / "u.npz", words=np.array(["121", "212"]))
+    assert stored_strings.stored(3, n=2, root=tmp_path) == ["121"]
+    rec = RECORD.read_text().split()[0]
+    rows = np.frombuffer((rec + rec[::-1]).encode(), np.uint8).reshape(2, len(rec))
+    np.savez(tmp_path / "data" / "b.npz", rows=rows, names=np.array([b"x", b"y"]))
+    assert stored_strings.stored(len(rec), root=tmp_path) == [sweep.N.canon(rec)]

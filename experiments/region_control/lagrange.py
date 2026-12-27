@@ -300,15 +300,14 @@ def bound(m: int, w_of: dict, budget: int, sets: list, steps: int = 1000, theta:
     bound of `stop` (the cost of a route known to fit, which no bound can pass).
     -> dict(proved: bound > budget, bound: exact bound as a float, value: exact bound times SCALE, room: (budget -
     bound) times SCALE, reduced: {join: reduced cost times SCALE}, sets: number of sets, steps: steps taken).
-    `fast` (default: when numba is there) runs the steps and the exact end with `_Steps`, compiled, with the same
-    numbers as the plain code (`fast=False`), and tens of times faster."""
+    `fast` (default) runs the steps and the exact end with `_Steps`, compiled, with the same numbers as the plain
+    code and tens of times faster; with `fast=False`, or without numba, the plain code runs."""
     sets = list(sets)
     known = set(sets)
     lam = [0.0] * len(sets)
     best, best_lam, best_sets, since = -math.inf, [], [], 0
     it = 0
-    if fast is None:
-        fast = numba is not None
+    fast = numba is not None and fast is not False  # the compiled path needs numba; without it, the plain one
     if fast:
         steps_of = _Steps(m, w_of)
         for s in sets:

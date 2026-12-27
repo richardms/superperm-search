@@ -358,3 +358,17 @@ def test_the_compiled_steps_give_the_same_numbers_as_the_plain_ones():
         plain = L.bound(m, w_of, budget, sets, stop=own, fast=False)
         assert fast["steps"] > 20 and fast["sets"] > len(sets)
         assert fast == plain
+
+
+def test_without_numba_every_call_keeps_the_plain_path(monkeypatch):
+    """Review of #218: `fast=True` without numba must not reach the compiled path."""
+    s = RECORD.read_text().split()[0]
+    route = region.route_of(s, 7)
+    nb = region.neighbours(7)
+    free = sweep.region_of(sorted(nb)[0], 40, nb, 1)
+    nodes, m, budget, w_of = model(route, free, 5904)
+    sets = L.exit_sets(nodes, free)
+    plain = L.bound(m, w_of, budget, sets, fast=False)
+    monkeypatch.setattr(L, "numba", None)
+    assert L.bound(m, w_of, budget, sets, fast=True) == plain
+    assert L.bound(m, w_of, budget, sets) == plain
