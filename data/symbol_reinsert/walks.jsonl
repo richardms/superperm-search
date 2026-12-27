@@ -1,0 +1,45 @@
+{"start": "recursive_superperm(5)", "n": 5, "maxlen": 155, "closed": true, "round": 1, "new": 14, "by_length": {"154": 14}, "seen": 15, "shortest": 153}
+{"start": "recursive_superperm(5)", "n": 5, "maxlen": 155, "closed": true, "round": 2, "new": 141, "by_length": {"154": 3, "155": 138}, "seen": 156, "shortest": 153}
+{"start": "recursive_superperm(5)", "n": 5, "maxlen": 155, "closed": true, "round": 3, "new": 67, "by_length": {"154": 3, "155": 64}, "seen": 223, "shortest": 153}
+{"start": "recursive_superperm(5)", "n": 5, "maxlen": 155, "closed": true, "round": 4, "new": 24, "by_length": {"155": 24}, "seen": 247, "shortest": 153}
+{"start": "recursive_superperm(5)", "n": 5, "maxlen": 155, "closed": true, "round": 5, "new": 8, "by_length": {"155": 8}, "seen": 255, "shortest": 153}
+{"start": "recursive_superperm(5)", "n": 5, "maxlen": 155, "closed": true, "round": 6, "new": 9, "by_length": {"154": 1, "155": 8}, "seen": 264, "shortest": 153}
+{"start": "recursive_superperm(5)", "n": 5, "maxlen": 155, "closed": true, "round": 7, "new": 24, "by_length": {"155": 24}, "seen": 288, "shortest": 153}
+{"start": "recursive_superperm(5)", "n": 5, "maxlen": 155, "closed": true, "round": 8, "new": 3, "by_length": {"155": 3}, "seen": 291, "shortest": 153}
+{"start": "recursive_superperm(5)", "n": 5, "maxlen": 155, "closed": true, "round": 9, "new": 1, "by_length": {"155": 1}, "seen": 292, "shortest": 153}
+{"start": "recursive_superperm(5)", "n": 5, "maxlen": 155, "closed": true, "round": 10, "new": 11, "by_length": {"155": 11}, "seen": 303, "shortest": 153}
+{"start": "recursive_superperm(5)", "n": 5, "maxlen": 155, "closed": true, "round": 11, "new": 1, "by_length": {"155": 1}, "seen": 304, "shortest": 153}
+{"start": "recursive_superperm(5)", "n": 5, "maxlen": 155, "closed": true, "round": 12, "new": 0, "by_length": {}, "seen": 304, "shortest": 153}
+{"start": "recursive_superperm(5)", "n": 5, "maxlen": 156, "closed": true, "round": 1, "new": 14, "by_length": {"154": 14}, "seen": 15, "shortest": 153}
+{"start": "recursive_superperm(5)", "n": 5, "maxlen": 156, "closed": true, "round": 2, "new": 141, "by_length": {"154": 3, "155": 138}, "seen": 156, "shortest": 153}
+{"start": "recursive_superperm(5)", "n": 5, "maxlen": 156, "closed": true, "round": 3, "new": 722, "by_length": {"154": 3, "155": 64, "156": 655}, "seen": 878, "shortest": 153}
+{"start": "recursive_superperm(5)", "n": 5, "maxlen": 156, "closed": true, "round": 4, "new": 479, "by_length": {"155": 34, "156": 445}, "seen": 1357, "shortest": 153}
+{"start": "recursive_superperm(5)", "n": 5, "maxlen": 156, "closed": true, "round": 5, "new": 778, "by_length": {"154": 2, "155": 63, "156": 713}, "seen": 2135, "shortest": 153}
+{"start": "recursive_superperm(5)", "n": 5, "maxlen": 156, "closed": true, "round": 6, "new": 572, "by_length": {"154": 1, "155": 57, "156": 514}, "seen": 2707, "shortest": 153}
+{"start": "recursive_superperm(5)", "n": 5, "maxlen": 156, "closed": true, "round": 7, "new": 638, "by_length": {"155": 21, "156": 617}, "seen": 3345, "shortest": 153}
+{"start": "recursive_superperm(5)", "n": 5, "maxlen": 156, "closed": true, "round": 8, "new": 411, "by_length": {"155": 18, "156": 393}, "seen": 3756, "shortest": 153}
+{"start": "recursive_superperm(5)", "n": 5, "maxlen": 156, "closed": true, "round": 9, "new": 268, "by_length": {"155": 2, "156": 266}, "seen": 4024, "shortest": 153}
+{"start": "recursive_superperm(5)", "n": 5, "maxlen": 156, "closed": true, "round": 10, "new": 169, "by_length": {"155": 4, "156": 165}, "seen": 4193, "shortest": 153}
+{"start": "recursive_superperm(5)", "n": 5, "maxlen": 156, "closed": true, "round": 11, "new": 220, "by_length": {"154": 1, "155": 17, "156": 202}, "seen": 4413, "shortest": 153}
+{"start": "recursive_superperm(5)", "n": 5, "maxlen": 156, "closed": true, "round": 12, "new": 188, "by_length": {"155": 7, "156": 181}, "seen": 4601, "shortest": 153}
+{"start": "recursive_superperm(5)", "n": 5, "maxlen": 156, "closed": true, "round": 13, "new": 171, "by_length": {"155": 4, "156": 167}, "seen": 4772, "shortest": 153}
+{"start": "recursive_superperm(5)", "n": 5, "maxlen": 156, "closed": true, "round": 14, "new": 38, "by_length": {"155": 3, "156": 35}, "seen": 4810, "shortest": 153}
+{"start": "recursive_superperm(5)", "n": 5, "maxlen": 156, "closed": true, "round": 15, "new": 244, "by_length": {"155": 9, "156": 235}, "seen": 5054, "shortest": 153}
+{"start": "recursive_superperm(5)", "n": 5, "maxlen": 156, "closed": true, "round": 16, "new": 249, "by_length": {"154": 1, "155": 42, "156": 206}, "seen": 5303, "shortest": 153}
+{"start": "recursive_superperm(5)", "n": 5, "maxlen": 156, "closed": true, "round": 17, "new": 579, "by_length": {"155": 16, "156": 563}, "seen": 5882, "shortest": 153}
+{"start": "recursive_superperm(5)", "n": 5, "maxlen": 156, "closed": true, "round": 18, "new": 345, "by_length": {"155": 26, "156": 319}, "seen": 6227, "shortest": 153}
+{"start": "recursive_superperm(5)", "n": 5, "maxlen": 156, "closed": true, "round": 19, "new": 389, "by_length": {"154": 1, "155": 19, "156": 369}, "seen": 6616, "shortest": 153}
+{"start": "recursive_superperm(5)", "n": 5, "maxlen": 156, "closed": true, "round": 20, "new": 176, "by_length": {"155": 2, "156": 174}, "seen": 6792, "shortest": 153}
+{"start": "recursive_superperm(5)", "n": 5, "maxlen": 156, "closed": true, "round": 21, "new": 125, "by_length": {"155": 3, "156": 122}, "seen": 6917, "shortest": 153}
+{"start": "recursive_superperm(5)", "n": 5, "maxlen": 156, "closed": true, "round": 22, "new": 166, "by_length": {"155": 8, "156": 158}, "seen": 7083, "shortest": 153}
+{"start": "recursive_superperm(5)", "n": 5, "maxlen": 156, "closed": true, "round": 23, "new": 110, "by_length": {"155": 3, "156": 107}, "seen": 7193, "shortest": 153}
+{"start": "recursive_superperm(5)", "n": 5, "maxlen": 156, "closed": true, "round": 24, "new": 334, "by_length": {"155": 21, "156": 313}, "seen": 7527, "shortest": 153}
+{"start": "recursive_superperm(5)", "n": 5, "maxlen": 156, "closed": true, "round": 25, "new": 359, "by_length": {"155": 26, "156": 333}, "seen": 7886, "shortest": 153}
+{"start": "recursive_superperm(5)", "n": 5, "maxlen": 156, "closed": true, "round": 26, "new": 85, "by_length": {"156": 85}, "seen": 7971, "shortest": 153}
+{"start": "recursive_superperm(5)", "n": 5, "maxlen": 156, "closed": true, "round": 27, "new": 6, "by_length": {"156": 6}, "seen": 7977, "shortest": 153}
+{"start": "recursive_superperm(5)", "n": 5, "maxlen": 156, "closed": true, "round": 28, "new": 0, "by_length": {}, "seen": 7977, "shortest": 153}
+{"start": "recursive_superperm(6)", "n": 6, "maxlen": 874, "closed": true, "round": 1, "new": 58, "by_length": {"874": 58}, "seen": 59, "shortest": 873}
+{"start": "recursive_superperm(6)", "n": 6, "maxlen": 874, "closed": true, "round": 2, "new": 10, "by_length": {"874": 10}, "seen": 69, "shortest": 873}
+{"start": "recursive_superperm(6)", "n": 6, "maxlen": 874, "closed": true, "round": 3, "new": 1, "by_length": {"874": 1}, "seen": 70, "shortest": 873}
+{"start": "recursive_superperm(6)", "n": 6, "maxlen": 874, "closed": true, "round": 4, "new": 0, "by_length": {}, "seen": 70, "shortest": 873}
+{"start": "recursive_superperm(6)", "n": 6, "maxlen": 875, "closed": false, "round": 1, "new": 58, "by_length": {"874": 58}, "seen": 59, "shortest": 873}

@@ -133,6 +133,7 @@ the technique that made each one. Compared with the superpermutators collection 
 | [Whole-string annealer](experiments/tsp_chain/README.md) | From random starts it reaches 873 at six symbols, but only 5,944 at seven |
 | [Message passing](docs/message_passing.md) | Belief propagation estimates the number of finishes of a main path and guides a beam-search finisher: one new string of 5,907, no way through the short main paths |
 | [Tearing out a part](docs/tear_out.md) | A large-neighbourhood search that solves parts of a finish again exactly. It stalls on short main paths |
+| [One symbol taken out and put back](docs/symbol_reinsert.md) | An exact move on the whole string. Every symbol of the best strings tested already sits in its fewest places, but so do most symbols of random greedy strings 3 to 8% longer: the move is too small to search with. One copy more and back gives 90 new strings of 5,906 from the record, none shorter |
 | [Counting each symbol's loops](docs/loop_counts.md) | A symbol with at most one loop is about as cheap to rule out as a barred one, but the pigeonhole on loops per symbol does not get through the short main paths |
 
 ## Stage 3: annealing
