@@ -4,9 +4,11 @@ Issue 182.  W is the string without the symbol z.  Every gap of W (gap g is the 
 len(W)) gets a variable "z stands here".  A permutation with z at place k (k = 0 .. n-1) is an arrangement A of
 the other n-1 symbols with z put in at k, and an occurrence of A at W[i .. i+n-2] gives it exactly when z stands
 in gap i+k and in no other gap inside the occurrence (the gaps i+1 .. i+n-2).  Every permutation must be given by
-some occurrence.  A cardinality constraint then asks for fewer copies of z than the string has (`fewest`), or for
-no more copies placed otherwise (`others`).  Both answers are proofs: "optimal" means that no placement with fewer
-copies exists, "complete" that every other placement with no more copies was listed.
+some occurrence. Adjacent copies of z can be collapsed to one without losing any permutation, so the Boolean
+gap domain suffices for minimum-length searches. A cardinality constraint then asks for fewer copies of z than
+the string has (`fewest`), or for no more copies placed otherwise (`others`). Both answers are proofs: "optimal"
+means that no placement with fewer copies exists, "complete" that every other normalized placement (one z per
+gap) with no more copies was listed.
 
     python experiments/symbol_reinsert/reinsert.py fewest STRING_FILE [SYMBOLS [SECONDS]]
     python experiments/symbol_reinsert/reinsert.py others STRING_FILE [SYMBOLS [SECONDS [COUNT]]]
@@ -77,8 +79,11 @@ def count_permutations(t: str, n: int) -> int:
 def _solver(s, z, bound, seconds):
     symbols = sorted(set(s))
     W, own = without(s, z)
+    if s.count(z) != len(own):
+        # SAT checks the collapsed placement; the input itself must also work.
+        assert count_permutations(s, len(symbols)) == math.factorial(len(symbols)), "own placement rejected"
     x, clauses, pool, missing = model(W, symbols, z)
-    info = dict(z=z, n=len(symbols), length=len(s), W=len(W), own=len(own), variables=pool.top,
+    info = dict(z=z, n=len(symbols), length=len(s), W=len(W), own=s.count(z), variables=pool.top,
                 clauses=len(clauses))
     if missing:
         return None, info | dict(result="impossible", missing=missing), W, own, x
@@ -102,8 +107,7 @@ def fewest(s: str, z: str, seconds: float = 600.0) -> dict:
     """Is there a placement of z with fewer copies than s has?  result: optimal (no: proved), shorter (yes: the
     string is given and checked), open (time ran out) or impossible (some permutation has no occurrence)."""
     t0 = time.time()
-    W, own = without(s, z)
-    solver, info, W, own, x = _solver(s, z, len(own) - 1, seconds)
+    solver, info, W, own, x = _solver(s, z, s.count(z) - 1, seconds)
     if solver is None:
         return info
     r = _solve(solver, t0, seconds)
@@ -122,14 +126,14 @@ def fewest(s: str, z: str, seconds: float = 600.0) -> dict:
 
 
 def others(s: str, z: str, count: int = 20, seconds: float = 600.0):
-    """Other placements of z with no more copies than s has.  -> (strings, status, info); status complete (the
-    list is every one, proved), count (count reached) or time."""
+    """Other normalized placements of z with no more copies than s has.  -> (strings, status, info);
+    status complete (the list is every normalized one, proved), count (count reached) or time."""
     t0 = time.time()
-    W, own = without(s, z)
-    solver, info, W, own, x = _solver(s, z, len(own), seconds)
+    solver, info, W, own, x = _solver(s, z, s.count(z), seconds)
     if solver is None:
         return [], info["result"], info
-    solver.add_clause([-x[g] if g in own else x[g] for g in range(len(x))])
+    if build(W, own, z) == s:
+        solver.add_clause([-x[g] if g in own else x[g] for g in range(len(x))])
     out, status = [], "count"
     while len(out) < count:
         r = _solve(solver, t0, seconds)

@@ -1,7 +1,7 @@
 """Uphill moves of one symbol, then the fewest places of every other symbol (issue 182; Codex's idea in #183).
 
-An uphill move puts the symbol z back with one copy more than the string has, in a placement that gives up at
-least one of z's own gaps: the new string is one letter longer and differs from the old one.  `moves` lists every
+An uphill move puts the symbol z back with one copy more than the string has (at most one per gap), in a placement that
+gives up at least one of z's own gaps: the new string is one letter longer and differs from the old one.  `moves` lists every
 such placement (status "complete": the list is all of them, proved by the solver).  `second` then asks, for every
 other symbol y, whether y can do with fewer copies in the new string (`reinsert.fewest`).  If one can, the two
 steps together give another string of the old length, or a shorter one.
@@ -26,17 +26,23 @@ from pysat.solvers import Solver
 
 def moves(s: str, z: str, limit: int = 1000, seconds: float = 600.0):
     """-> (list of (string, gaps given up, gaps added), status, seconds); status complete, count or time.
-    Every placement listed has exactly one copy more than s (other placements with no more copies are what
-    `reinsert.others` lists)."""
+    Every normalized placement listed has exactly one copy more than s (other normalized placements with no
+    more copies are what `reinsert.others` lists)."""
     t0 = time.time()
     symbols = sorted(set(s))
     W, own = reinsert.without(s, z)
+    if s.count(z) != len(own):
+        assert reinsert.count_permutations(s, len(symbols)) == math.factorial(len(symbols)), "own placement rejected"
     x, clauses, pool, missing = reinsert.model(W, symbols, z)
     if missing:
         return [], "impossible", 0.0
     solver = Solver(name="cadical195", bootstrap_with=clauses)
     assert solver.solve(assumptions=[x[g] if g in own else -x[g] for g in range(len(x))]), "own placement rejected"
-    for c in CardEnc.equals(lits=x, bound=len(own) + 1, top_id=pool.top, encoding=EncType.cardnetwrk).clauses:
+    bound = s.count(z) + 1
+    if bound > len(x):
+        solver.delete()
+        return [], "complete", round(time.time() - t0, 1)
+    for c in CardEnc.equals(lits=x, bound=bound, top_id=pool.top, encoding=EncType.cardnetwrk).clauses:
         solver.add_clause(c)
     solver.add_clause([-x[g] for g in sorted(own)])  # some own gap is given up
     solver.set_phases([-v for v in x])
@@ -49,6 +55,7 @@ def moves(s: str, z: str, limit: int = 1000, seconds: float = 600.0):
         mod = solver.get_model()
         gaps = {g for g in range(len(x)) if mod[x[g] - 1] > 0}
         t = reinsert.build(W, gaps, z)
+        assert len(t) == len(s) + 1
         assert reinsert.count_permutations(t, len(symbols)) == math.factorial(len(symbols))
         out.append((t, sorted(own - gaps), sorted(gaps - own)))
         solver.add_clause([-x[g] if g in gaps else x[g] for g in range(len(x))])

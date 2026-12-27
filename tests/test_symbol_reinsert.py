@@ -2,6 +2,7 @@
 (exact, SAT), two symbols put back inside windows, and what is left when a symbol is taken out."""
 from __future__ import annotations
 
+import itertools
 import math
 import random
 import sys
@@ -20,7 +21,6 @@ import pairs  # noqa: E402
 import reinsert  # noqa: E402
 import skeleton  # noqa: E402
 import uphill  # noqa: E402
-import walk  # noqa: E402
 from superperm.constructions import recursive_superperm  # noqa: E402
 
 RECORD = "".join((ROOT / "data" / "n7_5905_rebuilt_from_teodorescu_kernel.txt").read_text().split())
@@ -49,6 +49,41 @@ def test_others_lists_every_other_placement():
     out, status, _ = reinsert.others(s + "4", "4", 100, 60)
     assert status == "complete" and len(out) == len(set(out)) == 8 and s in out
     assert {len(t) for t in out} == {33, 34} and all(reinsert.count_permutations(t, 4) == 24 for t in out)
+
+
+@pytest.mark.parametrize("s,z", [("1123121321", "1"), ("1231221321", "2"),
+                                  ("1321331231", "3"), ("111111123121321", "1")])
+def test_adjacent_copies_use_the_actual_length_bound(s, z):
+    # Exhaust the normalized gap assignments independently at n=3, including
+    # a bound larger than the entire Boolean domain.
+    W, own = reinsert.without(s, z)
+    want = {"".join(p) for p in itertools.permutations("123")}
+    assert want <= {s[i:i + 3] for i in range(len(s) - 2)}
+    valid = []
+    for mask in itertools.product((False, True), repeat=len(W) + 1):
+        gaps = {i for i, b in enumerate(mask) if b}
+        t = reinsert.build(W, gaps, z)
+        if want <= {t[i:i + 3] for i in range(len(t) - 2)}:
+            valid.append((t, gaps))
+    result = reinsert.fewest(s, z, 30)
+    assert result["own"] == s.count(z)
+    assert result["result"] == "shorter"
+    assert result["new_length"] < len(s)
+    assert result["string"] in {t for t, _ in valid}
+    found, status, info = reinsert.others(s, z, 1000, 30)
+    assert status == "complete" and info["own"] == s.count(z)
+    assert set(found) == {t for t, _ in valid if len(t) <= len(s) and t != s}
+    found, status, _ = uphill.moves(s, z, 1000, 30)
+    assert status == "complete"
+    assert {t for t, _, _ in found} == {t for t, g in valid if own - g and len(t) == len(s) + 1}
+
+
+def test_collapsing_adjacent_copies_must_not_hide_an_invalid_input():
+    s = "1223121321"  # loses 123; collapsing the adjacent 2s restores it
+    assert reinsert.count_permutations(s, 3) == 5
+    for solve in (reinsert.fewest, reinsert.others, uphill.moves):
+        with pytest.raises(AssertionError, match="own placement rejected"):
+            solve(s, "2")
 
 
 def test_the_input_must_be_a_superpermutation():
@@ -116,6 +151,8 @@ def test_uphill_moves_of_the_six_symbol_string_of_873():
 
 
 def test_the_walk_from_the_standard_string_of_153():
+    pytest.importorskip("ortools")
+    import walk
     rounds = list(walk.walk(recursive_superperm(5), 155, 2))
     assert [len(new) for _, new in rounds] == [14, 141]
     lengths = [len(t) for _, new in rounds for t, _, _ in new]
