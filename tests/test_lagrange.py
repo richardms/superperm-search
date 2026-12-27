@@ -360,15 +360,18 @@ def test_the_compiled_steps_give_the_same_numbers_as_the_plain_ones():
         assert fast == plain
 
 
-def test_without_numba_every_call_keeps_the_plain_path(monkeypatch):
-    """Review of #218: `fast=True` without numba must not reach the compiled path."""
-    s = RECORD.read_text().split()[0]
-    route = region.route_of(s, 7)
-    nb = region.neighbours(7)
-    free = sweep.region_of(sorted(nb)[0], 40, nb, 1)
-    nodes, m, budget, w_of = model(route, free, 5904)
-    sets = L.exit_sets(nodes, free)
-    plain = L.bound(m, w_of, budget, sets, fast=False)
+
+def test_explicit_fast_without_numba_uses_plain_path(monkeypatch):
+    """Codex's test (PR #219), for the review of #218: without numba, `fast=True` and the default keep the plain path
+    and never reach `_Steps`."""
     monkeypatch.setattr(L, "numba", None)
-    assert L.bound(m, w_of, budget, sets, fast=True) == plain
-    assert L.bound(m, w_of, budget, sets) == plain
+
+    def unavailable(*args, **kwargs):
+        pytest.fail("attempted to use the unavailable compiled path")
+
+    monkeypatch.setattr(L, "_Steps", unavailable)
+    w = {(0, 1): 0, (1, 0): 0}
+    sets = [frozenset({0})]
+    expected = L.bound(1, w, 0, sets, fast=False)
+    assert L.bound(1, w, 0, sets) == expected
+    assert L.bound(1, w, 0, sets, fast=True) == expected

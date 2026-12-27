@@ -108,3 +108,24 @@ def test_stored_strings_reads_each_element_of_an_npz_array(tmp_path):
     rows = np.frombuffer((rec + rec[::-1]).encode(), np.uint8).reshape(2, len(rec))
     np.savez(tmp_path / "data" / "b.npz", rows=rows, names=np.array([b"x", b"y"]))
     assert stored_strings.stored(len(rec), root=tmp_path) == [sweep.N.canon(rec)]
+
+
+@pytest.mark.parametrize("dtype", ["U3", "S3"])
+def test_stored_strings_preserves_npz_string_array_elements(tmp_path, dtype):
+    """Codex's test (PR #219): two neighbouring elements, relabellings of one class, must not make a string of 6."""
+    import numpy as np
+    data = tmp_path / "data"
+    data.mkdir()
+    np.savez(data / "x.npz", words=np.array([["121", "212"]], dtype=dtype))
+    assert stored_strings.stored(3, n=2, root=tmp_path) == ["121"]
+    assert stored_strings.stored(6, n=2, root=tmp_path) == []
+
+
+def test_stored_strings_keeps_raw_archive_member(tmp_path):
+    """Codex's test (PR #219): a member that is not an array is still read as text."""
+    import zipfile
+    data = tmp_path / "data"
+    data.mkdir()
+    with zipfile.ZipFile(data / "raw.npz", "w") as z:
+        z.writestr("words.txt", "121 212")
+    assert stored_strings.stored(3, n=2, root=tmp_path) == ["121"]

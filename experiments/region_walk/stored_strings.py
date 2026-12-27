@@ -3,7 +3,8 @@
     python experiments/region_walk/stored_strings.py LENGTH OUT.txt [--n 7] [--skip PATH ...]
 
 Reads every file under data/ (gzip and xz unpacked; in `.npz` files each element of a string array, and each row of
-a one-byte integer array, as a line of its own), takes every word of exactly LENGTH digits 1 to N, and writes the
+a one-byte integer array, as a line of its own, other members as Latin-1 and UTF-32 text), takes every word of
+exactly LENGTH digits 1 to N, and writes the
 canonical forms (`region_novel.canon`) of those that are superpermutations of N symbols, one class a line, sorted by
 sha256 as `family_relink.family` numbers them.  The list is what `lagrange_sweep.py --known` excludes in a harvest of
 other strings of that length.  Strings that the data holds only by name or by main path are not in it; check new
@@ -14,9 +15,11 @@ from __future__ import annotations
 import argparse
 import gzip
 import hashlib
+import io
 import lzma
 import re
 import sys
+import zipfile
 from pathlib import Path
 
 import numpy as np
@@ -35,15 +38,28 @@ def texts(path: Path):
     elif path.suffix == ".xz":
         raw = lzma.decompress(raw)
     if path.suffix == ".npz":
-        with np.load(path, allow_pickle=False) as z:
-            for m in z.files:
-                try:
-                    a = z[m]
-                except ValueError:  # an array of objects: not read without pickles
+        with zipfile.ZipFile(path) as z:
+            for m in z.namelist():
+                b = z.read(m)
+                a = None
+                if m.endswith(".npy"):
+                    try:
+                        a = np.load(io.BytesIO(b), allow_pickle=False)
+                    except (ValueError, OSError):  # objects (no pickles here) or not an array after all
+                        a = None
+                if isinstance(a, np.ndarray) and readable(a):
+                    yield array_text(a)
                     continue
-                yield array_text(a)
+                # any other member, raw text included (Codex's fallback, PR #219)
+                yield b.decode("latin-1")
+                yield b[: len(b) - len(b) % 4].decode("utf-32-le", errors="ignore")
         return
     yield raw.decode("latin-1")
+
+
+def readable(a: np.ndarray) -> bool:
+    """Arrays read element by element: strings, and one-byte integers (a row a word)."""
+    return a.dtype.kind in "US" or (a.dtype.kind in "iu" and a.dtype.itemsize == 1)
 
 
 def array_text(a: np.ndarray) -> str:
