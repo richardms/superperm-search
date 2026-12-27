@@ -324,3 +324,54 @@ def test_whole_two_cycles_keep_the_bound_valid():
         nodes, m, budget, w_of = model(route, free, best)
         assert not L.bound(m, w_of, budget, sets)["proved"]
     assert whole >= 1
+
+
+def test_the_compiled_penalties_add_as_pythons_sum():
+    """The penalty of a join adds the multipliers of the sets it leaves exactly as Python's `sum` (compensated since
+    Python 3.12), in the order of the sets, so the compiled steps cost the joins to the last bit."""
+    pytest.importorskip("numba")
+    import numpy as np
+    rng = random.Random(3)
+    lam = [rng.choice([0.0, rng.random(), rng.random() * 1e-7, rng.random() * 1e3]) for _ in range(60)]
+    pairs = sorted((k, e) for e in range(300) for k in rng.sample(range(60), rng.randint(0, 9)))
+    pk, pe = (np.array(x, dtype=np.int64) for x in zip(*pairs))
+    got = L._penalties(pe, pk, np.array(lam), 300)
+    for e in range(300):
+        assert got[e] == sum(lam[k] for k, f in pairs if f == e)
+
+
+def test_the_compiled_steps_give_the_same_numbers_as_the_plain_ones():
+    """`bound(fast=True)` (numba) and `bound(fast=False)` agree in every field, every reduced cost included, on
+    regions where the subgradient takes dozens of steps and grows its sets."""
+    pytest.importorskip("numba")
+    s = RECORD.read_text().split()[0]
+    route = region.route_of(s, 7)
+    nb = region.neighbours(7)
+    for c in sorted(nb)[::180][:2]:
+        free = sweep.region_of(c, 60, nb, 1)
+        nodes, m, budget, w_of = model(route, free, 5905)
+        inner = sum(region.weight(p, q) for nd in nodes for p, q in zip(nd, nd[1:]))
+        own = len(s) - 7 - inner
+        assert own == budget  # the record fits: the bound stops at its cost
+        sets = L.exit_sets(nodes, free)
+        fast = L.bound(m, w_of, budget, sets, stop=own, fast=True)
+        plain = L.bound(m, w_of, budget, sets, stop=own, fast=False)
+        assert fast["steps"] > 20 and fast["sets"] > len(sets)
+        assert fast == plain
+
+
+
+def test_explicit_fast_without_numba_uses_plain_path(monkeypatch):
+    """Codex's test (PR #219), for the review of #218: without numba, `fast=True` and the default keep the plain path
+    and never reach `_Steps`."""
+    monkeypatch.setattr(L, "numba", None)
+
+    def unavailable(*args, **kwargs):
+        pytest.fail("attempted to use the unavailable compiled path")
+
+    monkeypatch.setattr(L, "_Steps", unavailable)
+    w = {(0, 1): 0, (1, 0): 0}
+    sets = [frozenset({0})]
+    expected = L.bound(1, w, 0, sets, fast=False)
+    assert L.bound(1, w, 0, sets) == expected
+    assert L.bound(1, w, 0, sets, fast=True) == expected

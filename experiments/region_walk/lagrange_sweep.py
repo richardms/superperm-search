@@ -7,9 +7,9 @@ answer "none" proves that the region, with joins of at most 4 letters, holds no 
 (other than the forbidden ones, with `--novel`).
 
     python experiments/region_walk/lagrange_sweep.py sweep FILE SIZE TARGET SECONDS OUT.jsonl [--seed 1] [--novel MOST]
-        [--worker W] [--workers K]
+        [--known KNOWN] [--worker W] [--workers K]
     python experiments/region_walk/lagrange_sweep.py around STRINGS SIZE TARGET SECONDS OUT.jsonl [--every 90]
-        [--seed 1] [--novel MOST] [--worker W] [--workers K]
+        [--seed 1] [--novel MOST] [--known KNOWN] [--worker W] [--workers K]
     python experiments/region_walk/lagrange_sweep.py pairs STRINGS PAIRS.jsonl FIELD MINC MAXC TARGET SECONDS OUT.jsonl
         [--worker W] [--workers K]
 
@@ -17,6 +17,10 @@ answer "none" proves that the region, with joins of at most 4 letters, holds no 
 1-cycle over 1-cycles that share a 2-cycle, with region seed SEED (1 for strings from a file, as there).  It asks for
 any string of at most TARGET letters, nothing forbidden; with `--novel MOST` it forbids instead the 98 published
 classes of 5,905 (their renamings within reach, as issue 197) and enumerates up to MOST other strings a region.
+With `--known KNOWN` as well (issue 216) the classes of the file KNOWN take the place of the 98 published ones, and
+nothing is forbidden from the start: every route the solver meets that spells one of them counts as `again` and is
+blocked, and the search goes on.  That needs no list of renamings within reach, which for hundreds of classes takes
+minutes a string, so it suits a harvest of other strings of the start's own length.
 `around` does the same for each string of STRINGS ("published" for the 98 published classes, or a file of strings
 such as Egan's 83 of 5,906, numbered as `family_relink.family`), with every EVERY-th seed 1-cycle only (8 regions a
 string by default, as issue 197 did around the other stored strings).
@@ -26,7 +30,8 @@ lists under FIELD ("pairs" or "family"): each unordered pair once, from the end 
 
 One line per region: `cycle` (its seed 1-cycle; `sweep` adds `start`, the first 16 hex digits of the sha256 of its
 string; `around` adds `a`, `a_sha` and `every`) or `a`, `b`, `a_sha`, `b_sha`, `cover`, `broken`, `region`
-(pairs); `size`,
+(pairs); `known` (with `--known`: the first 16 hex digits of the sha256 of its classes, sorted and joined by
+newlines); `size`,
 `target`, `seed`, `novel` (MOST, or 0); `nodes`, `budget` (letters the joins may take), `bound` (the Lagrangian
 bound; the plain assignment bound when that alone is above the budget; null when the budget is below the number of
 joins), `steps` (of the subgradient search), `proved` (by a bound alone, without SAT), `by` ("joins", "assignment",
@@ -34,7 +39,7 @@ joins), `steps` (of the subgradient search), `proved` (by a bound alone, without
 `status` ("none", "time" or "found"), `found` (the strings) and `seconds`.  Workers take the seed 1-cycles (or the
 starts) at their place modulo WORKERS; regions already in OUT are skipped.  Every line of OUT must hold the same
 settings and come from the same input as this call would give its region (the same `start`; the same `a_sha` and
-`b_sha`; for pairs the same cover), else the tool stops before it solves anything.
+`b_sha`; for pairs the same cover; the same `known`, or none), else the tool stops before it solves anything.
 """
 from __future__ import annotations
 
@@ -125,6 +130,21 @@ def one(route: list, free: set, target: int, seconds: float, forbid: list = (), 
                 seconds=round(time.time() - t0, 2))
 
 
+def _known(a) -> tuple:
+    """The classes to exclude and their name for the settings: those of `--known`, or with `--novel` alone the 98
+    published classes (forbidden through `Reach` as well)."""
+    if a.known:
+        assert a.novel >= 1, "--known goes with --novel MOST"
+        keys = sorted(set(FR.family(a.known)))
+        return set(keys), RL.sha("\n".join(keys))
+    return (set(RL.published()) if a.novel else set()), None
+
+
+def _line(**fields) -> str:
+    """One line of OUT; a setting that is None (no `--known`) is left out, so such lines read as before."""
+    return json.dumps({k: v for k, v in fields.items() if not (k == "known" and v is None)}) + "\n"
+
+
 def _done(out: str, settings: dict, key, same=lambda r: True) -> set:
     """The keys of the regions OUT already holds.  Every line must hold `settings`, and `same(line)` must be true:
     the line was computed from the input this call would use for its region."""
@@ -144,20 +164,19 @@ def sweep(a) -> None:
     route = R.route_of(s, n)
     assert R.string_of(route) == s, "the string must spell its own order of first occurrences"
     nb = R.neighbours(n)
-    settings = dict(start=RL.sha(s), size=a.size, target=a.target, seed=a.seed, novel=a.novel)
+    known, name = _known(a)
+    settings = dict(start=RL.sha(s), size=a.size, target=a.target, seed=a.seed, novel=a.novel, known=name)
     done = _done(a.out, settings, lambda r: r["cycle"])
-    reach, known = None, set()
-    if a.novel:
-        pub = RL.published()
-        reach, known = Reach(route, pub, N.Perms(n), 14 * a.size), set(pub)
+    pub = RL.published() if a.novel and not a.known else []
+    reach = Reach(route, pub, N.Perms(n), 14 * a.size) if pub else None
     with open(a.out, "a") as fh:
         for i, c in enumerate(sorted(nb)):
             if i % a.workers != a.worker or c in done:
                 continue
             free = region_of(c, a.size, nb, a.seed)
-            forbid = reach.forbidden(free) if a.novel else []
+            forbid = reach.forbidden(free) if reach else []
             row = one(route, free, a.target, a.seconds, forbid, known, a.novel or 1)
-            fh.write(json.dumps(dict(cycle=c, **settings, **row)) + "\n")
+            fh.write(_line(cycle=c, **settings, **row))
             fh.flush()
 
 
@@ -165,11 +184,12 @@ def around(a) -> None:
     keys = RL.published() if a.strings == "published" else FR.family(a.strings)
     nb = R.neighbours(7)
     chosen = sorted(nb)[::a.every]
-    settings = dict(size=a.size, target=a.target, seed=a.seed, novel=a.novel, every=a.every)
+    known, name = _known(a)
+    settings = dict(size=a.size, target=a.target, seed=a.seed, novel=a.novel, every=a.every, known=name)
     shas = [RL.sha(k) for k in keys]
     done = _done(a.out, settings, lambda r: (r["a"], r["cycle"]),
                  lambda r: 0 <= r["a"] < len(keys) and r["a_sha"] == shas[r["a"]])
-    pub = RL.published() if a.novel else []
+    pub = RL.published() if a.novel and not a.known else []
     jobs = [(s, c) for s in range(len(keys)) for c in chosen]
     with open(a.out, "a") as fh:
         for s in range(len(keys)):
@@ -178,12 +198,12 @@ def around(a) -> None:
                 continue
             route = R.route_of(keys[s], 7)
             assert R.string_of(route) == keys[s], "each string must spell its own order of first occurrences"
-            reach = Reach(route, pub, N.Perms(7), 14 * a.size) if a.novel else None
+            reach = Reach(route, pub, N.Perms(7), 14 * a.size) if pub else None
             for c in todo:
                 free = region_of(c, a.size, nb, a.seed)
-                forbid = reach.forbidden(free) if a.novel else []
-                row = one(route, free, a.target, a.seconds, forbid, set(pub), a.novel or 1)
-                fh.write(json.dumps(dict(a=s, a_sha=RL.sha(keys[s]), cycle=c, **settings, **row)) + "\n")
+                forbid = reach.forbidden(free) if reach else []
+                row = one(route, free, a.target, a.seconds, forbid, known, a.novel or 1)
+                fh.write(_line(a=s, a_sha=RL.sha(keys[s]), cycle=c, **settings, **row))
                 fh.flush()
 
 
@@ -225,6 +245,7 @@ def main(argv=None):
     sw.add_argument("out")
     sw.add_argument("--seed", type=int, default=1)
     sw.add_argument("--novel", type=int, default=0)
+    sw.add_argument("--known")
     ar = sub.add_parser("around")
     ar.add_argument("strings")
     ar.add_argument("size", type=int)
@@ -234,6 +255,7 @@ def main(argv=None):
     ar.add_argument("--every", type=int, default=90)
     ar.add_argument("--seed", type=int, default=1)
     ar.add_argument("--novel", type=int, default=0)
+    ar.add_argument("--known")
     pa = sub.add_parser("pairs")
     pa.add_argument("strings")
     pa.add_argument("pairs")
