@@ -1,0 +1,197 @@
+--- a/experiments/symbol_reinsert/reinsert.py
++++ b/experiments/symbol_reinsert/reinsert.py
+@@ -4,9 +4,11 @@
+ len(W)) gets a variable "z stands here".  A permutation with z at place k (k = 0 .. n-1) is an arrangement A of
+ the other n-1 symbols with z put in at k, and an occurrence of A at W[i .. i+n-2] gives it exactly when z stands
+ in gap i+k and in no other gap inside the occurrence (the gaps i+1 .. i+n-2).  Every permutation must be given by
+-some occurrence.  A cardinality constraint then asks for fewer copies of z than the string has (`fewest`), or for
+-no more copies placed otherwise (`others`).  Both answers are proofs: "optimal" means that no placement with fewer
+-copies exists, "complete" that every other placement with no more copies was listed.
++some occurrence. Adjacent copies of z can be collapsed to one without losing any permutation, so the Boolean
++gap domain suffices for minimum-length searches. A cardinality constraint then asks for fewer copies of z than
++the string has (`fewest`), or for no more copies placed otherwise (`others`). Both answers are proofs: "optimal"
++means that no placement with fewer copies exists, "complete" that every other normalized placement (one z per
++gap) with no more copies was listed.
+ 
+     python experiments/symbol_reinsert/reinsert.py fewest STRING_FILE [SYMBOLS [SECONDS]]
+     python experiments/symbol_reinsert/reinsert.py others STRING_FILE [SYMBOLS [SECONDS [COUNT]]]
+@@ -77,8 +79,11 @@
+ def _solver(s, z, bound, seconds):
+     symbols = sorted(set(s))
+     W, own = without(s, z)
++    if s.count(z) != len(own):
++        # SAT checks the collapsed placement; the input itself must also work.
++        assert count_permutations(s, len(symbols)) == math.factorial(len(symbols)), "own placement rejected"
+     x, clauses, pool, missing = model(W, symbols, z)
+-    info = dict(z=z, n=len(symbols), length=len(s), W=len(W), own=len(own), variables=pool.top,
++    info = dict(z=z, n=len(symbols), length=len(s), W=len(W), own=s.count(z), variables=pool.top,
+                 clauses=len(clauses))
+     if missing:
+         return None, info | dict(result="impossible", missing=missing), W, own, x
+@@ -102,8 +107,7 @@
+     """Is there a placement of z with fewer copies than s has?  result: optimal (no: proved), shorter (yes: the
+     string is given and checked), open (time ran out) or impossible (some permutation has no occurrence)."""
+     t0 = time.time()
+-    W, own = without(s, z)
+-    solver, info, W, own, x = _solver(s, z, len(own) - 1, seconds)
++    solver, info, W, own, x = _solver(s, z, s.count(z) - 1, seconds)
+     if solver is None:
+         return info
+     r = _solve(solver, t0, seconds)
+@@ -122,14 +126,14 @@
+ 
+ 
+ def others(s: str, z: str, count: int = 20, seconds: float = 600.0):
+-    """Other placements of z with no more copies than s has.  -> (strings, status, info); status complete (the
+-    list is every one, proved), count (count reached) or time."""
++    """Other normalized placements of z with no more copies than s has.  -> (strings, status, info);
++    status complete (the list is every normalized one, proved), count (count reached) or time."""
+     t0 = time.time()
+-    W, own = without(s, z)
+-    solver, info, W, own, x = _solver(s, z, len(own), seconds)
++    solver, info, W, own, x = _solver(s, z, s.count(z), seconds)
+     if solver is None:
+         return [], info["result"], info
+-    solver.add_clause([-x[g] if g in own else x[g] for g in range(len(x))])
++    if build(W, own, z) == s:
++        solver.add_clause([-x[g] if g in own else x[g] for g in range(len(x))])
+     out, status = [], "count"
+     while len(out) < count:
+         r = _solve(solver, t0, seconds)
+--- a/experiments/symbol_reinsert/uphill.py
++++ b/experiments/symbol_reinsert/uphill.py
+@@ -1,7 +1,7 @@
+ """Uphill moves of one symbol, then the fewest places of every other symbol (issue 182; Codex's idea in #183).
+ 
+-An uphill move puts the symbol z back with one copy more than the string has, in a placement that gives up at
+-least one of z's own gaps: the new string is one letter longer and differs from the old one.  `moves` lists every
++An uphill move puts the symbol z back with one copy more than the string has (at most one per gap), in a placement that
++gives up at least one of z's own gaps: the new string is one letter longer and differs from the old one.  `moves` lists every
+ such placement (status "complete": the list is all of them, proved by the solver).  `second` then asks, for every
+ other symbol y, whether y can do with fewer copies in the new string (`reinsert.fewest`).  If one can, the two
+ steps together give another string of the old length, or a shorter one.
+@@ -26,17 +26,23 @@
+ 
+ def moves(s: str, z: str, limit: int = 1000, seconds: float = 600.0):
+     """-> (list of (string, gaps given up, gaps added), status, seconds); status complete, count or time.
+-    Every placement listed has exactly one copy more than s (other placements with no more copies are what
+-    `reinsert.others` lists)."""
++    Every normalized placement listed has exactly one copy more than s (other normalized placements with no
++    more copies are what `reinsert.others` lists)."""
+     t0 = time.time()
+     symbols = sorted(set(s))
+     W, own = reinsert.without(s, z)
++    if s.count(z) != len(own):
++        assert reinsert.count_permutations(s, len(symbols)) == math.factorial(len(symbols)), "own placement rejected"
+     x, clauses, pool, missing = reinsert.model(W, symbols, z)
+     if missing:
+         return [], "impossible", 0.0
+     solver = Solver(name="cadical195", bootstrap_with=clauses)
+     assert solver.solve(assumptions=[x[g] if g in own else -x[g] for g in range(len(x))]), "own placement rejected"
+-    for c in CardEnc.equals(lits=x, bound=len(own) + 1, top_id=pool.top, encoding=EncType.cardnetwrk).clauses:
++    bound = s.count(z) + 1
++    if bound > len(x):
++        solver.delete()
++        return [], "complete", round(time.time() - t0, 1)
++    for c in CardEnc.equals(lits=x, bound=bound, top_id=pool.top, encoding=EncType.cardnetwrk).clauses:
+         solver.add_clause(c)
+     solver.add_clause([-x[g] for g in sorted(own)])  # some own gap is given up
+     solver.set_phases([-v for v in x])
+@@ -49,6 +55,7 @@
+         mod = solver.get_model()
+         gaps = {g for g in range(len(x)) if mod[x[g] - 1] > 0}
+         t = reinsert.build(W, gaps, z)
++        assert len(t) == len(s) + 1
+         assert reinsert.count_permutations(t, len(symbols)) == math.factorial(len(symbols))
+         out.append((t, sorted(own - gaps), sorted(gaps - own)))
+         solver.add_clause([-x[g] if g in gaps else x[g] for g in range(len(x))])
+--- a/tests/test_symbol_reinsert.py
++++ b/tests/test_symbol_reinsert.py
+@@ -2,6 +2,7 @@
+ (exact, SAT), two symbols put back inside windows, and what is left when a symbol is taken out."""
+ from __future__ import annotations
+ 
++import itertools
+ import math
+ import random
+ import sys
+@@ -20,7 +21,6 @@
+ import reinsert  # noqa: E402
+ import skeleton  # noqa: E402
+ import uphill  # noqa: E402
+-import walk  # noqa: E402
+ from superperm.constructions import recursive_superperm  # noqa: E402
+ 
+ RECORD = "".join((ROOT / "data" / "n7_5905_rebuilt_from_teodorescu_kernel.txt").read_text().split())
+@@ -49,6 +49,41 @@
+     out, status, _ = reinsert.others(s + "4", "4", 100, 60)
+     assert status == "complete" and len(out) == len(set(out)) == 8 and s in out
+     assert {len(t) for t in out} == {33, 34} and all(reinsert.count_permutations(t, 4) == 24 for t in out)
++
++
++@pytest.mark.parametrize("s,z", [("1123121321", "1"), ("1231221321", "2"),
++                                  ("1321331231", "3"), ("111111123121321", "1")])
++def test_adjacent_copies_use_the_actual_length_bound(s, z):
++    # Exhaust the normalized gap assignments independently at n=3, including
++    # a bound larger than the entire Boolean domain.
++    W, own = reinsert.without(s, z)
++    want = {"".join(p) for p in itertools.permutations("123")}
++    assert want <= {s[i:i + 3] for i in range(len(s) - 2)}
++    valid = []
++    for mask in itertools.product((False, True), repeat=len(W) + 1):
++        gaps = {i for i, b in enumerate(mask) if b}
++        t = reinsert.build(W, gaps, z)
++        if want <= {t[i:i + 3] for i in range(len(t) - 2)}:
++            valid.append((t, gaps))
++    result = reinsert.fewest(s, z, 30)
++    assert result["own"] == s.count(z)
++    assert result["result"] == "shorter"
++    assert result["new_length"] < len(s)
++    assert result["string"] in {t for t, _ in valid}
++    found, status, info = reinsert.others(s, z, 1000, 30)
++    assert status == "complete" and info["own"] == s.count(z)
++    assert set(found) == {t for t, _ in valid if len(t) <= len(s) and t != s}
++    found, status, _ = uphill.moves(s, z, 1000, 30)
++    assert status == "complete"
++    assert {t for t, _, _ in found} == {t for t, g in valid if own - g and len(t) == len(s) + 1}
++
++
++def test_collapsing_adjacent_copies_must_not_hide_an_invalid_input():
++    s = "1223121321"  # loses 123; collapsing the adjacent 2s restores it
++    assert reinsert.count_permutations(s, 3) == 5
++    for solve in (reinsert.fewest, reinsert.others, uphill.moves):
++        with pytest.raises(AssertionError, match="own placement rejected"):
++            solve(s, "2")
+ 
+ 
+ def test_the_input_must_be_a_superpermutation():
+@@ -116,6 +151,8 @@
+ 
+ 
+ def test_the_walk_from_the_standard_string_of_153():
++    pytest.importorskip("ortools")
++    import walk
+     rounds = list(walk.walk(recursive_superperm(5), 155, 2))
+     assert [len(new) for _, new in rounds] == [14, 141]
+     lengths = [len(t) for _, new in rounds for t, _, _ in new]
+--- a/tests/test_symbol_reinsert_data.py
++++ b/tests/test_symbol_reinsert_data.py
+@@ -16,6 +16,7 @@
+ import pytest
+ 
+ pytest.importorskip("pysat")
++pytest.importorskip("ortools")
+ 
+ ROOT = Path(__file__).resolve().parents[1]
+ sys.path.insert(0, str(ROOT))
+--- a/docs/symbol_reinsert.md
++++ b/docs/symbol_reinsert.md
+@@ -13,7 +13,7 @@
+ 
+ ## 1 The move
+ 
+-W is the string without the symbol z, and every gap of W (gap g is the place before W[g]) gets a variable "z stands here". A permutation with z at place k is an arrangement A of the other six symbols with z put in at k. An occurrence of A at W[i .. i+5] gives that permutation exactly when z stands in gap i+k and in no other gap inside the occurrence (gaps i+1 .. i+5). Each of the 5,040 permutations needs one occurrence that gives it; that is one clause over helper variables. A cardinality constraint (a sorting network over the gap variables, `pysat.card`) then asks for fewer copies than the string has: "unsatisfiable" proves that the string's own placement is the fewest. To ask for another placement with as many copies, the own placement is blocked by one clause instead.
++W is the string without the symbol z, and every gap of W (gap g is the place before W[g]) gets a variable "z stands here". A permutation with z at place k is an arrangement A of the other six symbols with z put in at k. An occurrence of A at W[i .. i+5] gives that permutation exactly when z stands in gap i+k and in no other gap inside the occurrence (gaps i+1 .. i+5). Each of the 5,040 permutations needs one occurrence that gives it; that is one clause over helper variables. A cardinality constraint (a sorting network over the gap variables, `pysat.card`) then asks for fewer copies than the string has: "unsatisfiable" proves that the string's own placement is the fewest. To ask for another normalized placement with no more copies, the own placement is blocked by one clause if it equals the input. The Boolean gap model allows at most one copy of z per gap. Collapsing any run of adjacent z to one preserves every distinct-symbol permutation window: a window can touch only one end of the run, and the collapsed copy preserves that end. Thus this domain suffices for exact minimum-length searches even if the input contains a run, but the bound and reported copy count must use the actual number of copies in the input, not the number of occupied gaps. The enumeration and uphill walk concern normalized placements, not strings padded by repeated copies in a gap.
+ 
+ ```
+ python experiments/symbol_reinsert/reinsert.py fewest STRING_FILE [SYMBOLS [SECONDS]]
