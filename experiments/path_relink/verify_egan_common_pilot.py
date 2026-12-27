@@ -16,17 +16,24 @@ from superperm.corpus import canonical
 from experiments.path_relink.egan_common_pilot import ROOT, fingerprint
 
 
-def route(w):
-    return list(dict.fromkeys(w[i:i+7] for i in range(len(w)-6)
-                              if len(set(w[i:i+7])) == 7))
+def route(w, n=7):
+    return list(dict.fromkeys(w[i:i+n] for i in range(len(w)-n+1)
+                              if len(set(w[i:i+n])) == n))
 
 
 def gap(a, b):
-    return 7-max(k for k in range(7) if a.endswith(b[:k]))
+    n = len(a)
+    return n-max(k for k in range(n) if a.endswith(b[:k]))
 
 
-def verify(a, b, cap, seconds):
-    """Return SAT/UNSAT/time for ANY word at most 5905, no archive clauses."""
+def verify(a, b, cap, seconds, *, target=5905):
+    """Return SAT/UNSAT/time for a capped fragment tour up to target letters.
+
+    Inputs are labelled Hamiltonian permutation routes on the same alphabet.
+    The target defaults to 5905 for the seven-symbol pilot; small controls
+    use the same encoding with a shorter explicit target. No archive clauses.
+    """
+    n = len(a[0])
     edges = set(zip(b, b[1:]))
     f = [[a[0]]]
     for p, q in zip(a, a[1:]):
@@ -34,7 +41,7 @@ def verify(a, b, cap, seconds):
             f.append([])
         f[-1].append(q)
     m = len(f)
-    budget = 5905 - 7 - sum(gap(p, q) for z in f for p, q in zip(z, z[1:])) - (m-1)
+    budget = target - n - sum(gap(p, q) for z in f for p, q in zip(z, z[1:])) - (m-1)
     if budget < 0:
         return "none"
     cost = {(i, j): gap(x[-1], y[0])-1 for i, x in enumerate(f)

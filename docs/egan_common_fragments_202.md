@@ -86,4 +86,10 @@ within six seconds, and the final full-domain pair replayed to UNSAT
 with a 30-second budget after the initial six-second timeout. The
 initial timeout is not itself verification. The focused tests
 compare assignment lower bounds with exhaustive small fragment
-orders and verify the directed-edge selection rule.
+orders and verify the directed-edge selection rule. They also test
+the independent PySAT encoding against exhaustive three-symbol
+Hamiltonian orders at tight length budgets, including both feasible
+and infeasible cases, a single fragment, and a feasible degree-only
+cycle cover with two disconnected rotation orbits that must be
+rejected by a subtour cut. These optional tests need PySAT; the
+seven-symbol verifier retains its default target of 5,905.
