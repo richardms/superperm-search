@@ -22,6 +22,7 @@ while not flag.exists(): time.sleep(.025)
 time.sleep(.1)
 print("saved", flush=True)
 """
+FAILING = COOPERATIVE.replace('print("saved", flush=True)', "raise SystemExit(3)")
 ORDINARY = """
 import os,time
 print('worker',os.getpid(),flush=True)
@@ -121,6 +122,52 @@ class Controls(unittest.TestCase):
         self.wait(lambda d: self.log().count(b"tick") > n)
         self.action(1, "stop")
         self.assertEqual(p.wait(5), 1)
+
+    def test_paused_job_is_not_started_twice(self):
+        p = self.start(worker=ORDINARY)
+        self.worker()
+        with pc.state() as d:
+            self.assertFalse(pc.blocked(d, "codex", "sample"))
+            pc.request(d, 1, "pause")
+            self.assertIn("job 1", pc.blocked(d, "Codex", "sample"))  # at once
+            self.assertFalse(pc.blocked(d, "claude", "sample"))
+        self.wait(lambda d: d["jobs"][0]["paused"])
+        self.assertEqual(self.start(worker=ORDINARY).wait(5), 4)
+        self.action(1, "resume")
+        self.wait(lambda d: not d["jobs"][0]["paused"] and not pc.blocked(d, "codex", "sample"))
+        self.action(1, "stop")
+        self.assertEqual(p.wait(5), 1)
+
+    def held(self, reason):
+        """The hold is in the file, spoils the restart signal, and blocks a new start until released."""
+        with pc.state() as d:
+            self.assertEqual([h["reason"] for h in d["holds"]], [reason])
+            self.assertFalse(d["jobs"])
+            self.assertIn("check interrupted jobs", pc.restart_label(d))
+            pc.restart(d, False)
+        self.assertEqual(self.start().wait(5), 4)
+        self.action(1, "resume")
+        p = self.start()
+        self.wait(lambda d: b"ready" in self.log(2))
+        self.action(2, "stop")
+        self.assertEqual(p.wait(5), 0)
+
+    def test_failed_save_leaves_a_hold(self):
+        p = self.start(worker=FAILING)
+        self.wait(lambda d: b"ready" in self.log())
+        with pc.state() as d:
+            pc.restart(d, True)
+        self.assertEqual(p.wait(5), 3)
+        self.held("Save failed")
+
+    def test_killed_wrapper_leaves_a_hold(self):
+        p = self.start()
+        self.wait(lambda d: b"ready" in self.log())
+        p.kill()
+        p.wait(5)
+        with pc.state() as d:
+            pc.restart(d, True)
+        self.held("Interrupted")
 
     def test_paused_ordinary_job_can_be_stopped(self):
         p = self.start(worker=ORDINARY)

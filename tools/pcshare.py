@@ -229,11 +229,15 @@ def remember(data, job, reason):
 
 
 def blocked(data, owner, name):
+    """Why a job of this name may not start now, or an empty string."""
     if data.get("restart"):
         return "system restart hold"
     for h in data.get("holds", []):
         if (h["owner"], h["name"]) == (owner.lower(), name):
             return f"{h['reason']} (job {h['id']})"
+    for j in data["jobs"]:  # a second copy would get round a pause or a stop
+        if (j["owner"], j["name"]) == (owner.lower(), name) and any(j.get(k) for k in ("pause", "paused", "stop", "drain")):
+            return f"{job_label(j)} (job {j['id']})"
     return ""
 
 
