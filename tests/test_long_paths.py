@@ -129,6 +129,43 @@ def test_shared_tables_change_nothing(tool, tmp_path):
     assert b["window_steps"] < a["window_steps"]            # the second run finds the bounds in the file
 
 
+
+def test_reach_cache_is_bound_to_the_make(tool, tmp_path):
+    cache = tmp_path / "reach.bin"
+    env = {"TESTS": "1", "REACH": str(cache)}
+    tool(PURE, 32, 15, "reach_pure.txt", env=env)
+    old = cache.read_bytes()
+    clean, a = tool(WIDE, 32, 15, "reach_clean.txt", env={"TESTS": "1"})
+    got, b = tool(WIDE, 32, 15, "reach_changed.txt", env=env)
+    assert got == clean and len(clean) == 677
+    assert b["table_steps"] == a["table_steps"] > 0
+    assert b["counts"] == a["counts"] and b["listed"] == a["listed"] == 739
+    assert cache.read_bytes() != old
+    again, c = tool(WIDE, 32, 15, "reach_again.txt", env=env)
+    assert again == clean and c["table_steps"] == 0
+    # Matching key but incomplete payload is also a cache miss.
+    cache.write_bytes(cache.read_bytes()[:-1])
+    got, d = tool(WIDE, 32, 15, "reach_truncated.txt", env=env)
+    assert got == clean and d["table_steps"] == a["table_steps"]
+    # Old unkeyed format: the settings agree, but the make is not authenticated.
+    cache.write_bytes(cache.read_bytes()[:12] + bytes(33 * 720))
+    got, d = tool(WIDE, 32, 15, "reach_legacy.txt", env=env)
+    assert got == clean and d["table_steps"] == a["table_steps"]
+
+
+def test_window_cache_is_bound_to_join_order(tool, tmp_path):
+    cache = tmp_path / "window.bin"
+    env = {"TESTS": "2", "WINDOW": str(cache)}
+    tool(PURE, 46, 20, "window_pure.txt", env=env)
+    swapped = ("4321,321", "643")  # same dimensions, different meaning of the memo indices
+    clean, a = tool(swapped, 46, 20, "window_clean.txt", env={"TESTS": "2"})
+    got, b = tool(swapped, 46, 20, "window_changed.txt", env=env)
+    assert got == clean and b["counts"] == a["counts"]
+    assert b["window_steps"] == a["window_steps"] > 0
+    again, c = tool(swapped, 46, 20, "window_again.txt", env=env)
+    assert again == clean and c["window_steps"] < a["window_steps"]
+
+
 def test_a_damaged_part_is_refused_and_run_again(tmp_path):
     """The runner and the collector go by the receipt of every part: a part file that is cut short is run again,
     and the collector takes no run in which a file and its receipt disagree."""

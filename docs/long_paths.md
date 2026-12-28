@@ -117,6 +117,7 @@ The wider make (rows of 5, every join of three letters), which is the make of th
 
 - `experiments/long_paths/tables.py JOINS ROWS MMAX OUT`: the tables of a make (`OUT`, `OUT.names`, `OUT.inv`, `OUT.json`).
 - `experiments/long_paths/longpaths.cpp`: the lister. `longpaths TABLE INV MMAX VMIN OUT [PART NPARTS [SPLIT]]`; environment `TESTS` (1 reach, 2 window, 4 direction; 7 by default, 0 is the old search), `SLACK`, `W`, `REACH` (file for the reach table; the window bounds go to the same name with `.window`).
+- The optional reach and window caches carry a version and exact copies of the table inputs (the reach cache also carries the renaming table). Matching dimensions alone are not sufficient. Legacy, incompatible or truncated caches are misses and are rebuilt. Use a separate cache path for each make and keep the existing cache format with any running older executable.
 - `experiments/long_paths/run_parts.sh EXE TABLE MMAX VMIN NPARTS SPLIT OUTDIR PROCS`: the parts not yet finished.
 - `experiments/long_paths/run_parts.py`: the same with Python, for any system; it also ends cleanly when the file named by `PCSHARE_REQUEST` appears.
 - `experiments/long_paths/collect.py OUT.jsonl COUNTS.json MINROWS PART.txt ...`: one main path of each mirror pair, counts by rows. It takes a run only if every part is there once and the lines of every part agree with the part's receipt (the number of main paths for every number of rows and value class), and it writes one line for each part with its counts and checksum.
