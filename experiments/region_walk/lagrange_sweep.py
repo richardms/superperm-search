@@ -31,8 +31,8 @@ lists under FIELD ("pairs" or "family"): each unordered pair once, from the end 
 (`region_relink.jobs`), covers of MINC to MAXC 1-cycles, the cover as the region, nothing forbidden.
 `twice` frees two regions at once (issue 223): for each string of STRINGS and each pair of the seed 1-cycles that
 `around` would take (every EVERY-th: 28 pairs of 8 by default), the 1-cycles of both regions of SIZE grown from them
-are re-solved together, nothing forbidden.  The pieces between the two regions may then be joined in another order,
-which neither region alone allows.
+are re-solved together, nothing forbidden.  The union is re-solved as one region: a shape that `around` does not
+grow from a single seed (in practice a connected one, see docs/two_regions.md).
 
 One line per region: `cycle` (its seed 1-cycle; `sweep` adds `start`, the first 16 hex digits of the sha256 of its
 string; `around` adds `a`, `a_sha` and `every`) or `a`, `b`, `a_sha`, `b_sha`, `cover`, `broken`, `region`
