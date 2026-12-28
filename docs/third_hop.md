@@ -56,7 +56,7 @@ All three are of 5,907 letters, from regions around the 5,906 of M 635; in each 
 
 ## What it shows
 
-- At 5,906 no region lets a third symbol hop: of the 792 regions around the four strings of 5,906, 732 are proved "none" and 60 ran out of time (so a 5,906 of the middle with three hopping symbols is not ruled out there, only not found).
+- At 5,906 no third-hopper string was found in the 792 regions around the four strings of 5,906: 732 are proved "none" and 60 ran out of time. The unresolved regions and any other neighbourhoods remain open.
 - One letter more is enough: around the 5,906 of M 635, 3 of 24 regions hold a string of 5,907 in which a third symbol hops, once, and 11 are "none" (10 out of time). Two of those strings are new.
-- So the middle strings of 5,906 keep their five never-hopping symbols the way the record keeps its one (issue 233, `docs/forced_hop.md`: around class 0 that symbol hops in no decided region below 5,908), but here one letter more is enough, where around the record's class 0 it took three. A third symbol that hops once or a few times is what the middle strings of 5,907 with three hopping symbols have; the census above shows no string of 5,906 with three.
+- Within the tested model, the 732 "none" regions at 5,906 rule out a third hopping symbol, just as the decided regions around record class 0 rule out making its one never-hopping symbol hop below 5,908 (issue 233, `docs/forced_hop.md`). One extra letter suffices in three tested regions here, compared with three extra letters for the reported witnesses around class 0; neither is a proved minimum over unresolved regions. A third symbol that hops once or a few times is what the middle strings of 5,907 with three hopping symbols have; the census above contains no stored string of 5,906 with three.
 
