@@ -95,3 +95,28 @@ def test_the_parts_of_the_run(stored):
     assert sum(p["window_steps"] for p in parts) == head["window_steps"]
     # the directed lines of 59 to 66 rows, counted by rows in the receipts, are the "pass" of the counts
     assert sum(b["pass"] for b in head["by_rows"]) <= sum(p["lines"] for p in parts)
+
+
+def test_a_refused_pack_leaves_the_files_alone(stored, tmp_path):
+    """pack.py writes nothing before every check has passed."""
+    import subprocess
+    head, lines = stored
+    pack = [sys.executable, str(ROOT / "experiments" / "long_paths" / "pack.py"), "x", str(tmp_path)]
+    mine = [r for r in lines if r["rows"] == 59]
+    counts = dict(head, different=head["all_rows_different"])
+    (tmp_path / "counts.json").write_text(json.dumps(counts))
+
+    def call(rows):
+        text = "".join(json.dumps(r) + "\n" for r in rows)
+        (tmp_path / "kept.jsonl").write_text(text)
+        (tmp_path / "decided.jsonl").write_text(text)
+        files = [str(tmp_path / n) for n in ("decided.jsonl", "kept.jsonl", "counts.json")]
+        return subprocess.run(pack + files + ["59", "59"], capture_output=True).returncode
+
+    assert call(mine) == 0
+    good = [(tmp_path / n).read_bytes() for n in ("verdicts_x.jsonl.gz", "counts_x.json")]
+    assert len(gzip.decompress(good[0]).splitlines()) == len(mine)
+    assert call(mine[: len(mine) // 2]) != 0                       # too few main paths for the counts
+    assert call(mine + [r for r in lines if r["rows"] == 60][:1]) != 0   # a main path outside the range of rows
+    assert [(tmp_path / n).read_bytes() for n in ("verdicts_x.jsonl.gz", "counts_x.json")] == good
+    assert sorted(p.name for p in tmp_path.iterdir() if p.name.endswith(".tmp")) == []
