@@ -1,0 +1,10 @@
+# Stage 8 CUDA benchmark
+
+These programs replay already completed seven-zero blocks. Keep their output isolated under runs. Never insert it into the live search. There is no automatic CUDA restart task.
+
+Follow the repository's AGENTS.md. On Richard's PC first read D:\Projects\pcshare\AGENTS.md and D:\Projects\superperm-runs\stage8-benchmark\AGENTS.md. Use host visibility for all scheduler operations, launchers and tests. Check the installed PC Share status and holds on mixed-eight, stage8-modal, stage8-benchmark and the three job names below. Preserve the restart hold, paused and saving jobs, PAUSE-AUTO-RESUME, stage8-dec28\PAUSE and this directory's PAUSE. Stop on any pending hold, existing registration, earlier checkpoint failure or unexplained mismatch.
+
+* stage8-cuda-build and stage8-cuda-control each use one CPU thread. Use the installed scheduler, the base Python 3.14 interpreter and the steps in README.md. Rebuild and repeat the controls in a fresh staging directory if the sources change. Never edit the build lock, executable or sources under a waiting or active job.
+* stage8-cuda is one PC Share checkpoint job with one host thread and exclusive GPU access during its turn. Start it only with Start-CudaBenchmark.ps1 on the reviewed staging copy. Do not start the executable, Python worker or Linux pilot directly on this PC. Only the GPU turn is timed, with 52 minutes of work plus time to save. The job may be waiting behind another owner. Never preempt that owner.
+* A pause preserves the current queue in a .work file. Use the manager for a registered paused job. Look up the new GPU job ID on resume. A failed save, failed verification or unexpected exit needs investigation. Keep the evidence. Never clear a hold or launch a duplicate.
+* Do not schedule production Stage 8 GPU work or start a cloud instance. The CPU Modal ledger, group 38 and its rotation are separate. The Linux pilot needs its own explicit authorisation and independent instance lifetime limit. Never copy credentials, PAUSE files, personal paths, executables or production checkpoint directories into a pull request or a cloud bundle.
