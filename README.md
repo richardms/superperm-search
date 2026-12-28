@@ -98,6 +98,7 @@ the technique that made each one. Compared with the superpermutators collection 
 | Note | Result |
 |---|---|
 | [Egan's 5,906](docs/stage2_findings.md) | Where that string spends its characters |
+| [Regions of 150 around Egan's family at 5,905](docs/egan_150.md) | Around each of Egan's 83 strings of 5,906, 8 regions of 150 1-cycles re-solved exactly at 5,905, nothing forbidden (664 regions: 498 "none", 166 out of time, 330 of them settled by the Lagrangian bound alone; 15 more "none" with 600 seconds, 151 open), with the smaller encoding of issue 230. No region that was decided holds a string of 5,905 |
 | [A symbol that never hops](docs/never_hop.md) | In every published string of 5,905 exactly one symbol never hops |
 | [Census of structures](docs/structure_census.md) | The 98 published strings of 5,905 are one construction in 98 variants. The strings of 5,906 that were stored at the time are two unrelated families and a few others |
 | [Strings in which every symbol hops](docs/every_hop.md) | Exact descents from the 118 classes of 5,908 in which every symbol hops: 6 new strings of 5,907 of that kind, all a step from Egan's family. On the record's side 3 new strings of 5,907 and 20 of 5,906, but in each of them one symbol never hops again, and nothing at 5,905 |
