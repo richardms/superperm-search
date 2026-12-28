@@ -2,46 +2,46 @@
 //
 // Components: class sets that share no class.  M: the classes in none of them.  Wanted: loops and a companion that cover
 // M and join everything into one tree, so the companion meets every component, loops included, exactly once.
-// Weights w >= 0 on M, at most 1 on every insertion circle.  A row or a loop of weight u wastes 1-u >= 0, and all t+B of
-// them together waste at most t+B-w(M).  Rows and loops that waste more on their own are left out from the start.
+// Whole-number weights w >= 0 on M, at most Q on every insertion circle.  A row or a loop of weight u wastes Q-u >= 0,
+// and all t+B of them together waste at most (t+B)Q-w(M).  Rows and loops that waste more on their own are left out from the start.
 // k rows in a row have at least hmin[k] holes (published chain row), so the rows still to come cannot hold more than that.
 // Take the class of M with the fewest rows and loops left.  Either a loop covers it, or the companion does and starts there.
 struct Ring{
-  int t=0,B=0,len=0; u64 rows=0,cap=0; bool over=false; const float*w=nullptr; float slack=0;
-  int8_t g[720]; uint8_t vis[720]; int gv[16]; vector<pair<int,int>> path; vector<int> lps; int s0=0;
-  vector<float> cost=vector<float>(NP*8,9.f); vector<int> touched; B12 cp[16]; int nc=0;
+  int t=0,B=0,len=0; u64 rows=0,cap=0; bool over=false; const int*w=nullptr; int Q=1, slack=0; static const int NO=1<<30;
+  int8_t g[720]; uint8_t vis[720]; int gv[24]; vector<pair<int,int>> path; vector<int> lps; int s0=0;
+  vector<int> cost=vector<int>(NP*8,NO); vector<int> touched; B12 cp[24]; int nc=0;
   static bool join(B12*C,int&n,const B12&s){ for(int c=0;c<n;c++)if(sh(s,C[c])>1)return false; B12 u=s; int m=0;
     for(int c=0;c<n;c++)if(sh(s,C[c]))for(int i=0;i<12;i++)u.w[i]|=C[c].w[i]; else C[m++]=C[c]; C[m++]=u; n=m; return true; }
   bool rest(const B12*C0,int n0,int b){                 // the companion is one of the components: do b loops finish it?
     B12 u{}; for(int c=0;c<n0;c++)for(int i=0;i<12;i++)u.w[i]|=C0[c].w[i]; int x=-1; for(int c=0;c<720&&x<0;c++)if(!(u.w[c>>6]>>(c&63)&1))x=c;
     if(!b)return x<0&&n0==1;
-    for(int j=0;j<(x<0?840:7);j++){ int k=x<0?j:cof[x][j]; B12 C[16]; copy(C0,C0+n0,C); int n=n0; if(!join(C,n,Ci[k]))continue; lps.push_back(k); if(rest(C,n,b-1))return true; lps.pop_back(); } return false; }
+    for(int j=0;j<(x<0?840:7);j++){ int k=x<0?j:cof[x][j]; B12 C[24]; copy(C0,C0+n0,C); int n=n0; if(!join(C,n,Ci[k]))continue; lps.push_back(k); if(rest(C,n,b-1))return true; lps.pop_back(); } return false; }
   bool closed(){ B12 r{}; for(auto[p,l]:path)for(int x=0;x<l;x++){ int c=RC[p][x]; r.w[c>>6]|=1ull<<(c&63); }
-    B12 C[16]; copy(cp,cp+nc,C); int n=nc; if(!join(C,n,r))return false; return rest(C,n,B); }
-  bool rec(int q,int i,int n,float left){                 // last mark q, i rows, n classes
+    B12 C[24]; copy(cp,cp+nc,C); int n=nc; if(!join(C,n,r))return false; return rest(C,n,B); }
+  bool rec(int q,int i,int n,int left){                 // last mark q, i rows, n classes
     if(i==t){ if(n!=len)return false; for(int k=0;k<5;k++)if(j3[k][q]==s0)return closed(); return false; }
-    for(int k=0;k<5;k++){ int p=j3[k][q],cs=0; const uint16_t*R=RC[p]; bool win=false; const float*co=&cost[size_t(p)*8]; if(co[7]>left)continue;   // co[7]: the least of the row
+    for(int k=0;k<5;k++){ int p=j3[k][q],cs=0; const uint16_t*R=RC[p]; bool win=false; const int*co=&cost[size_t(p)*8]; if(co[7]>left)continue;   // co[7]: the least of the row
       for(int l=1;l<=6;l++){ int x=R[l-1]; if(vis[x])break; if(g[x]>=0){ if(gv[g[x]])break; gv[g[x]]=1; } vis[x]=1; cs=l;
         if(co[l]<=left&&n+l+6*(t-i-1)-hmin[t-i-1]>=len&&n+l+(t-i-1)<=len){ if(++rows>cap){ over=true; break; } path.push_back({p,l}); if(rec(RQ[p][l-1],i+1,n+l,left-co[l])){ win=true; break; } path.pop_back(); if(over)break; } }
       for(int l=0;l<cs;l++){ vis[R[l]]=0; if(g[R[l]]>=0)gv[g[R[l]]]=0; } if(win)return true; if(over)return false; }
     return false; }
   bool search(const B12*C,int n,int b){                 // b loops still to place, components C
-    float tot=0; int m=0,cnt[720]{}; for(int c=0;c<720;c++)g[c]=-1; for(int k=0;k<n;k++)for(int i=0;i<12;i++)for(u64 z=C[k].w[i];z;z&=z-1)g[i*64+__builtin_ctzll(z)]=int8_t(k);
+    int tot=0; int m=0,cnt[720]{}; for(int c=0;c<720;c++)g[c]=-1; for(int k=0;k<n;k++)for(int i=0;i<12;i++)for(u64 z=C[k].w[i];z;z&=z-1)g[i*64+__builtin_ctzll(z)]=int8_t(k);
     for(int c=0;c<720;c++)if(g[c]<0){ m++; tot+=w[c]; }
-    slack=float(t+b)+2e-3f-tot; if(slack<0)return false; len=m+n-5*b; if(len>6*t-hmin[t]||len<t)return false; copy(C,C+n,cp); nc=n; B=b;
-    for(int p:touched)fill_n(&cost[size_t(p)*8],8,9.f); touched.clear(); bool okl[840];
-    for(int k=0;k<840;k++){ okl[k]=false; float u=0; int seen=0; bool ok=true; for(int l=0;l<6;l++){ int x=circ[k][l]; if(g[x]>=0){ if(seen>>g[x]&1)ok=false; seen|=1<<g[x]; } else u+=w[x]; }
-      if(1-u-1e-5f>slack)continue; if(b&&ok){ okl[k]=true; for(int l=0;l<6;l++)cnt[circ[k][l]]++; }
-      for(int a=0;a<6;a++){ int p=circq[k][a]; float*co=&cost[size_t(p)*8]; touched.push_back(p); float v=0; int s=0; const uint16_t*R=RC[p]; co[7]=9;
-        for(int l=1;l<=6;l++){ int x=R[l-1]; if(g[x]>=0){ if(s>>g[x]&1)break; s|=1<<g[x]; } else v+=w[x]; co[l]=max(0.f,1-v-1e-5f); if(co[l]<=slack){ co[7]=min(co[7],co[l]); for(int j=0;j<l;j++)cnt[R[j]]++; } } } }
+    slack=(t+b)*Q-tot; if(slack<0)return false; len=m+n-5*b; if(len>6*t-hmin[t]||len<t)return false; copy(C,C+n,cp); nc=n; B=b;
+    for(int p:touched)fill_n(&cost[size_t(p)*8],8,NO); touched.clear(); bool okl[840];
+    for(int k=0;k<840;k++){ okl[k]=false; int u=0; int seen=0; bool ok=true; for(int l=0;l<6;l++){ int x=circ[k][l]; if(g[x]>=0){ if(seen>>g[x]&1)ok=false; seen|=1<<g[x]; } else u+=w[x]; }
+      if(Q-u>slack)continue; if(b&&ok){ okl[k]=true; for(int l=0;l<6;l++)cnt[circ[k][l]]++; }
+      for(int a=0;a<6;a++){ int p=circq[k][a]; int*co=&cost[size_t(p)*8]; touched.push_back(p); int v=0, s=0; const uint16_t*R=RC[p]; co[7]=NO;
+        for(int l=1;l<=6;l++){ int x=R[l-1]; if(g[x]>=0){ if(s>>g[x]&1)break; s|=1<<g[x]; } else v+=w[x]; co[l]=Q-v; if(co[l]<=slack){ co[7]=min(co[7],co[l]); for(int j=0;j<l;j++)cnt[R[j]]++; } } } }
     int bx=-1; for(int c=0;c<720;c++)if(g[c]<0&&(bx<0||cnt[c]<cnt[bx]))bx=c;
     if(bx<0){ over=true; return false; }                // nothing left to cover: never seen, reported as open
     if(!cnt[bx])return false;
     memset(vis,0,sizeof vis); memset(gv,0,sizeof gv);
-    for(int j=0;j<7;j++)for(int a=0;a<6;a++){ int p=circq[cof[bx][j]][a]; const uint16_t*R=RC[p]; int at=0; while(R[at]!=bx)at++; const float*co=&cost[size_t(p)*8];
+    for(int j=0;j<7;j++)for(int a=0;a<6;a++){ int p=circq[cof[bx][j]][a]; const uint16_t*R=RC[p]; int at=0; while(R[at]!=bx)at++; const int*co=&cost[size_t(p)*8];
       for(int l=at+1;l<=6;l++)if(co[l]<=slack){ s0=p; for(int x=0;x<l;x++){ vis[R[x]]=1; if(g[R[x]]>=0)gv[g[R[x]]]=1; } path.assign(1,{p,l}); bool win=rec(RQ[p][l-1],1,l,slack-co[l]);
         for(int x=0;x<l;x++){ vis[R[x]]=0; if(g[R[x]]>=0)gv[g[R[x]]]=0; } if(win)return true; if(over)return false; } }
-    if(b)for(int j=0;j<7;j++){ int k=cof[bx][j]; if(!okl[k])continue; B12 D[16]; copy(C,C+n,D); int m2=n; if(!join(D,m2,Ci[k]))continue; lps.push_back(k); if(search(D,m2,b-1))return true; lps.pop_back(); if(over)return false; }
+    if(b)for(int j=0;j<7;j++){ int k=cof[bx][j]; if(!okl[k])continue; B12 D[24]; copy(C,C+n,D); int m2=n; if(!join(D,m2,Ci[k]))continue; lps.push_back(k); if(search(D,m2,b-1))return true; lps.pop_back(); if(over)return false; }
     return false; }
-  bool run(const B12*C,int n,int rows_,int loops,const float*w0,u64 cp_){ t=rows_; w=w0; rows=0; cap=cp_; over=false; path.clear(); lps.clear(); return search(C,n,loops); }
+  bool run(const B12*C,int n,int rows_,int loops,const int*w0,int Q0,u64 cp_){ t=rows_; w=w0; Q=Q0; rows=0; cap=cp_; over=false; path.clear(); lps.clear(); return search(C,n,loops); }
 };

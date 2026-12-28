@@ -10,23 +10,23 @@
 //       (prefix_space.md);
 //   (e) no seven of those supports fit together: two that share two classes, or that share a class off the prefix
 //       and both meet the prefix, close a cycle;
-//   (g) the space left is too small: weights >= 0 on the classes off the prefix, at most 1 on every insertion
+//   (f) the space left is too small: weights >= 0 on the classes off the prefix, at most 1 on every insertion
 //       circle.  Of the 132 - i rows and loops still to come, 97 - i lie outside the seven complete pieces and take
 //       at most 1 each.  Every piece takes at most the weight of its support.  So the sum of all weights is at most
 //       97 - i plus the seven largest supports that the prefix meets at most once.  The best weights are a linear
-//       program.  struct Weights solves it approximately, and any weights at all give a valid bound (margin 0.01).
-//       The same weights serve the longer prefixes: a further row of weight u uses up 1 - u of what is left.
+//       program.  struct Weights solves it approximately in floating point.  Any weights at all give a valid bound:
+//       they are rounded to whole numbers q, Q is the largest sum of q on a circle, and only the whole-number
+//       comparison  sum(q) - seven largest supports > (97-i) Q  drops a prefix.
+//       The same weights serve the longer prefixes: a further row of weight u uses up Q - u of what is left.
 //       Weights are sought from row LF on, where a first look at LK prefixes does not finish the branch, and once
 //       more for every complete main.
-//   (f) an older and weaker form of (g), kept for comparison (LPFROM).
-// (d) to (g) only use that the prefix is part of the main, so they hold for every extension.
+// (d) to (f) only use that the prefix is part of the main, so they hold for every extension.
 //
 // usage: open_pairs R:M[,R:M...] THREADS OUTDIR PARTS FIRST LAST [chain.txt]
 //   writes OUTDIR/pN.txt for each finished part FIRST <= N < LAST (N numbers the prefixes of ROOTROW rows mod PARTS);
-//   parts already there are skipped.  roots.txt holds the counts of the first ROOTROW rows.
+//   parts already there are skipped if they are whole and come from the same run (first line), else the program stops.  roots.txt holds the counts of the first ROOTROW rows.
 // Build with -O3 -march=native -std=c++20 -pthread -fassociative-math -fno-signed-zeros -fno-trapping-math -fno-math-errno.
-//   env MAINS=1 lists the mains that pass (a) to (g), PLAIN=1 switches (d) to (g) off, FROM=row first row of (d), (e),
-//   LPFROM=row, LPSTEP=n for (f).
+//   env MAINS=1 lists the mains that pass (a) to (f), PLAIN=1 switches (d) to (f) off, FROM=row first row of (d), (e).
 #include <immintrin.h>
 #include <algorithm>
 #include <array>
@@ -61,7 +61,7 @@ static u64 far_[504][8], one_[504][8]; static int16_t meet[504][504];
 static int hmin[600];
 struct Target{ int r,h; }; static vector<Target> T;
 static u64 OK[MR][HM], endT[MR], halfT[MR];
-static int plain=0, from=40, lpfrom=99, lpstep=2, listing=0, step=2, most_=24; static const int ROOTROW=8;
+static int plain=0, from=40, listing=0, step=2, most_=24; static const int ROOTROW=8;
 
 static void build(){
   map<array<int,7>,int> ix; int p[7]={0,1,2,3,4,5,6}, n=0;
@@ -103,13 +103,20 @@ static inline int pc(__m512i a,__m512i pa,__m512i b,__m512i pb){
   int n=0; for(int i=0;i<12;i++)n+=int(__builtin_popcountll(x[i])); return n;
 #endif
 }
-// weights for (g): maximise the sum of w minus 7 lam, circles at most 1, supports at most lam (primal-dual steps)
+// weights for (f): maximise the sum of w minus 7 lam, circles at most 1, supports at most lam (primal-dual steps)
 struct Weights{
   alignas(64) float w[720],wb[720],wa[720],x[840],y[504],bw[720],ws[720]; float top=0; int K=7; float lam,lamb,lama; int nf,fr[720],V[504],nv; bool open[720];
   float bound(const float*z,float*keep){                 // the bound from any z >= 0, made feasible first
     float M[840],f[720]; for(int k=0;k<840;k++)M[k]=z[circ[k][0]]+z[circ[k][1]]+z[circ[k][2]]+z[circ[k][3]]+z[circ[k][4]]+z[circ[k][5]];
     memset(f,0,sizeof f); float s=0; for(int a=0;a<nf;a++){int c=fr[a];float m=1;for(int j=0;j<7;j++)m=max(m,M[cof[c][j]]);f[c]=z[c]/m;s+=f[c];}
     float t[504]; for(int a=0;a<nv;a++){t[a]=0;for(int k=0;k<30;k++)t[a]+=f[scl[V[a]][k]];} top=0; if(K){ if(nv>K)nth_element(t,t+K,t+nv,greater<float>()); for(int k=0;k<min(K,nv);k++)top+=t[k]; } s-=top; if(keep)memcpy(keep,f,sizeof f); return s; }
+  // the exact bound of the weights bw: whole numbers q, Q their largest sum on a circle.  Below 0: no room for `left` rows
+  int q[720],Q=1;
+  int64_t spare(int left){
+    int64_t s=0; Q=1; for(int c=0;c<720;c++){ q[c]=bw[c]>0&&bw[c]<1.01f?int(bw[c]*float(1<<20)):0; s+=q[c]; }
+    for(int k=0;k<840;k++){ const uint16_t*c=circ[k]; Q=max(Q,q[c[0]]+q[c[1]]+q[c[2]]+q[c[3]]+q[c[4]]+q[c[5]]); }
+    int t[504]; for(int a=0;a<nv;a++){ t[a]=0; for(int k=0;k<30;k++)t[a]+=q[scl[V[a]][k]]; } int n=min(K,nv); if(nv>K&&K)nth_element(t,t+K,t+nv,greater<int>());
+    for(int k=0;k<n;k++)s-=t[k]; return int64_t(left)*Q-s; }
   bool warm=false; float Y[504]{}; u64 quick=0, its=0;
   float run(const uint8_t*vis,int*sup_,int n,int iters,float need_,int&used,float eta){ nf=0; nv=n; copy(sup_,sup_+n,V); float B=-99; used=0;
     if(warm){                                             // the weights of the last prefix, filled up where classes have come free
@@ -130,7 +137,7 @@ struct Weights{
     return B; }
 };
 static int LK=300,LG=1,LF=44,LMAIN=1000; static thread_local int LI=300; static float LE=.15f;
-struct Walk{ Weights lp; float ww[40][720]; const float*W[MR]{}; float bud[MR]{}; int wn[MR]{}, wr[MR]{}; double avg[MR]{}; u64 lps=0,lpk=0,cutb=0,stop=~0ull,tried=0,again=0; bool cut=false;
+struct Walk{ Weights lp; int ww[40][720]; const int*W[MR]{}; int WQ[MR]{}; int64_t bud[MR]{}; int wn[MR]{}, wr[MR]{}; double avg[MR]{}; u64 lps=0,lpk=0,cutb=0,stop=~0ull,tried=0,again=0; bool cut=false;
   alignas(64) uint8_t vis[720+48]{}; alignas(64) u64 pres[16]{}; __m512i sn[MR], tw[MR];
   int wl[MR]{}, wp[MR]{}, H[MR]{}, valid=0; Sum o; vector<Root>*roots=nullptr; string lines; bool far=false;
   Walk(){ sn[0]=tw[0]=_mm512_setzero_si512(); }
@@ -142,7 +149,7 @@ struct Walk{ Weights lp; float ww[40][720]; const float*W[MR]{}; float bud[MR]{}
       sn[i]=s; tw[i]=t; }
     valid=r-1;
   }
-  int nv; int V[504]; u64 adj[128][2]; float L[128];
+  int nv; int V[504]; u64 adj[128][2];
   bool space(int r){                                    // (d)
     levels(r); alignas(64) u64 e[8]; _mm512_store_si512(e,tw[r]);
     __m512i a=_mm512_setzero_si512(), b=a, pa=_mm512_load_si512(pres), pb=_mm512_load_si512(pres+8); int k=0; nv=0; far=false;
@@ -168,34 +175,8 @@ struct Walk{ Weights lp; float ww[40][720]; const float*W[MR]{}; float bud[MR]{}
       if(seven(a0&adj[i][0],a1&adj[i][1],k-1))return true; }
     return false;
   }
-  bool cheap(u64 a0,u64 a1,int k,float left){           // the same with total waste at most left; V in order of waste
-    int n=__builtin_popcountll(a0)+__builtin_popcountll(a1);
-    for(;n>=k;n--){ int i; if(a0){ i=__builtin_ctzll(a0); a0&=a0-1; } else { i=64+__builtin_ctzll(a1); a1&=a1-1; }
-      if(L[i]*k>left)return false; if(k==1)return true;
-      if(cheap(a0&adj[i][0],a1&adj[i][1],k-1,left-L[i]))return true; }
-    return false;
-  }
   static u64 low(int n){ return n>=64?~0ull:n<=0?0:(1ull<<n)-1; }
   bool fit(int r,int most){ if(nv>most)return true; graph(r); return seven(low(nv),low(nv-64),7); }    // (e), after space(r)
-  bool room(int i,int rounds){                          // (f), after space(i).  Any weights are valid; `rounds` improves them.
-    float w[720]; int fr[720], nf=0; uint8_t cn[840]; float M[840];
-    for(int c=0;c<720;c++)if(!vis[c])fr[nf++]=c; else w[c]=0;
-    for(int k=0;k<840;k++){ int n=0; for(int l=0;l<6;l++)n+=!vis[circ[k][l]]; cn[k]=uint8_t(n); }
-    float S=0; for(int a=0;a<nf;a++){ int c=fr[a],m=1; for(int j=0;j<7;j++)m=max<int>(m,cn[cof[c][j]]); w[c]=1.f/float(m); S+=w[c]; }
-    const float eps=2e-3f; float left=float(132-i)-S+eps; if(left<0)return false;
-    if(rounds<20&&left>4.6f)return true;                 // too far away to be worth the rounds
-    for(int it=0;it<rounds;it++){
-      for(int k=0;k<840;k++){ const uint16_t*c=circ[k]; M[k]=w[c[0]]+w[c[1]]+w[c[2]]+w[c[3]]+w[c[4]]+w[c[5]]; }
-      S=0; for(int a=0;a<nf;a++){ int c=fr[a]; const uint16_t*f=cof[c]; float m=max(max(max(M[f[0]],M[f[1]]),max(M[f[2]],M[f[3]])),max(max(M[f[4]],M[f[5]]),M[f[6]])); w[c]/=m; S+=w[c]; } }
-    left=float(132-i)-S+eps; if(left<0)return false;
-    pair<float,int> c[504]; int n=0;
-    for(int a=0;a<nv;a++){ int x=V[a]; float t=0,mn=9; for(int k=0;k<30;k++){ float y=w[scl[x][k]]; t+=y; mn=min(mn,y); }
-      float z=max(0.f,5-(t-mn)-1e-4f); if(z<=left)c[n++]={z,x}; }   // a support on the path has its parent there, of weight 0
-    if(n<7)return false; sort(c,c+n); float z=0; for(int k=0;k<7;k++)z+=c[k].first; if(z>left)return false;
-    if(n>127)return true;
-    nv=n; for(int a=0;a<n;a++){ V[a]=c[a].second; L[a]=c[a].first; }
-    graph(i); return cheap(low(nv),low(nv-64),7,left);
-  }
   void print(int t){
     if(!listing)return; char b[16]; snprintf(b,16,"%d:%d ",T[t].r,6*T[t].r-T[t].h); lines+=b;
     for(int i=1;i<=T[t].r;i++){ lines+=char('0'+wl[i]); if(i<T[t].r){ int q=RQ[wp[i]][wl[i]-1]; for(int k=1;k<5;k++)if(j3[k][q]==wp[i+1]){ lines+='['; lines+=jname[k]; lines+=']'; } } }
@@ -211,23 +192,23 @@ struct Walk{ Weights lp; float ww[40][720]; const float*W[MR]{}; float bud[MR]{}
   u64 filter(int i,int h,u64 t)const{
     t&=OK[i][h]; for(u64 z=t&halfT[i];z;z&=z-1){ int a=__builtin_ctzll(z),A=T[a].r/2; int first=A==i?h:H[A]; if(first>T[a].h-h)t&=~(1ull<<a); } return t; }
   bool keep(int i){                                     // a complete main: is there room?  Weights for this main alone.
-    int w0=wn[i],w1=wr[i],li=LI; float b0=bud[i]; const float*p=W[i]; LI=LMAIN; bool r=weigh(i); LI=li; wn[i]=w0; wr[i]=w1; bud[i]=b0; W[i]=p; return r; }
+    int w0=wn[i],w1=wr[i],li=LI; int64_t b0=bud[i]; const int*p=W[i]; int q0=WQ[i]; LI=LMAIN; bool r=weigh(i); LI=li; wn[i]=w0; wr[i]=w1; bud[i]=b0; W[i]=p; WQ[i]=q0; return r; }
   // new weights for the prefix of i rows: false if they leave no room
   bool weigh(int i){ levels(i); alignas(64) u64 e[8]; _mm512_store_si512(e,tw[i]); nv=0; for(int k=0;k<8;k++){ u64 z=~e[k]; if(k==7)z&=(1ull<<56)-1; for(;z;z&=z-1)V[nv++]=64*k+__builtin_ctzll(z); } if(nv<7)return false;
-    int u=0; lps++; float b=lp.run(vis,V,nv,LI,float(97-i)+.01f,u,LE); float sl=float(97-i)+.01f-b; if(sl<0){ lpk++; return false; }
-    if(sl<bud[i]||wn[i]==0){ int n=wn[i]; memcpy(ww[n],lp.bw,sizeof ww[n]); W[i]=ww[n]; wn[i]=n+1; wr[i]=i; bud[i]=sl; } return true; }
+    int u=0; lps++; lp.run(vis,V,nv,LI,float(97-i)+.01f,u,LE); int64_t sl=lp.spare(97-i); if(sl<0){ lpk++; return false; }
+    if(wn[i]==0||double(sl)/lp.Q<double(bud[i])/WQ[i]){ int n=wn[i]; memcpy(ww[n],lp.q,sizeof ww[n]); W[i]=ww[n]; WQ[i]=lp.Q; wn[i]=n+1; wr[i]=i; bud[i]=sl; } return true; }
   void rec(int p,int i,int h,u64 tm,unsigned lengths){
-    const uint16_t*R=RC[p]; int marked=0; wp[i]=p; const float*pw=W[i-1]; float gain=0; int summed=0;
+    const uint16_t*R=RC[p]; int marked=0; wp[i]=p; const int*pw=W[i-1]; int64_t gain=0; int summed=0;
     do{ int l=__builtin_ctz(lengths); lengths&=lengths-1; int h2=h+6-l; u64 t=filter(i,h2,tm); if(!t)continue;
       while(marked<l)mark(R[marked++]);
       wl[i]=l; H[i]=h2; if(++o.nodes>stop){ cut=true; break; }
-      if(!plain&&i>=LF){ W[i]=pw; wn[i]=wn[i-1]; wr[i]=wr[i-1]; if(pw){ while(summed<l)gain+=pw[R[summed++]]; bud[i]=bud[i-1]-1+gain; if(bud[i]<0){ cutb++; continue; } }
+      if(!plain&&i>=LF){ W[i]=pw; WQ[i]=WQ[i-1]; wn[i]=wn[i-1]; wr[i]=wr[i-1]; if(pw){ while(summed<l)gain+=pw[R[summed++]]; bud[i]=bud[i-1]-WQ[i]+gain; if(bud[i]<0){ cutb++; continue; } }
         } if(valid>i-1)valid=i-1;
       u64 e=t&endT[i];
       if(!plain&&(e||(i>=from&&(i-from)%step==0))){         // a prefix that fails takes the longer choices of this row with it
         if(!space(i)){ o.cut_d++; break; }
         if(!fit(i,e?127:most_)){ o.cut_e++; break; }
-        if(i>=lpfrom&&(i-lpfrom)%lpstep==0&&!room(i,10)){ o.cut_f++; break; } }
+        }
       if(e){ bool ok=plain||keep(i); for(;e;e&=e-1){ int a=__builtin_ctzll(e); o.ends[a]++; if(ok){ o.mains[a]++; print(a); } } }
       t&=~endT[i]; if(!t)continue;
       if(roots&&i==ROOTROW){ Root r; for(int k=1;k<=i;k++){ r.p[k]=uint16_t(wp[k]); r.l[k]=uint8_t(wl[k]); } roots->push_back(r); continue; }
@@ -251,23 +232,30 @@ static string text(const Sum&s,const string&lines){
   ostringstream f; f<<"prefixes "<<s.nodes<<" cut "<<s.cut_d<<" "<<s.cut_e<<" "<<s.cut_f<<"\n";
   for(size_t t=0;t<T.size();t++)f<<"target "<<T[t].r<<":"<<6*T[t].r-T[t].h<<" ends "<<s.ends[t]<<" mains "<<s.mains[t]<<"\n";
   f<<lines<<"END\n"; return f.str(); }
+static u64 fnv(u64 h,const string&s){ for(unsigned char c:s){ h^=c; h*=1099511628211ull; } return h; }
+static string runline;                                  // first line of every file: what the run depends on
+static bool done_before(const string&name){             // true: there and whole.  Anything else that is there stops the program.
+  if(!filesystem::exists(name))return false; ifstream f(name,ios::binary); stringstream ss; ss<<f.rdbuf(); string s=ss.str();
+  if(s.rfind(runline,0)!=0||s.size()<4||s.compare(s.size()-4,4,"END\n")!=0){ fprintf(stderr,"%s is damaged or from another run\n",name.c_str()); exit(1); } return true; }
 static void save(const string&name,const string&s){
-  { ofstream f(name+".tmp",ios::binary); f<<s; f.close(); need(bool(f),"cannot write"); } filesystem::rename(name+".tmp",name); }
+  { ofstream f(name+".tmp",ios::binary); f<<runline<<s; f.close(); need(bool(f),"cannot write"); } filesystem::rename(name+".tmp",name); }
 int main(int c,char**v){
   need(c>=7,"usage: open_pairs R:M[,R:M...] THREADS OUTDIR PARTS FIRST LAST [chain.txt]");
   auto env=[](const char*n,int d){ const char*s=getenv(n); return s?atoi(s):d; };
-  plain=env("PLAIN",0); from=env("FROM",40); lpfrom=env("LPFROM",99); lpstep=env("LPSTEP",2); listing=env("MAINS",0); LK=env("LK",300); LG=env("LG",1); LF=env("LF",44); LMAIN=env("LMAIN",1000); step=env("STEP",3); most_=env("MOST",16);
+  plain=env("PLAIN",0); from=env("FROM",40); listing=env("MAINS",0); LK=env("LK",300); LG=env("LG",1); LF=env("LF",44); LMAIN=env("LMAIN",1000); step=env("STEP",3); most_=env("MOST",16);
   build(); { ifstream f(c>7?v[7]:"chain.txt"); int k=0; while(k<600&&f>>hmin[k])k++; need(k>96,"no chain row"); for(;k<600;k++)hmin[k]=9999; }
   { stringstream ss(v[1]); string t; while(getline(ss,t,',')){ int r=0,m=0; need(sscanf(t.c_str(),"%d:%d",&r,&m)==2&&r>ROOTROW&&r<=96&&6*r-m>=0&&6*r-m<HM,"bad target"); T.push_back({r,6*r-m}); } }
   need(!T.empty()&&T.size()<=64,"1 to 64 targets"); tables();
   int th=atoi(v[2]), parts=atoi(v[4]), first=atoi(v[5]), last=atoi(v[6]); string dir=v[3]; need(th>0&&parts>0&&first>=0&&last<=parts,"bad parts");
   filesystem::create_directories(dir);
+  { u64 h=14695981039346656037ull; string z="open_pairs 5 "+string(v[1])+" parts "+to_string(parts); for(int k:hmin)z+=" "+to_string(k); for(int k:{plain,from,step,most_,listing,LK,LI,LG,LF,LMAIN})z+=" "+to_string(k);
+    char b[64]; snprintf(b,64,"run %016llx\n",(unsigned long long)fnv(h,z)); runline=b; }
   u64 all=T.size()==64?~0ull:(1ull<<T.size())-1; vector<Root> roots;
   { auto w=make_unique<Walk>(); w->roots=&roots; w->rec(0,1,0,all,Walk::allowed(1,0,all)); save(dir+"/roots.txt",text(w->o,"roots "+to_string(roots.size())+" parts "+to_string(parts)+"\n")); }
   printf("%zu targets, %zu roots of %d rows, parts %d..%d of %d\n",T.size(),roots.size(),ROOTROW,first,last-1,parts); fflush(stdout);
   atomic<int> nx{first}, done{0}; vector<thread> pool; auto t0=chrono::steady_clock::now(); atomic<u64> nodes{0};
   for(int k=0;k<th;k++)pool.emplace_back([&]{ for(;;){ int b=nx++; if(b>=last)break; string name=dir+"/p"+to_string(b)+".txt";
-    if(filesystem::exists(name))continue; auto w=make_unique<Walk>();
+    if(done_before(name))continue; auto w=make_unique<Walk>();
     for(size_t i=size_t(b);i<roots.size();i+=size_t(parts))w->run(roots[i],all);
     save(name,text(w->o,w->lines)); nodes+=w->o.nodes; done++; if(getenv("TELL"))printf("part %d nodes %.3g lps %.3g killed %.3g cutb %.3g quick %.3g its %.3g looks %.3g again %.3g\n",b,double(w->o.nodes),double(w->lps),double(w->lpk),double(w->cutb),double(w->lp.quick),double(w->lp.its),double(w->tried),double(w->again)); } });
   for(auto&t:pool)t.join();
