@@ -105,11 +105,11 @@ static inline int pc(__m512i a,__m512i pa,__m512i b,__m512i pb){
 }
 // weights for (g): maximise the sum of w minus 7 lam, circles at most 1, supports at most lam (primal-dual steps)
 struct Weights{
-  alignas(64) float w[720],wb[720],wa[720],x[840],y[504],bw[720],ws[720]; float lam,lamb,lama; int nf,fr[720],V[504],nv; bool open[720];
+  alignas(64) float w[720],wb[720],wa[720],x[840],y[504],bw[720],ws[720]; float top=0; int K=7; float lam,lamb,lama; int nf,fr[720],V[504],nv; bool open[720];
   float bound(const float*z,float*keep){                 // the bound from any z >= 0, made feasible first
     float M[840],f[720]; for(int k=0;k<840;k++)M[k]=z[circ[k][0]]+z[circ[k][1]]+z[circ[k][2]]+z[circ[k][3]]+z[circ[k][4]]+z[circ[k][5]];
     memset(f,0,sizeof f); float s=0; for(int a=0;a<nf;a++){int c=fr[a];float m=1;for(int j=0;j<7;j++)m=max(m,M[cof[c][j]]);f[c]=z[c]/m;s+=f[c];}
-    float t[504]; for(int a=0;a<nv;a++){t[a]=0;for(int k=0;k<30;k++)t[a]+=f[scl[V[a]][k]];} nth_element(t,t+7,t+nv,greater<float>()); for(int k=0;k<7;k++)s-=t[k]; if(keep)memcpy(keep,f,sizeof f); return s; }
+    float t[504]; for(int a=0;a<nv;a++){t[a]=0;for(int k=0;k<30;k++)t[a]+=f[scl[V[a]][k]];} top=0; if(K){ if(nv>K)nth_element(t,t+K,t+nv,greater<float>()); for(int k=0;k<min(K,nv);k++)top+=t[k]; } s-=top; if(keep)memcpy(keep,f,sizeof f); return s; }
   bool warm=false; float Y[504]{}; u64 quick=0, its=0;
   float run(const uint8_t*vis,int*sup_,int n,int iters,float need_,int&used,float eta){ nf=0; nv=n; copy(sup_,sup_+n,V); float B=-99; used=0;
     if(warm){                                             // the weights of the last prefix, filled up where classes have come free
@@ -125,7 +125,7 @@ struct Weights{
       float g[720]; for(int a=0;a<nf;a++){int c=fr[a];float q=1;for(int j=0;j<7;j++)q-=x[cof[c][j]];g[c]=q;}
       float ys=0; for(int a=0;a<nv;a++){float q=-lamb; for(int k=0;k<30;k++)q+=wb[scl[V[a]][k]]; y[a]=max(0.f,y[a]+sg*ysc*q); ys+=y[a]; if(y[a]>0)for(int k=0;k<30;k++)g[scl[V[a]][k]]-=y[a];}
       for(int a=0;a<nf;a++){int c=fr[a];float n2=max(0.f,w[c]+tt*g[c]);wb[c]=2*n2-w[c];w[c]=n2;wa[c]+=n2;}
-      {float n2=max(0.f,lam+tt*ysc*(ys-7));lamb=2*n2-lam;lam=n2;} since++;
+      {float n2=max(0.f,lam+tt*ysc*(ys-float(K)));lamb=2*n2-lam;lam=n2;} since++;
       if(it%25==0){ float f[720]; float b=bound(w,f); if(b>B){B=b;memcpy(bw,f,sizeof f);} float z[720]; for(int c=0;c<720;c++)z[c]=wa[c]/float(since); b=bound(z,f); if(b>B){B=b;memcpy(bw,f,sizeof f);} used=it; its+=25; if(B>need_)return B; if(it%200==0){memset(wa,0,sizeof wa);since=0;} } }
     return B; }
 };
