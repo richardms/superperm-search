@@ -20,6 +20,7 @@ sys.path.insert(0, str(ROOT / "experiments" / "region_control"))
 
 import price_walk as PW  # noqa: E402
 import region as R  # noqa: E402
+import region_novel as N  # noqa: E402
 
 
 def every_order(route, free, maxw=4):
@@ -174,3 +175,27 @@ def test_loop_wall_agrees_with_every_order_at_four_symbols():
     with pytest.raises(ValueError):
         LW.one(route, free, l0, 60, None, x0)
     assert LW.window("60") == (None, 60) and LW.window("24:60") == (24, 60) and LW.window("24:") == (24, None)
+
+
+def test_shed_walk_gives_up_a_loop_a_step(tmp_path):
+    """`loop_wall.py shed` from a published string of 5,905: each step taken has at least one loop fewer and at most
+    the slack in letters more; the pass at the true length after it keeps the loops and only shortens."""
+    import loop_wall as LW
+
+    out = tmp_path / "shed.jsonl"
+    LW.main(["shed", "published:0", "60", "30", str(out), "--slack", "2", "--steps", "2", "--every", "80", "--down",
+             "--card", "kmtotalizer"])
+    rows = [json.loads(x) for x in out.read_text().splitlines()]
+    head = rows[0]
+    assert head["mode"] == "shed" and head["X"] == 64 and head["L"] == 5905 and head["slack"] == 2
+    cur = (head["L"], head["X"])
+    for r in rows[1:]:
+        assert r["phase"] in ("shed", "down") and r["status"] in ("found", "none", "time")
+        if r["status"] == "found":
+            c = PW.counts(PW.settle(r["string"]))
+            assert (c["L"], c["X"]) == (r["L"], r["X"]) and N.is_superpermutation(r["string"], 7)
+            if r["phase"] == "shed":
+                assert r["X"] < cur[1] and r["L"] <= cur[0] + r["slack"]
+            else:
+                assert r["X"] <= cur[1] and r["L"] < cur[0]
+            cur = (r["L"], r["X"])
