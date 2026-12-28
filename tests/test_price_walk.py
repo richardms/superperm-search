@@ -2,7 +2,9 @@
 run, the strings the walks took, the summary, the new strings, and a replay of the first steps of the walk with D 2."""
 from __future__ import annotations
 
+import collections
 import gzip
+import itertools
 import json
 import random
 import re
@@ -61,6 +63,71 @@ def start_of(start, runs):
     if src in runs:
         return taken(runs[src][1:])[int(i)]["string"]
     return FR.family(str(ROOT / src))[int(i)]
+
+
+def every_order(route, free, maxw=4):
+    """Every order of the region's nodes with joins of at most maxw letters between them: the route it makes and the
+    settled route of the string it spells (exhaustive: for regions of a few nodes only)."""
+    nodes = R.pieces(route, free)
+    n = len(route[0])
+    out = []
+    for order in itertools.permutations(range(len(nodes))):
+        if all(R.weight(nodes[a][-1], nodes[b][0]) <= maxw for a, b in zip(order, order[1:])):
+            tour = [p for i in order for p in nodes[i]]
+            out.append((tour, PW.settle(R.string_of(tour), n)))
+    return out
+
+
+def test_resolve_agrees_with_every_order_at_four_symbols():
+    """At four symbols every order of a small region's nodes can be tried: `resolve` finds a route exactly when one
+    of them costs less at the changed price and keeps the cap both as it is and settled, and a route it finds is
+    settled, costs less and keeps the cap."""
+    nb = R.neighbours(4)
+    checked = collections.Counter()
+    for seed in range(1, 25):
+        rng = random.Random(seed)
+        route = R.route_of(R.greedy(4, rng), 4)
+        if seed % 2:  # a worse route: a block of it shuffled, so that the regions hold shorter routes
+            i = rng.randrange(len(route) - 6)
+            block = route[i:i + 6]
+            rng.shuffle(block)
+            route = route[:i] + block + route[i + 6:]
+        for _ in range(4):
+            free = R.region_around(rng.choice(sorted(nb)), rng.choice([1, 2]), nb, rng)
+            if len(R.pieces(route, free)) > 7:
+                continue
+            orders = every_order(route, free)
+            for d, mu in ((1, 0), (2, 1), (1, 1), (2, -1), (3, 1)):
+                below = PW.cost_of(route, d, mu)
+                ys = [max(PW.counts(t)["Y"], PW.counts(x)["Y"]) for t, x in orders
+                      if PW.cost_of(t, d, mu) < below and PW.cost_of(x, d, mu) < below]
+                for cap in [None] + ([min(ys), min(ys) - 1] if ys else [PW.counts(route)["Y"]]):
+                    status, new, info = PW.resolve(route, free, d, mu, 60, cap=cap)
+                    want = any(cap is None or y <= cap for y in ys)
+                    assert status == ("found" if want else "none"), (seed, sorted(free), d, mu, cap, info)
+                    if new is not None:
+                        assert sorted(new) == sorted(route) and new == PW.settle(R.string_of(new), 4)
+                        assert PW.cost_of(new, d, mu) < PW.cost_of(route, d, mu)
+                        assert cap is None or PW.counts(new)["Y"] <= cap
+                    checked[(status, cap is not None, info.get("by"))] += 1
+    # both answers, with and without a cap, and the cap's encoding at work in SAT
+    assert checked[("found", True, "sat")] >= 5 and checked[("none", True, "sat")] >= 5, checked
+    assert checked[("found", False, "sat")] >= 5 and sum(v for k, v in checked.items() if k[0] == "none") >= 20
+
+
+def test_prices_the_model_cannot_take_are_refused():
+    route = R.route_of(R.greedy(4, random.Random(1)), 4)
+    free = set(route[:6])
+    for d, mu in ((1, -2), (0, 1), (2, -3)):
+        with pytest.raises(ValueError):
+            PW.resolve(route, free, d, mu, 60)
+    assert PW.resolve(route, free, 2, -2, 60)[0] in ("found", "none")
+
+
+def test_the_starts_of_the_runs_are_read_again(runs):
+    for rows in runs.values():
+        head = rows[0]
+        assert PW.settle(PW.start_string(head["start"])) == PW.settle(start_of(head["start"], runs))
 
 
 def test_every_run_draws_its_regions_from_its_seed(runs):

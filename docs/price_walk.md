@@ -17,8 +17,11 @@ string with the model of `region.resolve` (issue 191: the region's pieces, joins
 subtour cuts) and the Lagrangian bound of issue 206, but with a changed price: a join of k letters costs D k + MU
 max(0, k - 2) instead of k. The changed cost of a whole string is then D L + MU Y, where L is its length and Y the
 letters of its joins beyond two (issue 50's counts, from the route). A step asks for a route of the region whose
-changed cost is at least one lower. If there is one, the walk takes it and goes on from the string it spells; if not,
-or after SECONDS (checked between SAT calls), it draws the next region.
+changed cost is at least one lower. If there is one, the walk takes it and goes on from the string it spells, from
+that string's own order of first occurrences; if not, or after SECONDS (checked between SAT calls), it draws the next
+region. A route whose settled form has lost the lower cost or breaks the cap is barred inside the search and SAT asked
+again (in every run here the first route found kept both, so the runs are the same with or without that check). The
+model needs every join to cost at least D and a longer join no less, so the tool refuses D < 1 and D + MU < 0.
 
 - With D 2 and MU 1, a step may add one letter if it takes away at least three letters of joins beyond two. Rows of
   the main path give way to loops, and the string grows slowly.
@@ -109,7 +112,9 @@ these regions go, the walk's strings in the gap are as short as their joins allo
 `tests/test_price_walk.py` reads every line: the steps of each run in order, each region's 1-cycle and seed drawn
 again from the run's seed, every string taken a superpermutation with the counts written beside it, the changed cost
 falling at every step taken, the cap held, nothing found by a descent, the summary's counts, the published strings and
-the new ones (the new ones looked for again in every other data file, by string and by name). With numba and PySAT it
+the new ones (the new ones looked for again in every other data file, by string and by name), and each run's start
+read again by the tool. At four symbols it compares the re-solve with every order of small regions' nodes, for five
+prices, with and without caps (a cap that a shorter route keeps and one just below it). With numba and PySAT it
 replays the first 23 steps of the walk with D 2 with the tool and gets the same regions, answers and strings.
 
 ## Limits

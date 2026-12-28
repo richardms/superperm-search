@@ -9,13 +9,16 @@ that the rows cannot come back.
     python experiments/price_walk/price_walk.py START D MU SIZE SECONDS STEPS SEED OUT.jsonl [--cap Y|start]
 
 START is `published:I` (the I-th of `region_relink.published()`), `FILE:I` (the I-th string of FILE in
-`family_relink.family` order) or `WALK.jsonl:I` (the I-th string a walk took, -1 for its last).  Each step grows a
+`family_relink.family` order), `WALK.jsonl:I` (the I-th string a walk took, -1 for its last) or `RUN:I` (the same for
+a run of `data/price_walk/price_walk_runs.jsonl.gz`, by its field `run`).  D must be at least 1 and D + MU at least
+0, so that every join costs at least D and a longer join no less (the model's bounds rely on it).  Each step grows a
 region of SIZE 1-cycles (`lagrange_sweep.region_of`, from a 1-cycle and a region seed drawn from
 random.Random(SEED)) and asks for a route of the region whose changed cost is at least one below the string's,
 with joins of at most 4 letters: the model of `region.resolve` (issue 191) with the Lagrangian bound of issue 206
 on the changed costs (`lagrange.bound`), SAT (CaDiCaL) with the joins whose reduced cost fits, and at most SECONDS
-(checked between SAT calls).  A route found is taken: the walk goes on from the string it spells (from that
-string's own order of first occurrences, which can only be shorter).
+(checked between SAT calls).  A route found is taken: the walk goes on from the string it spells, from that
+string's own order of first occurrences (which can only be shorter); a route whose settled form has lost the lower
+changed cost, or breaks the cap, is barred inside the search and SAT asked again.
 
 OUT gets a first line with the settings and the start's counts, then one line a step: `step`, `cycle`, `region_seed`,
 `status` ("found", "none" or "time"), `seconds`, `nodes`, `by` (what decided it: "joins", "assignment", "lagrange",
@@ -27,8 +30,10 @@ and the main path holds 720 - 5 X of the 1-cycles.
 from __future__ import annotations
 
 import argparse
+import gzip
 import itertools
 import json
+import math
 import random
 import sys
 import time
@@ -47,6 +52,8 @@ import lagrange_sweep as LS  # noqa: E402
 import region as R  # noqa: E402
 import region_relink as RL  # noqa: E402
 
+RUNS = ROOT / "data" / "price_walk" / "price_walk_runs.jsonl.gz"
+
 
 def price(k: int, d: int, mu: int) -> int:
     """The changed cost of a join of k letters."""
@@ -58,16 +65,29 @@ def cost_of(route: list, d: int, mu: int) -> int:
 
 
 def counts(route: list) -> dict:
-    """Letters, loops X, letters of joins beyond two Y and joins by length, from the route (issue 50's convention)."""
+    """Letters, loops X, letters of joins beyond two Y and joins by length, from the route (issue 50's convention:
+    X is the visits to 1-cycles beyond one each, 720 of them at seven symbols)."""
     w = [R.weight(p, q) for p, q in zip(route, route[1:])]
-    return dict(L=len(route[0]) + sum(w), X=1 + sum(1 for k in w if k >= 2) - 720, Y=sum(max(0, k - 2) for k in w),
-                w3=w.count(3), w4=w.count(4), more=sum(1 for k in w if k > 4))
+    cycles = math.factorial(len(route[0]) - 1)
+    return dict(L=len(route[0]) + sum(w), X=1 + sum(1 for k in w if k >= 2) - cycles,
+                Y=sum(max(0, k - 2) for k in w), w3=w.count(3), w4=w.count(4), more=sum(1 for k in w if k > 4))
+
+
+def check_price(d: int, mu: int) -> None:
+    """The model needs every join to cost at least D (the price of one letter) and longer joins to cost no less:
+    D >= 1 and D + MU >= 0."""
+    if d < 1 or d + mu < 0:
+        raise ValueError(f"D {d}, MU {mu}: the price of a join must be at least D and grow with its letters "
+                         "(D >= 1, D + MU >= 0)")
 
 
 def resolve(route: list, free: set, d: int, mu: int, seconds: float, maxw: int = 4, cap: int | None = None):
     """-> (status, new route or None, info): a route of the region whose changed cost is at least one below the
     route's ("found"), a proof that there is none ("none"), or "time".  With `cap`, only routes whose Y is at most
-    cap."""
+    cap.  A route found is returned settled (`settle`: the order of first occurrences of the string it spells), and
+    only if the settled route still has the lower changed cost and keeps the cap; a tour whose settled route does not
+    is barred and the search goes on."""
+    check_price(d, mu)
     n = len(route[0])
     t0 = time.time()
     nodes = R.pieces(route, free)
@@ -175,7 +195,11 @@ def resolve(route: list, free: set, d: int, mu: int, seconds: float, maxw: int =
                     new += nodes[u]
                     u = succ[u]
                 assert sorted(new) == sorted(route) and cost_of(new, d, mu) <= target
-                return "found", new, info
+                new = settle(R.string_of(new), n)
+                if cost_of(new, d, mu) <= target and (cap is None or counts(new)["Y"] <= cap):
+                    return "found", new, info
+                solver.add_clause([-lit for lit in x.values() if lit in model])  # not this tour again
+                continue
             for cyc in cycles:
                 inside = set(cyc)
                 solver.add_clause([lit for (u, v), lit in x.items() if u in inside and v not in inside])
@@ -183,21 +207,28 @@ def resolve(route: list, free: set, d: int, mu: int, seconds: float, maxw: int =
 
 def start_string(start: str) -> str:
     src, i = start.rsplit(":", 1)
+    if src == "published":
+        return RL.published()[int(i)]
     if src.endswith(".jsonl"):
         return [json.loads(x)["string"] for x in open(src) if '"string"' in x][int(i)]
-    keys = RL.published() if src == "published" else FR.family(src)
-    return keys[int(i)]
+    path = Path(src) if Path(src).exists() else ROOT / src
+    if not path.exists() and RUNS.exists():  # a run of data/price_walk, by its field `run`
+        taken = [r["string"] for r in map(json.loads, gzip.open(RUNS, "rt")) if r["run"] == src and "string" in r]
+        if taken:
+            return taken[int(i)]
+    return FR.family(str(path))[int(i)]
 
 
-def settle(s: str) -> list:
+def settle(s: str, n: int = 7) -> list:
     """The route of a string, taken again from the string it spells until that no longer changes."""
-    while R.string_of(R.route_of(s, 7)) != s:
-        s = R.string_of(R.route_of(s, 7))
-    return R.route_of(s, 7)
+    while R.string_of(R.route_of(s, n)) != s:
+        s = R.string_of(R.route_of(s, n))
+    return R.route_of(s, n)
 
 
 def walk(start: str, d: int, mu: int, size: int, seconds: float, steps: int, seed: int, out: str,
          cap: str | None = None) -> None:
+    check_price(d, mu)
     route = settle(start_string(start))
     nb = R.neighbours(7)
     cycles = sorted(nb)
@@ -216,7 +247,7 @@ def walk(start: str, d: int, mu: int, size: int, seconds: float, steps: int, see
             row = dict(step=step, cycle=cyc, region_seed=region_seed, status=status,
                        seconds=round(time.time() - t0, 2), **info)
             if status == "found":
-                route = settle(R.string_of(new))
+                route = new
                 row.update(**counts(route), cost=cost_of(route, d, mu), string=R.string_of(route))
             fh.write(json.dumps(row) + "\n")
             fh.flush()
