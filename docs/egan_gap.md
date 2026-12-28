@@ -14,9 +14,10 @@ time again, and the other 35 were not tried again.
 
 `experiments/price_walk/price_walk.py data/egan_gap/starts_m180.txt:J 3 -1 60 60 40 8000+J OUT` (the tool of issue
 140), for J = 0 to 9: D 3 and MU -1, so a join of k letters costs 3 k - max(0, k - 2) and a string costs 3 L - Y,
-where L is its length and Y the letters of its joins beyond two. With L = 5,909 + Y - M / 5 (issue 50's counts; M is
-the number of 1-cycles on the main path), a cheaper string of the same length has a larger Y and a longer main path.
-Each start has L 5,906, Y 33, M 180 and 34 rows, so it costs 17,685, and a step needs 3 L - Y at most 17,684:
+where L is its length and Y the letters of its joins beyond two. With L = 5,909 + Y - M / 5 (issue 50's counts: M =
+720 - 5 X, where X counts the visits to 1-cycles beyond one each; in a string built as a main path and pure loops, M
+is the number of 1-cycles on the main path), a cheaper string of the same length has a larger Y and a longer main
+path. Each start has L 5,906, Y 33, M 180 and 34 rows, so it costs 17,685, and a step needs 3 L - Y at most 17,684:
 
 | Length of the cheaper string | Y at least | 1-cycles of the main path at least |
 |---|---:|---:|
@@ -26,8 +27,11 @@ Each start has L 5,906, Y 33, M 180 and 34 rows, so it costs 17,685, and a step 
 | 5,907 | 37 | 195 |
 | 5,908 | 40 | 205 |
 
-So any step lands in the band at 5,906 (a main path of 185 1-cycles or more), or gives a shorter string with a main
-path longer than any of Egan's family: either would be new.
+So a cheaper string of 5,906 has M of at least 185: it would enter the gap or cross it to the record's side (350 to
+415 in the stored strings of that kind). A cheaper string of 5,905 or 5,904 needs M of only 175 or 165, which Egan's
+family already reaches (up to 180). A cheaper string need not be new (published class 0, `006dc35ea776cc7c`, with L
+5,905, Y 76 and M 400, costs 17,639; Codex's correction on pull request 236): a step would be checked for its class
+and for where its main path lies, and any string of 5,904 would beat the record.
 
 - The starts (`data/egan_gap/starts_m180.txt`, in `family_relink.family` order) are the stored strings of 5,906 of
   Egan's kind with M 180, found by scanning every data file of main: all 10 come from issue 112's chains
@@ -63,8 +67,8 @@ SAT and the k-simplified modulo totalizer of issue 230 (`card="kmtotalizer"`, pu
 ## What it says
 
 - None of the 10 strings of 5,906 of Egan's kind with the longest main paths is one re-solved region of 60 away from a
-  string that this price prefers: around them, no region tried and decided holds a string of 5,906 with a main path of
-  185 1-cycles or more, nor a shorter string with the Y of the table.
+  string that this price prefers: around them, no region tried and decided holds a string of 5,906 with M of 185 or
+  more, nor a shorter string with the Y of the table.
 - From Egan's side, as from the record's side in issue 226, the band between the families of 5,906 is not reached by
   single region re-solves at a price that moves along the families.
 
