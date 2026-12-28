@@ -158,6 +158,13 @@ static bool window_ok(int depth, int x, int left, int need) {
 
 // The window bounds are facts about the make alone, so parts of one run share them through a file: read at the
 // start, merged (larger lo, smaller hi) and written back at the end.  A lost update only costs a search again.
+// puts a finished file in place; Windows does not rename onto a file that is there
+static void put_in_place(const string &tmp, const string &dst) {
+#ifdef _WIN32
+    remove(dst.c_str());
+#endif
+    if (rename(tmp.c_str(), dst.c_str())) remove(tmp.c_str());
+}
 static string wfile;
 static void window_merge(bool save) {
     if (wfile.empty()) return;
@@ -175,7 +182,7 @@ static void window_merge(bool save) {
     if (!w) return;
     hd[0] = mmax; hd[1] = W; hd[2] = (i32)wmod; hd[3] = NC;
     fwrite(hd, 4, 4, w); fwrite(wlo.data(), 1, wlo.size(), w); fwrite(whi.data(), 1, whi.size(), w);
-    fclose(w); rename(tmp.c_str(), wfile.c_str());
+    fclose(w); put_in_place(tmp, wfile);
 }
 
 // ---- the main search -----------------------------------------------------------------------------------------------
@@ -336,7 +343,7 @@ int main(int argc, char **argv) {
             build_reach(mmax);
             if (rf) { string tmp = string(rf) + ".tmp" + to_string((long long)clock()) + "." + to_string(part);
                 FILE *w = fopen(tmp.c_str(), "wb"); hd[0] = mmax; hd[1] = S; hd[2] = NC;
-                fwrite(hd, 4, 3, w); fwrite(best.data(), 1, best.size(), w); fclose(w); rename(tmp.c_str(), rf); }
+                fwrite(hd, 4, 3, w); fwrite(best.data(), 1, best.size(), w); fclose(w); put_in_place(tmp, rf); }
         }
     }
     long long table_steps = nested; nested = 0;

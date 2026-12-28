@@ -115,6 +115,7 @@ The wider make (rows of 5, every join of three letters), which is the make of th
 - `experiments/long_paths/tables.py JOINS ROWS MMAX OUT`: the tables of a make (`OUT`, `OUT.names`, `OUT.inv`, `OUT.json`).
 - `experiments/long_paths/longpaths.cpp`: the lister. `longpaths TABLE INV MMAX VMIN OUT [PART NPARTS [SPLIT]]`; environment `TESTS` (1 reach, 2 window, 4 direction; 7 by default, 0 is the old search), `SLACK`, `W`, `REACH` (file for the reach table; the window bounds go to the same name with `.window`).
 - `experiments/long_paths/run_parts.sh EXE TABLE MMAX VMIN NPARTS SPLIT OUTDIR PROCS`: the parts not yet finished.
+- `experiments/long_paths/run_parts.py`: the same with Python, for any system; it also ends cleanly when the file named by `PCSHARE_REQUEST` appears.
 - `experiments/long_paths/collect.py OUT.jsonl COUNTS.json MINROWS PART.txt ...`: one main path of each mirror pair, counts by rows.
 - `experiments/long_paths/pack.py NAME OUTDIR DECIDED.jsonl KEPT.jsonl COUNTS.json`: the data files.
 - `experiments/long_paths/viz/`: an animated replay of the whole search to 44 rows (`index.html`; `make_trace.py TABLE 44 20 trace.json` records it).
