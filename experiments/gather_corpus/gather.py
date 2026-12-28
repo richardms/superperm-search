@@ -164,6 +164,20 @@ def words(text: str):
             yield w, r
 
 
+def shorter_spelling(c: str) -> str | None:
+    """The canonical form of the shorter string that visits the permutations in the order of c, or None.
+
+    An order (of first visits, read from either end) spells its string tightly when each step overlaps as far as it
+    can.  A string that is longer than that is only a loose spelling of the shorter one."""
+    best = c
+    for w in (c, c[::-1]):
+        order = list(dict.fromkeys(p for i in range(len(w) - 6) if len(set(p := w[i:i + 7])) == 7))
+        text = order[0] + "".join(b[7 - next(k for k in range(1, 8) if a[k:] == b[:7 - k]):]
+                                  for a, b in zip(order, order[1:]))
+        best = min(best, text, key=len)
+    return canonical(best) if len(best) < len(c) else None
+
+
 def main_path_of(s: str):
     """(main path, loops) read off a string that is a main path with loops, or None.
 
@@ -335,6 +349,10 @@ def gather(project_files, public) -> tuple[list[dict], collections.Counter]:
             if tech != new[c]["technique"] and tech not in new[c].setdefault("also_found_by", []):
                 new[c]["also_found_by"].append(tech)
     for c, e in new.items():
+        if short := shorter_spelling(c):
+            e["loose_form_of"] = sha(short)
+            if e["relation"] == "new":                              # nothing new in a longer spelling
+                e["relation"] = "near relative"
         e["tree"] = bool(e["main_path"]) and agrees(e["main_path"], c)
         if not e["tree"] and (got := main_path_of(c)):
             e["main_path"], e["tree"] = got[0], True
@@ -358,8 +376,8 @@ def gather(project_files, public) -> tuple[list[dict], collections.Counter]:
     return first + entries, tally
 
 
-KEYS = ("sha", "length", "file", "line", "technique", "how", "issue", "found", "relation", "also_found_by", "published_as",
-        "family", "main_path", "rows", "value", "tree", "whole_3cycles", "source")
+KEYS = ("sha", "length", "file", "line", "technique", "how", "issue", "found", "relation", "loose_form_of", "also_found_by",
+        "published_as", "family", "main_path", "rows", "value", "tree", "whole_3cycles", "source")
 
 
 def read_index() -> list[dict]:

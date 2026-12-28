@@ -72,6 +72,27 @@ def test_the_readme_table_is_the_index():
     assert module.table() in (CORPUS / "README.md").read_text()
 
 
+def test_loose_spellings_name_the_shorter_string():
+    """A string longer than the order of its permutations needs (read from either end) says so, and is never "new"."""
+    loose = 0
+    for e in GATHERED:
+        s, best = WORDS[e["file"]][e["line"] - 1], None
+        for t in (s, s[::-1]):
+            seen, text = set(), ""
+            for i in range(len(t) - 6):
+                p = t[i:i + 7]
+                if len(set(p)) == 7 and p not in seen:
+                    seen.add(p)
+                    k = next(k for k in range(7, -1, -1) if text.endswith(p[:k]))
+                    text += p[k:]
+            best = text if best is None or len(text) < len(best) else best
+        name = hashlib.sha256(smaller(best).encode()).hexdigest()[:16] if len(best) < len(s) else None
+        assert e.get("loose_form_of") == name, e["sha"]
+        assert name is None or e["relation"] != "new"
+        loose += name is not None
+    assert loose == 157
+
+
 def test_an_experiment_can_leave_out_its_own_gathered_strings():
     """`stored_strings.contents(path, folder)` drops the corpus's lines gathered from that folder, and only those."""
     sys.path.insert(0, str(ROOT / "experiments" / "region_walk"))
@@ -81,7 +102,7 @@ def test_an_experiment_can_leave_out_its_own_gathered_strings():
     index = CORPUS / "index.jsonl"
     entries = [json.loads(x) for x in index.read_text().splitlines()]
     own = [e for e in entries if e.get("source", "").startswith("data/price_walk/")]
-    assert len(own) == 32
+    assert len(own) == 12  # of the 32 strings there, those of at most 5,910 letters
     rest = [json.loads(x) for x in SS.contents(index, folder).decode().splitlines()]
     assert rest == [e for e in entries if e not in own]
     for name in {e["file"] for e in own}:

@@ -57,13 +57,20 @@ solver asked again and again for another set of loops on a known main path).
 
 **How new they are.** `relation` in the index is
 
-- `new`: a search made the string, and it was not stored here before (2,806 gathered strings, 12 of them published
+- `new`: a search made the string, and it was not stored here before (2,805 gathered strings, 12 of them published
   elsewhere). It can still be close to a known one: the 70 strings of `record_plus_tail`, the 70 of
   `complete_list` and all 806 of `price_walk` are in
   the record's family.
-- `near relative`: made by small changes to one known string (1,972). Most are the annealer's harvest and the
+- `near relative`: made by small changes to one known string (1,973). Most are the annealer's harvest and the
   children of the genetic algorithm (`edge_assembly`).
 - `re-reading`: the same loops as a stored string, with one end of the main path read another way (28).
+
+**Loose spellings.** The corpus keeps strings as they were found. 157 gathered ones (153 of the annealer's harvest, two
+of `edge_assembly`, one each of `every_hop_descent` and `pantone_kicks`) are one character or more longer than the order
+of their permutations needs. Written tightly each gives a shorter string, named in `loose_form_of`, so none of them
+counts as `new`. Of the 1,404 strings of 28 December four are loose: three spell published strings of 5,905, and
+one a string of 5,906 that is here too. The other 1,400 are tight. Ten of the annealer's give strings (one of 5,906, three
+of 5,908, six of 5,909) that are neither in this corpus nor published.
 
 For a varied training set, take `new` only, or a few strings per family.
 
@@ -74,7 +81,7 @@ For a varied training set, take `new` only, or a few strings per family.
 | `sha` | First 16 digits of the SHA-256 of the string in canonical form (`superperm.corpus.canonical`) |
 | `length`, `file`, `line` | Where the string is. Lines count from 1 |
 | `technique`, `how`, `issue`, `found` | What made it, in a word and in a sentence, the GitHub issue and the date |
-| `relation`, `also_found_by`, `published_as` | See above |
+| `relation`, `loose_form_of`, `also_found_by`, `published_as` | See above |
 | `source` | The file the string was gathered from |
 | `main_path`, `rows`, `value` | The main path in the notation of the [notes](../../README.md#words-that-the-notes-share), in the smaller of its two directions. `null` for 813 gathered strings that could not be read as a main path with loops |
 | `tree` | `true` when the main path with the string's loops was built again and gave exactly this string |
