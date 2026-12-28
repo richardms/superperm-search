@@ -1,0 +1,301 @@
+{
+ "string": {
+  "a": 0,
+  "a_sha": "006dc35ea776cc7c",
+  "letters": 5905,
+  "hops": [
+   92,
+   48,
+   66,
+   66,
+   0,
+   24,
+   416
+  ],
+  "never_hops": [
+   "5"
+  ]
+ },
+ "bound": {
+  "segments": 210,
+  "complete": true,
+  "target": 5904,
+  "k": 4,
+  "two_within": 3.0,
+  "by": {
+   "None": 122,
+   "assignment": 1,
+   "lagrange": 87
+  },
+  "proved": 88,
+  "open": 122,
+  "holds_7": {
+   "segments": 120,
+   "kept": [
+    45,
+    70
+   ],
+   "proved": 82,
+   "proved_kept": [
+    45,
+    70
+   ],
+   "open": 38
+  },
+  "without_7": {
+   "segments": 90,
+   "kept": [
+    4,
+    39
+   ],
+   "proved": 6,
+   "proved_kept": [
+    21,
+    39
+   ],
+   "open": 84
+  },
+  "open_within": {
+   "0.5": 4,
+   "1": 14,
+   "2": 25,
+   "3": 39
+  },
+  "open_within_better": {
+   "0.5": 8,
+   "1": 17,
+   "2": 32,
+   "3": 39
+  },
+  "farthest": {
+   "S": "1345",
+   "order": "1453",
+   "short": 19.7325,
+   "kept": 27
+  },
+  "two": {
+   "segments": 39,
+   "proved": 0,
+   "higher": 20
+  },
+  "nodes": [
+   844,
+   910
+  ],
+  "seconds": 7243.6
+ },
+ "sat": {
+  "segments": 32,
+  "chosen": 32,
+  "complete": true,
+  "seconds_limit": 900.0,
+  "card": "kmtotalizer",
+  "rule": "open segments whose better bound (plain, or with whole 2-cycles) is within 2 letters of the budget, closest first, two processes",
+  "status": {
+   "none": 14,
+   "time": 18
+  },
+  "by": {
+   "sat": 32
+  },
+  "found": 0,
+  "seconds": 18184.3,
+  "none_seconds": [
+   15.47,
+   516.27
+  ],
+  "median_seconds": 901.36,
+  "sat_joins": [
+   2726,
+   11232
+  ],
+  "time_rows": [
+   {
+    "S": "2346",
+    "order": "2436",
+    "kept": 31,
+    "nodes": 871,
+    "budget": 1056,
+    "bound": 1054.379584312439,
+    "joins": 7341,
+    "seconds": 901.47
+   },
+   {
+    "S": "2567",
+    "order": "2567",
+    "kept": 50,
+    "nodes": 890,
+    "budget": 1101,
+    "bound": 1100.037917137146,
+    "joins": 5156,
+    "seconds": 901.24
+   },
+   {
+    "S": "2456",
+    "order": "2564",
+    "kept": 27,
+    "nodes": 867,
+    "budget": 1039,
+    "bound": 1036.841425895691,
+    "joins": 9625,
+    "seconds": 947.66
+   },
+   {
+    "S": "1357",
+    "order": "1753",
+    "kept": 57,
+    "nodes": 897,
+    "budget": 1103,
+    "bound": 1101.6076383590698,
+    "joins": 7133,
+    "seconds": 906.57
+   },
+   {
+    "S": "2567",
+    "order": "2765",
+    "kept": 49,
+    "nodes": 889,
+    "budget": 1096,
+    "bound": 1094.8013343811035,
+    "joins": 6376,
+    "seconds": 930.42
+   },
+   {
+    "S": "1346",
+    "order": "1634",
+    "kept": 33,
+    "nodes": 873,
+    "budget": 1050,
+    "bound": 1047.7930173873901,
+    "joins": 10297,
+    "seconds": 985.05
+   },
+   {
+    "S": "1256",
+    "order": "1625",
+    "kept": 21,
+    "nodes": 861,
+    "budget": 1023,
+    "bound": 1020.6296014785767,
+    "joins": 10209,
+    "seconds": 1010.26
+   },
+   {
+    "S": "3457",
+    "order": "3754",
+    "kept": 65,
+    "nodes": 905,
+    "budget": 1118,
+    "bound": 1116.3342666625977,
+    "joins": 7518,
+    "seconds": 900.09
+   },
+   {
+    "S": "2457",
+    "order": "2475",
+    "kept": 47,
+    "nodes": 887,
+    "budget": 1084,
+    "bound": 1082.15238571167,
+    "joins": 8806,
+    "seconds": 927.8
+   },
+   {
+    "S": "1236",
+    "order": "1263",
+    "kept": 37,
+    "nodes": 877,
+    "budget": 1064,
+    "bound": 1061.5261907577515,
+    "joins": 11232,
+    "seconds": 913.45
+   },
+   {
+    "S": "1246",
+    "order": "1462",
+    "kept": 35,
+    "nodes": 875,
+    "budget": 1065,
+    "bound": 1063.528992652893,
+    "joins": 6877,
+    "seconds": 926.64
+   },
+   {
+    "S": "3467",
+    "order": "3467",
+    "kept": 52,
+    "nodes": 892,
+    "budget": 1099,
+    "bound": 1096.8085508346558,
+    "joins": 10584,
+    "seconds": 913.19
+   },
+   {
+    "S": "1457",
+    "order": "1457",
+    "kept": 56,
+    "nodes": 896,
+    "budget": 1105,
+    "bound": 1103.904462814331,
+    "joins": 5719,
+    "seconds": 913.2
+   },
+   {
+    "S": "1356",
+    "order": "1365",
+    "kept": 24,
+    "nodes": 864,
+    "budget": 1037,
+    "bound": 1034.7746276855469,
+    "joins": 10208,
+    "seconds": 973.84
+   },
+   {
+    "S": "2467",
+    "order": "2476",
+    "kept": 55,
+    "nodes": 895,
+    "budget": 1116,
+    "bound": 1114.6709547042847,
+    "joins": 6585,
+    "seconds": 923.26
+   },
+   {
+    "S": "3467",
+    "order": "3476",
+    "kept": 52,
+    "nodes": 892,
+    "budget": 1099,
+    "bound": 1097.4929037094116,
+    "joins": 7659,
+    "seconds": 936.24
+   },
+   {
+    "S": "2567",
+    "order": "2576",
+    "kept": 50,
+    "nodes": 890,
+    "budget": 1095,
+    "bound": 1093.282278060913,
+    "joins": 8531,
+    "seconds": 922.4
+   },
+   {
+    "S": "3567",
+    "order": "3675",
+    "kept": 45,
+    "nodes": 885,
+    "budget": 1086,
+    "bound": 1083.9008045196533,
+    "joins": 10091,
+    "seconds": 918.16
+   }
+  ]
+ },
+ "decided": {
+  "segments": 102,
+  "holds_7": 92,
+  "without_7": 10,
+  "open": 108
+ }
+}
