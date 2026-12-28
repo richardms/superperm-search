@@ -141,7 +141,8 @@ def node_sequence(s: str, nodes: list, n: int) -> list | None:
 
 
 def novel(route: list, free_cycles: set, forbid: list, known: set, maxw: int = 4, seconds: float = 60.0,
-          target: int | None = None, most: int = 20, lagrange: bool = False, info: dict | None = None):
+          target: int | None = None, most: int = 20, lagrange: bool = False, info: dict | None = None,
+          card: str = "mtotalizer"):
     """-> (status, [new routes], number of nodes, number of forbidden strings that the region can express, number of
     other routes met that spell a known string).
     status 'none': every route of length at most target (default: the route's own length) within the region's reach,
@@ -153,7 +154,8 @@ def novel(route: list, free_cycles: set, forbid: list, known: set, maxw: int = 4
     `lagrange` (issue 206): first the Lagrangian bound of `lagrange.py`; above the budget it answers "none" at once,
     otherwise it drops every join whose reduced cost does not fit and limits the reduced costs of the joins taken to
     the room.  `info`, a dict, gets the budget, the bound, the joins kept and `by`: what decided the region
-    ("joins": too few letters for the joins, "assignment", "lagrange", or "sat" when the SAT model ran)."""
+    ("joins": too few letters for the joins, "assignment", "lagrange", or "sat" when the SAT model ran).  `card`
+    encodes the budgets (`region.card_encoding`, issue 230)."""
     n = len(route[0])
     t0 = time.time()
     nodes = R.pieces(route, free_cycles)
@@ -226,7 +228,7 @@ def novel(route: list, free_cycles: set, forbid: list, known: set, maxw: int = 4
             cls += [[-lit, y], [lit, -y]]
             extra.append(y)
     if len(extra) > budget - (m - 1):
-        cls += CardEnc.atmost(lits=extra, bound=budget - (m - 1), vpool=pool, encoding=EncType.mtotalizer).clauses
+        cls += CardEnc.atmost(lits=extra, bound=budget - (m - 1), vpool=pool, encoding=R.card_encoding(card)).clauses
     if keep is not None:
         # a route that fits costs at least the bound plus the reduced costs of its joins (`lagrange.py`)
         units = []
@@ -237,7 +239,7 @@ def novel(route: list, free_cycles: set, forbid: list, known: set, maxw: int = 4
                 units.append(z)
         if len(units) > lb["room"] // L.SCALE:
             cls += CardEnc.atmost(lits=units, bound=lb["room"] // L.SCALE, vpool=pool,
-                                  encoding=EncType.mtotalizer).clauses
+                                  encoding=R.card_encoding(card)).clauses
 
     def block(seq):
         arcs = [(D, seq[0])] + list(zip(seq, seq[1:])) + [(seq[-1], D)]
