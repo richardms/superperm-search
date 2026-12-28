@@ -10,7 +10,7 @@ and has its loops in the window.
     python experiments/price_walk/loop_wall.py sweep START TARGET SIZE SECONDS OUT.jsonl --loops [LO:]HI [--every 10]
         [--seed 1] [--worker W] [--workers K] [--card kmtotalizer]
     python experiments/price_walk/loop_wall.py shed START SIZE SECONDS OUT.jsonl [--slack 2] [--steps 40] [--every 10]
-        [--seed 1] [--down] [--card kmtotalizer]
+        [--seed 1] [--down] [--gain] [--card kmtotalizer]
 
 START as in price_walk.py (`published:I`, `FILE:I`, `WALK.jsonl:I` or `RUN:I`); the start's loops must lie outside
 the window.  The regions are grown with `lagrange_sweep.region_of` (region seed SEED) from every EVERY-th 1-cycle in
@@ -23,7 +23,9 @@ region: `cycle`, the settings (`start`, `target`, `size`, `seconds`, `seed`, `ev
 `sweep`, in an order drawn from random.Random(SEED) for each step) for a string with at least one loop fewer than the
 walk's string and at most its letters plus s, for s = 0, 1, ..., SLACK in turn, and takes the first one found.  With
 `--down` a pass at the true length follows over the same regions (`price_walk.resolve` at D 1, MU 0 with `loops` the
-new string's own), taking every shorter string found.  The walk stops when no region gives a step.  OUT gets a first
+new string's own), taking every shorter string found.  With `--gain` the walk goes the other way, from the Pantone
+side: each step asks for at least one loop more, and the pass after it keeps at least the new string's loops.  The
+walk stops when no region gives a step.  OUT gets a first
 line with the settings and the start's counts, then one line per region asked: `step`, `phase` ("shed" or "down"),
 `slack`, `cycle`, `status`, `seconds_used` and the rest as above; a string taken adds its counts and `string`.
 """
@@ -108,7 +110,7 @@ def shed(a) -> None:
             fh.write(json.dumps(row) + "\n")
             fh.flush()
         write(dict(step=0, mode="shed", start=a.start, size=a.size, seconds=a.seconds, seed=a.seed, every=a.every,
-                   slack=a.slack, down=a.down, card=a.card, **PW.counts(route)))
+                   slack=a.slack, down=a.down, gain=a.gain, card=a.card, **PW.counts(route)))
         for step in range(1, a.steps + 1):
             order = list(chosen)
             rng.shuffle(order)
@@ -117,8 +119,9 @@ def shed(a) -> None:
             for s in range(a.slack + 1):
                 for cyc in order:
                     t0 = time.time()
+                    lo, hi = (c["X"] + 1, None) if a.gain else (None, c["X"] - 1)
                     status, new, info = one(route, LS.region_of(cyc, a.size, nb, a.seed), c["L"] + s, a.seconds,
-                                            None, c["X"] - 1, a.card)
+                                            lo, hi, a.card)
                     row = dict(step=step, phase="shed", slack=s, cycle=cyc, status=status,
                                seconds_used=round(time.time() - t0, 2), **info)
                     if new is not None:
@@ -135,8 +138,9 @@ def shed(a) -> None:
             if a.down:
                 for cyc in order:
                     t0 = time.time()
+                    x = PW.counts(route)["X"]
                     status, new, info = PW.resolve(route, LS.region_of(cyc, a.size, nb, a.seed), 1, 0, a.seconds,
-                                                   card=a.card, loops=PW.counts(route)["X"])
+                                                   card=a.card, **(dict(fewest=x) if a.gain else dict(loops=x)))
                     row = dict(step=step, phase="down", slack=0, cycle=cyc, status=status,
                                seconds_used=round(time.time() - t0, 2), **info)
                     if new is not None:
@@ -165,6 +169,7 @@ def main(argv=None) -> None:
     sh.add_argument("--slack", type=int, default=2)
     sh.add_argument("--steps", type=int, default=40)
     sh.add_argument("--down", action="store_true")
+    sh.add_argument("--gain", action="store_true", help="a loop more a step (from the Pantone side)")
     for p in (sw, sh):
         p.add_argument("--every", type=int, default=10)
         p.add_argument("--seed", type=int, default=1)
