@@ -56,7 +56,8 @@ if __name__=='__main__':
         for l in open(f):
             if l.startswith('MAIN'):k,w=l.split()[1:]
             elif l.startswith('TRY'):
-                g=re.match(r'TRY rows (\d+)((?: \d+){7}) loops((?: \d+)*)',l);a=[int(x) for x in g[2].split()];b=[int(x) for x in g[3].split()]
+                g=re.match(r'TRY rows (\d+)((?: \d+){7}) B (\d+)',l);a=[int(x) for x in g[2].split()];b=[]
+                if int(g[3]):continue                  # only the searches without a pure loop
                 L.append((int(g[1]),k,w,a,b))
     random.seed(int(sys.argv[3]));random.shuffle(L);n=int(sys.argv[2])
     L=sorted(L[:len(L)//2],key=lambda x:-x[0])[:n//2]+L[len(L)//2:][:n-n//2]

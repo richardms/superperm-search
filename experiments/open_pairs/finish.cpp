@@ -1,10 +1,10 @@
 // finish.cpp  -  can a main path from open_pairs be finished at 5,904?
 //
-// For every main: every set of seven complete supports that forms a forest with it, then every choice of B pure loops
-// that keeps a forest (B from options.txt), then one ordinary closed companion of t = 97-r-B rows through all that is left.
+// For every main: every set of seven complete supports that forms a forest with it, then B pure loops (B from options.txt)
+// and one ordinary closed companion of t = 97-r-B rows through all that is left (ring.hpp).
 // Weights w >= 0 on the classes left, at most 1 on every insertion circle, bound each step: a companion row or a loop
 // takes at most 1, a support wastes 5 minus the weight of its classes without the lightest (its parent).
-// Companions with a four (y = 1) are NOT looked for; options.txt has a third column that says which pairs have them.
+// Companions with a four (y = 1) are NOT looked for; options.txt marks the pairs that have such options with "four".
 //
 // usage: finish MAINS THREADS OUTDIR CHUNK [options.txt]    MAINS: lines "r:m word"; one output file per CHUNK mains,
 // files already there are skipped.  LEAD lines: a finish.  OPEN lines: a search that reached its cap (CAP, default 5e6 rows).
@@ -14,12 +14,12 @@
 #include "open_pairs.cpp"
 #undef main
 struct B12{ u64 w[12]; };
-#include "ring.hpp"
 static B12 S[504], Ci[840];
 static u64 capn=5000000; static int setsonly=0, dump=0;
 static int sh(const B12&a,const B12&b){int n=0;for(int i=0;i<12;i++)n+=__builtin_popcountll(a.w[i]&b.w[i]);return n;}
+#include "ring.hpp"
 struct F{
-  B12 comp[12][12]; int nc[12], ch[7], lc[4], r=0; vector<int> V; vector<float> L; unsigned optB=0; float sl[12], lw[12][720]; Comp co; string lines;
+  B12 comp[12][12]; int nc[12], ch[7], r=0; vector<int> V; vector<float> L; unsigned optB=0; float sl[12], lw[12][720]; Ring co; string lines;
   u64 sets=0, room7=0, tried=0, rows=0, leads=0, open=0;
   bool place(int k,const B12&s){                        // component k+1 = component k and one more piece, if no cycle closes
     for(int c=0;c<nc[k];c++)if(sh(s,comp[k][c])>1)return false;
@@ -28,21 +28,19 @@ struct F{
   bool room(int lv,int left,const float*w0){            // weights on what level lv leaves, for `left` rows and loops
     B12 u{}; for(int c=0;c<nc[lv];c++)for(int i=0;i<12;i++)u.w[i]|=comp[lv][c].w[i];
     float*w=lw[lv],M[840],s=0; int fr[720],nf=0; for(int c=0;c<720;c++)if(u.w[c>>6]>>(c&63)&1)w[c]=0; else{ fr[nf++]=c; w[c]=max(w0[c],0.01f); }
-    float lim=float(left)+2e-3f;
+    float lim=float(left)+2e-3f, was=0;
     for(int it=0;it<40;it++){ for(int k=0;k<840;k++){ const uint16_t*c=circ[k]; M[k]=w[c[0]]+w[c[1]]+w[c[2]]+w[c[3]]+w[c[4]]+w[c[5]]; }
-      s=0; for(int a=0;a<nf;a++){ int c=fr[a]; float m=0; for(int j=0;j<7;j++)m=max(m,M[cof[c][j]]); w[c]/=m; s+=w[c]; } if(s>lim)return false; }
+      s=0; for(int a=0;a<nf;a++){ int c=fr[a]; float m=0; for(int j=0;j<7;j++)m=max(m,M[cof[c][j]]); w[c]/=m; s+=w[c]; } if(s>lim)return false;
+      if(it%4==3){ if(it>8&&(s-was)*float(40-it)/4<lim-s)break; was=s; } } 
     sl[lv]=lim-s; return true; }
-  string what(int b){ string h; for(int i=0;i<7;i++)h+=" "+to_string(ch[i]); h+=" loops"; for(int i=0;i<b;i++)h+=" "+to_string(lc[i]); return h; }
-  void loops(int at,int b){ int lv=7+b, t=97-r-b;
-    if(optB>>b&1){ tried++; co.cap=300; bool ok=co.run(comp[lv],nc[lv],t,lw[lv],1); rows+=co.nodes;
-      if(co.over){ float w1[720]; memcpy(w1,co.w,sizeof w1); co.cap=capn; ok=co.run(comp[lv],nc[lv],t,w1,300); rows+=co.nodes; }
-      if(dump)lines+="TRY rows "+to_string(co.nodes)+what(b)+"\n";
-      if(co.over){ open++; lines+="OPEN "+what(b)+"\n"; } else if(ok){ leads++; lines+="LEAD "+what(b)+" ring"; for(auto[p,l]:co.path)lines+=" "+to_string(p)+"/"+to_string(l); lines+="\n"; } }
-    if(!(optB>>(b+1)))return;
-    for(int k=at;k<840;k++){ float u=0; for(int l=0;l<6;l++)u+=lw[lv][circ[k][l]]; if(1-u-1e-4f>sl[lv])continue;
-      if(place(lv,Ci[k])){ lc[b]=k; if(room(lv+1,t-1,lw[7]))loops(k+1,b+1); } } }
+  string what(){ string h; for(int i=0;i<7;i++)h+=" "+to_string(ch[i]); return h; }
+  void companions(){                                    // every number of loops that the options allow
+    for(int b=0;b<3;b++)if(optB>>b&1){ tried++; bool ok=co.run(comp[7],nc[7],97-r-b,b,lw[7],capn); rows+=co.rows;
+      if(dump)lines+="TRY rows "+to_string(co.rows)+what()+" B "+to_string(b)+"\n";
+      if(co.over){ open++; lines+="OPEN"+what()+" B "+to_string(b)+"\n"; }
+      else if(ok){ leads++; lines+="LEAD"+what()+" loops"; for(int k:co.lps)lines+=" "+to_string(k); lines+=" ring"; for(auto[p,l]:co.path)lines+=" "+to_string(p)+"/"+to_string(l); lines+="\n"; } } }
   void go(size_t at,int k,float left){
-    if(k==7){ sets++; if(!setsonly&&room(7,97-r,lw[0])){ room7++; loops(0,0); } return; }
+    if(k==7){ sets++; if(!setsonly&&room(7,97-r,lw[0])){ room7++; companions(); } return; }
     for(size_t a=at;a+size_t(7-k)<=V.size();a++){ if(L[a]*float(7-k)>left)return; if(place(k,S[V[a]])){ ch[k]=V[a]; go(a+1,k+1,left-L[a]); } } }
 };
 int main(int c,char**v){

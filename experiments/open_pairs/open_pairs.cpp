@@ -50,7 +50,7 @@ struct alignas(64) V8{ u64 w[8]; };
 struct alignas(64) V16{ u64 w[16]; };
 struct alignas(64) Next{ uint16_t nx[5], rc[5][6]; };
 static V8 mem[720]; static V16 sup[504]; static Next NX[NP];
-static uint16_t circ[840][6], cof[720][7], scl[504][30];
+static uint16_t circ[840][6], circq[840][6], cof[720][7], scl[504][30];
 static u64 far_[504][8], one_[504][8]; static int16_t meet[504][504];
 static int hmin[600];
 struct Target{ int r,h; }; static vector<Target> T;
@@ -74,7 +74,7 @@ static void build(){
   for(int q=0;q<NP;q++){ int m=q; for(int l=0;l<6;l++){ RC[q][l]=cls[m]; RQ[q][l]=uint16_t(m); m=rs[m]; } need(m==q,"row"); }
   for(int q=0;q<NP;q++)for(int k=0;k<5;k++){ NX[q].nx[k]=j3[k][q]; memcpy(NX[q].rc[k],RC[j3[k][q]],12); }
   vector<char> d(NP); int nc=0, k7[720]{};
-  for(int q=0;q<NP;q++)if(!d[q]){ need(nc<840,"circles"); for(int l=0;l<6;l++){ d[RQ[q][l]]=1; int x=RC[q][l]; circ[nc][l]=uint16_t(x); need(k7[x]<7,"circles"); cof[x][k7[x]++]=uint16_t(nc); } nc++; }
+  for(int q=0;q<NP;q++)if(!d[q]){ need(nc<840,"circles"); for(int l=0;l<6;l++){ d[RQ[q][l]]=1; int x=RC[q][l]; circ[nc][l]=uint16_t(x); circq[nc][l]=RQ[q][l]; need(k7[x]<7,"circles"); cof[x][k7[x]++]=uint16_t(nc); } nc++; }
   need(nc==840,"circles");
   for(int a=0;a<504;a++)for(int b=0;b<504;b++)if(a!=b){ int m=0,x=-1;
     for(int i=0;i<12;i++){ u64 z=sup[a].w[i]&sup[b].w[i]; m+=__builtin_popcountll(z); if(z)x=i*64+__builtin_ctzll(z); }
@@ -228,4 +228,5 @@ int main(int c,char**v){
   for(auto&t:pool)t.join();
   double s=chrono::duration<double>(chrono::steady_clock::now()-t0).count();
   printf("finished %d parts, %llu prefixes, %.1f s, %.1f M/s\n",int(done),(unsigned long long)nodes,s,double(nodes)/s/1e6);
+  return 0;
 }
