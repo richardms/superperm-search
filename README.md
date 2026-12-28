@@ -100,6 +100,7 @@ the technique that made each one. Compared with the superpermutators collection 
 | [Egan's 5,906](docs/stage2_findings.md) | Where that string spends its characters |
 | [A symbol that never hops](docs/never_hop.md) | In every published string of 5,905 exactly one symbol never hops |
 | [Census of structures](docs/structure_census.md) | The 98 published strings of 5,905 are one construction in 98 variants. The strings of 5,906 that were stored at the time are two unrelated families and a few others |
+| [Strings in which every symbol hops](docs/every_hop.md) | Exact descents from the 118 classes of 5,908 in which every symbol hops: 6 new strings of 5,907 of that kind, all a step from Egan's family. On the record's side 3 new strings of 5,907 and 20 of 5,906, but in each of them one symbol never hops again, and nothing at 5,905 |
 | [Almost mirror-symmetric](docs/near_mirror.md) | On the record's mirror-symmetric main paths every finish is at least 10 loops away from its own mirror image |
 | [Main paths on six symbols](docs/lift_from_six.md) | A main path with only the joins 321 and [4321] is a walk on six symbols, but no known string of 872 lifts to a 5,907 in the plain way |
 
