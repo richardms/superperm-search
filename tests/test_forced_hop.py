@@ -178,3 +178,56 @@ def test_no_string_of_5905_lets_the_record_s_symbol_hop_in_a_region_of_60():
     nb = R.neighbours(7)
     row = F.one(route, F.LS.region_of("1234567", 60, nb, 1), z, 5905, 60)
     assert row["status"] == "none" and row["by"] in ("sat", "hops") and row["hop_joins"] > 0
+
+
+def test_any_asks_that_one_of_several_never_hopping_symbols_hop():
+    """`--any` (issue 251): with all of a start's never-hopping symbols in z, the least target at which `forced`
+    finds a string is the least, over those symbols, of the least length with that symbol hopping (Held-Karp)."""
+    assert F.symbol_of(S4, 4, any_never=True) == "".join(H.never_hopping(S4, 4)) == "123"
+    s0 = next(s for s in five_symbol_strings() if len(H.never_hopping(s, 5)) == 0)
+    with pytest.raises(AssertionError):
+        F.symbol_of(s0, 5, any_never=True)
+    cases = []
+    for s in [S4] + five_symbol_strings():
+        n = len(set(s))
+        route = R.route_of(s, n)
+        zs = H.never_hopping(s, n)
+        if R.string_of(route) != s or len(zs) < 2:
+            continue
+        cycles = sorted({R.one_cycle(p) for p in route})
+        for free in [{c} for c in cycles] + [set(c) for c in itertools.combinations(cycles, 2)]:
+            if len(R.pieces(route, free)) <= 12:
+                cases.append((s, "".join(zs), free))
+    assert len(cases) >= 40
+    met = 0
+    for s, z, free in random.Random(251).sample(cases, 40):
+        n = len(set(s))
+        route = R.route_of(s, n)
+        each = [x for x in (least_with_hop(route, free, c) for c in z) if x is not None]
+        if not each:
+            status, new, _ = F.forced(route, free, z, target=len(s) + 12, card="kmtotalizer")
+            assert status == "none" and new is None
+            continue
+        met += 1
+        least = min(each)
+        status, new, _ = F.forced(route, free, z, target=least - 1, card="kmtotalizer")
+        assert status == "none" and new is None
+        status, new, _ = F.forced(route, free, z, target=least, card="kmtotalizer")
+        t = R.string_of(new)
+        assert status == "found" and len(t) <= least and sorted(new) == sorted(route)
+        assert any(H.hop_counts(t, n)[H.SYMBOLS.index(c)] > 0 for c in z)
+    assert met >= 10, met
+
+
+def test_sweep_with_any_takes_every_never_hopping_symbol(tmp_path):
+    f = tmp_path / "s4.txt"
+    f.write_text(S4 + "\n")
+    out = tmp_path / "sweep.jsonl"
+    F.main(["sweep", str(f), "1", str(len(S4) + 3), "30", str(out), "--any", "--card", "kmtotalizer"])
+    rows = [json.loads(x) for x in out.read_text().splitlines()]
+    assert len(rows) == 6 and {r["z"] for r in rows} == {"123"}
+    for r in rows:
+        if r["status"] == "found":
+            t = r["found"]
+            assert len(t) <= r["target"] and any(r["hops"][H.SYMBOLS.index(c)] > 0 for c in "123")
+    assert any(r["status"] == "found" for r in rows)
