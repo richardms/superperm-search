@@ -12,16 +12,18 @@ string of at most TARGET letters differs from the start only inside the region (
 Z hop.
 
     python experiments/never_hop/forced_hop.py around STRINGS SIZE TARGET SECONDS OUT.jsonl [--every 90] [--seed 1]
-        [--worker W] [--workers K] [--card kmtotalizer]
+        [--worker W] [--workers K] [--card kmtotalizer] [--any]
     python experiments/never_hop/forced_hop.py sweep FILE SIZE TARGET SECONDS OUT.jsonl [--seed 1] [--worker W]
-        [--workers K] [--card kmtotalizer]
+        [--workers K] [--card kmtotalizer] [--any]
 
 `around` takes each string of STRINGS ("published" for the 98 published classes of 5,905, `region_relink.published`,
 or a file of strings, numbered as `family_relink.family`) and the regions of `region.sweep` (issue 191) grown from
 every EVERY-th 1-cycle, as `lagrange_sweep.py around` does; `sweep` takes the string of FILE (its first word) and the
 regions grown from every 1-cycle.  Z is the start's one never-hopping symbol: a start with none, or with more than
-one, is refused.  Each region gets at most SECONDS of SAT.  `--card kmtotalizer` encodes the budgets with the
-k-simplified modulo totalizer (issue 230): the same answers "none", with fewer clauses on big regions.
+one, is refused.  With `--any` (issue 251) Z is all of the start's never-hopping symbols, one or more, and the clause
+asks that one of them hop: for the strings of Pantone's build, in which five of the seven symbols never hop.  Each
+region gets at most SECONDS of SAT.  `--card kmtotalizer` encodes the budgets with the k-simplified modulo totalizer
+(issue 230): the same answers "none", with fewer clauses on big regions.
 
 One line per region: `a` and `a_sha` (around: the string's place and the first 16 hex digits of the sha256 of its
 string) or `start` (sweep: the same digits), `z`, `cycle` (the seed 1-cycle), `size`, `target`, `seed`, `every`
@@ -63,12 +65,12 @@ CARDS = {"mtotalizer": EncType.mtotalizer, "kmtotalizer": EncType.kmtotalizer}
 
 def hop_in(p: str, q: str, k: int, z: str) -> bool:
     """Do the letters of the join from p to q, k letters, make z hop: two neighbouring windows that are permutations,
-    two letters apart, the first starting with z?"""
+    two letters apart, the first starting with z?  With several symbols in z (`--any`), one of them."""
     n = len(p)
     s = p + q[n - k:]
     full = set(p)
     pos = [i for i in range(k + 1) if set(s[i:i + n]) == full]
-    return any(b - a == 2 and s[a] == z for a, b in zip(pos, pos[1:]))
+    return any(b - a == 2 and s[a] in z for a, b in zip(pos, pos[1:]))
 
 
 def forced(route: list, free_cycles: set, z: str, maxw: int = 4, seconds: float = 60.0, target: int | None = None,
@@ -204,16 +206,19 @@ def one(route: list, free: set, z: str, target: int, seconds: float, card: str =
     if new is not None:
         s = R.string_of(new)
         hops = H.hop_counts(s, n)
-        assert len(s) <= target and hops[H.SYMBOLS.index(z)] > 0
+        assert len(s) <= target and any(hops[H.SYMBOLS.index(c)] > 0 for c in z)
         assert len({s[i:i + n] for i in range(len(s) - n + 1) if len(set(s[i:i + n])) == n}) == len(route)
         row.update(found=s, hops=hops, never=H.never_hopping(s, n))
     row["seconds"] = round(time.time() - t0, 2)
     return row
 
 
-def symbol_of(s: str, n: int) -> str:
-    """The one symbol of s that never hops."""
+def symbol_of(s: str, n: int, any_never: bool = False) -> str:
+    """The one symbol of s that never hops; with `any_never`, all of them (one or more), joined."""
     z = H.never_hopping(s, n)
+    if any_never:
+        assert z, "the start must have a never-hopping symbol"
+        return "".join(z)
     assert len(z) == 1, f"the start must have exactly one never-hopping symbol, not {z}"
     return z[0]
 
@@ -241,7 +246,7 @@ def sweep(a) -> None:
     n = len(set(s))
     route = R.route_of(s, n)
     assert R.string_of(route) == s, "the string must spell its own order of first occurrences"
-    z = symbol_of(s, n)
+    z = symbol_of(s, n, a.any)
     nb = R.neighbours(n)
     settings = dict(start=RL.sha(s), z=z, size=a.size, target=a.target, seed=a.seed, card=a.card)
     done = _done(a.out, settings, lambda r: r["cycle"])
@@ -271,7 +276,7 @@ def around(a) -> None:
                 continue
             route = R.route_of(keys[i], n)
             assert R.string_of(route) == keys[i], "each string must spell its own order of first occurrences"
-            z = symbol_of(keys[i], n)
+            z = symbol_of(keys[i], n, a.any)
             for c in todo:
                 row = one(route, LS.region_of(c, a.size, nb, a.seed), z, a.target, a.seconds, a.card)
                 fh.write(_line(a=i, a_sha=shas[i], z=z, cycle=c, **settings, **row))
@@ -294,6 +299,8 @@ def main(argv=None):
         p.add_argument("--worker", type=int, default=0)
         p.add_argument("--workers", type=int, default=1)
         p.add_argument("--card", choices=sorted(CARDS), default="mtotalizer", help="encoding of the budgets")
+        p.add_argument("--any", action="store_true",
+                       help="a start may have several never-hopping symbols; one of them must hop (issue 251)")
     ar.add_argument("--every", type=int, default=90)
     a = ap.parse_args(argv)
     dict(sweep=sweep, around=around)[a.mode](a)
