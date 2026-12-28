@@ -6,7 +6,7 @@
 // takes at most 1, a support wastes 5 minus the weight of its classes without the lightest (its parent).
 // Companions with a four (y = 1) are NOT looked for; options.txt marks the pairs that have such options with "four".
 //
-// usage: finish MAINS THREADS OUTDIR CHUNK [options.txt]    MAINS: lines "r:m word"; one output file per CHUNK mains,
+// usage: finish MAINS THREADS OUTDIR CHUNK [options.txt [chain.txt]]    MAINS: lines "r:m word"; one output file per CHUNK mains,
 // files already there are skipped.  LEAD lines: a finish.  OPEN lines: a search that reached its cap (CAP, default 5e6 rows).
 // env DUMP=1 lists every companion search (TRY lines, for check_rings.py).
 // env SETS=1 only counts the seven-support forests, without weights (for the comparison with check_sets.py).
@@ -46,6 +46,7 @@ struct F{
 int main(int c,char**v){
   need(c>=5,"usage: finish MAINS THREADS OUTDIR CHUNK [options.txt]"); if(getenv("CAP"))capn=strtoull(getenv("CAP"),nullptr,10); setsonly=getenv("SETS")!=nullptr; dump=getenv("DUMP")!=nullptr;
   build(); for(int s=0;s<504;s++)for(int i=0;i<12;i++)S[s].w[i]=sup[s].w[i]; for(int k=0;k<840;k++)for(int l=0;l<6;l++)Ci[k].w[circ[k][l]>>6]|=1ull<<(circ[k][l]&63);
+  { ifstream f(c>6?v[6]:"chain.txt"); int k=0; while(k<600&&f>>hmin[k])k++; need(k>96,"no chain row"); }
   map<string,unsigned> OB; { ifstream f(c>5?v[5]:"options.txt"); string k,rest; unsigned b; while(f>>k>>b){ getline(f,rest); if(b>0&&b<8)OB[k]=b; } } need(!OB.empty(),"no options");
   vector<string> Ls; { ifstream f(v[1]); string s; while(getline(f,s))if(!s.empty())Ls.push_back(s); } string dir=v[3]; filesystem::create_directories(dir);
   size_t chunk=size_t(atoi(v[4])), n=(Ls.size()+chunk-1)/chunk; atomic<size_t> nx{0}; vector<thread> P; auto t0=chrono::steady_clock::now(); atomic<u64> leads{0},open{0};

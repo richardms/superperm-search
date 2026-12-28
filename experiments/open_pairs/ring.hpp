@@ -4,6 +4,7 @@
 // M and join everything into one tree, so the companion meets every component, loops included, exactly once.
 // Weights w >= 0 on M, at most 1 on every insertion circle.  A row or a loop of weight u wastes 1-u >= 0, and all t+B of
 // them together waste at most t+B-w(M).  Rows and loops that waste more on their own are left out from the start.
+// k rows in a row have at least hmin[k] holes (published chain row), so the rows still to come cannot hold more than that.
 // Take the class of M with the fewest rows and loops left.  Either a loop covers it, or the companion does and starts there.
 struct Ring{
   int t=0,B=0,len=0; u64 rows=0,cap=0; bool over=false; const float*w=nullptr; float slack=0;
@@ -21,13 +22,13 @@ struct Ring{
     if(i==t){ if(n!=len)return false; for(int k=0;k<5;k++)if(j3[k][q]==s0)return closed(); return false; }
     for(int k=0;k<5;k++){ int p=j3[k][q],cs=0; const uint16_t*R=RC[p]; bool win=false; const float*co=&cost[size_t(p)*8]; if(co[7]>left)continue;   // co[7]: the least of the row
       for(int l=1;l<=6;l++){ int x=R[l-1]; if(vis[x])break; if(g[x]>=0){ if(gv[g[x]])break; gv[g[x]]=1; } vis[x]=1; cs=l;
-        if(co[l]<=left&&n+l+6*(t-i-1)>=len&&n+l+(t-i-1)<=len){ if(++rows>cap){ over=true; break; } path.push_back({p,l}); if(rec(RQ[p][l-1],i+1,n+l,left-co[l])){ win=true; break; } path.pop_back(); if(over)break; } }
+        if(co[l]<=left&&n+l+6*(t-i-1)-hmin[t-i-1]>=len&&n+l+(t-i-1)<=len){ if(++rows>cap){ over=true; break; } path.push_back({p,l}); if(rec(RQ[p][l-1],i+1,n+l,left-co[l])){ win=true; break; } path.pop_back(); if(over)break; } }
       for(int l=0;l<cs;l++){ vis[R[l]]=0; if(g[R[l]]>=0)gv[g[R[l]]]=0; } if(win)return true; if(over)return false; }
     return false; }
   bool search(const B12*C,int n,int b){                 // b loops still to place, components C
     float tot=0; int m=0,cnt[720]{}; for(int c=0;c<720;c++)g[c]=-1; for(int k=0;k<n;k++)for(int i=0;i<12;i++)for(u64 z=C[k].w[i];z;z&=z-1)g[i*64+__builtin_ctzll(z)]=int8_t(k);
     for(int c=0;c<720;c++)if(g[c]<0){ m++; tot+=w[c]; }
-    slack=float(t+b)+2e-3f-tot; if(slack<0)return false; len=m+n-5*b; if(len>6*t||len<t)return false; copy(C,C+n,cp); nc=n; B=b;
+    slack=float(t+b)+2e-3f-tot; if(slack<0)return false; len=m+n-5*b; if(len>6*t-hmin[t]||len<t)return false; copy(C,C+n,cp); nc=n; B=b;
     for(int p:touched)fill_n(&cost[size_t(p)*8],8,9.f); touched.clear(); bool okl[840];
     for(int k=0;k<840;k++){ okl[k]=false; float u=0; int seen=0; bool ok=true; for(int l=0;l<6;l++){ int x=circ[k][l]; if(g[x]>=0){ if(seen>>g[x]&1)ok=false; seen|=1<<g[x]; } else u+=w[x]; }
       if(1-u-1e-5f>slack)continue; if(b&&ok){ okl[k]=true; for(int l=0;l<6;l++)cnt[circ[k][l]]++; }
