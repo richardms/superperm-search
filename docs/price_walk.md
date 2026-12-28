@@ -6,9 +6,10 @@ between the two kinds of stored strings: in the census of issue 77 the strings o
 no known string uses](gap_lengths.md)). Samples of main paths of 30 to 50 rows at the 5,906 level and of 41 to 58 rows
 at the 5,905 level had no finish there, and every main path of the record's make with 41 to 52 rows at the 5,905 level
 but 9 of 74,926,529 is dead ([5,905 with 41 to 52 rows](mid_lengths.md)). These walks go into the gap from a published
-string, by exact region re-solves that pay for giving up rows. They reach main paths of fewer than 60 rows only at
-5,909 letters and more, and descents from there at the true length find nothing shorter in the regions they settle. On
-the way they met 32 new strings of 5,906 to 5,921 letters.
+string, by exact region re-solves that pay for giving up rows. From published string 0 (72 rows) they reach main paths
+of fewer than 60 rows only at 5,909 letters and more, and descents from there at the true length find nothing shorter
+in the regions they settle. Walks from the other published classes are issue 226; its first, from class 1 (67 rows),
+reached 59 rows at 5,907 letters. On the way the walks here met 32 new strings of 5,906 to 5,921 letters.
 
 ## The walk
 
@@ -79,8 +80,8 @@ Descents at the true length (D 1, MU 0, Y at most the start's) from three string
 of 54 rows, 1,490 regions of 80, all "none"; from its 5,913 of 42 rows, 1,046 regions of 80, 1,045 "none" and 1 out of
 time; from its 5,909 of 58 rows with regions of 120 and 120 seconds, 29 regions, 28 "none" and 1 out of time. None of
 the regions settled holds a shorter string whose joins have no more letters beyond two than the start's. As far as
-these regions go, the walk's strings in the gap are as short as their joins allow. No run met a string of fewer than
-60 rows with less than 5,909 letters.
+these regions go, the walk's strings in the gap are as short as their joins allow. No run here met a string of fewer
+than 60 rows with less than 5,909 letters.
 
 ## The strings
 
@@ -119,7 +120,8 @@ replays the first 23 steps of the walk with D 2 with the tool and gets the same 
 
 ## Limits
 
-- One start for the walks into the gap (published string 0), regions of 80, and walks stopped by hand.
+- One start for the walks into the gap (published string 0), regions of 80, and walks stopped by hand. Issue 226 takes
+  the other starts.
 - The descents tried regions around three strings only; regions of 120 are slow under this model, and only 29 were
   tried.
 - "None" holds for the region and the changed price asked: a string of 5,905 or less in the gap, if there is one, may
