@@ -8,6 +8,7 @@ favours fewer heavy joins but does not cap the rows: a join of four letters can 
 same Y and one row more (the rows stay at most Y + 1).
 
     python experiments/price_walk/price_walk.py START D MU SIZE SECONDS STEPS SEED OUT.jsonl [--cap Y|start]
+        [--card kmtotalizer]
 
 START is `published:I` (the I-th of `region_relink.published()`), `FILE:I` (the I-th string of FILE in
 `family_relink.family` order), `WALK.jsonl:I` (the I-th string a walk took, -1 for its last) or `RUN:I` (the same
@@ -27,6 +28,11 @@ OUT gets a first line with the settings and the start's counts, then one line a 
 `string`.  The counts, from the route as in issue 50: `L` (letters), `X` (visits to 1-cycles minus 720: the loops),
 `Y`, `w3`, `w4`, `more` (joins of three, four, more letters), `cost` (the changed cost).  Rows = 1 + w3 + w4 + more,
 and the main path holds 720 - 5 X of the 1-cycles.
+
+`--card kmtotalizer` (issue 230) encodes the budgets with the k-simplified modulo totalizer (`region.card_encoding`)
+instead of the modulo totalizer of every walk before: the same constraints, so the same answers "none", with many
+fewer clauses on big regions (9 times fewer on the region of a walk with D 4 that ran out of memory).  The SAT search
+differs, so a step can end otherwise in time and a route found can differ.  The first line then holds `card`.
 """
 from __future__ import annotations
 
@@ -83,13 +89,15 @@ def check_price(d: int, mu: int) -> None:
                          "(D >= 1, D + MU >= 0)")
 
 
-def resolve(route: list, free: set, d: int, mu: int, seconds: float, maxw: int = 4, cap: int | None = None):
+def resolve(route: list, free: set, d: int, mu: int, seconds: float, maxw: int = 4, cap: int | None = None,
+            card: str = "mtotalizer"):
     """-> (status, new route or None, info): a route of the region whose changed cost is at least one below the
     route's ("found"), a proof that there is none ("none"), or "time".  With `cap`, only routes whose Y is at most
     cap.  A route found is returned settled (`settle`: the order of first occurrences of the string it spells), and
     only if the settled route still has the lower changed cost and keeps the cap; a tour whose settled route does not
-    is barred and the search goes on."""
+    is barred and the search goes on.  `card` encodes the budgets (`region.card_encoding`)."""
     check_price(d, mu)
+    enc = R.card_encoding(card)
     n = len(route[0])
     t0 = time.time()
     nodes = R.pieces(route, free)
@@ -149,7 +157,7 @@ def resolve(route: list, free: set, d: int, mu: int, seconds: float, maxw: int =
 
     def atmost(lits, k):
         if len(lits) > k:
-            cls.extend(CardEnc.atmost(lits=lits, bound=k, vpool=pool, encoding=EncType.mtotalizer).clauses)
+            cls.extend(CardEnc.atmost(lits=lits, bound=k, vpool=pool, encoding=enc).clauses)
 
     def units(name, per):
         out = []
@@ -230,8 +238,9 @@ def settle(s: str, n: int = 7) -> list:
 
 
 def walk(start: str, d: int, mu: int, size: int, seconds: float, steps: int, seed: int, out: str,
-         cap: str | None = None) -> None:
+         cap: str | None = None, card: str = "mtotalizer") -> None:
     check_price(d, mu)
+    R.card_encoding(card)
     route = settle(start_string(start))
     nb = R.neighbours(7)
     cycles = sorted(nb)
@@ -240,13 +249,15 @@ def walk(start: str, d: int, mu: int, size: int, seconds: float, steps: int, see
     with open(out, "w") as fh:
         head = dict(step=0, start=start, D=d, MU=mu, size=size, seconds=seconds, seed=seed, cap=ymax,
                     **counts(route), cost=cost_of(route, d, mu))
+        if card != "mtotalizer":
+            head["card"] = card
         fh.write(json.dumps(head) + "\n")
         for step in range(1, steps + 1):
             cyc = rng.choice(cycles)
             region_seed = rng.randrange(10 ** 9)
             free = LS.region_of(cyc, size, nb, region_seed)
             t0 = time.time()
-            status, new, info = resolve(route, free, d, mu, seconds, cap=ymax)
+            status, new, info = resolve(route, free, d, mu, seconds, cap=ymax, card=card)
             row = dict(step=step, cycle=cyc, region_seed=region_seed, status=status,
                        seconds=round(time.time() - t0, 2), **info)
             if status == "found":
@@ -267,8 +278,9 @@ def main(argv=None):
     ap.add_argument("seed", type=int)
     ap.add_argument("out")
     ap.add_argument("--cap", default=None, help="most letters of joins beyond two: a number, or 'start'")
+    ap.add_argument("--card", choices=R.CARDS, default="mtotalizer", help="encoding of the budgets (issue 230)")
     a = ap.parse_args(argv)
-    walk(a.start, a.d, a.mu, a.size, a.seconds, a.steps, a.seed, a.out, a.cap)
+    walk(a.start, a.d, a.mu, a.size, a.seconds, a.steps, a.seed, a.out, a.cap, a.card)
 
 
 if __name__ == "__main__":
