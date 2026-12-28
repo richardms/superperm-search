@@ -7,10 +7,11 @@ a string at least one letter shorter.  Joins use at most `maxw` letters (4, as i
 The regions are those of `superperm/resolve.region_around`: grown at random from a seed 1-cycle over 1-cycles that
 share a 2-cycle (a 2-cycle is the hop symbol and the cyclic order of the rest).  The model (PySAT, CaDiCaL): one
 successor for every node and a dummy node for the two ends of the string; the letters a join takes beyond one are
-counted by a cardinality constraint (a modulo totalizer: the plain totalizer took 24 million clauses for a
-region of 30 1-cycles at six symbols); subtours are cut away as they come up.  Before the SAT call an assignment bound
-(Hungarian method, no subtour constraints) often proves the answer "none" at once, and drops every join whose
-reduced cost alone does not fit.  An answer "none" is a proof (for joins of at most `maxw` letters).
+counted by a cardinality constraint (a modulo totalizer: the plain totalizer took 24 million clauses for a region of
+30 1-cycles at six symbols; with `card="kmtotalizer"` the k-simplified modulo totalizer of issue 230, the same
+constraint with many fewer clauses on big regions); subtours are cut away as they come up.  Before the SAT call an
+assignment bound (Hungarian method, no subtour constraints) often proves the answer "none" at once, and drops every
+join whose reduced cost alone does not fit.  An answer "none" is a proof (for joins of at most `maxw` letters).
 
 `sweep` tries one region for every 1-cycle as its seed, takes every shorter string it finds, and repeats until a
 whole pass changes nothing.  The region of each seed 1-cycle depends only on that 1-cycle, the size and the
@@ -42,6 +43,18 @@ import time
 from pysat.card import CardEnc, EncType
 from pysat.formula import IDPool
 from pysat.solvers import Solver
+
+# How the budgets of the region models are encoded (issue 230): PySAT's modulo totalizer, as every run before issue
+# 230, or the k-simplified one, which counts only up to the bound plus one: the same "at most K", with 9 to 13 times
+# fewer clauses on the regions that ran out of memory.  The SAT search differs, so a route found can differ too.
+CARDS = ("mtotalizer", "kmtotalizer")
+
+
+def card_encoding(card: str = "mtotalizer") -> int:
+    """PySAT's encoding for a budget: `card` is one of CARDS."""
+    if card not in CARDS:
+        raise ValueError(f"card must be one of {', '.join(CARDS)}, not {card!r}")
+    return getattr(EncType, card)
 
 
 def weight(p: str, q: str) -> int:
@@ -169,9 +182,11 @@ def pieces(route: list, free_cycles: set) -> list:
     return nodes
 
 
-def resolve(route: list, free_cycles: set, maxw: int = 4, seconds: float = 60.0, target: int | None = None):
+def resolve(route: list, free_cycles: set, maxw: int = 4, seconds: float = 60.0, target: int | None = None,
+            card: str = "mtotalizer"):
     """-> (status, new route or None, number of nodes).  status 'improved': a route of length at most `target`
-    (default: one letter shorter); 'none': proved that there is none with joins of at most maxw letters; 'time'."""
+    (default: one letter shorter); 'none': proved that there is none with joins of at most maxw letters; 'time'.
+    `card` encodes the budget (`card_encoding`)."""
     n = len(route[0])
     t0 = time.time()
     nodes = pieces(route, free_cycles)
@@ -226,7 +241,7 @@ def resolve(route: list, free_cycles: set, maxw: int = 4, seconds: float = 60.0,
             cls += [[-lit, y], [lit, -y]]
             extra.append(y)
     if len(extra) > budget - (m - 1):
-        cls += CardEnc.atmost(lits=extra, bound=budget - (m - 1), vpool=pool, encoding=EncType.mtotalizer).clauses
+        cls += CardEnc.atmost(lits=extra, bound=budget - (m - 1), vpool=pool, encoding=card_encoding(card)).clauses
     with Solver(name="cadical195", bootstrap_with=cls) as solver:
         while True:
             if time.time() - t0 > seconds:
