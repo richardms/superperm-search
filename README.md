@@ -99,6 +99,7 @@ the technique that made each one. Compared with the superpermutators collection 
 |---|---|
 | [Egan's 5,906](docs/stage2_findings.md) | Where that string spends its characters |
 | [A symbol that never hops](docs/never_hop.md) | In every published string of 5,905 exactly one symbol never hops |
+| [Making the symbol that never hops hop](docs/forced_hop.md) | Region re-solves in which the one symbol that never hops in a published string of 5,905 must hop. Around all 98 published classes, in regions of 100 1-cycles grown from 8 seeds each, no region that was decided gives a string of 5,905 or 5,906 in which it hops (1,568 regions, 69 out of time, the rest "none"). Around class 0, in regions of 60, it hops in no decided region at 5,905 to 5,907 letters (3 out of time); at 5,908 it does (3 new classes of strings, every symbol hops in each) |
 | [Census of structures](docs/structure_census.md) | The 98 published strings of 5,905 are one construction in 98 variants. The strings of 5,906 that were stored at the time are two unrelated families and a few others |
 | [Almost mirror-symmetric](docs/near_mirror.md) | On the record's mirror-symmetric main paths every finish is at least 10 loops away from its own mirror image |
 | [Main paths on six symbols](docs/lift_from_six.md) | A main path with only the joins 321 and [4321] is a walk on six symbols, but no known string of 872 lifts to a 5,907 in the plain way |
