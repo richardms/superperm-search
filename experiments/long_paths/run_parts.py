@@ -3,7 +3,7 @@
     python run_parts.py LONGPATHS TABLE MMAX VMIN NPARTS SPLIT OUTDIR PROCS
 
 LONGPATHS is the compiled longpaths.cpp, TABLE comes from tables.py.  A part is finished when OUTDIR/pN.txt.json
-exists, so the run can be stopped and started again with the same command.  The reach table is built once
+exists and OUTDIR/pN.txt has the number of lines it gives, so the run can be stopped and started again with the same command.  The reach table is built once
 (OUTDIR/reach.bin); the parts share the bounds of the window test through OUTDIR/reach.bin.window.
 
 At most PROCS parts run at a time, and no more than the processors this process is allowed to use (looked at
@@ -13,6 +13,7 @@ leave nothing behind but a .tmp file that the next run overwrites.
 """
 from __future__ import annotations
 
+import json
 import os
 import subprocess
 import sys
@@ -39,6 +40,15 @@ def asked_to_stop():
     return bool(name) and os.path.exists(name)
 
 
+def finished(out, n):
+    """A part is finished when its receipt is there and its file has the number of lines the receipt gives."""
+    try:
+        want = json.loads((out / f"p{n}.txt.json").read_text())["passed"]
+        return (out / f"p{n}.txt").read_bytes().count(b"\n") == want
+    except (OSError, ValueError, KeyError):
+        return False
+
+
 def main(exe, table, mmax, vmin, nparts, split, outdir, procs):
     nparts, procs = int(nparts), int(procs)
     out = Path(outdir)
@@ -52,7 +62,7 @@ def main(exe, table, mmax, vmin, nparts, split, outdir, procs):
                            env=dict(env, WINDOW=str(none)), stdout=log, stderr=subprocess.STDOUT, check=True)
         if none.exists():
             none.unlink()
-    todo = [n for n in range(nparts) if not (out / f"p{n}.txt.json").exists()]
+    todo = [n for n in range(nparts) if not finished(out, n)]
     print(f"{nparts - len(todo)} of {nparts} parts finished before", flush=True)
     running, failed, done, t0 = {}, [], 0, time.time()
     while todo or running:

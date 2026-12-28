@@ -37,6 +37,7 @@ def value(text):
 def test_counts(stored):
     head, lines = stored
     assert (head["mmax"], head["vmin"], head["tests"]) == (66, 20, 7)
+    assert (head["rows_from"], head["rows_to"]) == (59, 66)
     assert {b["rows"]: b["different"] for b in head["by_rows"]} == BY_ROWS
     assert len(lines) == head["main_paths"] == sum(BY_ROWS.values())
     for b in head["by_rows"]:
@@ -81,3 +82,16 @@ def test_the_list_is_new(stored):
     """None of these is in the list to 58 rows of docs/every_path.md (they are longer)."""
     _, lines = stored
     assert min(r["rows"] for r in lines) == 59
+
+
+def test_the_parts_of_the_run(stored):
+    """One line for each of the 1,024 parts: what the lister counted and what it wrote (collect.py checks, for
+    every part, that the lines agree with the receipt by rows and value)."""
+    head, lines = stored
+    parts = [json.loads(x) for x in (DATA / "parts_value20_to_66_rows.jsonl").read_text().splitlines()]
+    assert [p["part"] for p in parts] == list(range(1024)) == list(range(head["nparts"]))
+    assert all(p["lines"] == p["passed"] and len(p["sha256"]) == 64 for p in parts)
+    assert sum(p["steps"] for p in parts) == head["steps"] == 72818548327
+    assert sum(p["window_steps"] for p in parts) == head["window_steps"]
+    # the directed lines of 59 to 66 rows, counted by rows in the receipts, are the "pass" of the counts
+    assert sum(b["pass"] for b in head["by_rows"]) <= sum(p["lines"] for p in parts)

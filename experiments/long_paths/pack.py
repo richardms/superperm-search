@@ -1,12 +1,13 @@
 """Pack the verdicts of a run into data/long_paths.
 
-    python pack.py NAME OUTDIR DECIDED.jsonl KEPT.jsonl COUNTS.json
+    python pack.py NAME OUTDIR DECIDED.jsonl KEPT.jsonl COUNTS.json MINROWS MAXROWS
 
 KEPT.jsonl and COUNTS.json come from collect.py, DECIDED.jsonl from
 experiments/long_palindromes/decide.py on KEPT.jsonl.  Writes
 OUTDIR/verdicts_NAME.jsonl.gz (one line for each main path, sorted by rows and
 text) and OUTDIR/counts_NAME.json.  Every main path of KEPT must have exactly
-one verdict.
+one verdict, every main path must have MINROWS to MAXROWS rows, the run must reach MAXROWS, and KEPT must hold
+exactly the number of main paths that COUNTS gives for each of these numbers of rows.
 """
 import gzip
 import hashlib
@@ -32,7 +33,8 @@ def mirror(route):
     return "".join(reversed(tokens(route)))
 
 
-def main(name, outdir, decided, kept, counts):
+def main(name, outdir, decided, kept, counts, minrows, maxrows):
+    minrows, maxrows = int(minrows), int(maxrows)
     want = {}
     for line in open(kept):
         r = json.loads(line)
@@ -53,10 +55,12 @@ def main(name, outdir, decided, kept, counts):
     with gzip.GzipFile(f"{outdir}/verdicts_{name}.jsonl.gz", "wb", mtime=0) as f:
         f.write(text.encode())
     c = json.load(open(counts))
-    lo = min(r["rows"] for r in rows)
+    assert c["mmax"] >= maxrows and all(minrows <= r["rows"] <= maxrows for r in rows)
+    lo = minrows
+    assert [b["rows"] for b in c["by_rows"] if minrows <= b["rows"] <= maxrows] == list(range(minrows, maxrows + 1))
     by = []
     for b in c["by_rows"]:
-        if b["rows"] < lo:
+        if not lo <= b["rows"] <= maxrows:
             continue
         mine = [r for r in rows if r["rows"] == b["rows"]]
         assert len(mine) == b["different"]
@@ -70,6 +74,7 @@ def main(name, outdir, decided, kept, counts):
     steps = sorted((r["steps"] or 0) for r in rows)
     c["by_rows"] = by
     c["all_rows_different"] = c.pop("different")
+    c["rows_from"], c["rows_to"] = minrows, maxrows
     c["main_paths"] = len(rows)
     c["results"] = dict(sorted(Counter(r["result"] for r in rows).items()))
     c["median_steps"] = steps[len(steps) // 2]
@@ -82,4 +87,4 @@ def main(name, outdir, decided, kept, counts):
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:6])
+    main(*sys.argv[1:8])

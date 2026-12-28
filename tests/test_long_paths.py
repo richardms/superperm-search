@@ -127,3 +127,33 @@ def test_shared_tables_change_nothing(tool, tmp_path):
     assert first == again == whole
     assert a["steps"] == b["steps"] == info["steps"]
     assert b["window_steps"] < a["window_steps"]            # the second run finds the bounds in the file
+
+
+def test_a_damaged_part_is_refused_and_run_again(tmp_path):
+    """The runner and the collector go by the receipt of every part: a part file that is cut short is run again,
+    and the collector takes no run in which a file and its receipt disagree."""
+    from powers import join_codes
+    here = ROOT / "experiments" / "long_paths"
+    exe, t, out = tmp_path / "longpaths", tmp_path / "t", tmp_path / "out"
+    subprocess.run(["g++", "-O2", "-std=c++17", "-o", str(exe), str(here / "longpaths.cpp")], check=True)
+    tables.write(join_codes(PURE[0]), [int(c) for c in PURE[1]], 46, str(t))
+    run = [sys.executable, str(here / "run_parts.py"), str(exe), str(t), "46", "20", "3", "8", str(out), "2"]
+    collect = [sys.executable, str(here / "collect.py"), str(tmp_path / "kept.jsonl"), str(tmp_path / "counts.json"), "0"]
+    parts = [str(out / f"p{n}.txt") for n in range(3)]
+    subprocess.run(run, check=True)
+    subprocess.run(collect + parts, check=True)
+    whole = (tmp_path / "kept.jsonl").read_text()
+    counts = json.loads((tmp_path / "counts.json").read_text())
+    assert whole.count("\n") == counts["different"] == len(reduced(reference(PURE, 46, 20)[0]))
+    full = Path(parts[2]).read_bytes()
+    for damaged in (b"", full[:len(full) // 2], full + full.splitlines(True)[0]):
+        Path(parts[2]).write_bytes(damaged)
+        assert subprocess.run(collect + parts, capture_output=True).returncode != 0
+    assert subprocess.run(collect + parts[:2], capture_output=True).returncode != 0        # a part is missing
+    Path(parts[2]).write_bytes(full[:len(full) // 2])
+    subprocess.run(run, check=True)                                                         # runs part 2 again
+    assert Path(parts[2]).read_bytes() == full
+    subprocess.run(collect + parts, check=True)
+    assert (tmp_path / "kept.jsonl").read_text() == whole
+    listed = [json.loads(x) for x in (tmp_path / "counts.json.parts.jsonl").read_text().splitlines()]
+    assert [p["part"] for p in listed] == [0, 1, 2] and all(p["lines"] == p["passed"] for p in listed)

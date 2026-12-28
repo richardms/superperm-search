@@ -42,15 +42,18 @@ Measured on the list of value 20 up to 50 rows (26,096,960 steps, 144,054 main p
 
 ## 3 Checks
 
-`tests/test_long_paths.py` (11 tests, about 10 seconds; needs `g++` and numba):
+`tests/test_long_paths.py` (12 tests, about 15 seconds; needs `g++` and numba):
 
 - with all tests off the program has the same steps (158,164 at 44 rows) and the same list as `allpaths.py`;
 - with each test alone, with reach and window, and with all three, the list at 46 rows is the same after removing mirror images; without the direction test it is the same in both directions;
 - the direction test keeps at least one of every mirror pair;
 - value 15 to 34 rows, and the wider make (rows of 5 and every join of three letters) to 32 rows with its 677 passing main paths of section 3.4 of [every path](every_path.md);
-- the parts of a split run make the whole, with the same steps; the files that parts share change nothing.
+- the parts of a split run make the whole, with the same steps; the files that parts share change nothing;
+- a part file that is cut short, has a line too many or is missing is refused by the collector and run again by the runner.
 
 On the full size: **the list to 58 rows is the stored list of #109**, 164,070 main paths, compared text by text after removing mirror images. The counts by rows of 40 to 58 agree with its table.
+
+The 66-row run was checked part by part after it ended: all 1,024 parts are there, the lines of each agree with its receipt for every number of rows and value class, no main path is listed twice, and its main paths of 59 to 64 rows are the 548,267 of a separate run to 64 rows (256 parts). The receipts say what the lister counted; they do not prove that a part walked its whole tree, which rests on the program being the one that is checked above.
 
 ## 4 Results
 
@@ -116,10 +119,10 @@ The wider make (rows of 5, every join of three letters), which is the make of th
 - `experiments/long_paths/longpaths.cpp`: the lister. `longpaths TABLE INV MMAX VMIN OUT [PART NPARTS [SPLIT]]`; environment `TESTS` (1 reach, 2 window, 4 direction; 7 by default, 0 is the old search), `SLACK`, `W`, `REACH` (file for the reach table; the window bounds go to the same name with `.window`).
 - `experiments/long_paths/run_parts.sh EXE TABLE MMAX VMIN NPARTS SPLIT OUTDIR PROCS`: the parts not yet finished.
 - `experiments/long_paths/run_parts.py`: the same with Python, for any system; it also ends cleanly when the file named by `PCSHARE_REQUEST` appears.
-- `experiments/long_paths/collect.py OUT.jsonl COUNTS.json MINROWS PART.txt ...`: one main path of each mirror pair, counts by rows.
-- `experiments/long_paths/pack.py NAME OUTDIR DECIDED.jsonl KEPT.jsonl COUNTS.json`: the data files.
+- `experiments/long_paths/collect.py OUT.jsonl COUNTS.json MINROWS PART.txt ...`: one main path of each mirror pair, counts by rows. It takes a run only if every part is there once and the lines of every part agree with the part's receipt (the number of main paths for every number of rows and value class), and it writes one line for each part with its counts and checksum.
+- `experiments/long_paths/pack.py NAME OUTDIR DECIDED.jsonl KEPT.jsonl COUNTS.json MINROWS MAXROWS`: the data files, for an explicit range of rows.
 - `experiments/long_paths/viz/`: an animated replay of the whole search to 44 rows (`index.html`; `make_trace.py TABLE 44 20 trace.json` records it).
-- `data/long_paths/counts_value20_59_to_66_rows.json` and `verdicts_value20_59_to_66_rows.jsonl.gz`: every new main path that passes the first test, with its verdict.
+- `data/long_paths/counts_value20_59_to_66_rows.json` and `verdicts_value20_59_to_66_rows.jsonl.gz`: every new main path that passes the first test, with its verdict. `parts_value20_to_66_rows.jsonl`: the 1,024 parts of the run, with what the lister counted in each and the checksum of what it wrote.
 
 ```
 g++ -O3 -march=native -std=c++17 -o longpaths experiments/long_paths/longpaths.cpp
@@ -127,5 +130,5 @@ python experiments/long_paths/tables.py 321,4321 643 80 rec.tab
 experiments/long_paths/run_parts.sh ./longpaths rec.tab 66 20 1024 12 out66 4
 python experiments/long_paths/collect.py kept.jsonl counts.json 59 out66/p*.txt
 python experiments/long_palindromes/decide.py decided.jsonl 4 1000 30 kept.jsonl
-python experiments/long_paths/pack.py value20_59_to_66_rows data/long_paths decided.jsonl kept.jsonl counts.json
+python experiments/long_paths/pack.py value20_59_to_66_rows data/long_paths decided.jsonl kept.jsonl counts.json 59 66
 ```
