@@ -108,7 +108,7 @@ distance is issue 77's census distance (walked 2-cycles not shared, `structure.p
 - The 3 regions that ran out of time are open: 1 of the probe's 2 regions of 100 and 2 of the 2,400 regions of 60 around
   the 100 tight starts (`time_rows` in the summary).
 - The new strings are new to this repository (main and the open pull requests' data, checked on 28 December); they are
-  not added to `data/corpus/`.
+  gathered into [`data/corpus/`](../data/corpus/README.md) on 28 December.
 
 ## Files
 

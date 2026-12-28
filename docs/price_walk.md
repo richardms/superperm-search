@@ -96,7 +96,7 @@ these regions go, no shorter string keeps the start's Y. No run here met a strin
   5,907 140 to 345 ([the comment on issue
   140](https://github.com/richardms/superperm-search/issues/140#issuecomment-8132891781)). The walk's 5,907 of step 44
   (`28a759abcf3d6c6c`) has 345, one loop inside that stretch; the others of 5,906 and 5,907 have 350 to 370.
-- They are not gathered into `data/corpus/`.
+- Those of at most 5,910 letters were gathered into [`data/corpus/`](../data/corpus/README.md) on 28 December.
 
 ## Data
 

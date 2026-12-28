@@ -3,6 +3,7 @@ import collections
 import hashlib
 import importlib.util
 import json
+import sys
 from pathlib import Path
 
 import pytest
@@ -25,11 +26,11 @@ def smaller(s):
 
 def test_the_index_names_every_string_once():
     places = [(e["file"], e["line"]) for e in INDEX]
-    assert len(places) == len(set(places)) == sum(map(len, WORDS.values())) == 6278
+    assert len(places) == len(set(places)) == sum(map(len, WORDS.values())) == 7682
     assert all(len(WORDS[f][i - 1]) == e["length"] for (f, i), e in zip(places, INDEX))
     assert len({e["sha"] for e in INDEX}) == len(INDEX)
     assert collections.Counter(e["length"] for e in GATHERED) == {
-        5905: 5, 5906: 469, 5907: 1686, 5908: 240, 5909: 385, 5910: 617}
+        5905: 5, 5906: 872, 5907: 2116, 5908: 492, 5909: 550, 5910: 771}
 
 
 def test_every_gathered_string_is_whole_and_in_canonical_form():
@@ -55,7 +56,7 @@ def test_the_main_paths_give_the_strings():
     from gather import agrees
     from superperm.routes import mirror
     trees = [e for e in INDEX if e["tree"]]
-    assert sum(e["tree"] for e in GATHERED) == 2869
+    assert sum(e["tree"] for e in GATHERED) == 3980
     for e in trees[::97]:
         s = WORDS[e["file"]][e["line"] - 1]
         assert agrees(e["main_path"], s) or agrees(mirror(e["main_path"]), s)
@@ -69,3 +70,23 @@ def test_the_readme_table_is_the_index():
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     assert module.table() in (CORPUS / "README.md").read_text()
+
+
+def test_an_experiment_can_leave_out_its_own_gathered_strings():
+    """`stored_strings.contents(path, folder)` drops the corpus's lines gathered from that folder, and only those."""
+    sys.path.insert(0, str(ROOT / "experiments" / "region_walk"))
+    import stored_strings as SS
+
+    folder = ROOT / "data" / "price_walk"
+    index = CORPUS / "index.jsonl"
+    entries = [json.loads(x) for x in index.read_text().splitlines()]
+    own = [e for e in entries if e.get("source", "").startswith("data/price_walk/")]
+    assert len(own) == 32
+    rest = [json.loads(x) for x in SS.contents(index, folder).decode().splitlines()]
+    assert rest == [e for e in entries if e not in own]
+    for name in {e["file"] for e in own}:
+        lines = (CORPUS / name).read_text().splitlines()
+        gone = {e["line"] for e in own if e["file"] == name}
+        assert SS.contents(CORPUS / name, folder).decode().splitlines() == [
+            s for i, s in enumerate(lines, 1) if i not in gone]
+    assert SS.contents(index) == index.read_bytes()
