@@ -88,3 +88,30 @@ for s in a:
     allowed = set(nb) - s - set.union(*(nb[v] for v in s))
     print(len(allowed))
 ```
+
+## Static proof replay (review follow-up)
+
+The four final exact duals are now stored, along with the exact parent
+word, in `data/region_bounds/disconnected_75_dual_0.json` through
+`disconnected_75_dual_3.json` and `disconnected_75_parent.txt`.
+They are the multipliers and potentials captured from the final integer
+assignment in the four original replays, not new searches. Zero cut
+multipliers are omitted. The parent is a duplicate of the first
+published canonical class, not a new class.
+
+The following verifier needs only Python's standard library (the
+`-S` option also bypasses site packages):
+
+    python -S experiments/region_walk/verify_disconnected_duals.py
+
+It reconstructs the complete first-occurrence route and pieces from the
+stored parent and ledger, checks parent and region hashes, counts all
+allowed arcs independently, validates every integer dual inequality
+and checks the strict budget excess. Neither PySAT nor Numba is needed
+to check the mathematical proof. The original optimiser replay tests
+remain available; the separate `tests/test_disconnected_static_duals.py`
+has no solver dependency and includes corruption and timeout refusals.
+
+The certificate verifier checks these exact four sets as stored (the
+original shape test verifies their deterministic generation). This
+does not add another four exclusions.
