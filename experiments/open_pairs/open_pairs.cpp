@@ -10,16 +10,22 @@
 //       (prefix_space.md);
 //   (e) no seven of those supports fit together: two that share two classes, or that share a class off the prefix
 //       and both meet the prefix, close a cycle;
-//   (f) the space left is too small: weights >= 0 on the classes off the prefix, at most 1 on every insertion
-//       circle.  The 132 - i rows and loops still to come take at most 1 each.  A complete piece of five rows
-//       brings only 29 classes of its own (all but its parent), so it wastes 5 minus those weights.  Seven supports
-//       that fit together as in (e) must waste no more than what is left.
-// (d) to (f) only use that the prefix is part of the main, so they hold for every extension.
+//   (g) the space left is too small: weights >= 0 on the classes off the prefix, at most 1 on every insertion
+//       circle.  Of the 132 - i rows and loops still to come, 97 - i lie outside the seven complete pieces and take
+//       at most 1 each.  Every piece takes at most the weight of its support.  So the sum of all weights is at most
+//       97 - i plus the seven largest supports that the prefix meets at most once.  The best weights are a linear
+//       program.  struct Weights solves it approximately, and any weights at all give a valid bound (margin 0.01).
+//       The same weights serve the longer prefixes: a further row of weight u uses up 1 - u of what is left.
+//       Weights are sought from row LF on, where a first look at LK prefixes does not finish the branch, and once
+//       more for every complete main.
+//   (f) an older and weaker form of (g), kept for comparison (LPFROM).
+// (d) to (g) only use that the prefix is part of the main, so they hold for every extension.
 //
 // usage: open_pairs R:M[,R:M...] THREADS OUTDIR PARTS FIRST LAST [chain.txt]
 //   writes OUTDIR/pN.txt for each finished part FIRST <= N < LAST (N numbers the prefixes of ROOTROW rows mod PARTS);
 //   parts already there are skipped.  roots.txt holds the counts of the first ROOTROW rows.
-//   env MAINS=1 lists the mains that pass (a) to (f), PLAIN=1 switches (d) to (f) off, FROM=row first row of (d), (e),
+// Build with -O3 -march=native -std=c++20 -pthread -fassociative-math -fno-signed-zeros -fno-trapping-math -fno-math-errno.
+//   env MAINS=1 lists the mains that pass (a) to (g), PLAIN=1 switches (d) to (g) off, FROM=row first row of (d), (e),
 //   LPFROM=row, LPSTEP=n for (f).
 #include <immintrin.h>
 #include <algorithm>
@@ -97,7 +103,34 @@ static inline int pc(__m512i a,__m512i pa,__m512i b,__m512i pb){
   int n=0; for(int i=0;i<12;i++)n+=int(__builtin_popcountll(x[i])); return n;
 #endif
 }
-struct Walk{
+// weights for (g): maximise the sum of w minus 7 lam, circles at most 1, supports at most lam (primal-dual steps)
+struct Weights{
+  alignas(64) float w[720],wb[720],wa[720],x[840],y[504],bw[720],ws[720]; float lam,lamb,lama; int nf,fr[720],V[504],nv; bool open[720];
+  float bound(const float*z,float*keep){                 // the bound from any z >= 0, made feasible first
+    float M[840],f[720]; for(int k=0;k<840;k++)M[k]=z[circ[k][0]]+z[circ[k][1]]+z[circ[k][2]]+z[circ[k][3]]+z[circ[k][4]]+z[circ[k][5]];
+    memset(f,0,sizeof f); float s=0; for(int a=0;a<nf;a++){int c=fr[a];float m=1;for(int j=0;j<7;j++)m=max(m,M[cof[c][j]]);f[c]=z[c]/m;s+=f[c];}
+    float t[504]; for(int a=0;a<nv;a++){t[a]=0;for(int k=0;k<30;k++)t[a]+=f[scl[V[a]][k]];} nth_element(t,t+7,t+nv,greater<float>()); for(int k=0;k<7;k++)s-=t[k]; if(keep)memcpy(keep,f,sizeof f); return s; }
+  bool warm=false; float Y[504]{}; u64 quick=0, its=0;
+  float run(const uint8_t*vis,int*sup_,int n,int iters,float need_,int&used,float eta){ nf=0; nv=n; copy(sup_,sup_+n,V); float B=-99; used=0;
+    if(warm){                                             // the weights of the last prefix, filled up where classes have come free
+      float M[840]; memcpy(w,bw,sizeof w); for(int c=0;c<720;c++)if(vis[c])w[c]=0; else fr[nf++]=c;
+      for(int k=0;k<840;k++)M[k]=w[circ[k][0]]+w[circ[k][1]]+w[circ[k][2]]+w[circ[k][3]]+w[circ[k][4]]+w[circ[k][5]];
+      for(int a=0;a<nf;a++){ int c=fr[a]; float m=0; for(int j=0;j<7;j++)m=max(m,M[cof[c][j]]); if(m<.999f){ w[c]+=1-m; for(int j=0;j<7;j++)M[cof[c][j]]+=1-m; } }
+      float f[720]; B=bound(w,f); memcpy(bw,f,sizeof f); if(B>need_){ quick++; return B; }
+      for(int c=0;c<720;c++)wa[c]=0; memcpy(w,ws,sizeof w); for(int c=0;c<720;c++){ if(vis[c])w[c]=0; else if(w[c]==0)w[c]=f[c]; wb[c]=w[c]; } lamb=lam; for(int a=0;a<nv;a++)y[a]=Y[V[a]];
+    } else { for(int c=0;c<720;c++){ w[c]=wb[c]=wa[c]=0; if(!vis[c]){ fr[nf++]=c; w[c]=wb[c]=1.f/6; } } lam=lamb=5; memset(y,0,sizeof y); for(float&q:x)q=.2f; warm=true; }
+    int since=0; const float sg=eta,tt=eta; float ysc=.15f; struct Keep{ Weights*p; ~Keep(){ memset(p->Y,0,sizeof p->Y); for(int a=0;a<p->nv;a++)p->Y[p->V[a]]=p->y[a]; memcpy(p->ws,p->w,sizeof p->ws); } } keep{this};
+    for(int it=1;it<=iters;it++){
+      for(int k=0;k<840;k++){const uint16_t*c=circ[k]; float g=wb[c[0]]+wb[c[1]]+wb[c[2]]+wb[c[3]]+wb[c[4]]+wb[c[5]]-1; x[k]=max(0.f,x[k]+sg*g);} 
+      float g[720]; for(int a=0;a<nf;a++){int c=fr[a];float q=1;for(int j=0;j<7;j++)q-=x[cof[c][j]];g[c]=q;}
+      float ys=0; for(int a=0;a<nv;a++){float q=-lamb; for(int k=0;k<30;k++)q+=wb[scl[V[a]][k]]; y[a]=max(0.f,y[a]+sg*ysc*q); ys+=y[a]; if(y[a]>0)for(int k=0;k<30;k++)g[scl[V[a]][k]]-=y[a];}
+      for(int a=0;a<nf;a++){int c=fr[a];float n2=max(0.f,w[c]+tt*g[c]);wb[c]=2*n2-w[c];w[c]=n2;wa[c]+=n2;}
+      {float n2=max(0.f,lam+tt*ysc*(ys-7));lamb=2*n2-lam;lam=n2;} since++;
+      if(it%25==0){ float f[720]; float b=bound(w,f); if(b>B){B=b;memcpy(bw,f,sizeof f);} float z[720]; for(int c=0;c<720;c++)z[c]=wa[c]/float(since); b=bound(z,f); if(b>B){B=b;memcpy(bw,f,sizeof f);} used=it; its+=25; if(B>need_)return B; if(it%200==0){memset(wa,0,sizeof wa);since=0;} } }
+    return B; }
+};
+static int LK=300,LG=1,LF=44,LMAIN=1000; static thread_local int LI=300; static float LE=.15f;
+struct Walk{ Weights lp; float ww[40][720]; const float*W[MR]{}; float bud[MR]{}; int wn[MR]{}, wr[MR]{}; double avg[MR]{}; u64 lps=0,lpk=0,cutb=0,stop=~0ull,tried=0,again=0; bool cut=false;
   alignas(64) uint8_t vis[720+48]{}; alignas(64) u64 pres[16]{}; __m512i sn[MR], tw[MR];
   int wl[MR]{}, wp[MR]{}, H[MR]{}, valid=0; Sum o; vector<Root>*roots=nullptr; string lines; bool far=false;
   Walk(){ sn[0]=tw[0]=_mm512_setzero_si512(); }
@@ -173,24 +206,36 @@ struct Walk{
     unsigned al=allowed(i+1,h,t); if(!al)return; const Next&J=NX[q];
     for(int k=0;k<5;k++){ const uint16_t*r=J.rc[k];
       unsigned v=vis[r[0]]|vis[r[1]]<<1|vis[r[2]]<<2|vis[r[3]]<<3|vis[r[4]]<<4|vis[r[5]]<<5|64u;
-      unsigned m=al&((2u<<__builtin_ctz(v))-1); if(m)rec(J.nx[k],i+1,h,t,m); }
+      unsigned m=al&((2u<<__builtin_ctz(v))-1); if(m)rec(J.nx[k],i+1,h,t,m); if(cut)return; }
   }
   u64 filter(int i,int h,u64 t)const{
     t&=OK[i][h]; for(u64 z=t&halfT[i];z;z&=z-1){ int a=__builtin_ctzll(z),A=T[a].r/2; int first=A==i?h:H[A]; if(first>T[a].h-h)t&=~(1ull<<a); } return t; }
+  bool keep(int i){                                     // a complete main: is there room?  Weights for this main alone.
+    int w0=wn[i],w1=wr[i],li=LI; float b0=bud[i]; const float*p=W[i]; LI=LMAIN; bool r=weigh(i); LI=li; wn[i]=w0; wr[i]=w1; bud[i]=b0; W[i]=p; return r; }
+  // new weights for the prefix of i rows: false if they leave no room
+  bool weigh(int i){ levels(i); alignas(64) u64 e[8]; _mm512_store_si512(e,tw[i]); nv=0; for(int k=0;k<8;k++){ u64 z=~e[k]; if(k==7)z&=(1ull<<56)-1; for(;z;z&=z-1)V[nv++]=64*k+__builtin_ctzll(z); } if(nv<7)return false;
+    int u=0; lps++; float b=lp.run(vis,V,nv,LI,float(97-i)+.01f,u,LE); float sl=float(97-i)+.01f-b; if(sl<0){ lpk++; return false; }
+    if(sl<bud[i]||wn[i]==0){ int n=wn[i]; memcpy(ww[n],lp.bw,sizeof ww[n]); W[i]=ww[n]; wn[i]=n+1; wr[i]=i; bud[i]=sl; } return true; }
   void rec(int p,int i,int h,u64 tm,unsigned lengths){
-    const uint16_t*R=RC[p]; int marked=0; wp[i]=p;
+    const uint16_t*R=RC[p]; int marked=0; wp[i]=p; const float*pw=W[i-1]; float gain=0; int summed=0;
     do{ int l=__builtin_ctz(lengths); lengths&=lengths-1; int h2=h+6-l; u64 t=filter(i,h2,tm); if(!t)continue;
       while(marked<l)mark(R[marked++]);
-      wl[i]=l; H[i]=h2; o.nodes++; if(valid>i-1)valid=i-1;
+      wl[i]=l; H[i]=h2; if(++o.nodes>stop){ cut=true; break; }
+      if(!plain&&i>=LF){ W[i]=pw; wn[i]=wn[i-1]; wr[i]=wr[i-1]; if(pw){ while(summed<l)gain+=pw[R[summed++]]; bud[i]=bud[i-1]-1+gain; if(bud[i]<0){ cutb++; continue; } }
+        } if(valid>i-1)valid=i-1;
       u64 e=t&endT[i];
       if(!plain&&(e||(i>=from&&(i-from)%step==0))){         // a prefix that fails takes the longer choices of this row with it
         if(!space(i)){ o.cut_d++; break; }
         if(!fit(i,e?127:most_)){ o.cut_e++; break; }
         if(i>=lpfrom&&(i-lpfrom)%lpstep==0&&!room(i,10)){ o.cut_f++; break; } }
-      if(e){ bool ok=plain||(space(i),room(i,60)); for(;e;e&=e-1){ int a=__builtin_ctzll(e); o.ends[a]++; if(ok){ o.mains[a]++; print(a); } } }
+      if(e){ bool ok=plain||keep(i); for(;e;e&=e-1){ int a=__builtin_ctzll(e); o.ends[a]++; if(ok){ o.mains[a]++; print(a); } } }
       t&=~endT[i]; if(!t)continue;
       if(roots&&i==ROOTROW){ Root r; for(int k=1;k<=i;k++){ r.p[k]=uint16_t(wp[k]); r.l[k]=uint8_t(wl[k]); } roots->push_back(r); continue; }
-      next(i,h2,t,RQ[p][l-1]);
+      if(!plain&&i>=LF&&wn[i]<39&&(!wn[i]||i-wr[i]>=LG)&&stop==~0ull){      // a short look first; weights only where it does not end
+        Sum was=o; size_t len=lines.size(); stop=o.nodes+u64(LK); next(i,h2,t,RQ[p][l-1]); stop=~0ull; tried++;
+        if(cut){ cut=false; u64 n=o.nodes; o=was; o.nodes=n; lines.resize(len); again++; if(valid>i-1)valid=i-1; if(weigh(i))next(i,h2,t,RQ[p][l-1]); } }
+      else next(i,h2,t,RQ[p][l-1]);
+      if(cut)break;
       if(valid>i-1)valid=i-1;
     }while(lengths);
     while(marked)unmark(R[--marked]);
@@ -211,7 +256,7 @@ static void save(const string&name,const string&s){
 int main(int c,char**v){
   need(c>=7,"usage: open_pairs R:M[,R:M...] THREADS OUTDIR PARTS FIRST LAST [chain.txt]");
   auto env=[](const char*n,int d){ const char*s=getenv(n); return s?atoi(s):d; };
-  plain=env("PLAIN",0); from=env("FROM",40); lpfrom=env("LPFROM",99); lpstep=env("LPSTEP",2); listing=env("MAINS",0); step=env("STEP",2); most_=env("MOST",24);
+  plain=env("PLAIN",0); from=env("FROM",40); lpfrom=env("LPFROM",99); lpstep=env("LPSTEP",2); listing=env("MAINS",0); LK=env("LK",300); LG=env("LG",1); LF=env("LF",44); LMAIN=env("LMAIN",1000); step=env("STEP",3); most_=env("MOST",16);
   build(); { ifstream f(c>7?v[7]:"chain.txt"); int k=0; while(k<600&&f>>hmin[k])k++; need(k>96,"no chain row"); for(;k<600;k++)hmin[k]=9999; }
   { stringstream ss(v[1]); string t; while(getline(ss,t,',')){ int r=0,m=0; need(sscanf(t.c_str(),"%d:%d",&r,&m)==2&&r>ROOTROW&&r<=96&&6*r-m>=0&&6*r-m<HM,"bad target"); T.push_back({r,6*r-m}); } }
   need(!T.empty()&&T.size()<=64,"1 to 64 targets"); tables();
@@ -224,7 +269,7 @@ int main(int c,char**v){
   for(int k=0;k<th;k++)pool.emplace_back([&]{ for(;;){ int b=nx++; if(b>=last)break; string name=dir+"/p"+to_string(b)+".txt";
     if(filesystem::exists(name))continue; auto w=make_unique<Walk>();
     for(size_t i=size_t(b);i<roots.size();i+=size_t(parts))w->run(roots[i],all);
-    save(name,text(w->o,w->lines)); nodes+=w->o.nodes; done++; } });
+    save(name,text(w->o,w->lines)); nodes+=w->o.nodes; done++; if(getenv("TELL"))printf("part %d nodes %.3g lps %.3g killed %.3g cutb %.3g quick %.3g its %.3g looks %.3g again %.3g\n",b,double(w->o.nodes),double(w->lps),double(w->lpk),double(w->cutb),double(w->lp.quick),double(w->lp.its),double(w->tried),double(w->again)); } });
   for(auto&t:pool)t.join();
   double s=chrono::duration<double>(chrono::steady_clock::now()-t0).count();
   printf("finished %d parts, %llu prefixes, %.1f s, %.1f M/s\n",int(done),(unsigned long long)nodes,s,double(nodes)/s/1e6);
