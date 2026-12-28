@@ -28,8 +28,9 @@ model needs every join to cost at least D and a longer join no less, so the tool
   the main path give way to loops, and the string grows slowly.
 - With D 1 one more letter needs two letters of joins beyond two taken away, and with D 4 five.
 - With MU -1 the walk goes the other way, towards more rows.
-- With D 1, MU 0 and `--cap start` (Y at most the start's), a walk is a descent at the true length in which the rows
-  cannot come back.
+- With D 1, MU 0 and `--cap start` (Y at most the start's), a walk is a descent at the true length with Y capped. That
+  favours fewer heavy joins but is not a cap on the rows: a join of four letters can give way to two of three with the
+  same Y and one row more (Codex, on pull request 225), so the rows stay only at most Y + 1.
 - Each step draws a 1-cycle and a region seed from `random.Random(SEED)` and grows a region of SIZE 1-cycles from them
   (`lagrange_sweep.region_of`, issue 206), so a run is repeated exactly by its settings.
 - Rows = 1 + the joins of three letters or more, and the main path holds 720 - 5 X of the 1-cycles, where X is the
@@ -79,9 +80,9 @@ Each string the walks with D 2 and D 1 took: step, letters, rows, and 1-cycles o
 Descents at the true length (D 1, MU 0, Y at most the start's) from three strings of the walk with D 2: from its 5,910
 of 54 rows, 1,490 regions of 80, all "none"; from its 5,913 of 42 rows, 1,046 regions of 80, 1,045 "none" and 1 out of
 time; from its 5,909 of 58 rows with regions of 120 and 120 seconds, 29 regions, 28 "none" and 1 out of time. None of
-the regions settled holds a shorter string whose joins have no more letters beyond two than the start's. As far as
-these regions go, the walk's strings in the gap are as short as their joins allow. No run here met a string of fewer
-than 60 rows with less than 5,909 letters.
+the regions settled holds a shorter string whose joins have no more letters beyond two than the start's: as far as
+these regions go, no shorter string keeps the start's Y. No run here met a string of fewer than 60 rows with less than
+5,909 letters.
 
 ## The strings
 

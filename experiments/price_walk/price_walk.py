@@ -3,8 +3,9 @@
 A join of k letters costs D*k + MU*max(0, k - 2) instead of k.  With MU > 0 a re-solve that trades a row of the main
 path for a loop pays even when the string grows, so a walk from a published 5,905 moves towards fewer rows (towards
 Egan's end of the scale of issue 50); with MU < 0 it moves towards more rows.  With D 1, MU 0 and a cap the walk is a
-descent at the true length that keeps Y, the letters of joins beyond two over the whole string, at most the cap, so
-that the rows cannot come back.
+descent at the true length that keeps Y, the letters of joins beyond two over the whole string, at most the cap.  That
+favours fewer heavy joins but does not cap the rows: a join of four letters can give way to two of three with the
+same Y and one row more (the rows stay at most Y + 1).
 
     python experiments/price_walk/price_walk.py START D MU SIZE SECONDS STEPS SEED OUT.jsonl [--cap Y|start]
 
