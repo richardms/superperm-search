@@ -8,7 +8,7 @@ favours fewer heavy joins but does not cap the rows: a join of four letters can 
 same Y and one row more (the rows stay at most Y + 1).
 
     python experiments/price_walk/price_walk.py START D MU SIZE SECONDS STEPS SEED OUT.jsonl [--cap Y|start]
-        [--loops X|start] [--card kmtotalizer] [--sideways]
+        [--loops [LO:]HI] [--card kmtotalizer] [--sideways]
 
 START is `published:I` (the I-th of `region_relink.published()`), `FILE:I` (the I-th string of FILE in
 `family_relink.family` order), `WALK.jsonl:I` (the I-th string a walk took, -1 for its last) or `RUN:I` (the same
@@ -34,10 +34,10 @@ instead of the modulo totalizer of every walk before: the same constraints, so t
 fewer clauses on big regions (9 times fewer on the region of a walk with D 4 that ran out of memory).  The SAT search
 differs, so a step can end otherwise in time and a route found can differ.  The first line then holds `card`.
 
-`--loops X` (issue 257) keeps X, the loops of the whole string, at most X (a number, or `start` for the start's own),
-so that the main path keeps at least 720 - 5 X of the 1-cycles: with D 1, MU 0 a descent at the true length that
-cannot sink back towards the record's kind.  Steps that it bars are told by `by` "loops"; the first line then holds
-`loops`.
+`--loops HI` or `--loops LO:HI` (issue 257) keeps X, the loops of the whole string, at most HI and at least LO (each a
+number, or `start` for the start's own), so that the main path keeps between 720 - 5 HI and 720 - 5 LO of the
+1-cycles: with D 1, MU 0 a descent at the true length that stays inside a band of M.  Steps that it bars are told by
+`by` "loops"; the first line then holds `loops` (HI) and, with LO, `fewest_loops`.
 
 `--sideways` (issue 247): after a step that proves "none", the same region is asked for another string of at most
 the same changed cost (`resolve(..., sideways=True)`): it must leave out one of the route's joins between the region's
@@ -103,13 +103,14 @@ def check_price(d: int, mu: int) -> None:
 
 def resolve(route: list, free: set, d: int, mu: int, seconds: float, maxw: int = 4, cap: int | None = None,
             card: str = "mtotalizer", sideways: bool = False, barred: frozenset = frozenset(), slack: int = 0,
-            loops: int | None = None):
+            loops: int | None = None, fewest: int | None = None):
     """-> (status, new route or None, info): a route of the region whose changed cost is at least one below the
     route's ("found"), a proof that there is none ("none"), or "time".  With `cap`, only routes whose Y is at most
-    cap; with `loops`, only routes whose X is at most loops (issue 257).  A route found is returned settled
+    cap; with `loops` and `fewest`, only routes whose X is at most loops and at least fewest (issue 257).  A route
+    found is returned settled
     (`settle`: the order of first occurrences of the string it spells), and only if the settled route still has the
-    lower changed cost and keeps the cap and `loops`; a tour whose settled route does not is barred and the search
-    goes on.  `card` encodes the budgets (`region.card_encoding`).
+    lower changed cost and keeps the caps; a tour whose settled route does not is barred and the search goes on.
+    `card` encodes the budgets (`region.card_encoding`).
 
     With `sideways` the route may cost as much as the route's own plus `slack` (issue 247): it must leave out at least
     one join between the region's pieces that the route has (`region_plateau`'s `different`, issue 194), and the
@@ -204,13 +205,21 @@ def resolve(route: list, free: set, d: int, mu: int, seconds: float, maxw: int =
         if cap < yin:
             return "none", None, dict(info, by="cap")
         atmost(units("h", lambda e: max(0, letters[e] - 2) if D not in e else 0), cap - yin)
-    if loops is not None:
-        # X = 1 + (joins of two letters or more) - (n-1)!: the region's joins may hold this many such joins
+    if loops is not None or fewest is not None:
+        # X = 1 + (joins of two letters or more) - (n-1)!: so many such joins between the region's pieces
         hin = sum(1 for nd in nodes for p, q in zip(nd, nd[1:]) if R.weight(p, q) >= 2)
-        room_x = loops + math.factorial(n - 1) - 1 - hin
-        if room_x < 0:
-            return "none", None, dict(info, by="loops")
-        atmost([lit for e, lit in x.items() if D not in e and letters[e] >= 2], room_x)
+        heavy = [lit for e, lit in x.items() if D not in e and letters[e] >= 2]
+        if loops is not None:
+            most = loops + math.factorial(n - 1) - 1 - hin
+            if most < 0:
+                return "none", None, dict(info, by="loops")
+            atmost(heavy, most)
+        if fewest is not None:
+            least = fewest + math.factorial(n - 1) - 1 - hin
+            if least > min(len(heavy), m - 1):
+                return "none", None, dict(info, by="loops")
+            if least > 0:
+                cls.extend(CardEnc.atleast(lits=heavy, bound=least, vpool=pool, encoding=enc).clauses)
     info.update(by="sat")
     with Solver(name="cadical195", bootstrap_with=cls) as solver:
         while True:
@@ -243,7 +252,8 @@ def resolve(route: list, free: set, d: int, mu: int, seconds: float, maxw: int =
                 s = R.string_of(new)
                 c = counts(new)
                 if cost_of(new, d, mu) <= target and (cap is None or c["Y"] <= cap) \
-                        and (loops is None or c["X"] <= loops) and s not in barred and not (sideways and s == old):
+                        and (loops is None or c["X"] <= loops) and (fewest is None or c["X"] >= fewest) \
+                        and s not in barred and not (sideways and s == old):
                     return "found", new, info
                 solver.add_clause([-lit for lit in x.values() if lit in model])  # not this tour again
                 continue
@@ -283,9 +293,12 @@ def walk(start: str, d: int, mu: int, size: int, seconds: float, steps: int, see
     cycles = sorted(nb)
     rng = random.Random(seed)
     ymax = None if cap is None else (counts(route)["Y"] if cap == "start" else int(cap))
-    xmax = None if loops is None else (counts(route)["X"] if loops == "start" else int(loops))
-    if xmax is not None and counts(route)["X"] > xmax:
-        raise ValueError(f"the start has {counts(route)['X']} loops, more than --loops {xmax}")
+    lo, hi = (None, loops) if loops is None or ":" not in loops else loops.split(":")
+    x0 = counts(route)["X"]
+    xmax = None if hi is None else (x0 if hi == "start" else int(hi))
+    xmin = None if lo is None else (x0 if lo == "start" else int(lo))
+    if (xmax is not None and x0 > xmax) or (xmin is not None and x0 < xmin):
+        raise ValueError(f"the start has {x0} loops, outside --loops {loops}")
     with open(out, "w") as fh:
         head = dict(step=0, start=start, D=d, MU=mu, size=size, seconds=seconds, seed=seed, cap=ymax,
                     **counts(route), cost=cost_of(route, d, mu))
@@ -295,6 +308,8 @@ def walk(start: str, d: int, mu: int, size: int, seconds: float, steps: int, see
             head["sideways"] = True
         if xmax is not None:
             head["loops"] = xmax
+        if xmin is not None:
+            head["fewest_loops"] = xmin
         fh.write(json.dumps(head) + "\n")
         met = {R.string_of(route)}
         for step in range(1, steps + 1):
@@ -302,13 +317,13 @@ def walk(start: str, d: int, mu: int, size: int, seconds: float, steps: int, see
             region_seed = rng.randrange(10 ** 9)
             free = LS.region_of(cyc, size, nb, region_seed)
             t0 = time.time()
-            status, new, info = resolve(route, free, d, mu, seconds, cap=ymax, card=card, loops=xmax)
+            status, new, info = resolve(route, free, d, mu, seconds, cap=ymax, card=card, loops=xmax, fewest=xmin)
             row = dict(step=step, cycle=cyc, region_seed=region_seed, status=status,
                        seconds=round(time.time() - t0, 2), **info)
             if status == "none" and sideways:
                 t1 = time.time()
                 side, new, info2 = resolve(route, free, d, mu, seconds, cap=ymax, card=card, sideways=True,
-                                           barred=frozenset(met), loops=xmax)
+                                           barred=frozenset(met), loops=xmax, fewest=xmin)
                 row.update(side=side, side_seconds=round(time.time() - t1, 2), side_by=info2.get("by"),
                            side_joins=info2.get("joins"))
                 if side == "found":
@@ -333,7 +348,8 @@ def main(argv=None):
     ap.add_argument("out")
     ap.add_argument("--cap", default=None, help="most letters of joins beyond two: a number, or 'start'")
     ap.add_argument("--loops", default=None,
-                    help="most loops X (the main path keeps 720 - 5 X 1-cycles or more): a number, or 'start'")
+                    help="HI or LO:HI: at most HI and at least LO loops X (the main path keeps 720 - 5 X 1-cycles); "
+                    "each a number or 'start'")
     ap.add_argument("--card", choices=R.CARDS, default="mtotalizer", help="encoding of the budgets (issue 230)")
     ap.add_argument("--sideways", action="store_true",
                     help="after a proved 'none', move to another string of the same changed cost (issue 247)")

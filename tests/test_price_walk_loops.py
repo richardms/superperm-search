@@ -1,4 +1,5 @@
-"""Tests of the cap on the loops of the price walk (issue 257: `price_walk.py --loops`, `resolve(..., loops=)`)."""
+"""Tests of the caps on the loops of the price walk (issue 257: `price_walk.py --loops [LO:]HI`,
+`resolve(..., loops=HI, fewest=LO)`)."""
 from __future__ import annotations
 
 import collections
@@ -66,9 +67,18 @@ def test_loops_agree_with_every_order_at_four_symbols():
                         assert PW.cost_of(new, d, mu) < PW.cost_of(route, d, mu)
                         assert loops is None or PW.counts(new)["X"] <= loops
                     checked[(status, loops is not None, info.get("by"))] += 1
-    # both answers with the cap on the loops, and its clauses at work in SAT
+                lows = [min(PW.counts(t)["X"], PW.counts(x)["X"]) for t, x in orders
+                        if PW.cost_of(t, d, mu) < below and PW.cost_of(x, d, mu) < below]
+                for fewest in ([max(lows), max(lows) + 1] if lows else [PW.counts(route)["X"]]):
+                    status, new, info = PW.resolve(route, free, d, mu, 60, fewest=fewest)
+                    want = any(v >= fewest for v in lows)
+                    assert status == ("found" if want else "none"), (seed, sorted(free), d, mu, fewest, info)
+                    if new is not None:
+                        assert PW.cost_of(new, d, mu) < PW.cost_of(route, d, mu) and PW.counts(new)["X"] >= fewest
+                    checked[(status, "fewest", info.get("by"))] += 1
+    # both answers with each cap on the loops, and their clauses at work in SAT
     assert checked[("found", True, "sat")] >= 5 and checked[("none", True, "sat")] >= 5, checked
-    assert checked[("none", True, "loops")] + checked[("none", True, "sat")] >= 10, checked
+    assert checked[("found", "fewest", "sat")] >= 5 and checked[("none", "fewest", "sat")] >= 5, checked
 
 
 def test_loops_and_cap_together():
@@ -107,17 +117,20 @@ def test_loops_and_cap_together():
 
 
 def test_walk_with_loops_keeps_them(tmp_path):
-    """A short walk at seven symbols with D 3, MU -2 (a loop given up pays up to two letters more) and `loops`
-    'start' from a published string of 5,905: the first line holds the cap and every string taken keeps it."""
-    out = tmp_path / "w.jsonl"
-    PW.walk("published:0", 3, -2, 30, 30, 3, 5, str(out), card="kmtotalizer", loops="start")
-    rows = [json.loads(x) for x in out.read_text().splitlines()]
-    head = rows[0]
-    assert head["loops"] == head["X"] == 64 and head["L"] == 5905
-    for r in rows[1:]:
-        assert r["status"] in ("found", "none", "time")
-        if r["status"] == "found":
-            assert r["X"] <= head["loops"]
-            assert PW.counts(PW.settle(r["string"]))["X"] == r["X"]
-    with pytest.raises(ValueError):
-        PW.walk("published:0", 1, 0, 30, 30, 1, 5, str(tmp_path / "x.jsonl"), loops="10")
+    """Short walks at seven symbols from a published string of 5,905, with D 3, MU -2 (a loop given up pays up to two
+    letters more) and `loops` 'start', and with a window of loops: the first line holds the caps and every string
+    taken keeps them; a start outside the caps is refused."""
+    for loops, hi, lo in (("start", 64, None), ("60:start", 64, 60)):
+        out = tmp_path / "w.jsonl"
+        PW.walk("published:0", 3, -2, 30, 30, 3, 5, str(out), card="kmtotalizer", loops=loops)
+        rows = [json.loads(x) for x in out.read_text().splitlines()]
+        head = rows[0]
+        assert head["loops"] == hi and head.get("fewest_loops") == lo and head["X"] == 64 and head["L"] == 5905
+        for r in rows[1:]:
+            assert r["status"] in ("found", "none", "time")
+            if r["status"] == "found":
+                assert (lo or 0) <= r["X"] <= hi
+                assert PW.counts(PW.settle(r["string"]))["X"] == r["X"]
+    for loops in ("10", "65:70"):
+        with pytest.raises(ValueError):
+            PW.walk("published:0", 1, 0, 30, 30, 1, 5, str(tmp_path / "x.jsonl"), loops=loops)
