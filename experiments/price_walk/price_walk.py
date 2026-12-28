@@ -8,7 +8,7 @@ favours fewer heavy joins but does not cap the rows: a join of four letters can 
 same Y and one row more (the rows stay at most Y + 1).
 
     python experiments/price_walk/price_walk.py START D MU SIZE SECONDS STEPS SEED OUT.jsonl [--cap Y|start]
-        [--card kmtotalizer]
+        [--card kmtotalizer] [--sideways]
 
 START is `published:I` (the I-th of `region_relink.published()`), `FILE:I` (the I-th string of FILE in
 `family_relink.family` order), `WALK.jsonl:I` (the I-th string a walk took, -1 for its last) or `RUN:I` (the same
@@ -33,6 +33,13 @@ and the main path holds 720 - 5 X of the 1-cycles.
 instead of the modulo totalizer of every walk before: the same constraints, so the same answers "none", with many
 fewer clauses on big regions (9 times fewer on the region of a walk with D 4 that ran out of memory).  The SAT search
 differs, so a step can end otherwise in time and a route found can differ.  The first line then holds `card`.
+
+`--sideways` (issue 247): after a step that proves "none", the same region is asked for another string of at most
+the same changed cost (`resolve(..., sideways=True)`): it must leave out one of the route's joins between the region's
+pieces and spell a string the walk has not met (its start and every string it took).  Such a step is taken with
+`status` "side"; every step that asked adds `side` (that answer: "found", "none" or "time"), `side_seconds`, `side_by`
+and `side_joins`.  The first line then holds `sideways`.  A walk without the option is the same as before; one with it
+draws the same regions from SEED, so it takes the same steps up to its first sideways one.
 """
 from __future__ import annotations
 
@@ -90,19 +97,25 @@ def check_price(d: int, mu: int) -> None:
 
 
 def resolve(route: list, free: set, d: int, mu: int, seconds: float, maxw: int = 4, cap: int | None = None,
-            card: str = "mtotalizer"):
+            card: str = "mtotalizer", sideways: bool = False, barred: frozenset = frozenset()):
     """-> (status, new route or None, info): a route of the region whose changed cost is at least one below the
     route's ("found"), a proof that there is none ("none"), or "time".  With `cap`, only routes whose Y is at most
     cap.  A route found is returned settled (`settle`: the order of first occurrences of the string it spells), and
     only if the settled route still has the lower changed cost and keeps the cap; a tour whose settled route does not
-    is barred and the search goes on.  `card` encodes the budgets (`region.card_encoding`)."""
+    is barred and the search goes on.  `card` encodes the budgets (`region.card_encoding`).
+
+    With `sideways` the route may cost as much as the route's own (issue 247): it must leave out at least one join
+    between the region's pieces that the route has (`region_plateau`'s `different`, issue 194), and the string it
+    spells must differ from the route's and from every string in `barred`; a tour that spells one of them is barred
+    and the search goes on.  "none" then proves that the region holds no other string of at most the same changed
+    cost (joins of at most `maxw` letters, the cap kept)."""
     check_price(d, mu)
     enc = R.card_encoding(card)
     n = len(route[0])
     t0 = time.time()
     nodes = R.pieces(route, free)
     m = len(nodes)
-    target = cost_of(route, d, mu) - 1
+    target = cost_of(route, d, mu) - (0 if sideways else 1)
     inner = sum(price(R.weight(p, q), d, mu) for nd in nodes for p, q in zip(nd, nd[1:]))
     budget = target - d * n - inner          # the changed cost the m - 1 joins may take together
     info = dict(nodes=m, budget=budget)
@@ -149,6 +162,11 @@ def resolve(route: list, free: set, d: int, mu: int, seconds: float, maxw: int =
         outs[u].append(lit)
         ins[v].append(lit)
     cls = []
+    if sideways:
+        own = [(D, 0)] + [(u, u + 1) for u in range(m - 1)] + [(m - 1, D)]
+        if all(e in x for e in own):  # else every route the model holds leaves one out already
+            cls.append([-x[e] for e in own])
+        old = R.string_of(route)
     for u in range(m + 1):
         for lits in (outs[u], ins[u]):
             if not lits:
@@ -206,7 +224,8 @@ def resolve(route: list, free: set, d: int, mu: int, seconds: float, maxw: int =
                     u = succ[u]
                 assert sorted(new) == sorted(route) and cost_of(new, d, mu) <= target
                 new = settle(R.string_of(new), n)
-                if cost_of(new, d, mu) <= target and (cap is None or counts(new)["Y"] <= cap):
+                if cost_of(new, d, mu) <= target and (cap is None or counts(new)["Y"] <= cap) and not (
+                        sideways and (R.string_of(new) == old or R.string_of(new) in barred)):
                     return "found", new, info
                 solver.add_clause([-lit for lit in x.values() if lit in model])  # not this tour again
                 continue
@@ -238,7 +257,7 @@ def settle(s: str, n: int = 7) -> list:
 
 
 def walk(start: str, d: int, mu: int, size: int, seconds: float, steps: int, seed: int, out: str,
-         cap: str | None = None, card: str = "mtotalizer") -> None:
+         cap: str | None = None, card: str = "mtotalizer", sideways: bool = False) -> None:
     check_price(d, mu)
     R.card_encoding(card)
     route = settle(start_string(start))
@@ -251,7 +270,10 @@ def walk(start: str, d: int, mu: int, size: int, seconds: float, steps: int, see
                     **counts(route), cost=cost_of(route, d, mu))
         if card != "mtotalizer":
             head["card"] = card
+        if sideways:
+            head["sideways"] = True
         fh.write(json.dumps(head) + "\n")
+        met = {R.string_of(route)}
         for step in range(1, steps + 1):
             cyc = rng.choice(cycles)
             region_seed = rng.randrange(10 ** 9)
@@ -260,8 +282,17 @@ def walk(start: str, d: int, mu: int, size: int, seconds: float, steps: int, see
             status, new, info = resolve(route, free, d, mu, seconds, cap=ymax, card=card)
             row = dict(step=step, cycle=cyc, region_seed=region_seed, status=status,
                        seconds=round(time.time() - t0, 2), **info)
-            if status == "found":
+            if status == "none" and sideways:
+                t1 = time.time()
+                side, new, info2 = resolve(route, free, d, mu, seconds, cap=ymax, card=card, sideways=True,
+                                           barred=frozenset(met))
+                row.update(side=side, side_seconds=round(time.time() - t1, 2), side_by=info2.get("by"),
+                           side_joins=info2.get("joins"))
+                if side == "found":
+                    status = row["status"] = "side"
+            if status in ("found", "side"):
                 route = new
+                met.add(R.string_of(route))
                 row.update(**counts(route), cost=cost_of(route, d, mu), string=R.string_of(route))
             fh.write(json.dumps(row) + "\n")
             fh.flush()
@@ -279,8 +310,10 @@ def main(argv=None):
     ap.add_argument("out")
     ap.add_argument("--cap", default=None, help="most letters of joins beyond two: a number, or 'start'")
     ap.add_argument("--card", choices=R.CARDS, default="mtotalizer", help="encoding of the budgets (issue 230)")
+    ap.add_argument("--sideways", action="store_true",
+                    help="after a proved 'none', move to another string of the same changed cost (issue 247)")
     a = ap.parse_args(argv)
-    walk(a.start, a.d, a.mu, a.size, a.seconds, a.steps, a.seed, a.out, a.cap, a.card)
+    walk(a.start, a.d, a.mu, a.size, a.seconds, a.steps, a.seed, a.out, a.cap, a.card, a.sideways)
 
 
 if __name__ == "__main__":
