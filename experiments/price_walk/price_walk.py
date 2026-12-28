@@ -97,25 +97,27 @@ def check_price(d: int, mu: int) -> None:
 
 
 def resolve(route: list, free: set, d: int, mu: int, seconds: float, maxw: int = 4, cap: int | None = None,
-            card: str = "mtotalizer", sideways: bool = False, barred: frozenset = frozenset()):
+            card: str = "mtotalizer", sideways: bool = False, barred: frozenset = frozenset(), slack: int = 0):
     """-> (status, new route or None, info): a route of the region whose changed cost is at least one below the
     route's ("found"), a proof that there is none ("none"), or "time".  With `cap`, only routes whose Y is at most
     cap.  A route found is returned settled (`settle`: the order of first occurrences of the string it spells), and
     only if the settled route still has the lower changed cost and keeps the cap; a tour whose settled route does not
     is barred and the search goes on.  `card` encodes the budgets (`region.card_encoding`).
 
-    With `sideways` the route may cost as much as the route's own (issue 247): it must leave out at least one join
-    between the region's pieces that the route has (`region_plateau`'s `different`, issue 194), and the string it
-    spells must differ from the route's and from every string in `barred`; a tour that spells one of them is barred
-    and the search goes on.  "none" then proves that the region holds no other string of at most the same changed
-    cost (joins of at most `maxw` letters, the cap kept)."""
+    With `sideways` the route may cost as much as the route's own plus `slack` (issue 247): it must leave out at least
+    one join between the region's pieces that the route has (`region_plateau`'s `different`, issue 194), and the
+    string it spells must differ from the route's.  In both modes a settled route whose string is in `barred` is not
+    taken: its tour is barred and the search goes on.  "none" then proves that the region holds no other string of
+    at most that changed cost outside `barred` (joins of at most `maxw` letters, the cap kept)."""
     check_price(d, mu)
     enc = R.card_encoding(card)
     n = len(route[0])
     t0 = time.time()
     nodes = R.pieces(route, free)
     m = len(nodes)
-    target = cost_of(route, d, mu) - (0 if sideways else 1)
+    if slack and not sideways:
+        raise ValueError("a slack needs sideways=True")
+    target = cost_of(route, d, mu) + (slack if sideways else -1)
     inner = sum(price(R.weight(p, q), d, mu) for nd in nodes for p, q in zip(nd, nd[1:]))
     budget = target - d * n - inner          # the changed cost the m - 1 joins may take together
     info = dict(nodes=m, budget=budget)
@@ -224,8 +226,9 @@ def resolve(route: list, free: set, d: int, mu: int, seconds: float, maxw: int =
                     u = succ[u]
                 assert sorted(new) == sorted(route) and cost_of(new, d, mu) <= target
                 new = settle(R.string_of(new), n)
-                if cost_of(new, d, mu) <= target and (cap is None or counts(new)["Y"] <= cap) and not (
-                        sideways and (R.string_of(new) == old or R.string_of(new) in barred)):
+                s = R.string_of(new)
+                if cost_of(new, d, mu) <= target and (cap is None or counts(new)["Y"] <= cap) and s not in barred \
+                        and not (sideways and s == old):
                     return "found", new, info
                 solver.add_clause([-lit for lit in x.values() if lit in model])  # not this tour again
                 continue
