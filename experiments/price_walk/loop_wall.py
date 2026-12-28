@@ -13,7 +13,8 @@ and has its loops in the window.
         [--seed 1] [--down] [--gain] [--card kmtotalizer]
 
 START as in price_walk.py (`published:I`, `FILE:I`, `WALK.jsonl:I` or `RUN:I`); the start's loops must lie outside
-the window.  The regions are grown with `lagrange_sweep.region_of` (region seed SEED) from every EVERY-th 1-cycle in
+the window, unless TARGET is below the start's length (issue 261: a string found is then shorter, so another
+string).  The regions are grown with `lagrange_sweep.region_of` (region seed SEED) from every EVERY-th 1-cycle in
 sorted order; workers take them at their place modulo WORKERS, and regions already in OUT are skipped.  One line per
 region: `cycle`, the settings (`start`, `target`, `size`, `seconds`, `seed`, `every`, `loops`, `fewest_loops`,
 `card`), the start's `L` and `X`, then `status` ("found", "none" or "time"), `seconds_used`, `nodes`, `budget`,
@@ -57,11 +58,11 @@ def one(route: list, free: set, target: int, seconds: float, lo: int | None, hi:
         card: str = "mtotalizer") -> tuple:
     """-> (status, new route or None, info): is there, within the region, a string of at most `target` letters
     whose loops lie in [lo, hi]?  The start's own loops must lie outside the window, so that any such string is
-    another string."""
+    another string, unless the target is shorter than the start (issue 261): any string found is then shorter."""
     x0 = PW.counts(route)["X"]
-    if (lo is None or x0 >= lo) and (hi is None or x0 <= hi):
-        raise ValueError(f"the start's {x0} loops lie inside the window {lo}:{hi}")
     slack = target - PW.cost_of(route, 1, 0)
+    if slack >= 0 and (lo is None or x0 >= lo) and (hi is None or x0 <= hi):
+        raise ValueError(f"the start's {x0} loops lie inside the window {lo}:{hi} and the target is not shorter")
     return PW.resolve(route, free, 1, 0, seconds, card=card, sideways=True, slack=slack, loops=hi, fewest=lo)
 
 
