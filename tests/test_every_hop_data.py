@@ -1,6 +1,7 @@
 """Tests of the data of issue 238 (data/every_hop/): the classes of 5,908 in which every symbol hops that the descent
-starts from, the stored classes the runs block, every region once, the summary's counts, the new strings found, and a
-few regions decided again with experiments/region_walk/lagrange_sweep.py."""
+starts from, the stored classes the runs block (by fingerprint, and from their source files where these are here),
+every region once, the summary's counts, the new strings found, and a few regions decided again with
+experiments/region_walk/lagrange_sweep.py."""
 from __future__ import annotations
 
 import collections
@@ -35,9 +36,15 @@ import structure  # noqa: E402
 R = N.R
 DATA = ROOT / "data" / "every_hop"
 KNOWN = "9aaf9d1f7dd3b68e"
+SALT = "every_hop known "  # fingerprints of the blocked classes: not their names, which other files keep to one home
 BOUND_ALONE = ("joins", "assignment", "lagrange")
 RECORD_SIDE = ["155364614d16f321", "77e55627412bffa8", "b51d01faa0c68c23"]  # issue 233's strings of 5,908
 SETTINGS = ("size", "target", "every", "known", "card")
+
+
+def fp(k: str) -> str:
+    """The fingerprint of a class in `known_5905_5907_fingerprints.txt.xz`."""
+    return hashlib.sha256((SALT + k).encode()).hexdigest()[:16]
 
 
 def numbered(words) -> list:
@@ -78,8 +85,39 @@ def starts():
 
 
 @pytest.fixture(scope="module")
-def known():
-    return xz_lines(DATA / "known_5905_5907.txt.xz")
+def fingerprints():
+    """Fingerprint: length, for each blocked class."""
+    words = xz_lines(DATA / "known_5905_5907_fingerprints.txt.xz")
+    return {f: int(L) for L, f in zip(words[::2], words[1::2])}
+
+
+@pytest.fixture(scope="module")
+def scan():
+    """The strings of 5,905 to 5,908 letters in each of the repository's other data files (as `stored_strings`
+    reads them)."""
+    pat = re.compile("(?<![0-9])[1-7]{5905,5908}(?![0-9])")
+    return {p: {w for t in SS.texts(p) for w in pat.findall(t)}
+            for p in sorted((ROOT / "data").rglob("*")) if p.is_file() and not p.is_relative_to(DATA)}
+
+
+def _classes(words) -> set:
+    return {N.canon(w) for w in words if len(set(w)) == 7 and N.is_superpermutation(w, 7)}
+
+
+@pytest.fixture(scope="module")
+def known(summary, scan):
+    """The blocked classes that their source files give, where those files are here as the runs read them, and whether
+    that is all of them (only once pull request 229's data is in)."""
+    got, complete = set(), True
+    for s in summary["known"]["sources"]:
+        p = ROOT / s["path"]
+        if not p.is_file() or hashlib.sha256(p.read_bytes()).hexdigest() != s["sha256"]:
+            complete = False
+            continue
+        c = _classes(w for w in scan[p] if len(w) <= 5907)
+        assert len(c) == s["classes"], s["path"]
+        got |= c
+    return got, complete
 
 
 @pytest.fixture(scope="module")
@@ -97,14 +135,10 @@ def lists(summary, starts, new):
 
 
 @pytest.fixture(scope="module")
-def elsewhere():
+def elsewhere(scan):
     """The classes of 5,906 to 5,908 that the repository's other data files hold (`stored_strings`' reading), and
     for those of 5,908 the folders of the files that hold them."""
-    pat = re.compile("(?<![0-9])[1-7]{5906,5908}(?![0-9])")
-    in_file = {}
-    for p in sorted((ROOT / "data").rglob("*")):
-        if p.is_file() and not p.is_relative_to(DATA):
-            in_file[p] = {w for t in SS.texts(p) for w in pat.findall(t)}
+    in_file = {p: {w for w in ws if len(w) >= 5906} for p, ws in scan.items()}
     good = {w: N.canon(w) for w in set().union(*in_file.values()) if len(set(w)) == 7 and N.is_superpermutation(w, 7)}
     out, folders = collections.defaultdict(set), collections.defaultdict(set)
     for p, ws in in_file.items():
@@ -115,18 +149,17 @@ def elsewhere():
     return out, folders
 
 
-def test_the_start_strings(starts, lists, summary, known):
+def test_the_start_strings(starts, lists, summary, fingerprints):
     assert len(starts) == summary["starts"]["classes"] == 118 and starts == numbered(starts)
     for k in starts:
         assert len(k) == 5908 and N.is_superpermutation(k, 7) and H.never_hopping(k, 7) == []
     loose = [k for k in starts if not tight(k)]
     assert lists["tight"] == [k for k in starts if tight(k)] and len(lists["tight"]) == 100
-    kset = set(known)
     assert [e["name"] for e in summary["starts"]["loose"]] == [RL.sha(k) for k in loose] and len(loose) == 18
     for e, k in zip(summary["starts"]["loose"], loose):
         s = R.string_of(R.route_of(k, 7))  # spelled tightly, each is a stored string of 5,906 or 5,907
         assert len(s) == e["spelled"] in (5906, 5907) and RL.sha(N.canon(s)) == e["spelled_name"]
-        assert N.canon(s) in kset and e["spelled_known"]
+        assert fp(N.canon(s)) in fingerprints and e["spelled_known"]
     m = {k: m_count(k) for k in lists["tight"]}
     assert lists["record_side"] == [k for k in lists["tight"] if m[k] >= 250]
     assert sorted(RL.sha(k) for k in lists["record_side"]) == RECORD_SIDE
@@ -147,35 +180,49 @@ def test_the_starts_other_than_issue_233s_are_stored_here(starts, lists, summary
         assert sum(set(where) <= folders.get(k, set()) for k in starts) >= n, where
 
 
-def test_the_blocked_classes(known, runs, summary):
-    assert len(known) == 4475 and known == numbered(known)
-    assert RL.sha("\n".join(sorted(known))) == KNOWN == summary["known"]["name"]  # the name `--known` gives them
-    assert summary["known"]["by_length"] == {str(L): sum(len(k) == L for k in known) for L in (5905, 5906, 5907)}
-    assert summary["known"]["by_length"] == {"5905": 98, "5906": 902, "5907": 3475}
-    kset = set(known)
-    assert set(RL.published()) <= kset
-    assert set(FR.family(ROOT / "data" / "known" / "egan_7_5906_all83.txt")) <= kset
+def test_the_blocked_classes(fingerprints, known, runs, summary):
+    """The classes of 5,905 to 5,907 stored on main (ba2c848) and in pull request 229's data: by fingerprint here
+    (`--known` read them as strings), and as strings from their source files where those files are here unchanged."""
+    K = summary["known"]
+    assert len(fingerprints) == K["classes"] == 4475 and K["fingerprints"]["salt"] == SALT
+    assert K["by_length"] == {str(L): sum(v == L for v in fingerprints.values()) for L in (5905, 5906, 5907)}
+    assert K["by_length"] == {"5905": 98, "5906": 902, "5907": 3475}
+    assert {fp(k): 5905 for k in RL.published()}.items() <= fingerprints.items()  # so all of 5,905 are published
+    assert {fp(k) for k in FR.family(ROOT / "data" / "known" / "egan_7_5906_all83.txt")} <= fingerprints.keys()
+    assert sum(s["classes"] for s in K["sources"]) >= K["classes"]
+    got, complete = known
+    assert {fp(k): len(k) for k in got}.items() <= fingerprints.items()
+    if complete:
+        assert len(got) == 4475 and RL.sha("\n".join(sorted(got))) == KNOWN == K["name"]  # the name `--known` gives
     assert all(r["known"] == KNOWN for rows in runs.values() for r in rows)
 
 
 def test_every_stored_string_in_which_every_symbol_hops_is_on_egans_side(known, summary):
     """Among the blocked classes, those spelled by their own route: M below 250 (Egan's side) or 300 and more (the
-    record's), and every one in which every symbol hops on Egan's side."""
+    record's), and every one in which every symbol hops on Egan's side.  The counts are checked exactly once all the
+    source files are here, and as bounds before."""
+    got, complete = known
     for L in (5905, 5906, 5907):
         info = []
-        for k in known:
+        for k in got:
             if len(k) == L:
                 info.append((tight(k), m_count(k) if tight(k) else None, not H.never_hopping(k, 7)))
         eg = [m for t, m, _ in info if t and m < 250]
         rc = [m for t, m, _ in info if t and m >= 250]
         s = summary["known"]["sides"][str(L)]
-        assert (s["classes"], s["every_hop"], s["tight"], s["egan"], s["record"]) == (
-            len(info), sum(e for _, _, e in info), sum(t for t, _, _ in info), len(eg), len(rc))
-        assert s["M_egan"] == ([min(eg), max(eg)] if eg else None) and s["M_record"] == [min(rc), max(rc)]
-        assert s["every_hop_egan"] == sum(1 for t, m, e in info if e and t and m < 250)
-        assert s["every_hop_record"] == sum(1 for t, m, e in info if e and t and m >= 250) == 0
-        assert s["every_hop_loose"] == sum(1 for t, _, e in info if e and not t)
-        assert (not eg or max(eg) <= 180) and min(rc) >= 300
+        mine = dict(classes=len(info), every_hop=sum(e for _, _, e in info), tight=sum(t for t, _, _ in info),
+                    egan=len(eg), record=len(rc), every_hop_egan=sum(1 for t, m, e in info if e and t and m < 250),
+                    every_hop_record=sum(1 for t, m, e in info if e and t and m >= 250),
+                    every_hop_loose=sum(1 for t, _, e in info if e and not t))
+        assert mine["every_hop_record"] == s["every_hop_record"] == 0
+        assert (not eg or max(eg) <= 180) and (not rc or min(rc) >= 300)
+        if complete:
+            assert mine == {k: s[k] for k in mine}
+            assert s["M_egan"] == ([min(eg), max(eg)] if eg else None) and s["M_record"] == [min(rc), max(rc)]
+        else:
+            assert all(mine[k] <= s[k] for k in mine)
+            assert all(s["M_egan"][0] <= m <= s["M_egan"][1] for m in eg)
+            assert all(s["M_record"][0] <= m <= s["M_record"][1] for m in rc)
 
 
 def test_every_region_once(runs, summary, lists):
@@ -248,7 +295,7 @@ def test_the_later_lists_are_the_new_strings_of_earlier_runs(runs, summary, list
         earlier |= set(lists[name])
 
 
-def test_the_new_strings(runs, summary, lists, new, known):
+def test_the_new_strings(runs, summary, lists, new, fingerprints):
     found = {}
     for run, rows in runs.items():
         s = summary["runs"][run]
@@ -266,7 +313,7 @@ def test_the_new_strings(runs, summary, lists, new, known):
                 for nd in kept:
                     assert [where[p] for p in nd] == list(range(where[nd[0]], where[nd[0]] + len(nd)))
                 found.setdefault(N.canon(w), (run, r["a"], r["a_sha"], r["cycle"]))
-    assert new == numbered(found) and not set(new) & set(known)
+    assert new == numbered(found) and not {fp(k) for k in new} & fingerprints.keys()
     assert [e["name"] for e in summary["new"]] == [RL.sha(k) for k in new]
     for e, k in zip(summary["new"], new):
         c = PW.counts(R.route_of(k, 7))
@@ -278,7 +325,7 @@ def test_the_new_strings(runs, summary, lists, new, known):
         own = R.string_of(R.route_of(k, 7))
         if own != k:  # loosely spelled: its own order of first occurrences spells a stored string
             assert e["spelled"] == dict(length=len(own), name=RL.sha(N.canon(own)), known=True)
-            assert N.canon(own) in set(known)
+            assert fp(N.canon(own)) in fingerprints
         else:
             assert e["spelled"] is None
         # on Egan's side every symbol still hops; on the record's side one symbol never hops again
@@ -288,7 +335,8 @@ def test_the_new_strings(runs, summary, lists, new, known):
 
 def test_how_far_the_new_strings_are_from_the_stored_ones(summary, new, known):
     """The census distance (issue 77: walked 2-cycles not shared) to the nearest published string of 5,905, of
-    Egan's 83 of 5,906 and of the stored strings of 5,906 and 5,907."""
+    Egan's 83 of 5,906 and of the blocked strings of 5,906 and 5,907 (exactly once all their source files are here;
+    before, the nearest of those here is no nearer)."""
     X = np.array([structure.walked(k) for k in new])
 
     def apart(keys):
@@ -297,10 +345,12 @@ def test_how_far_the_new_strings_are_from_the_stored_ones(summary, new, known):
         return (np.maximum(X.sum(1)[:, None], Y.sum(1)[None, :]) - S).min(1).tolist()
 
     egan = FR.family(ROOT / "data" / "known" / "egan_7_5906_all83.txt")
-    for field, keys in (("apart_5905", RL.published()), ("apart_egan", egan),
-                        ("apart_5906", [k for k in known if len(k) == 5906]),
-                        ("apart_5907", [k for k in known if len(k) == 5907])):
+    got, complete = known
+    for field, keys in (("apart_5905", RL.published()), ("apart_egan", egan)):
         assert apart(keys) == [e[field] for e in summary["new"]], field
+    for field, L in (("apart_5906", 5906), ("apart_5907", 5907)):
+        mine, theirs = apart(sorted(k for k in got if len(k) == L)), [e[field] for e in summary["new"]]
+        assert mine == theirs if complete else all(a >= b for a, b in zip(mine, theirs)), field
     assert max(min(e["apart_5905"], e["apart_egan"]) for e in summary["new"]) <= 1  # nothing new in substance
 
 
@@ -310,12 +360,14 @@ def test_the_new_strings_are_in_no_other_data_file(new, elsewhere):
 
 
 def _again(r, lists, summary, known, **kw):
+    """The region again, blocking the blocked classes that are here: all the published ones (all those of 5,905), so
+    a region at 5,905 runs as it did; elsewhere the test takes only regions that met no stored string (`again` 0)."""
     s = summary["runs"][r["run"]]
     route = R.route_of(lists[s["starts"]][r["a"]], 7)
     if "card" in inspect.signature(sweep.one).parameters:  # the smaller encoding of issue 230, as the runs used
         kw["card"] = s["card"]
     return sweep.one(route, sweep.region_of(r["cycle"], s["size"], R.neighbours(7)), s["target"],
-                     s["seconds_limit"], known=set(known), most=3, **kw)
+                     s["seconds_limit"], known=set(known[0]), most=3, **kw)
 
 
 def test_regions_settled_by_the_bound_decided_again(runs, lists, summary, known):
@@ -328,15 +380,16 @@ def test_regions_settled_by_the_bound_decided_again(runs, lists, summary, known)
             assert back[k] == r[k], (r["a"], r["cycle"], k)
 
 
-def test_the_record_side_region_with_new_strings_of_5907_decided_again(runs, lists, summary, known):
+def test_the_record_side_region_with_new_strings_of_5907_decided_again(runs, lists, summary, known, fingerprints):
     """With the compiled bound: seconds (minutes without)."""
     pytest.importorskip("numba")
     (r,) = [r for r in runs["record_k100_e30"] if r["status"] == "found"]
+    assert r["again"] == 0  # it met no stored string, so the blocked classes do not change its answer
     back = _again(r, lists, summary, known)
     for k in ("budget", "bound", "steps", "nodes", "by", "status"):
         assert back[k] == r[k], k
     for w in back["found"]:  # new strings of 5,907 (with the encoding of the runs the very same ones)
-        assert len(w) <= 5907 and N.is_superpermutation(w, 7) and N.canon(w) not in set(known)
+        assert len(w) <= 5907 and N.is_superpermutation(w, 7) and fp(N.canon(w)) not in fingerprints
     if "card" in inspect.signature(sweep.one).parameters:
         assert back["found"] == r["found"] and back["again"] == r["again"]
 

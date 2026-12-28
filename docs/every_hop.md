@@ -12,8 +12,8 @@ and none leads to a new string of 5,905.
 ## The two kinds
 
 Issue 50 counts a string's 1-cycles by M = 720 - 5 X, where X is the number of visits to 1-cycles beyond one each
-(`price_walk.counts`). Among the classes that the repository stores (main and the data of pull request 229: the 4,475
-classes of `known_5905_5907.txt.xz`), those spelled by their own order of first occurrences fall into two groups:
+(`price_walk.counts`). Among the classes of 5,905 to 5,907 letters that the repository stores (the 4,475 classes in 143
+data files of main and of pull request 229), those spelled by their own order of first occurrences fall into two groups:
 
 | Length | Classes | Every symbol hops | Spelled tightly | M below 250 (Egan's kind) | M 250 and more (the record's) | Every symbol hops, tight, Egan's kind | Every symbol hops, tight, the record's kind |
 |---:|---:|---:|---:|---:|---:|---:|---:|
@@ -112,10 +112,13 @@ distance is issue 77's census distance (walked 2-cycles not shared, `structure.p
 
 ## Files
 
-- `data/every_hop/starts_5908.txt.xz` (the 118 starts), `known_5905_5907.txt.xz` (the classes the runs block),
-  `new_strings.txt.xz` (the new classes), `every_hop_runs.jsonl.gz` (one line per region: field `run`, then the line of
-  `lagrange_sweep.py around`), `every_hop_summary.json` (per run the settings and counts; the lists of starts and how
-  each was made; the two kinds among the stored classes; each new string's counts).
-- `tests/test_every_hop_data.py`: the starts and their kinds, the blocked classes, every region once, the counts, every
-  answer consistent with its bound, each new string a superpermutation that differs from its start only inside its
+- `data/every_hop/starts_5908.txt.xz` (the 118 starts), `known_5905_5907_fingerprints.txt.xz` (the classes the runs
+  block, by fingerprint: their length and the first 16 hex digits of the sha256 of `every_hop known ` followed by the
+  class, so that the strings of other notes, and their names, stay in their own files; the summary lists the source
+  files with their sha256), `new_strings.txt.xz` (the new classes), `every_hop_runs.jsonl.gz` (one line per region:
+  field `run`, then the line of `lagrange_sweep.py around`), `every_hop_summary.json` (per run the settings and counts;
+  the lists of starts and how each was made; the two kinds among the stored classes; each new string's counts).
+- `tests/test_every_hop_data.py`: the starts and their kinds, the blocked classes (by fingerprint, and from their source
+  files where those are here; the counts exactly once pull request 229's data is in), every region once, the counts,
+  every answer consistent with its bound, each new string a superpermutation that differs from its start only inside its
   region and is stored nowhere else, the census distances, and regions decided again.
