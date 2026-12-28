@@ -244,6 +244,26 @@ def test_twice_frees_two_regions_at_once(tmp_path):
         sweep.main(args)
 
 
+
+def test_twice_records_the_encoding_only_when_it_is_not_the_default(tmp_path):
+    """`--card kmtotalizer` (issue 230) in the mode of issue 223: the line says so, the answer is the same, and a run
+    goes on only with the encoding its lines were made with."""
+    out = {card: tmp_path / f"{card}.jsonl" for card in ("mtotalizer", "kmtotalizer")}
+
+    def args(f, card):
+        extra = [] if card == "mtotalizer" else ["--card", card]
+        return ["twice", "published", "6", "5904", "120", str(f), "--every", "360", "--worker", "0", "--workers",
+                "98"] + extra
+
+    for card, f in out.items():
+        sweep.main(args(f, card))
+    plain, small = ([json.loads(x) for x in out[card].read_text().splitlines()] for card in out)
+    assert len(plain) == len(small) == 1 and "card" not in plain[0] and small[0]["card"] == "kmtotalizer"
+    assert {k: v for k, v in small[0].items() if k not in ("card", "seconds")} == \
+        {k: v for k, v in plain[0].items() if k != "seconds"}
+    with pytest.raises(AssertionError, match="other settings"):
+        sweep.main(args(out["kmtotalizer"], "mtotalizer"))
+
 def test_resuming_reuses_only_lines_from_the_same_input(tmp_path):
     """A line of OUT stands in for its region only if it came from the same string, strings or cover (review of PR
     213): otherwise the tool stops before it solves anything."""

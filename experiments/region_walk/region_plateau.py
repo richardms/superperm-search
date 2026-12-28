@@ -21,14 +21,15 @@ from pysat.formula import IDPool
 from pysat.solvers import Solver
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "region_control"))
-from region import assignment, length_of, pieces, weight  # noqa: E402
+from region import assignment, card_encoding, length_of, pieces, weight  # noqa: E402
 
 
 def resolve(route: list, free_cycles: set, maxw: int = 4, seconds: float = 60.0, target: int | None = None,
-            different: bool = False):
+            different: bool = False, card: str = "mtotalizer"):
     """-> (status, new route or None, number of nodes).  status 'improved': a route of length at most `target`
     (default: one letter shorter); 'none': proved that there is none with joins of at most maxw letters; 'time'.
-    With different=True the new route must differ from the old one (for walks at equal length)."""
+    With different=True the new route must differ from the old one (for walks at equal length).  `card` encodes the
+    budget (`region.card_encoding`, issue 230)."""
     n = len(route[0])
     t0 = time.time()
     nodes = pieces(route, free_cycles)
@@ -83,7 +84,7 @@ def resolve(route: list, free_cycles: set, maxw: int = 4, seconds: float = 60.0,
             cls += [[-lit, y], [lit, -y]]
             extra.append(y)
     if len(extra) > budget - (m - 1):
-        cls += CardEnc.atmost(lits=extra, bound=budget - (m - 1), vpool=pool, encoding=EncType.mtotalizer).clauses
+        cls += CardEnc.atmost(lits=extra, bound=budget - (m - 1), vpool=pool, encoding=card_encoding(card)).clauses
     if different:
         # the old route joins its nodes in their order along the string; some old join must go.  When a join of the
         # old route is not in the model, the old route cannot come back and no clause is needed: the join is longer
