@@ -10,16 +10,16 @@ same Y and one row more (the rows stay at most Y + 1).
     python experiments/price_walk/price_walk.py START D MU SIZE SECONDS STEPS SEED OUT.jsonl [--cap Y|start]
 
 START is `published:I` (the I-th of `region_relink.published()`), `FILE:I` (the I-th string of FILE in
-`family_relink.family` order), `WALK.jsonl:I` (the I-th string a walk took, -1 for its last) or `RUN:I` (the same for
-a run of `data/price_walk/price_walk_runs.jsonl.gz`, by its field `run`).  D must be at least 1 and D + MU at least
-0, so that every join costs at least D and a longer join no less (the model's bounds rely on it).  Each step grows a
-region of SIZE 1-cycles (`lagrange_sweep.region_of`, from a 1-cycle and a region seed drawn from
-random.Random(SEED)) and asks for a route of the region whose changed cost is at least one below the string's,
-with joins of at most 4 letters: the model of `region.resolve` (issue 191) with the Lagrangian bound of issue 206
-on the changed costs (`lagrange.bound`), SAT (CaDiCaL) with the joins whose reduced cost fits, and at most SECONDS
-(checked between SAT calls).  A route found is taken: the walk goes on from the string it spells, from that
-string's own order of first occurrences (which can only be shorter); a route whose settled form has lost the lower
-changed cost, or breaks the cap, is barred inside the search and SAT asked again.
+`family_relink.family` order), `WALK.jsonl:I` (the I-th string a walk took, -1 for its last) or `RUN:I` (the same
+for a run of `data/price_walk/price_walk_runs.jsonl.gz` or `data/price_walk_harvest/harvest_runs.jsonl.gz`, by its
+field `run`).  D must be at least 1 and D + MU at least 0, so that every join costs at least D and a longer join no
+less (the model's bounds rely on it).  Each step grows a region of SIZE 1-cycles (`lagrange_sweep.region_of`, from a
+1-cycle and a region seed drawn from random.Random(SEED)) and asks for a route of the region whose changed cost is
+at least one below the string's, with joins of at most 4 letters: the model of `region.resolve` (issue 191) with the
+Lagrangian bound of issue 206 on the changed costs (`lagrange.bound`), SAT (CaDiCaL) with the joins whose reduced
+cost fits, and at most SECONDS (checked between SAT calls).  A route found is taken: the walk goes on from the
+string it spells, from that string's own order of first occurrences (which can only be shorter); a route whose
+settled form has lost the lower changed cost, or breaks the cap, is barred inside the search and SAT asked again.
 
 OUT gets a first line with the settings and the start's counts, then one line a step: `step`, `cycle`, `region_seed`,
 `status` ("found", "none" or "time"), `seconds`, `nodes`, `by` (what decided it: "joins", "assignment", "lagrange",
@@ -53,7 +53,8 @@ import lagrange_sweep as LS  # noqa: E402
 import region as R  # noqa: E402
 import region_relink as RL  # noqa: E402
 
-RUNS = ROOT / "data" / "price_walk" / "price_walk_runs.jsonl.gz"
+RUNS = (ROOT / "data" / "price_walk" / "price_walk_runs.jsonl.gz",  # issue 140
+        ROOT / "data" / "price_walk_harvest" / "harvest_runs.jsonl.gz")  # issue 226
 
 
 def price(k: int, d: int, mu: int) -> int:
@@ -213,10 +214,11 @@ def start_string(start: str) -> str:
     if src.endswith(".jsonl"):
         return [json.loads(x)["string"] for x in open(src) if '"string"' in x][int(i)]
     path = Path(src) if Path(src).exists() else ROOT / src
-    if not path.exists() and RUNS.exists():  # a run of data/price_walk, by its field `run`
-        taken = [r["string"] for r in map(json.loads, gzip.open(RUNS, "rt")) if r["run"] == src and "string" in r]
-        if taken:
-            return taken[int(i)]
+    for runs in RUNS if not path.exists() else ():  # a run of the walks' data, by its field `run`
+        if runs.exists():
+            taken = [r["string"] for r in map(json.loads, gzip.open(runs, "rt")) if r["run"] == src and "string" in r]
+            if taken:
+                return taken[int(i)]
     return FR.family(str(path))[int(i)]
 
 

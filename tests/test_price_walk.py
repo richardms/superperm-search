@@ -28,6 +28,8 @@ import region_relink as RL  # noqa: E402
 import stored_strings as SS  # noqa: E402
 
 DATA = ROOT / "data" / "price_walk"
+# issue 226's walks met one of these strings again; its data lists it among the strings stored before
+LATER = ROOT / "data" / "price_walk_harvest"
 COUNTS = ("L", "X", "Y", "w3", "w4", "more")
 SETTINGS = ("start", "D", "MU", "size", "seconds", "seed", "cap")
 
@@ -212,7 +214,7 @@ def test_no_other_data_file_holds_a_new_string(new_lines):
     pat = re.compile("(?<![0-9])[1-7]{%d,%d}(?![0-9])" % (min(lengths), max(lengths)))
     words, seen = set(), set()
     for p in sorted((ROOT / "data").rglob("*")):
-        if p.is_file() and not p.is_relative_to(DATA):
+        if p.is_file() and not p.is_relative_to(DATA) and not p.is_relative_to(LATER):
             for t in SS.texts(p):
                 words.update(w for w in pat.findall(t) if len(w) in lengths)
                 seen.update(n for n in names if n in t)
