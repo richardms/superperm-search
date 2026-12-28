@@ -49,7 +49,7 @@ So a crossing of the two families has some 150 AB-cycles to choose from, but tak
 
 ## New strings
 
-Every child of at most 5,907 letters (5,908 in two runs, 5,912 from greedy starts) was written down. Among them are 87 of 5,906, 217 of 5,907, 20 of 5,908 letters that are in none of our stored sets (the corpus index, the census of [#77](structure_census.md) and the 98 published classes of 5,905). By structure they are near variants, like the annealer's harvest: walked 2-cycles apart from the nearest string of the census (5,906: 75 at 0, 12 at 1; 5,907: 140 at 0, 77 at 1; 5,908: 11 at 0, 1 at 1, 7 at 71, 1 at 72; the census holds strings of 5,905 to 5,907 only, and the 8 of 5,908 that lie far from it are children of the weaker seeds, whose own 5,908 strings the census does not hold either). They are in `new_strings.txt.gz` and not in `data/corpus`.
+Every child of at most 5,907 letters (5,908 in two runs, 5,912 from greedy starts) was written down. Among them are 87 of 5,906, 217 of 5,907, 20 of 5,908 letters that are in none of our stored sets (the corpus index, the census of [#77](structure_census.md) and the 98 published classes of 5,905). By structure they are near variants, like the annealer's harvest: walked 2-cycles apart from the nearest string of the census (5,906: 75 at 0, 12 at 1; 5,907: 140 at 0, 77 at 1; 5,908: 11 at 0, 1 at 1, 7 at 71, 1 at 72; the census holds strings of 5,905 to 5,907 only, and the 8 of 5,908 that lie far from it are children of the weaker seeds, whose own 5,908 strings the census does not hold either). They are in `new_strings.txt.gz` and were gathered into [`data/corpus/`](../data/corpus/README.md) on 28 December.
 
 ## Files
 

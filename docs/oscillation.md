@@ -28,7 +28,7 @@ Back at the old price: one step in 240 regions, and that one went straight back 
 
 ## New strings
 
-Six strings, new to the rest of `data/` and to the data of every open pull request when they were packed (canonical forms in `data/oscillation/new_strings.txt.xz`, not added to `data/corpus/`):
+Six strings, new to the rest of `data/` and to the data of every open pull request when they were packed (canonical forms in `data/oscillation/new_strings.txt.xz`; gathered into [`data/corpus/`](../data/corpus/README.md) on 28 December):
 
 | Name | Length | M | X | Y | Never-hopping symbols | Walk, step |
 |---|---:|---:|---:|---:|---|---|

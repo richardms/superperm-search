@@ -197,7 +197,7 @@ def named_in_data(names: set) -> set:
     for p in sorted((ROOT / "data").rglob("*")):
         if not p.is_file() or p.is_relative_to(DATA):
             continue
-        raw = [p.read_bytes()]
+        raw = [SS.contents(p, DATA)]
         if p.suffix == ".gz":
             raw = [gzip.decompress(raw[0])]
         elif p.suffix == ".xz":
@@ -211,13 +211,14 @@ def named_in_data(names: set) -> set:
 
 @pytest.fixture(scope="module")
 def scan(new):
-    """The classes of the new strings' lengths that each other data file writes out (as `stored_strings` reads it)."""
+    """The classes of the new strings' lengths that each other data file writes out (as `stored_strings` reads it),
+    but for the corpus's copies of this folder's strings."""
     lengths = sorted({len(k) for k in new})
     pat = re.compile("(?<![0-9])[1-7]{%d,%d}(?![0-9])" % (lengths[0], lengths[-1]))
     out = {}
     for p in sorted((ROOT / "data").rglob("*")):
         if p.is_file() and not p.is_relative_to(DATA):
-            ks = {N.canon(w) for t in SS.texts(p) for w in pat.findall(t)}
+            ks = {N.canon(w) for t in SS.texts(p, DATA) for w in pat.findall(t)}
             out[p] = {k for k in ks if len(k) in lengths and N.is_superpermutation(k, 7)}
     return out
 

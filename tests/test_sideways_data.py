@@ -248,12 +248,13 @@ def test_the_search_for_5905_around_the_strings_of_5906(runs, summary, new):
 
 @pytest.fixture(scope="module")
 def scan():
-    """The classes of 5,905 to 5,912 letters that each other data file writes out (as `stored_strings` reads it)."""
+    """The classes of 5,905 to 5,912 letters that each other data file writes out (as `stored_strings` reads it), but
+    for the corpus's copies of this folder's strings."""
     pat = re.compile("(?<![0-9])[1-7]{5905,5912}(?![0-9])")
     out = {}
     for p in sorted((ROOT / "data").rglob("*")):
         if p.is_file() and not p.is_relative_to(DATA):
-            ks = {N.canon(w) for t in SS.texts(p) for w in pat.findall(t)}
+            ks = {N.canon(w) for t in SS.texts(p, DATA) for w in pat.findall(t)}
             out[p] = {k for k in ks if len(set(k)) == 7 and N.is_superpermutation(k, 7)}
     return out
 
@@ -264,7 +265,7 @@ def named_in_data(names: set) -> set:
     for p in sorted((ROOT / "data").rglob("*")):
         if not p.is_file() or p.is_relative_to(DATA):
             continue
-        raw = [p.read_bytes()]
+        raw = [SS.contents(p, DATA)]
         if p.suffix == ".gz":
             raw = [gzip.decompress(raw[0])]
         elif p.suffix == ".xz":

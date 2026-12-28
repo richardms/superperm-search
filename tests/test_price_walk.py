@@ -215,7 +215,7 @@ def test_no_other_data_file_holds_a_new_string(new_lines):
     words, seen = set(), set()
     for p in sorted((ROOT / "data").rglob("*")):
         if p.is_file() and not p.is_relative_to(DATA) and not p.is_relative_to(LATER):
-            for t in SS.texts(p):
+            for t in SS.texts(p, DATA):  # but for the corpus's copies of this folder's
                 words.update(w for w in pat.findall(t) if len(w) in lengths)
                 seen.update(n for n in names if n in t)
     stored = {N.canon(w) for w in words if len(set(w)) == 7 and N.is_superpermutation(w, 7)}
