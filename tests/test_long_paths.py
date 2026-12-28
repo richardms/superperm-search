@@ -1,0 +1,129 @@
+"""The lister with tests on partial main paths (experiments/long_paths, docs/long_paths.md) against the plain lister."""
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "experiments" / "every_path"))
+sys.path.insert(0, str(ROOT / "experiments" / "long_paths"))
+
+pytest.importorskip("numba")
+if shutil.which("g++") is None:
+    pytest.skip("needs g++", allow_module_level=True)
+
+import allpaths  # noqa: E402
+import tables  # noqa: E402
+from superperm.routes import mirror  # noqa: E402
+
+PURE = ("321,4321", "643")
+WIDE = ("all3,4321", "6543")
+
+
+@pytest.fixture(scope="module")
+def tool(tmp_path_factory):
+    d = tmp_path_factory.mktemp("long_paths")
+    exe = d / "longpaths"
+    subprocess.run(["g++", "-O2", "-std=c++17", "-o", str(exe), str(ROOT / "experiments" / "long_paths" / "longpaths.cpp")],
+                   check=True)
+    made = {}
+
+    def run(make, mmax, vmin, name, part=None, env=None):
+        if make not in made:
+            from powers import join_codes
+            t = d / ("t" + str(len(made)))
+            tables.write(join_codes(make[0]), [int(c) for c in make[1]], 48, str(t))
+            made[make] = t
+        t = made[make]
+        out = d / name
+        cmd = [str(exe), str(t), str(t) + ".inv", str(mmax), str(vmin), str(out)] + ([str(a) for a in part] if part else [])
+        subprocess.run(cmd, check=True, env={**os.environ, **(env or {})}, capture_output=True)
+        found = {}
+        for line in out.read_text().split("\n"):
+            if line:
+                text, rows, value = line.split()
+                assert text not in found
+                found[text] = (int(rows), int(value))
+        return found, json.loads(Path(str(out) + ".json").read_text())
+
+    return run
+
+
+def reference(make, mmax, vmin):
+    from powers import join_codes
+    found, _, nodes = allpaths.grow(mmax, vmin, join_codes(make[0]), [int(c) for c in make[1]])
+    return {text: (rows, value) for text, value, rows, good in found if good}, nodes
+
+
+def reduced(found):
+    return {min(t, mirror(t)): v for t, v in found.items()}
+
+
+def test_plain_mode_is_the_old_lister(tool):
+    ref, nodes = reference(PURE, 44, 20)
+    got, info = tool(PURE, 44, 20, "plain.txt", env={"TESTS": "0"})
+    assert got == ref and len(ref) == 106
+    assert info["steps"] == nodes == 158164
+
+
+@pytest.mark.parametrize("tests", ["1", "2", "4", "3", "7"])
+def test_every_test_keeps_the_list(tool, tests):
+    ref, nodes = reference(PURE, 46, 20)
+    got, info = tool(PURE, 46, 20, f"t{tests}.txt", env={"TESTS": tests})
+    assert reduced(got) == reduced(ref)
+    assert info["steps"] < nodes
+    if not int(tests) & 4:
+        assert got == ref                                  # both reading directions unless the direction test is on
+
+
+def test_direction_keeps_one_of_each_pair(tool):
+    ref, _ = reference(PURE, 46, 20)
+    got, _ = tool(PURE, 46, 20, "dir.txt")
+    assert set(got) <= set(ref)
+    for text in ref:
+        assert text in got or mirror(text) in got
+    assert len(got) < len(ref)
+
+
+def test_value_15(tool):
+    ref, nodes = reference(PURE, 34, 15)
+    got, info = tool(PURE, 34, 15, "v15.txt")
+    assert reduced(got) == reduced(ref) and len(ref) > 1000
+    assert info["steps"] < nodes
+
+
+def test_wider_make(tool):
+    ref, nodes = reference(WIDE, 32, 15)
+    assert len(ref) == 677                                 # docs/every_path.md, section 3.4
+    got, info = tool(WIDE, 32, 15, "wide.txt")
+    assert reduced(got) == reduced(ref)
+    assert info["steps"] < nodes
+
+
+def test_parts_make_the_whole(tool):
+    whole, info = tool(PURE, 46, 20, "whole.txt")
+    union, steps = {}, 0
+    for p in range(3):
+        got, i = tool(PURE, 46, 20, f"part{p}.txt", part=(p, 3, 6))
+        assert not set(got) & set(union)
+        union.update(got)
+        steps += i["steps"]
+    assert union == whole and steps == info["steps"]
+
+
+def test_shared_tables_change_nothing(tool, tmp_path):
+    whole, info = tool(PURE, 46, 20, "whole2.txt")
+    env = {"REACH": str(tmp_path / "reach.bin")}
+    first, a = tool(PURE, 46, 20, "shared1.txt", env=env)
+    again, b = tool(PURE, 46, 20, "shared2.txt", env=env)
+    assert (tmp_path / "reach.bin").exists() and (tmp_path / "reach.bin.window").exists()
+    assert first == again == whole
+    assert a["steps"] == b["steps"] == info["steps"]
+    assert b["window_steps"] < a["window_steps"]            # the second run finds the bounds in the file

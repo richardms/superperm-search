@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Main path search, step by step</title>
+<meta name="claude:search" content="An animated replay of a depth-first search for main paths of n=7 superpermutations, recorded from a real run to 44 rows. The viewer plays, pauses, steps and scrubs through 83,438 recorded attempts and sees which test cuts each one. A board of 120 hexagonal blocks of six 1-cycles shows the path growing and backtracking, beside tallies and a depth chart. Also called a search tree animation or backtracking visualiser.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* layout: board on the left, a narrow instrument column on the right, the time line under both */
+  --paper: #f3f5f7;
+  --panel: #ffffff;
+  --ink: #16212c;
+  --muted: #5d6b78;
+  --line: #d5dbe1;
+  --path: #136f8f;
+  --ok: #2c8a57;
+  --cut: #c43f2e;
+  --left: #b97a10;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --paper: #10161c; --panel: #18212a; --ink: #e6ecf1; --muted: #93a1ae; --line: #2c3945;
+    --path: #4fb6d6; --ok: #56c084; --cut: #ef6c5a; --left: #e0a63c;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #10161c; --panel: #18212a; --ink: #e6ecf1; --muted: #93a1ae; --line: #2c3945;
+  --path: #4fb6d6; --ok: #56c084; --cut: #ef6c5a; --left: #e0a63c;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--paper); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.45; }
+main { max-width: 1180px; margin: 0 auto; padding: 20px 16px 40px; display: flex; flex-direction: column; gap: 16px; }
+h1 { font-size: 24px; font-weight: 600; margin: 0; text-wrap: balance; }
+h2 { font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
+p { margin: 0; max-width: 68ch; }
+.lede { color: var(--muted); }
+.stage { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(280px, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 860px) { .stage { grid-template-columns: minmax(0, 1fr); } }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 14px; min-width: 0; }
+canvas { display: block; width: 100%; height: auto; }
+.side { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.now { font-size: 16px; font-weight: 500; min-height: 4.4em; }
+.now small { display: block; font-weight: 400; color: var(--muted); font-size: 14px; margin-top: 4px; }
+.tests { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.tests li { display: grid; grid-template-columns: 22px 1fr; gap: 6px; align-items: baseline; padding: 4px 6px; border-radius: 4px; color: var(--muted); }
+.tests li b { font-weight: 500; color: var(--ink); }
+.tests li span.mark { font-family: var(--font-mono); text-align: center; }
+.tests li.pass span.mark { color: var(--ok); }
+.tests li.fail { background: color-mix(in srgb, var(--cut) 12%, transparent); }
+.tests li.fail span.mark, .tests li.fail b { color: var(--cut); }
+.tests li.skip { opacity: .45; }
+.pathtext { font-family: var(--font-mono); font-size: 13px; overflow-wrap: anywhere; min-height: 3.2em; }
+.pathtext em { font-style: normal; color: var(--cut); }
+.facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+.facts div { border-top: 2px solid var(--line); padding-top: 4px; }
+.facts strong { display: block; font-family: var(--font-mono); font-size: 20px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.facts span { color: var(--muted); font-size: 12px; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+td { padding: 3px 0; border-bottom: 1px solid var(--line); }
+td.n { text-align: right; font-family: var(--font-mono); width: 5.5em; }
+td.bar { width: 38%; padding-left: 10px; }
+td.bar i { display: block; height: 8px; border-radius: 2px; background: var(--cut); min-width: 1px; }
+tr.good td.bar i { background: var(--ok); }
+tr.step td.bar i { background: var(--path); }
+.sw { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: baseline; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+button, select { font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 6px 12px; cursor: pointer; }
+button:hover, select:hover { border-color: var(--path); }
+button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--path); outline-offset: 2px; }
+button.primary { background: var(--path); border-color: var(--path); color: var(--panel); font-weight: 500; min-width: 5.5em; }
+.controls label { color: var(--muted); font-size: 13px; }
+input[type=range] { width: 100%; accent-color: var(--path); margin: 0; }
+.timeline { display: flex; flex-direction: column; gap: 6px; }
+.tl-head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; color: var(--muted); font-size: 13px; }
+.tl-head b { font-family: var(--font-mono); font-weight: 500; color: var(--ink); font-variant-numeric: tabular-nums; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; color: var(--muted); font-size: 13px; margin-top: 8px; }
+.ring { display: inline-block; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--left); margin-right: 6px; }
+.notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.notes p { color: var(--muted); font-size: 14px; }
+.notes b { color: var(--ink); font-weight: 600; }
+#err { color: var(--cut); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Main path search, step by step</h1>
+    <p class="lede">A recording of the real search for main paths of value 20 with at most 44 rows: all 83,438 attempts, from the first row to the last backtrack. Each attempt tries one more row and is either laid or cut by a test.</p>
+  </header>
+
+  <div class="card controls" role="group" aria-label="Playback">
+    <button class="primary" id="play">Play</button>
+    <button id="back">Step back</button>
+    <button id="fwd">Step</button>
+    <label for="speed">Speed</label>
+    <select id="speed">
+      <option value="1.5">Slow, 1.5 a second</option>
+      <option value="6" selected>6 a second</option>
+      <option value="30">30 a second</option>
+      <option value="250">250 a second</option>
+      <option value="3000">3,000 a second</option>
+    </select>
+    <label for="jump">Jump to the next</label>
+    <select id="jump">
+      <option value="">choose an event</option>
+      <option value="R">cut by the reach test</option>
+      <option value="W">cut by the window test</option>
+      <option value="D">cut by the direction test</option>
+      <option value="X">crossing</option>
+      <option value="F">complete main path</option>
+      <option value="P">main path that passes</option>
+    </select>
+    <span id="err"></span>
+  </div>
+
+  <div class="stage">
+    <div class="card">
+      <canvas id="board" width="696" height="580" aria-label="Board of 120 blocks of six 1-cycles with the current path"></canvas>
+      <div class="legend">
+        <span><i class="sw" style="background:var(--path)"></i>1-cycle on the path</span>
+        <span><i class="ring"></i>left over by a short row</span>
+        <span><i class="sw" style="background:var(--cut)"></i>stranded, must still be walked</span>
+        <span><i class="ring" style="border-color:var(--ok)"></i>row being tried</span>
+      </div>
+    </div>
+
+    <div class="side">
+      <div class="card">
+        <h2>This attempt</h2>
+        <div class="now" id="now"></div>
+        <ul class="tests" id="tests"></ul>
+      </div>
+      <div class="card">
+        <h2>Path so far</h2>
+        <div class="pathtext" id="pathtext"></div>
+        <div class="facts">
+          <div><strong id="f-rows">0</strong><span>rows</span></div>
+          <div><strong id="f-value">0</strong><span>value, 20 needed</span></div>
+          <div><strong id="f-left">44</strong><span>rows left</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Tally so far</h2>
+        <table id="tally"></table>
+      </div>
+    </div>
+  </div>
+
+  <div class="card timeline">
+    <div class="tl-head">
+      <span>Depth of the search over the whole run. Drag to move through it.</span>
+      <span>attempt <b id="pos">0</b> of <b id="total">0</b></span>
+    </div>
+    <canvas id="depth" width="1140" height="90" aria-hidden="true"></canvas>
+    <input type="range" id="scrub" min="0" max="1" value="0" aria-label="Position in the recording">
+  </div>
+
+  <div class="notes">
+    <div class="card">
+      <h2>The board</h2>
+      <p>Each hexagon is a <b>block</b>: one 2-cycle, six 1-cycles. With the joins of this make the path only ever moves among these 120 blocks. A row of 6 walks a whole block, a row of 4 or 3 walks part of one and leaves the rest over. A row of 6 adds 1 to the value, a row of 4 takes 1, a row of 3 takes 2, and the join [4321] takes 5.</p>
+    </div>
+    <div class="card">
+      <h2>The tests, in the order they run</h2>
+      <p><b>Crossing:</b> the row may not use a 1-cycle twice. <b>Value:</b> the value so far plus the best any ending of that many rows can add must reach 20. <b>Direction:</b> of a path and its mirror image only one is listed. <b>Window:</b> the best ending that keeps clear of the last 6 rows must reach 20. <b>Reach:</b> a stranded 1-cycle has no loop left that could pick it up, so an ending must walk it and still reach 20.</p>
+    </div>
+    <div class="card">
+      <h2>What to look for</h2>
+      <p>Most attempts die on the value test at once, which is cheap. The costly part is the long stretches where the search keeps backing up a few rows and diving again. The window and reach tests exist to end those early. Without the three new tests this same list takes 158,164 steps instead of 15,898.</p>
+    </div>
+  </div>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var css = function (name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); };
+  var H, EV, N, cellBlock = {}, cellSlot = {}, blockXY = [];
+  var prefix = {}, CODES = ["L", "V", "D", "W", "X", "R", "F", "P"];
+  var pos = 0, playing = false, speed = 6, acc = 0, lastT = 0;
+  var stack = [];              // rows laid: {a, d, v, c0, str}
+  var COLS = 12, CELL = 58, HEXR = 17, DOTR = 4.6;
+
+  function cellsOf(c0, d) {
+    var b = H.blocks[cellBlock[c0]], s = cellSlot[c0], out = [];
+    for (var i = 0; i < d; i++) out.push(b[(s + i) % 6]);
+    return out;
+  }
+  function xy(c) {
+    var p = blockXY[cellBlock[c]], a = -Math.PI / 2 + cellSlot[c] * Math.PI / 3;
+    return [p[0] + HEXR * Math.cos(a), p[1] + HEXR * Math.sin(a)];
+  }
+
+  // the state after events 0 .. i (inclusive)
+  function rebuild(i) {
+    stack = [];
+    for (var k = 0; k <= i; k++) apply(EV[k]);
+  }
+  function apply(e) {
+    if (e[0] === "F" || e[0] === "P" || e[0] === "R") return;
+    if (stack.length > e[1]) stack.length = e[1];
+    if (e[0] === "L") stack.push({ a: e[2], d: e[3], v: e[4], c0: e[5], str: e[6] });
+  }
+
+  function setPos(i) {
+    i = Math.max(0, Math.min(N - 1, i));
+    if (i === pos + 1) apply(EV[i]); else rebuild(i);
+    pos = i;
+    render();
+  }
+
+  function describe(e) {
+    var code = e[0], depth = e[1], d = e[3], v = e[4], left = H.mmax - 1 - depth;
+    var join = depth === 0 ? "to start" : (e[2] === 1 ? "after the join [4321]" : "after the join 321");
+    var head = "Row of " + d + " " + join + ".";
+    var g = H.gain[left];
+    if (code === "X") return [head, "It runs into a 1-cycle the path already uses. A longer row here would too."];
+    if (code === "V") return [head, "Value would be " + v + ". The best that " + left + " more rows can add is " + g + ", and " + (v + g) + " is short of 20."];
+    if (code === "D") return [head, "The mirror image of anything below here is the one that gets listed."];
+    if (code === "W") return [head, "Value would be " + v + ". No ending of " + left + " rows that keeps clear of the last 6 rows adds the " + (20 - v) + " still needed."];
+    if (code === "L") return [head + " Laid.", "Value " + v + " after " + (depth + 1) + " rows. " + (left ? "The search goes one row deeper." : "No rows left.")];
+    if (code === "R") return ["That row leaves a stranded 1-cycle out of reach.", "No ending of " + left + " rows walks it and still reaches 20. The row is taken back."];
+    if (code === "F") return ["A complete main path of value " + v + ".", "It has " + (depth + 1) + " rows and leaves a multiple of five 1-cycles for the loops."];
+    return ["It passes the first test.", "Every 1-cycle off the path still has a loop that could pick it up. This path goes to the exact finisher."];
+  }
+
+  var TESTS = [["X", "Crossing"], ["V", "Value bound"], ["D", "Direction"], ["W", "Window of 6 rows"], ["R", "Reach of stranded 1-cycles"]];
+  function testStates(e) {
+    var code = e[0], out = [];
+    var failAt = { X: 0, V: 1, D: 2, W: 3, R: 4 }[code];
+    for (var t = 0; t < 5; t++) {
+      var st;
+      if (code === "F" || code === "P" || code === "L") {
+        st = "pass";
+        if (code === "L" && t === 4 && pos + 1 < N && EV[pos + 1][0] === "R") st = "skip";
+      } else st = t < failAt ? "pass" : t === failAt ? "fail" : "skip";
+      out.push(st);
+    }
+    return out;
+  }
+
+  function render() {
+    var e = EV[pos], d = describe(e);
+    $("now").textContent = d[0];
+    var sm = document.createElement("small"); sm.textContent = d[1]; $("now").appendChild(sm);
+    var st = testStates(e), ul = $("tests");
+    for (var t = 0; t < 5; t++) {
+      var li = ul.children[t];
+      li.className = st[t];
+      li.firstChild.textContent = st[t] === "pass" ? "\u2713" : st[t] === "fail" ? "\u2717" : "\u00b7";
+    }
+    var txt = "";
+    for (var i = 0; i < stack.length; i++) txt += (i && stack[i].a === 1 ? " [4321] " : "") + stack[i].d;
+    $("pathtext").textContent = txt || "(empty)";
+    var top = stack[stack.length - 1];
+    $("f-rows").textContent = stack.length;
+    $("f-value").textContent = top ? top.v : 0;
+    $("f-left").textContent = H.mmax - stack.length;
+    var steps = prefix.L[pos + 1] - prefix.R[pos + 1];
+    var rows = [["step", "Rows laid and kept (steps)", steps], ["", "Cut by value", prefix.V[pos + 1]], ["", "Cut by crossing", prefix.X[pos + 1]],
+      ["", "Cut by window", prefix.W[pos + 1]], ["", "Cut by direction", prefix.D[pos + 1]], ["", "Cut by reach", prefix.R[pos + 1]],
+      ["good", "Complete main paths", prefix.F[pos + 1]], ["good", "Pass the first test", prefix.P[pos + 1]]];
+    var max = 1; rows.forEach(function (r) { if (r[2] > max) max = r[2]; });
+    var tb = $("tally");
+    rows.forEach(function (r, k) {
+      var tr = tb.rows[k];
+      tr.className = r[0];
+      tr.cells[1].textContent = r[2].toLocaleString("en-GB");
+      tr.cells[2].firstChild.style.width = (100 * r[2] / max) + "%";
+    });
+    $("pos").textContent = (pos + 1).toLocaleString("en-GB");
+    $("scrub").value = pos;
+    drawBoard(e);
+    drawDepth();
+  }
+
+  function fit(canvas, w, h) {
+    var r = window.devicePixelRatio || 1;
+    if (canvas.width !== w * r) { canvas.width = w * r; canvas.height = h * r; }
+    var c = canvas.getContext("2d");
+    c.setTransform(r, 0, 0, r, 0, 0);
+    c.clearRect(0, 0, w, h);
+    return c;
+  }
+
+  function drawBoard(e) {
+    var c = fit($("board"), 696, 580);
+    var cPath = css("--path"), cLine = css("--line"), cCut = css("--cut"), cOk = css("--ok"), cLeft = css("--left"), cPanel = css("--panel");
+    var on = {}, touched = {}, order = [], stranded = {};
+    stack.forEach(function (r) {
+      cellsOf(r.c0, r.d).forEach(function (x) { on[x] = 1; order.push(x); });
+      touched[cellBlock[r.c0]] = 1;
+    });
+    if (stack.length) stack[stack.length - 1].str.forEach(function (x) { stranded[x] = 1; });
+    // blocks
+    for (var b = 0; b < 120; b++) {
+      var p = blockXY[b];
+      c.beginPath();
+      for (var k = 0; k < 6; k++) {
+        var a = -Math.PI / 2 + k * Math.PI / 3;
+        c[k ? "lineTo" : "moveTo"](p[0] + HEXR * Math.cos(a), p[1] + HEXR * Math.sin(a));
+      }
+      c.closePath(); c.strokeStyle = cLine; c.lineWidth = 1; c.stroke();
+    }
+    // the path as a line through its 1-cycles
+    if (order.length > 1) {
+      c.beginPath();
+      order.forEach(function (x, i) { var q = xy(x); c[i ? "lineTo" : "moveTo"](q[0], q[1]); });
+      c.strokeStyle = cPath; c.globalAlpha = 0.45; c.lineWidth = 1.6; c.lineJoin = "round"; c.stroke(); c.globalAlpha = 1;
+    }
+    // 1-cycles
+    for (b = 0; b < 120; b++) {
+      for (k = 0; k < 6; k++) {
+        var x = H.blocks[b][k], q = xy(x);
+        c.beginPath(); c.arc(q[0], q[1], DOTR, 0, 6.2832);
+        if (on[x]) { c.fillStyle = cPath; c.fill(); }
+        else if (stranded[x]) { c.fillStyle = cCut; c.fill(); c.beginPath(); c.arc(q[0], q[1], DOTR + 3.5, 0, 6.2832); c.strokeStyle = cCut; c.lineWidth = 1.5; c.stroke(); }
+        else if (touched[b]) { c.fillStyle = cPanel; c.fill(); c.strokeStyle = cLeft; c.lineWidth = 2; c.stroke(); }
+        else { c.fillStyle = cLine; c.fill(); }
+      }
+    }
+    // start mark
+    if (order.length) { var s0 = xy(order[0]); c.beginPath(); c.arc(s0[0], s0[1], DOTR + 3, 0, 6.2832); c.strokeStyle = cPath; c.lineWidth = 1.5; c.stroke(); }
+    // the row of this attempt
+    var code = e[0];
+    if (code === "F" || code === "P") return;
+    var cells = cellsOf(e[5], e[3]), col = code === "L" ? cOk : cCut;
+    cells.forEach(function (x) {
+      var q = xy(x);
+      c.beginPath(); c.arc(q[0], q[1], DOTR + 3.2, 0, 6.2832);
+      c.strokeStyle = col; c.lineWidth = 2.2; c.stroke();
+      if (code === "X" && on[x]) {
+        c.beginPath(); c.moveTo(q[0] - 7, q[1] - 7); c.lineTo(q[0] + 7, q[1] + 7); c.moveTo(q[0] + 7, q[1] - 7); c.lineTo(q[0] - 7, q[1] + 7);
+        c.strokeStyle = cCut; c.lineWidth = 2.4; c.stroke();
+      }
+    });
+    var bp = blockXY[cellBlock[e[5]]];
+    c.beginPath(); c.arc(bp[0], bp[1], HEXR + 9, 0, 6.2832); c.strokeStyle = col; c.globalAlpha = 0.35; c.lineWidth = 1.5; c.stroke(); c.globalAlpha = 1;
+  }
+
+  var depthCols = null;
+  function drawDepth() {
+    var W = 1140, Hh = 90, c = fit($("depth"), W, Hh);
+    if (!depthCols) {
+      depthCols = [];
+      for (var x = 0; x < W; x++) {
+        var a = Math.floor(x * N / W), b = Math.max(a + 1, Math.floor((x + 1) * N / W)), lo = 99, hi = 0;
+        for (var i = a; i < b && i < N; i++) { var dd = EV[i][1]; if (dd < lo) lo = dd; if (dd > hi) hi = dd; }
+        depthCols.push([lo, hi]);
+      }
+    }
+    var y = function (d) { return 6 + (Hh - 12) * d / (H.mmax - 1); };
+    c.strokeStyle = css("--line"); c.lineWidth = 1;
+    [0, 10, 20, 30, 40].forEach(function (d) { c.beginPath(); c.moveTo(0, y(d)); c.lineTo(W, y(d)); c.stroke(); });
+    c.fillStyle = css("--muted"); c.font = "11px " + css("--font-mono");
+    c.fillText("row 1", 4, y(0) + 12); c.fillText("row 41", 4, y(40) - 3);
+    c.fillStyle = css("--path");
+    var px = pos * W / N;
+    for (x = 0; x < W; x++) {
+      c.globalAlpha = x <= px ? 0.95 : 0.3;
+      c.fillRect(x, y(depthCols[x][0]), 1, Math.max(1.5, y(depthCols[x][1]) - y(depthCols[x][0])));
+    }
+    c.globalAlpha = 1; c.fillStyle = css("--cut"); c.fillRect(px - 1, 0, 2, Hh);
+  }
+
+  function tick(t) {
+    if (!playing) return;
+    var dt = Math.min(0.25, (t - lastT) / 1000); lastT = t; acc += dt * speed;
+    var n = Math.floor(acc);
+    if (n > 0) {
+      acc -= n;
+      var target = Math.min(N - 1, pos + n);
+      for (var i = pos + 1; i < target; i++) apply(EV[i]);
+      pos = target - 1; setPos(target);
+      if (pos >= N - 1) { setPlaying(false); return; }
+    }
+    requestAnimationFrame(tick);
+  }
+  function setPlaying(p) {
+    playing = p; $("play").textContent = p ? "Pause" : "Play";
+    if (p) { if (pos >= N - 1) setPos(0); lastT = performance.now(); acc = 0; requestAnimationFrame(tick); }
+    save();
+  }
+  function save() { try { window.claude && window.claude.hot && window.claude.hot.snapshot(function () { return { pos: pos, speed: speed }; }); } catch (x) {} }
+
+  function start(saved) {
+    fetch("trace.json").then(function (r) { return r.json(); }).then(function (all) {
+      H = all[0]; EV = all.slice(1); N = EV.length;
+      H.blocks.forEach(function (b, i) {
+        b.forEach(function (x, s) { cellBlock[x] = i; cellSlot[x] = s; });
+        blockXY.push([CELL / 2 + (i % COLS) * CELL, CELL / 2 + Math.floor(i / COLS) * CELL]);
+      });
+      CODES.forEach(function (k) { prefix[k] = new Int32Array(N + 1); });
+      for (var i = 0; i < N; i++) CODES.forEach(function (k) { prefix[k][i + 1] = prefix[k][i] + (EV[i][0] === k ? 1 : 0); });
+      var ul = $("tests");
+      TESTS.forEach(function (t) {
+        var li = document.createElement("li"), m = document.createElement("span"), b = document.createElement("b");
+        m.className = "mark"; b.textContent = t[1]; li.appendChild(m); li.appendChild(b); ul.appendChild(li);
+      });
+      var tb = $("tally");
+      for (i = 0; i < 8; i++) {
+        var tr = tb.insertRow(), labels = ["Rows laid and kept (steps)", "Cut by value", "Cut by crossing", "Cut by window", "Cut by direction", "Cut by reach", "Complete main paths", "Pass the first test"];
+        tr.insertCell().textContent = labels[i];
+        tr.insertCell().className = "n";
+        var bc = tr.insertCell(); bc.className = "bar"; bc.appendChild(document.createElement("i"));
+      }
+      $("total").textContent = N.toLocaleString("en-GB");
+      $("scrub").max = N - 1;
+      if (saved && saved.speed) { speed = saved.speed; $("speed").value = String(speed); }
+      pos = -1; setPos(saved && saved.pos ? saved.pos : 44);
+      var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (!still && !(saved && saved.pos)) setPlaying(true);
+    }).catch(function () { $("err").textContent = "The recording did not load. Reload the page to try again."; });
+  }
+
+  $("play").addEventListener("click", function () { setPlaying(!playing); });
+  $("fwd").addEventListener("click", function () { setPlaying(false); setPos(pos + 1); save(); });
+  $("back").addEventListener("click", function () { setPlaying(false); setPos(pos - 1); save(); });
+  $("speed").addEventListener("change", function () { speed = parseFloat(this.value); save(); });
+  $("scrub").addEventListener("input", function () { setPlaying(false); setPos(parseInt(this.value, 10)); });
+  $("jump").addEventListener("change", function () {
+    var k = this.value; this.value = "";
+    if (!k) return;
+    for (var i = pos + 1; i < N; i++) if (EV[i][0] === k) { setPlaying(false); setPos(i); save(); return; }
+  });
+  document.addEventListener("keydown", function (ev) {
+    if (ev.target.tagName === "SELECT" || ev.target.tagName === "INPUT") return;
+    if (ev.key === "ArrowRight") { setPlaying(false); setPos(pos + 1); }
+    else if (ev.key === "ArrowLeft") { setPlaying(false); setPos(pos - 1); }
+    else if (ev.key === " ") { ev.preventDefault(); setPlaying(!playing); }
+  });
+  new MutationObserver(function () { if (EV) render(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+  if (window.claude && window.claude.hot && window.claude.hot.ready) window.claude.hot.ready(start);
+  else start((window.claude && window.claude.hot && window.claude.hot.data) || {});
+})();
+</script>
+</body>
+</html>

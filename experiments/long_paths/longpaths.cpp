@@ -1,0 +1,377 @@
+// Lister of main paths with tests on every partial main path (issue #254).
+//
+//   longpaths TABLE INV MMAX VMIN OUT [PART NPARTS [SPLIT]]
+//
+// TABLE and INV come from tables.py (the make: joins and rows, the value bounds, the renamings).  Lists every main
+// path of at most MMAX rows and value VMIN or more (a multiple of 5) that passes the first test, in ONE reading
+// direction, to OUT (text, rows, value) and counts to OUT.json.  Same search tree as experiments/every_path/
+// allpaths.py, cut by three more tests, each of them a proof that nothing below the partial main path can pass:
+//
+//   reach      a 1-cycle off the path whose 2-cycles all hold two 1-cycles of the path must still be walked; the
+//              best value of a continuation of m rows that walks it comes from a table (all continuations within
+//              SLACK of the best value, listed once).
+//   window     the best value of a continuation of m rows that keeps clear of the last W rows (exact, by a small
+//              search, kept in a memo); sharper than the bound that knows only m.
+//   direction  of a main path and its mirror image only the one whose first half has at least the value of its
+//              last half is listed (both when equal).
+//
+// Stranded 1-cycles are looked for only among the 1-cycles that a short row leaves over in its own 2-cycle; each of
+// them relies on one 2-cycle that still holds at most one 1-cycle of the path and is looked at again when that
+// 2-cycle gets its second one.  The first test on a finished main path is done in full.
+//
+// Environment: TESTS (bit 1 reach, 2 window, 4 direction; default 7; 0 is the tree of allpaths.py), SLACK (2),
+// W (6), WSLACK (window test only when the plain bound leaves at most this much room; default 99), REACH (file
+// that keeps the reach table; the window bounds are shared between parts in REACH.window, or in the file WINDOW),
+// STATS.  Needs TABLE.names (the joins' names) beside TABLE.
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <ctime>
+#include <string>
+#include <vector>
+using namespace std;
+typedef int32_t i32;
+
+static i32 NP, NC, NQ, NN, NJ, NR, TM;
+static vector<i32> cyc, w1i, w2, thr, mem, jt, cost, ji, rows, gain;
+static vector<int16_t> rowc, endx, inv;          // rowc[e*6+q]: q-th 1-cycle of the row that starts at e; endx: state after it
+static vector<int8_t> best;                      // best[m*NC+c]: bound on the value of <= m rows that walk c (c relative to state 0)
+static int mmax, vmin, tests = 7, S = 2, W = 6, WS = 99, part = 0, nparts = 1, split_at = 8;
+
+static uint8_t seen[1024], hits[2048];
+static int16_t thr16[1024 * 7], mem16[2048 * 6], witness[1024];
+static int16_t cand[1024]; static int ncand = 0; static uint8_t iscand[1024];        // 1-cycles left over in the 2-cycle of a short row
+static int16_t strAt[160][64]; static int nstrAt[160];    // stranded ones among them, for each depth
+static int jsel[160], dsel[160], pv[160], jc[160];
+static int16_t laidAt[160][6]; static int nlAt[160];
+static long long nodes = 0, listed = 0, passed = 0, splitc = 0, nested = 0, cut_reach = 0, cut_win = 0, cut_dir = 0, lookups = 0;
+static long long hist_l[160][2], hist_p[160][2];
+static FILE *outf = nullptr;
+static vector<string> jname;
+
+static int16_t whead[2048], wnext[1024], wprev[1024];     // for each 2-cycle the left-over 1-cycles that rely on it
+static int16_t trigq[256]; static int ntrig = 0;
+static uint8_t clsw[1024];                                // for each 1-cycle: how many relied-on 2-cycles it lies in (with multiplicity)
+static inline void wlink(int c, int q) {
+    witness[c] = q; wprev[c] = -1; wnext[c] = whead[q];
+    if (whead[q] >= 0) wprev[whead[q]] = c;
+    whead[q] = c;
+    const int16_t *m = &mem16[q * 6];
+    for (int k = 0; k < 6; k++) clsw[m[k]]++;
+}
+static inline void wunlink(int c) {
+    int q = witness[c];
+    if (wprev[c] >= 0) wnext[wprev[c]] = wnext[c]; else whead[q] = wnext[c];
+    if (wnext[c] >= 0) wprev[wnext[c]] = wprev[c];
+    const int16_t *m = &mem16[q * 6];
+    for (int k = 0; k < 6; k++) clsw[m[k]]--;
+}
+// lays a 1-cycle; notes the 2-cycles through it that a left-over 1-cycle relies on.  No counts are kept: how many
+// 1-cycles of the path a 2-cycle holds is counted from `seen` when it is asked for, which is seldom.
+static inline void add(int c) {
+    seen[c] = 1;
+    if (!clsw[c]) return;
+    const int16_t *t = &thr16[c * 7];
+    for (int i = 0; i < 7; i++) { int q = t[i]; trigq[ntrig] = q; ntrig += whead[q] >= 0; }
+}
+static inline int held(int q) {
+    const int16_t *m = &mem16[q * 6];
+    return seen[m[0]] + seen[m[1]] + seen[m[2]] + seen[m[3]] + seen[m[4]] + seen[m[5]];
+}
+static inline int find_witness(int c) {                   // a 2-cycle through c with at most one 1-cycle of the path
+    const int16_t *t = &thr16[c * 7];
+    int w = -1;
+    for (int i = 0; i < 7; i++) { int hh = held(t[i]); if (hh == 0) return t[i]; if (hh == 1) w = t[i]; }
+    return w;
+}
+static bool first_test() {                                // the whole first test
+    for (int q = 0; q < NQ; q++) hits[q] = (uint8_t)held(q);
+    for (int c = 0; c < NC; c++) {
+        if (seen[c]) continue;
+        const int16_t *t = &thr16[c * 7];
+        bool alive = false;
+        for (int i = 0; i < 7; i++) if (hits[t[i]] <= 1) { alive = true; break; }
+        if (!alive) return false;
+    }
+    return true;
+}
+
+// ---- small searches on continuations (no hits kept: only "no 1-cycle twice") -------------------------------------
+static uint8_t seen2[1024];
+static int cthr, cm;
+static int8_t *bcur;
+// max value >= cthr below, or -99; marks bcur for the reach table when it is set
+static int crec(int depth, int x, int v, bool first_only) {
+    int res = -99, left = cm - depth - 1;
+    for (int a = 0; a < NJ; a++) {
+        int j = ji[a];
+        for (int b = 0; b < NR; b++) {
+            int d = rows[b], vv = v + d - 5 - cost[j];
+            if (vv + gain[left] < cthr) continue;
+            int e = jt[(size_t)j * NP + x];
+            const int16_t *rc = &rowc[(size_t)e * 6];
+            int q = 0;
+            for (; q < d; q++) { if (seen2[rc[q]]) break; seen2[rc[q]] = 1; }
+            if (q == d) {
+                nested++;
+                int sub = vv >= cthr ? vv : -99;
+                if (!(first_only && sub > -99) && left) { int r = crec(depth + 1, endx[(size_t)e * 6 + d - 1], vv, first_only); if (r > sub) sub = r; }
+                if (bcur && sub > -99) for (int i = 0; i < d; i++) if (bcur[rc[i]] < sub) bcur[rc[i]] = sub;
+                if (sub > res) res = sub;
+            }
+            for (int i = q - 1; i >= 0; i--) seen2[rc[i]] = 0;
+            if (first_only && res > -99) return res;
+        }
+    }
+    return res;
+}
+static void build_reach(int M) {
+    best.assign((size_t)(M + 1) * NC, -99);
+    for (cm = 1; cm <= M; cm++) {
+        cthr = gain[cm] - S; bcur = &best[(size_t)cm * NC];
+        for (int c = 0; c < NC; c++) bcur[c] = cthr - 1;
+        crec(0, 0, 0, false);
+    }
+    bcur = nullptr;
+    fprintf(stderr, "reach table to %d rows, slack %d: %lld steps\n", M, S, nested);
+}
+// window test: lo/hi bounds on the best value of `left` rows that keep clear of the last W rows, by (last rows, left)
+static vector<int8_t> wlo, whi;
+static long long wbase = 7, wmod = 1, wentries = 0;
+static uint32_t wcode[160]; static int rstar[160];                               // code of the last W rows at each depth (0 = no row there)
+static bool window_ok(int depth, int x, int left, int need) {
+    size_t key = (size_t)wcode[depth] * (mmax + 1) + left;
+    int lo = wlo[key], hi = whi[key];
+    if (need <= lo) return true;
+    if (need >= hi) return false;
+    if (lo == -60 && hi == 60) wentries++;
+    int first = depth - W + 1;
+    if (first < 0) first = 0;
+    for (int i = first; i <= depth; i++) for (int k = 0; k < nlAt[i]; k++) seen2[laidAt[i][k]] = 1;
+    cthr = need; cm = left;
+    bool r = crec(0, x, 0, true) > -99;
+    for (int i = first; i <= depth; i++) for (int k = 0; k < nlAt[i]; k++) seen2[laidAt[i][k]] = 0;
+    if (r) wlo[key] = need; else whi[key] = need;
+    return r;
+}
+
+// The window bounds are facts about the make alone, so parts of one run share them through a file: read at the
+// start, merged (larger lo, smaller hi) and written back at the end.  A lost update only costs a search again.
+static string wfile;
+static void window_merge(bool save) {
+    if (wfile.empty()) return;
+    FILE *r = fopen(wfile.c_str(), "rb");
+    i32 hd[4] = {0, 0, 0, 0};
+    if (r && fread(hd, 4, 4, r) == 4 && hd[0] == mmax && hd[1] == W && hd[2] == (i32)wmod && hd[3] == NC) {
+        vector<int8_t> a(wlo.size()), b(whi.size());
+        if (fread(a.data(), 1, a.size(), r) == a.size() && fread(b.data(), 1, b.size(), r) == b.size())
+            for (size_t i = 0; i < a.size(); i++) { if (a[i] > wlo[i]) wlo[i] = a[i]; if (b[i] < whi[i]) whi[i] = b[i]; }
+    }
+    if (r) fclose(r);
+    if (!save) return;
+    string tmp = wfile + ".tmp" + to_string((long long)time(nullptr)) + "." + to_string(part);
+    FILE *w = fopen(tmp.c_str(), "wb");
+    if (!w) return;
+    hd[0] = mmax; hd[1] = W; hd[2] = (i32)wmod; hd[3] = NC;
+    fwrite(hd, 4, 4, w); fwrite(wlo.data(), 1, wlo.size(), w); fwrite(whi.data(), 1, whi.size(), w);
+    fclose(w); rename(tmp.c_str(), wfile.c_str());
+}
+
+// ---- the main search -----------------------------------------------------------------------------------------------
+static void rec(int depth, int x, int v, int p) {
+    pv[depth] = v;
+    int left = mmax - depth - 1, K = depth + 1;
+    int njj = depth == 0 ? 1 : NJ;
+    const int16_t *ps = depth ? strAt[depth - 1] : nullptr; int pn = depth ? nstrAt[depth - 1] : 0;
+    for (int a = 0; a < njj; a++) {
+        int j = ji[a];
+        int cj = depth == 0 ? 0 : cost[j];
+        int e = depth == 0 ? 0 : jt[(size_t)j * NP + x];
+        const int16_t *rc = &rowc[(size_t)e * 6];
+        int q = 0;                                         // 1-cycles of this block laid so far
+        int16_t fresh[64]; int nf = 0;                     // left-over 1-cycles stranded by this block's rows
+        for (int b = NR - 1; b >= 0; b--) {                // rows from the shortest: each is the one before plus a few
+            int d = rows[b];
+            int vv = v + d - 5 - cj;
+            bool clear = true;
+            for (int i = q; i < d; i++) if (seen[rc[i]]) { clear = false; break; }
+            if (!clear) break;
+            if (vv + gain[left] < vmin) continue;          // too little value: a longer row may still do
+            // the tests that need no bookkeeping come first: a row they cut is never laid
+            int xx = endx[(size_t)e * 6 + d - 1];
+            jsel[depth] = j; dsel[depth] = d; jc[depth] = cj; pv[K] = vv;
+            if ((tests & 4) && 2 * K > mmax) {             // every final length has both halves inside the rows laid
+                // rstar: the largest final length whose first half has at least the value of its last half (taking
+                // the least final value).  It is fixed by the first half of the rows, so it is worked out twice
+                // (the second time the join after the middle row is known) and then handed down.
+                int rs;
+                if (K <= mmax / 2 + 2) {
+                    rs = -1;
+                    for (int r = mmax; r >= K; r--) {
+                        int h = r / 2, hh = r - h;
+                        if (pv[h] + pv[hh] + (hh < K ? jc[hh] : 5) >= vmin) { rs = r; break; }
+                    }
+                } else rs = rstar[depth - 1];
+                rstar[depth] = rs;
+                if (rs < K || vv + gain[rs - K] < vmin) { cut_dir++; continue; }
+            }
+            nlAt[depth] = d; for (int i = 0; i < d; i++) laidAt[depth][i] = rc[i];
+            wcode[depth] = (uint32_t)(((depth ? (long long)wcode[depth - 1] : 0) * wbase + 1 + a * NR + b) % wmod);
+            if ((tests & 2) && left && vv < vmin && vv + gain[left] - vmin <= WS && !window_ok(depth, xx, left, vmin - vv)) {
+                cut_win++; continue;
+            }
+            for (; q < d; q++) add(rc[q]);
+            for (int i = 0; i < ntrig; i++) {              // left-over 1-cycles that may have lost the 2-cycle they relied on
+                int tq = trigq[i];
+                if (held(tq) < 2) continue;
+                for (int c = whead[tq], nx; c >= 0; c = nx) {
+                    nx = wnext[c];
+                    if (seen[c]) continue;
+                    int w = find_witness(c);
+                    if (w >= 0) { wunlink(c); wlink(c, w); continue; }
+                    bool in = false;
+                    for (int k = 0; k < pn; k++) if (ps[k] == c) { in = true; break; }
+                    for (int k = 0; k < nf && !in; k++) if (fresh[k] == c) in = true;
+                    if (!in && nf < 64) fresh[nf++] = c;
+                }
+            }
+            ntrig = 0;
+            bool ok = true;
+            int nc0 = ncand;
+            if (tests & 1) {
+                // stranded 1-cycles: those of the row before that are still off the path, then new ones
+                int16_t *st = strAt[depth]; int ns = 0;
+                for (int i = 0; i < pn; i++) if (!seen[ps[i]]) st[ns++] = ps[i];
+                for (int i = 0; i < nf; i++) if (!seen[fresh[i]] && ns < 64) st[ns++] = fresh[i];
+                for (int i = d; i < 6; i++) {              // what this row leaves over in its 2-cycle
+                    int c = rc[i];
+                    if (seen[c] || iscand[c]) continue;
+                    iscand[c] = 1;
+                    cand[ncand++] = c;
+                    int w = find_witness(c);
+                    if (w >= 0) wlink(c, w);
+                    else { witness[c] = -1; if (ns < 64) st[ns++] = c; }
+                }
+                nstrAt[depth] = ns;
+                if (ns && left && vv + gain[left] - vmin <= S) {
+                    lookups += ns;
+                    const int8_t *bb = &best[(size_t)left * NC]; const int16_t *iv = &inv[(size_t)xx * NC];
+                    for (int i = 0; i < ns; i++) if (vv + bb[iv[st[i]]] < vmin) { ok = false; cut_reach++; break; }
+                }
+            }
+            if (ok && depth == split_at - 1 && splitc++ % nparts != part) ok = false;
+            if (ok) {
+                bool counted = depth >= split_at - 1 || part == 0;
+                int pp = p + d;
+                if (counted) nodes++;
+                if (counted && vv >= vmin && (720 - pp) % 5 == 0) {
+                    bool canon = true;
+                    if (tests & 4) { int h = K / 2, hh = K - h; canon = h == 0 || pv[h] >= vv - pv[hh] - jc[hh]; }
+                    if (canon) {
+                        int w = vv > vmin ? 1 : 0;
+                        listed++; hist_l[K][w]++;
+                        if (((tests & 1) ? nstrAt[depth] == 0 : true) && first_test()) {
+                            passed++; hist_p[K][w]++;
+                            if (outf) {
+                                for (int i = 0; i <= depth; i++) {
+                                    if (i && jname[jsel[i]] != "321") fprintf(outf, "[%s]", jname[jsel[i]].c_str());
+                                    fputc('0' + dsel[i], outf);
+                                }
+                                fprintf(outf, " %d %d\n", K, vv);
+                            }
+                        }
+                    }
+                }
+                if (left) rec(depth + 1, xx, vv, pp);
+            }
+            while (ncand > nc0) { int c = cand[--ncand]; if (witness[c] >= 0) wunlink(c); iscand[c] = 0; }
+        }
+        for (int i = q - 1; i >= 0; i--) seen[rc[i]] = 0;
+    }
+}
+
+int main(int argc, char **argv) {
+    if (argc < 6) { fprintf(stderr, "longpaths TABLE INV MMAX VMIN OUT [PART NPARTS [SPLIT]]\n"); return 2; }
+    FILE *f = fopen(argv[1], "rb");
+    i32 h[7];
+    if (!f || fread(h, 4, 7, f) != 7) return 1;
+    NP = h[0]; NC = h[1]; NQ = h[2]; NN = h[3]; NJ = h[4]; NR = h[5]; TM = h[6];
+    auto rd = [&](vector<i32> &v, size_t n) { v.resize(n); if (fread(v.data(), 4, n, f) != n) exit(1); };
+    rd(cyc, NP); rd(w1i, NP); rd(w2, NP); rd(thr, NC * 7); rd(mem, NQ * 6); rd(jt, (size_t)NN * NP); rd(cost, NN);
+    rd(ji, NJ); rd(rows, NR); rd(gain, TM + 1);
+    fclose(f);
+    { string nn = string(argv[1]) + ".names"; FILE *g = fopen(nn.c_str(), "r"); char buf[64];
+      while (g && fscanf(g, "%63s", buf) == 1) jname.push_back(buf);
+      if (g) fclose(g);
+      if ((int)jname.size() != NN) { fprintf(stderr, "no join names\n"); return 1; } }
+    mmax = atoi(argv[3]); vmin = atoi(argv[4]);
+    if (mmax > TM || mmax > 150) { fprintf(stderr, "table reaches %d rows\n", TM); return 2; }
+    if (argc > 7) { part = atoi(argv[6]); nparts = atoi(argv[7]); }
+    if (argc > 8) split_at = atoi(argv[8]);
+    if (getenv("TESTS")) tests = atoi(getenv("TESTS"));
+    if (getenv("SLACK")) S = atoi(getenv("SLACK"));
+    if (getenv("W")) W = atoi(getenv("W"));
+    if (getenv("WSLACK")) WS = atoi(getenv("WSLACK"));
+    rowc.resize((size_t)NP * 6); endx.resize((size_t)NP * 6);
+    for (int e0 = 0; e0 < NP; e0++) {
+        int e = e0;
+        for (int q = 0; q < 6; q++) { rowc[(size_t)e0 * 6 + q] = cyc[e]; int x = w1i[e]; endx[(size_t)e0 * 6 + q] = x; e = w2[x]; }
+    }
+    clock_t t0 = clock();
+    if (tests & 1) {
+        inv.resize((size_t)NP * NC);
+        FILE *g = fopen(argv[2], "rb");
+        if (!g || fread(inv.data(), 2, inv.size(), g) != inv.size()) { fprintf(stderr, "no renamings\n"); return 1; }
+        fclose(g);
+        const char *rf = getenv("REACH");                   // the table depends on the make, MMAX and SLACK only
+        FILE *r = rf ? fopen(rf, "rb") : nullptr;
+        i32 hd[3] = {0, 0, 0};
+        if (r && fread(hd, 4, 3, r) == 3 && hd[0] == mmax && hd[1] == S && hd[2] == NC) {
+            best.resize((size_t)(mmax + 1) * NC);
+            if (fread(best.data(), 1, best.size(), r) != best.size()) { fprintf(stderr, "short reach table\n"); return 1; }
+            fclose(r);
+        } else {
+            if (r) fclose(r);
+            build_reach(mmax);
+            if (rf) { string tmp = string(rf) + ".tmp" + to_string((long long)clock()) + "." + to_string(part);
+                FILE *w = fopen(tmp.c_str(), "wb"); hd[0] = mmax; hd[1] = S; hd[2] = NC;
+                fwrite(hd, 4, 3, w); fwrite(best.data(), 1, best.size(), w); fclose(w); rename(tmp.c_str(), rf); }
+        }
+    }
+    long long table_steps = nested; nested = 0;
+    if (tests & 2) {
+        wbase = (long long)NJ * NR + 1;
+        while (W > 1) { wmod = 1; for (int i = 0; i < W; i++) wmod *= wbase; if (wmod * (mmax + 1) <= 40000000LL) break; W--; }
+        if (W == 1) wmod = wbase;
+        wlo.assign((size_t)wmod * (mmax + 1), -60); whi.assign((size_t)wmod * (mmax + 1), 60);
+        if (getenv("WINDOW")) wfile = getenv("WINDOW");
+        else if (getenv("REACH")) { wfile = getenv("REACH"); wfile += ".window"; }
+        window_merge(false);
+    }
+    if (strcmp(argv[5], "-")) outf = fopen(argv[5], "w");
+    for (int i = 0; i < NC * 7; i++) thr16[i] = thr[i];
+    for (int i = 0; i < NQ * 6; i++) mem16[i] = mem[i];
+    for (int i = 0; i < 2048; i++) whead[i] = -1;
+    rec(0, 0, 0, 0);
+    double s = double(clock() - t0) / CLOCKS_PER_SEC;
+    if (outf) fclose(outf);
+    if (tests & 2) window_merge(true);
+    printf("rows<=%d value>=%d tests %d part %d/%d: %lld steps, %lld listed, %lld pass, %.1f s; window searches %lld steps, memo %zu; "
+           "cuts reach %lld window %lld direction %lld\n", mmax, vmin, tests, part, nparts, nodes, listed, passed, s, nested,
+           (size_t)wentries, cut_reach, cut_win, cut_dir);
+    if (getenv("STATS")) printf("reach lookups %lld\n", lookups);
+    if (strcmp(argv[5], "-")) {
+        string jn = string(argv[5]) + ".json";
+        FILE *o = fopen(jn.c_str(), "w");
+        fprintf(o, "{\"mmax\": %d, \"vmin\": %d, \"tests\": %d, \"slack\": %d, \"window\": %d, \"part\": %d, \"nparts\": %d, \"split\": %d, "
+                   "\"steps\": %lld, \"window_steps\": %lld, \"table_steps\": %lld, \"listed\": %lld, \"passed\": %lld, \"seconds\": %.1f, \"counts\": [",
+                mmax, vmin, tests, S, W, part, nparts, split_at, nodes, nested, table_steps, listed, passed, s);
+        bool firstc = true;
+        for (int m = 0; m <= mmax; m++) for (int w = 0; w < 2; w++) if (hist_l[m][w]) {
+            fprintf(o, "%s[%d, %d, %lld, %lld]", firstc ? "" : ", ", m, vmin + 5 * w, hist_l[m][w], hist_p[m][w]); firstc = false; }
+        fprintf(o, "]}\n");
+        fclose(o);
+    }
+    return 0;
+}
