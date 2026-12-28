@@ -1,0 +1,144 @@
+{
+ "mmax": 66,
+ "vmin": 20,
+ "tests": 7,
+ "slack": 2,
+ "window": 6,
+ "nparts": 1024,
+ "split": 12,
+ "steps": 72818548327,
+ "window_steps": 1395571706,
+ "seconds": 16989,
+ "by_rows": [
+  {
+   "rows": 59,
+   "listed": 22236913,
+   "pass": 58551,
+   "different": 56785,
+   "palindromes": 0,
+   "value_25": 0,
+   "results": {
+    "dead": 56785
+   },
+   "tools": {
+    "settle": 56785
+   },
+   "most_steps": 182
+  },
+  {
+   "rows": 60,
+   "listed": 50489172,
+   "pass": 101892,
+   "different": 81006,
+   "palindromes": 8,
+   "value_25": 1,
+   "results": {
+    "dead": 81006
+   },
+   "tools": {
+    "settle": 81006
+   },
+   "most_steps": 329
+  },
+  {
+   "rows": 61,
+   "listed": 73681597,
+   "pass": 85519,
+   "different": 82677,
+   "palindromes": 0,
+   "value_25": 7,
+   "results": {
+    "dead": 82677
+   },
+   "tools": {
+    "settle": 82677
+   },
+   "most_steps": 99
+  },
+  {
+   "rows": 62,
+   "listed": 52234592,
+   "pass": 126209,
+   "different": 105570,
+   "palindromes": 4,
+   "value_25": 3,
+   "results": {
+    "dead": 105570
+   },
+   "tools": {
+    "settle": 105570
+   },
+   "most_steps": 271
+  },
+  {
+   "rows": 63,
+   "listed": 76502578,
+   "pass": 105859,
+   "different": 102552,
+   "palindromes": 0,
+   "value_25": 8,
+   "results": {
+    "dead": 102552
+   },
+   "tools": {
+    "settle": 102552
+   },
+   "most_steps": 512
+  },
+  {
+   "rows": 64,
+   "listed": 292188,
+   "pass": 149098,
+   "different": 119677,
+   "palindromes": 2,
+   "value_25": 5,
+   "results": {
+    "dead": 119677
+   },
+   "tools": {
+    "settle": 119677
+   },
+   "most_steps": 254
+  },
+  {
+   "rows": 65,
+   "listed": 307888,
+   "pass": 112981,
+   "different": 108964,
+   "palindromes": 0,
+   "value_25": 7,
+   "results": {
+    "dead": 108964
+   },
+   "tools": {
+    "settle": 108964
+   },
+   "most_steps": 320
+  },
+  {
+   "rows": 66,
+   "listed": 19171751,
+   "pass": 140698,
+   "different": 117386,
+   "palindromes": 4,
+   "value_25": 6,
+   "results": {
+    "dead": 117386
+   },
+   "tools": {
+    "settle": 117386
+   },
+   "most_steps": 992
+  }
+ ],
+ "all_rows_different": 938687,
+ "rows_from": 59,
+ "rows_to": 66,
+ "main_paths": 774617,
+ "results": {
+  "dead": 774617
+ },
+ "median_steps": 2,
+ "most_steps": 992,
+ "verdicts_sha256": "8d003ea2c42ac943547d3046e6e21bc6847221489201d665acf616bcfef6e536"
+}
