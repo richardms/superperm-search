@@ -15,6 +15,9 @@ Passing the tests says nothing new about the existence of a length-5,904 string.
    optional early stopping and a polling hook for the ordered sample replay.
    The profile is fixed at `(0,8,1,0,0,0,24)`. The program checks 591 target
    tuples, maximum row 96 and the absence of four- and five-shift branches.
+   The constructor rejects non-mixed profiles before building any tables.
+   To check that guard and the fixed profile without running a search, use
+   `c++ -std=c++17 -O3 test_profile.cpp -o test_profile && ./test_profile`.
 2. [main.cpp](main.cpp) regenerates the original 5,298,651-node starting
    search. The resulting 2,854,801 roots have order signature
    `10515152603008216887`. Block *b* receives roots at indices *b + 4096k*.

@@ -1,6 +1,6 @@
 // CPU reference from the verified Stage8Cloud.cpp, source SHA-256
 // 304ec6fa56410e58874a6902abde9bd0ab0a3dc66279f0ce8fcef5aeed333e48.
-// Only the Quick traversal adds optional sample-stop / checkpoint hooks.
+// This worker accepts only mixed profiles. Quick adds optional replay hooks.
 #pragma once
 #ifdef _WIN32
 #include <intrin.h>
@@ -106,7 +106,9 @@ struct Profile {
     int V[MR][MX]{}, extend[MR][MX]{};
     explicit Profile(int D, int Uc, int mix, int a, int b, int l = 0, int h = 30)
         : d(D), u(Uc), mixed(mix), Xmin(a), Xmax(b), lo(l), hi(h) {
-        require(d >= 0 && d <= 3 && u >= 5 && u <= 10 && mixed >= 0 && mixed <= 2 && a >= 0 && a <= b &&
+        if (mixed < 1 || mixed > 2)
+            throw invalid_argument("Stage 8 requires a mixed profile with one or two companions");
+        require(d >= 0 && d <= 3 && u >= 5 && u <= 10 && a >= 0 && a <= b &&
                 b < MX && l >= 0 && l <= h && h <= 30);
         // V is standalone. extend includes the possible charge immediately before the suffix.
         for (int k = 0; k < MR; k++)
@@ -126,12 +128,7 @@ struct Profile {
             }
         // For eight closures, mix is the number of companions. a..b bound main x.
         // Distinct options with a common (r,x,s) are relaxed to the weakest threshold.
-        if (!mixed) {
-            // Regression on a previously enumerated all-five case.
-            require(u == 10 && a == 0 && b == 0);
-            for (int B = l; B <= h; B++)
-                need[80 - B][0][3 * B + 29] = 290;
-        } else {
+        {
             const int p = 8 - mixed, R = 132 - 5 * p, J = 148 - 25 * p, G = 72 - 10 * p;
             const int xmax = (43 - J + 2 * mixed) / 10;
             require(u == 8 && d == 0 && xmax < MX);
