@@ -356,15 +356,76 @@ void enumerate(int e, int budget, int score, string &z, bool *seen) {
     }
 }
 
+// The optional "variety" experiment freezes counts from the previous study.
+// These keys are used only for ranking complete, surviving score-20 parents.
+// Neither the archive nor the legal edits use the keys to reject a route.
+struct History {
+    using Order = vector<int>;
+    using Graph = array<unsigned char, C + Q>;
+    map<Order, int> byOrder;
+    map<Graph, int> byGraph;
+    static pair<Order, Graph> layout(const string &z) {
+        Board b;
+        Order order;
+        int e = 0;
+        for (char x : z) {
+            bool ok = b.add(e, x);
+            assert(ok);
+            for (int i = 0; i < D(x); ++i)
+                order.push_back(cls[endWord[e][i]]);
+            e = after(e, x);
+        }
+        assert(b.score == 20);
+        Graph graph{};
+        copy_n(b.mark, C, graph.begin());
+        for (int q = 0; q < Q; ++q) {
+            int hits = 0;
+            for (int c : arcs[q])
+                hits += b.mark[c];
+            graph[C + q] = !b.ban[q] && hits <= 1;
+        }
+        return {order, graph};
+    }
+    static pair<Order, Graph> keys(const string &z) {
+        auto a = layout(z), b = layout(flip({0, z}).z);
+        return {min(a.first, b.first), min(a.second, b.second)};
+    }
+    void load() {
+        int size, count, total = 0;
+        string text;
+        cin >> size;
+        assert(cin && size == 613);
+        for (int i = 0; i < size; ++i) {
+            cin >> count >> text;
+            assert(cin && count > 0);
+            auto k = keys(parse(text));
+            byOrder[k.first] += count;
+            byGraph[k.second] += count;
+            total += count;
+        }
+        assert(total == 241632 && byOrder.size() == 393 && byGraph.size() == 372);
+    }
+    pair<int, int> counts(const string &z) const {
+        auto k = keys(z);
+        auto o = byOrder.find(k.first);
+        auto g = byGraph.find(k.second);
+        return {o == byOrder.end() ? 0 : o->second, g == byGraph.end() ? 0 : g->second};
+    }
+};
+
 struct Elite {
     Path p;
     double quality;
     int score;
+    double priority;
 };
 vector<Path> seeds;
 struct Run {
     mt19937_64 rng;
     int policy, source;
+    const History *history;
+    bool discount;
+    int changedParents = 0;
     vector<Elite> elites;
     map<array<int, 5>, int> pos;
     unordered_set<string> tested;
@@ -375,7 +436,8 @@ struct Run {
         assert(n > 0);
         return int(rng() % n);
     }
-    Run(int a, int b, int seed) : rng(seed), policy(a), source(b) {}
+    Run(int a, int b, int seed, const History *h = nullptr)
+        : rng(seed), policy(a == 4 ? 3 : a), source(b), history(h), discount(a == 4) {}
     // The old parents share labels, so keep the other end aligned on each
     // edit. If reading in reverse, transform all letters back before scoring.
     bool tail(Path &p) {
@@ -551,14 +613,24 @@ struct Run {
                     quality += s.bad ? 0.25 : 2.0;
             }
         }
+        double priority = quality;
+        if (history && !initial && full && !s.gaps && !s.bad) {
+            auto n = history->counts(p.z);
+            cout << "D " << p.origin << " " << show(p.z) << " " << n.first << " " << n.second
+                 << "\n";
+            // Both arms still emit every survivor and keep the usual quality
+            // comparison for archive admission. Only parent selection differs.
+            if (discount)
+                priority -= 0.20 * (min(10., log2(1. + n.first)) + min(10., log2(1. + n.second)));
+        }
         auto at = pos.find(cell);
         if (at == pos.end()) {
             pos.emplace(cell, int(elites.size()));
-            elites.push_back({p, quality, b.score});
+            elites.push_back({p, quality, b.score, priority});
         } else {
             auto &v = elites[at->second];
             if (quality > v.quality || (quality == v.quality && pick(3) == 0))
-                v = {p, quality, b.score};
+                v = {p, quality, b.score, priority};
         }
     }
     void run(int ms, int fixed) {
@@ -581,11 +653,16 @@ struct Run {
                 break;
             ++attempts;
             int a = pick(int(elites.size())), rounds = pick(8) ? (policy == 3 ? 32 : 6) : 1;
+            int original = a;
             for (int t = 1; t < rounds; t++) {
                 int b = pick(int(elites.size()));
-                if (elites[b].quality > elites[a].quality)
+                if (history && elites[b].quality > elites[original].quality)
+                    original = b;
+                if (elites[b].priority > elites[a].priority)
                     a = b;
             }
+            if (history && a != original)
+                ++changedParents;
             Path p = elites[a].p;
             int r = pick(100);
             bool ok;
@@ -604,10 +681,12 @@ struct Run {
                 ok = r < 51 ? tail(p) : r < 90 ? inside(p) : pivot(p);
             if (ok && p.z.size() >= 2 && p.z.size() <= 110)
                 consider(p);
-            if (pass >= 4 || tested.size() > 250000)
+            if ((!history && pass >= 4) || tested.size() > 250000)
                 break;
         }
         double elapsed = chrono::duration<double>(Clock::now() - tick).count();
+        if (history)
+            cout << "P " << changedParents << "\n";
         cout << "S " << attempts << " " << valid << " " << tested.size() << " " << elites.size()
              << " " << scored << " " << zero << " " << escape << " " << pass << " " << best << " "
              << elapsed << endl;
@@ -641,14 +720,20 @@ int main(int argc, char **argv) {
         }
         return 0;
     }
+    History previous;
+    bool variety = argc == 2 && string(argv[1]) == "variety";
+    assert(argc == 1 || variety);
+    if (variety)
+        previous.load();
     string z;
     bool seen[C] = {};
     enumerate(0, 5, 0, z, seen);
     int a, b, seed, ms, fixed;
     while (cin >> a >> b >> seed >> ms >> fixed) {
-        assert(a >= 0 && a <= 3 && (b == 0 || b == 1) && seed > 0 && ms > 0 && ms <= 60000 &&
-               fixed >= 0);
-        Run(a, b, seed).run(ms, fixed);
+        assert((b == 0 || b == 1) && seed > 0 && ms > 0 && ms <= 60000 && fixed >= 0);
+        assert(variety ? ((a == 3 || a == 4) && fixed > 0 && fixed <= 240000)
+                       : (a >= 0 && a <= 3));
+        Run(a, b, seed, variety ? &previous : nullptr).run(ms, fixed);
     }
     return 0;
 }

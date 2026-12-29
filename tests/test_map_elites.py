@@ -8,6 +8,54 @@ import unittest
 
 
 class MapElitesEvidence(unittest.TestCase):
+    def test_matched_parent_selection(self):
+        root = Path(__file__).resolve().parents[1] / "experiments" / "map_elites"
+        report = json.loads(
+            subprocess.check_output(
+                [sys.executable, "-I", "-B", str(root / "novelty.py")], cwd=root, timeout=120
+            )
+        )
+        self.assertEqual(report["paired_graph_counts"], dict(more=8, less=12, tie=28))
+        self.assertEqual(report["overlap"], dict(common=29, control_only=20, discounted_only=6))
+        self.assertEqual(report["exact"], {"dead": 124})
+        self.assertEqual(
+            report["union"],
+            dict(
+                spellings=84, orders=57, graphs=55, new_orders=0, new_graphs=0, undecided_graphs=12
+            ),
+        )
+        for arm, changed, orders, graphs in [("3", 0, 51, 49), ("4", 29362, 37, 35)]:
+            row = report["arms"][arm]
+            self.assertEqual(
+                (row["trials"], row["attempts"], row["successful"]), (48, 11520000, 27)
+            )
+            self.assertEqual(
+                (row["changed"], row["orders"], row["graphs"]), (changed, orders, graphs)
+            )
+            self.assertEqual(row["graphs_per_cpu_hour"], round(3600 * graphs / row["cpu"], 1))
+
+    def test_whole_loop_problems(self):
+        root = Path(__file__).resolve().parents[1] / "experiments" / "map_elites"
+        data = json.loads(
+            subprocess.check_output(
+                [sys.executable, "-I", "-B", str(root / "graphs.py")], cwd=root, timeout=120
+            )
+        )
+        self.assertEqual(
+            data,
+            dict(
+                occurrences=241_632,
+                spellings=613,
+                orders=393,
+                graphs=372,
+                shared_graphs=19,
+                split_orders=0,
+                pilot_graphs=45,
+                rediscovered=45,
+                additional=327,
+            ),
+        )
+
     def test_full_archive(self):
         root = Path(__file__).resolve().parents[1] / "experiments" / "map_elites"
         data = json.loads(

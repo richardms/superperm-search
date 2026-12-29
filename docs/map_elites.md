@@ -2,6 +2,8 @@
 
 **We can escape the original conflicts. We have no 5,904-symbol string.** Starting with nine blocked routes, the crossover variant found at least one survivor in 9,518 of 9,522 matched trials in the [larger comparison](#larger-comparison). Across all four policies and both starting sets we saw 241,632 survivor occurrences. They represent just 393 distinct main paths. The exact solver rejected all 613 surviving spellings without hitting its cap.
 
+**The [local follow-up](#local-comparison-of-parent-selection) found less diversity when frequent parents were penalised.** The ordinary crossover method reached 49 different loop problems and the modified method reached 35. All were already present in the larger study.
+
 [Search and verification code](../experiments/map_elites/) · [Local comparison](../experiments/map_elites/evidence/comparison.jsonl) · [Pilot records](../experiments/map_elites/evidence/pilot.json) · [Larger study](../experiments/map_elites/evidence/followup.jsonl.gz) · [Reproduction](../experiments/map_elites/README.md)
 
 ## What went wrong with the earlier repairs?
@@ -151,8 +153,37 @@ We [timed both methods](../experiments/map_elites/timing.py) on the same 613 rep
 
 The diagnostic left 27 of 613 spellings (4.4%) undecided. Its Python overhead outweighed the savings from fewer native calls. The combined pass took 2.7 times as much CPU time. This single paired measurement concerns these implementations on saved paths. It does not measure generation speed or predict the cost of a compiled probe.
 
-### Next experiment
+## Local comparison of parent selection
 
-Keep the native finisher. Test whether reducing the selection weight of frequently rediscovered path orders improves the yield of distinct survivors per CPU hour. Compare against the same crossover policy on matched seeds and retain each spelling for exact verification. Use the two-exit check afterwards to see how many new paths survive this stronger test. Repeated orders and failed exits of a fixed path are unsafe reasons to discard a future edit.
+Does reducing the priority of frequently rediscovered paths increase the number of different completion problems we find per CPU hour? We froze the 241,632 occurrences in the larger study before generating any local candidates. For each new survivor we counted how often its path order and its completion problem occurred in that archive. A problem is called new here only when it was absent from that archive.
+
+We compared the crossover policy against the same policy with a discount during parent selection. In a tournament of candidate parents we subtract the following quantity from the usual quality of a score-20 survivor, with `o` and `g` its historical order and completion counts.
+
+```text
+0.20 × (min(10, log2(1 + o)) + min(10, log2(1 + g)))
+```
+
+An unseen order and unseen problem together receive no penalty. A frequent survivor can lose up to four points. We keep the original archive replacement rule, random exploration and crossover. An old path remains eligible for editing. We make no inference about a partial path or a future edit from the completion test on its parent.
+
+Each of the two starting sets had 24 fresh seeds. We alternated the order of the two methods and used the same starting routes within each pair. Both methods continued past four survivors to make exactly 240,000 attempts per trial. This gives 48 matched pairs and 23,040,000 attempted edits. Fixed work lets a method that finds a survivor early continue exploring. Success rates are not directly comparable with the timed study.
+
+The [trial driver](../experiments/map_elites/run_arms.py) measured the CPU time of one native process per trial on a single Windows thread. This includes startup and loading the same history in both methods. It excludes the later exact checks and Python recount. Count each order or completion problem once per method, then divide by the CPU hours used by that method. The resulting rates describe this sample. Repeated discoveries make linear extrapolation unreliable.
+
+### Results of the 48 matched pairs
+
+| Method | Trials with survivors | Occurrences | Spellings | Orders | Loop problems | CPU seconds | Problems per CPU hour |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Crossover | 27/48 | 317 | 77 | 51 | 49 | 98.20 | 1,796 |
+| Crossover with discount | 27/48 | 256 | 53 | 37 | 35 | 100.70 | 1,251 |
+
+The discount changed 29,362 parent choices across 27 trials. Both methods have identical behaviour up to the first survivor. In the other 21 pairs neither method found one, and the deterministic counters agreed. The discounted method found more different problems in eight pairs, fewer in twelve and the same number in 28.
+
+From the nine blocked starts the ordinary method reached 45 problems and the discounted method reached 28. From mixed starts the counts were 27 and 23. Counting across both starting sets, the methods shared 29 problems. Twenty appeared only with ordinary crossover and six only with the discount.
+
+Across both methods, 84 spellings represented 57 orders and 55 completion problems. **No order or completion problem was new relative to the frozen archive.** The two-exit test left 12 problems undecided. We reran the native solver on all 124 distinct pairs of spelling and origin. All failed exact completion below the node cap. [Saved evidence](../experiments/map_elites/evidence/novelty.json) · [Recount and replay](../experiments/map_elites/novelty.py)
+
+### Decision
+
+Keep ordinary crossover. This discount yielded about 30% fewer different problems per CPU hour in this sample. The paired results offer little evidence that discouraging previously successful parents helps, and the discount cannot change which survivor appears first. A next test could diversify the initial routes before the first survivor, matching the CPU budget and counting problems absent from the same frozen archive. The present experiment cannot rule out other ways to encourage diversity.
 
 These samples leave the independent exhaustive folding search unchanged.
