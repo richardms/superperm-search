@@ -1,6 +1,6 @@
 """Run mapl over many seeds in parallel, one small part per seed; finished parts are skipped.
 
-    python job.py EXE OUTDIR THREADS STOP_AT      STOP_AT is local time, e.g. 2026-12-30T08:00
+    python job.py EXE OUTDIR THREADS STOP_AT [FIRST_SEED]      STOP_AT is local time, e.g. 2026-12-30T08:00
 
 Every fifth seed aims at 5,905 (TG=15, a running check that the search can succeed), the others at 5,904 (TG=20).
 A part takes about 1 to 3 minutes. It starts no new part after STOP_AT or once the file named by PCSHARE_REQUEST
@@ -23,10 +23,10 @@ SETTING = dict(WM=".1", WO="0", DEC=".05", WN=".1", MINR="60", MAXR="110", K1="1
 EDITS, FIRST = "20000000", 200_000
 
 
-def main(exe, out, threads, stop_at):
+def main(exe, out, threads, stop_at, first=FIRST):
     out.mkdir(parents=True, exist_ok=True)
     end = datetime.datetime.fromisoformat(stop_at)
-    lock, state = threading.Lock(), dict(next=FIRST)
+    lock, state = threading.Lock(), dict(next=first)
     errors = []
 
     def stop():
@@ -80,4 +80,4 @@ def main(exe, out, threads, stop_at):
 
 
 if __name__ == "__main__":
-    sys.exit(main(Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve(), int(sys.argv[3]), sys.argv[4]))
+    sys.exit(main(Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve(), int(sys.argv[3]), sys.argv[4], *map(int, sys.argv[5:6])))
