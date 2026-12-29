@@ -36,3 +36,5 @@ python judge.py decided.jsonl 10 run.txt
 ```
 
 `TG` is 15 for 5,905 and 20 for 5,904. Arguments are the edits per start and the seeds. `QUIT` ends a start early when it has no candidate at the step cap. `POOL=FILE` adds routes to the start. Run in this directory.
+
+`job.py` runs many seeds side by side in small resumable parts (for the shared PC, with `--checkpoint`).
