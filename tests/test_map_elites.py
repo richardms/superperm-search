@@ -8,6 +8,38 @@ import unittest
 
 
 class MapElitesEvidence(unittest.TestCase):
+    def test_starting_pools(self):
+        root = Path(__file__).resolve().parents[1] / "experiments" / "map_elites"
+        report = json.loads(
+            subprocess.check_output(
+                [sys.executable, "-I", "-B", str(root / "starts" / "recount.py")],
+                cwd=root,
+                timeout=240,
+            )
+        )
+        self.assertEqual(report["exact"], {"dead": 6553})
+        self.assertEqual(report["excluded_start_or_archive_keys"], 926)
+        data = report["summary"]
+        self.assertEqual(data["all"]["attempts"], 34_560_000)
+        self.assertEqual(data["all"]["graphs"], 545)
+        self.assertEqual(data["all"]["absent_from_archive"], 214)
+        self.assertEqual(data["all"]["fresh"], 210)
+        self.assertEqual(data["all"]["outside_only"], 189)
+        for pool, random_count, spread_count in [
+            ("original", 1, 0),
+            ("long", 12, 20),
+            ("survivor", 168, 182),
+        ]:
+            random, spread = data[pool + "-random"], data[pool + "-spread"]
+            self.assertEqual((random["trials"], spread["trials"]), (24, 24))
+            self.assertEqual((random["fresh"], spread["fresh"]), (random_count, spread_count))
+            self.assertEqual(spread["repeated_starts"], 0)
+            self.assertGreater(spread["median_min_distance"], random["median_min_distance"])
+        self.assertEqual(
+            report["paired"]["survivor"],
+            dict(common=151, random=6, random_only=17, spread=18, spread_only=31),
+        )
+
     def test_matched_parent_selection(self):
         root = Path(__file__).resolve().parents[1] / "experiments" / "map_elites"
         report = json.loads(

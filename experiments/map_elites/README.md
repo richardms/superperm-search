@@ -72,6 +72,15 @@ For a fresh local comparison, build once and run `python -I -B run_arms.py DIREC
 
 [Start selection](start_sets.py) builds the original, published and previous-survivor pools. [The driver](starts/run_arms.py) uses ordinary crossover with twelve supplied starters. [The recount](starts/recount.py) checks the schedule, recomputes the initial distances, distinguishes the first survivor from the first fresh problem and verifies the saved frequencies. It uses the same whole-loop keys as the larger study.
 
+The [compressed evidence](evidence/starts.json.gz) contains the published starting sample, all 144 trials and 6,553 labelled exact checks. Each hit lists the origin, route, attempted edit number and historical counts by order and completion problem. The SHA-256 of the archive is `1a071f99b16bb8e9868aa09755517106147232112df0d469feee036f52f98b35`.
+
+```sh
+python -I -B starts/recount.py
+python -I -B starts/recount.py --rebuild-pool --probe PROBE_CACHE --native NATIVE_CACHE
+```
+
+The second command rebuilds the sample from the published verdicts, applies the two-exit test to one representative of each fresh key and replays every labelled verdict with the native solver. Use separate new cache directories outside the checkout. On the shared PC run this check through the same one-thread PC Share wrapper with `--checkpoint`. To resume the unchanged check use the same cache paths. Require the final message `Native replay complete 6553`.
+
 For a fresh generation run use `python -I -B starts/run_arms.py DIRECTORY` with an empty output directory and the three published verdict archives from `data/every_path` and `data/long_paths`. The optional `--preview` runs the first six of the 144 trials. Omit it to continue. Use the same PC Share controls as for the prior local comparison, including `--checkpoint` and any applicable `--pause-file PATH` arguments. The new native `starts` mode leaves the older comparison modes available.
 
 No result here is imported into a production ledger. Search caps and incomplete trials are not proofs.

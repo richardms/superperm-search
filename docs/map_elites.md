@@ -4,6 +4,8 @@
 
 **The [local follow-up](#local-comparison-of-parent-selection) found less diversity when frequent parents were penalised.** The ordinary crossover method reached 49 different loop problems and the modified method reached 35. All were already present in the larger study.
 
+**Changing the [starting routes](#starting-routes-before-the-first-survivor) reached 210 fresh loop problems.** The largest contribution came from starting with widely separated representatives of previous survivors. All 210 failed the two-exit test and the full solver.
+
 [Search and verification code](../experiments/map_elites/) · [Local comparison](../experiments/map_elites/evidence/comparison.jsonl) · [Pilot records](../experiments/map_elites/evidence/pilot.json) · [Larger study](../experiments/map_elites/evidence/followup.jsonl.gz) · [Reproduction](../experiments/map_elites/README.md)
 
 ## What went wrong with the earlier repairs?
@@ -203,5 +205,30 @@ The published pool contains 96 paths from each of the [through 58](every_path.md
 We use 24 seeds, rotating the execution order of the six conditions. Each trial starts a fresh archive. We reset the random generator before editing to keep the initial edit seed the same despite any tie breaking during insertion. Every trial makes 240,000 attempts on one CPU thread. We suppress the original seed spellings, the twelve selected starters and their reversals. All subsequent surviving spellings are retained for checking.
 
 We count a completion problem as **fresh** only if its exact masks are absent from the entire 40-input archive and all three starting pools, including unselected routes and the nine earlier failures. This is a comparison with a fixed reference set. Different keys may still be equivalent under other symmetries. We make no claim of global novelty.
+
+### Which starting routes worked?
+
+The [144 saved trials](../experiments/map_elites/evidence/starts.json.gz) made 34,560,000 attempted edits. Each row below covers 24 trials. The distance column gives the median of the smallest pairwise distance among each trial's twelve starters. The first fresh column gives the median edit number among trials with a fresh problem. Rows can share discoveries.
+
+| Starting pool | Selection | Distance | Trials with survivors | Trials with fresh problems | First fresh | Distinct problems | Fresh problems | Fresh per CPU hour |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| Original | Random | 416 | 9 | 1 | 166,635 | 77 | 1 | 73 |
+| Original | Spread | 618 | 7 | 0 | — | 64 | 0 | 0 |
+| Published | Random | 398 | 24 | 18 | 6,731 | 113 | 12 | 718 |
+| Published | Spread | 650 | 24 | 19 | 27,678 | 131 | 20 | 1,209 |
+| Previous survivors | Random | 138.5 | 24 | 23 | 2,026 | 461 | 168 | 9,839 |
+| Previous survivors | Spread | 668.5 | 24 | 24 | 1,292.5 | 427 | **182** | **10,807** |
+
+Changing pools had the largest effect. With previous survivors, spread sampling found more fresh problems in 18 of 24 pairs and fewer in six. The two methods shared 151 fresh problems. Random sampling added 17 of its own and spread sampling added 31. Spread sampling found fewer total problems in this pool, but more that were absent from the reference set. Its yield of fresh problems per generator CPU hour was about 10% higher. This rate includes process startup and loading counts, and excludes pool preparation, exact checks and analysis. No assumption of a sustained hourly rate is justified.
+
+On published starts the two methods shared nine fresh problems. Spread sampling won ten pairs, lost twelve and tied twice. Its larger total came from covering more different problems across seeds. Original starts produced a single fresh problem across both methods. Random draws included repeated keys in 12 of the 72 trials across the three pools. A comparison against random sampling without replacement would separate the effect of avoiding duplicates.
+
+### Did any new candidate get further?
+
+The 17,795 survivor occurrences reduced to 1,916 spellings, 643 orders and 545 distinct loop problems. Of these, 214 problems were absent from the old 40-input archive. Four were present among the starting routes. Removing them left **210 fresh problems** against a reference of 926 keys. Of the 210, 189 appeared only with spellings outside the standard family through 70 rows. Here, scope is computed over all observed spellings of a problem.
+
+We took the lexicographically first canonical spelling of each fresh problem for the two-exit diagnostic. Both exits of one component failed immediately in 155 cases. Combining individually failed choices in the first round exposed 21 more. Later rounds resolved the remaining 34. **None escaped the two-exit check.** Independently, the full native solver rejected all 6,553 distinct pairs of spelling and starting permutation. The [replay](../experiments/map_elites/starts/recount.py) matched every verdict and node count. The largest search used 67,313 nodes, with no capped cases.
+
+**Next comparison.** Keep ordinary crossover. Test starts drawn from the 19 prior problems that resisted the two-exit check against size-matched samples of the other prior problems. Count fresh descendants that themselves resist the check. This would test whether resilience to forced choices carries over to nearby routes. Any undecided case still needs the full solver.
 
 These samples leave the independent exhaustive folding search unchanged.
