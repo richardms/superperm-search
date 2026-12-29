@@ -13,9 +13,11 @@ strings by name as well (as `tests/test_family_relink.py` does).
 from __future__ import annotations
 
 import argparse
+import functools
 import gzip
 import hashlib
 import io
+import json
 import lzma
 import re
 import sys
@@ -30,9 +32,34 @@ import region_novel as N  # noqa: E402
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def texts(path: Path):
-    """The text of a data file, or of each member of an archive."""
+@functools.lru_cache(maxsize=None)
+def gathered_from(folder: Path, root: Path = ROOT) -> frozenset:
+    """The lines of data/corpus, as (file, line number from 1), that hold a string gathered from a file of this
+    folder: the string itself in its `gathered/` file, and its entry in `index.jsonl`."""
+    corpus, inside = root / "data" / "corpus", folder.relative_to(root).as_posix() + "/"
+    out = set()
+    with open(corpus / "index.jsonl") as fh:
+        for i, line in enumerate(fh, 1):
+            e = json.loads(line)
+            # a source on a branch is written `branch:path`
+            if e.get("source", "").rsplit(":", 1)[-1].startswith(inside):
+                out |= {(corpus / "index.jsonl", i), (corpus / e["file"], e["line"])}
+    return frozenset(out)
+
+
+def contents(path: Path, but: Path | None = None) -> bytes:
+    """The bytes of a data file; with `but`, a folder of data/, without the lines of data/corpus gathered from it.
+    An experiment whose strings were new keeps that check after they are gathered: every other line still counts."""
     raw = path.read_bytes()
+    drop = {i for p, i in gathered_from(but) if p == path} if but else ()
+    if drop:
+        raw = b"".join(x for i, x in enumerate(raw.splitlines(keepends=True), 1) if i not in drop)
+    return raw
+
+
+def texts(path: Path, but: Path | None = None):
+    """The text of a data file, or of each member of an archive (`but` as in `contents`)."""
+    raw = contents(path, but)
     if path.suffix == ".gz":
         raw = gzip.decompress(raw)
     elif path.suffix == ".xz":

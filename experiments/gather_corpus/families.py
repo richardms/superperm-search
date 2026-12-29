@@ -4,7 +4,7 @@ Two strings belong together when a chain of strings links them in which each sha
 2-cycles with the next, under the best renaming and direction (the measure of ../structure_census/structure.py,
 at the level that note calls the telling one).  Strings of all lengths are grouped together, with the published
 strings of data/known as further links.  A family is named after the published or first-corpus strings in it, and
-otherwise "f" and the fingerprint of its first string.
+otherwise "f" and the fingerprint of its string found first.
 
 usage: families.py [SCRATCH_DIR]     needs g++; a few minutes on 4 cores
 """
@@ -78,9 +78,12 @@ def main(scratch: Path) -> None:
     for name, f in NAMED:
         for w in lines(ROOT / f)[:1]:
             names.setdefault(label[at[canonical(w)]], name)
+    oldest = {}                                             # so that a name outlives later, shorter strings
+    for e in sorted(entries, key=lambda e: e["found"]):
+        oldest.setdefault(label[at[e["string"]]], e)
     for e in entries:
         k = label[at[e["string"]]]
-        e["family"] = names.get(k) or "f" + entries[k]["sha"][:8]
+        e["family"] = names.get(k) or "f" + oldest[k]["sha"][:8]
     write_index(entries)
     count = collections.defaultdict(collections.Counter)
     for e in entries:

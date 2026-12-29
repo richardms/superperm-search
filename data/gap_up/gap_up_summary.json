@@ -1,0 +1,281 @@
+{
+ "issue": 283,
+ "lengths": {
+  "5907": {
+   "apart": {
+    "0": 128,
+    "4": 44
+   },
+   "census_M_same": 172,
+   "finishes": 172,
+   "joins_4321": {
+    "3": 41
+   },
+   "lowest_M": 290,
+   "main_paths_by_M": {
+    "290": 1,
+    "295": 3,
+    "300": 6,
+    "305": 12,
+    "310": 13,
+    "315": 6
+   },
+   "new_by_M": {
+    "290": 4,
+    "295": 12,
+    "300": 25,
+    "305": 51,
+    "310": 55,
+    "315": 25
+   },
+   "new_strings": 172,
+   "stored_main_paths": 0,
+   "working_main_paths": 41
+  },
+  "5908": {
+   "apart": {
+    "0": 64,
+    "1": 348,
+    "10": 32,
+    "13": 1,
+    "14": 16,
+    "4": 32,
+    "5": 482,
+    "6": 16,
+    "9": 135
+   },
+   "census_M_same": 1126,
+   "finishes": 1126,
+   "joins_4321": {
+    "2": 142
+   },
+   "lowest_M": 265,
+   "main_paths_by_M": {
+    "265": 4,
+    "270": 13,
+    "275": 20,
+    "280": 42,
+    "285": 41,
+    "290": 16,
+    "295": 6
+   },
+   "new_by_M": {
+    "265": 28,
+    "270": 92,
+    "275": 141,
+    "280": 305,
+    "285": 352,
+    "290": 158,
+    "295": 50
+   },
+   "new_strings": 1126,
+   "stored_main_paths": 0,
+   "working_main_paths": 142
+  }
+ },
+ "new_strings": 1298,
+ "route_scan": {
+  "read": 717327,
+  "routes": 1690984,
+  "stored": 0
+ },
+ "run_order": [
+  "u8_7",
+  "u8_6",
+  "u9_8",
+  "u9_7",
+  "v8_7",
+  "v7_7"
+ ],
+ "runs": {
+  "u8_6": {
+   "cap": 10000,
+   "cut": 8,
+   "delta": 10,
+   "laid": 43,
+   "laid_back_at_most": 10,
+   "length": 5906,
+   "lowest_working_M": null,
+   "sat": {
+    "dead": 1
+   },
+   "sat_seconds": 60,
+   "seconds": 0,
+   "settle": {
+    "dead": 42,
+    "open": 1,
+    "works": 0
+   },
+   "start_count": 35,
+   "start_length": 5908,
+   "starts": "s5908",
+   "working_main_paths": 0,
+   "working_not_given": 0
+  },
+  "u8_7": {
+   "cap": 10000,
+   "cut": 8,
+   "delta": 5,
+   "laid": 16932,
+   "laid_back_at_most": 10,
+   "length": 5907,
+   "lowest_working_M": 290,
+   "sat": {
+    "dead": 193,
+    "works": 19
+   },
+   "sat_seconds": 60,
+   "seconds": 47,
+   "settle": {
+    "dead": 16717,
+    "open": 212,
+    "works": 3
+   },
+   "start_count": 35,
+   "start_length": 5908,
+   "starts": "s5908",
+   "working_main_paths": 22,
+   "working_not_given": 22
+  },
+  "u9_7": {
+   "cap": 10000,
+   "cut": 8,
+   "delta": 10,
+   "laid": 482,
+   "laid_back_at_most": 10,
+   "length": 5907,
+   "lowest_working_M": null,
+   "sat": {
+    "dead": 24
+   },
+   "sat_seconds": 60,
+   "seconds": 2,
+   "settle": {
+    "dead": 458,
+    "open": 24,
+    "works": 0
+   },
+   "start_count": 125,
+   "start_length": 5909,
+   "starts": "s5909",
+   "working_main_paths": 0,
+   "working_not_given": 0
+  },
+  "u9_8": {
+   "cap": 10000,
+   "cut": 8,
+   "delta": 5,
+   "laid": 151897,
+   "laid_back_at_most": 10,
+   "length": 5908,
+   "lowest_working_M": 265,
+   "sat": {
+    "dead": 4391,
+    "works": 134
+   },
+   "sat_seconds": 60,
+   "seconds": 495,
+   "settle": {
+    "dead": 147363,
+    "open": 4525,
+    "works": 9
+   },
+   "start_count": 125,
+   "start_length": 5909,
+   "starts": "s5909",
+   "working_main_paths": 142,
+   "working_not_given": 142
+  },
+  "v7_7": {
+   "cap": 10000,
+   "cut": 8,
+   "delta": 0,
+   "laid": 43726,
+   "laid_back_at_most": 10,
+   "length": 5907,
+   "lowest_working_M": 290,
+   "sat": {
+    "dead": 187,
+    "works": 36
+   },
+   "sat_seconds": 60,
+   "seconds": 135,
+   "settle": {
+    "dead": 43498,
+    "open": 223,
+    "works": 5
+   },
+   "start_count": 22,
+   "start_length": 5907,
+   "starts": "w8_7",
+   "working_main_paths": 41,
+   "working_not_given": 19
+  },
+  "v8_7": {
+   "cap": 10000,
+   "cut": 8,
+   "delta": 5,
+   "laid": 9455,
+   "laid_back_at_most": 10,
+   "length": 5907,
+   "lowest_working_M": null,
+   "sat": {
+    "dead": 268
+   },
+   "sat_seconds": 60,
+   "seconds": 15,
+   "settle": {
+    "dead": 9187,
+    "open": 268,
+    "works": 0
+   },
+   "start_count": 142,
+   "start_length": 5908,
+   "starts": "w9_8",
+   "working_main_paths": 0,
+   "working_not_given": 0
+  }
+ },
+ "starts": {
+  "5908": {
+   "M": [
+    275,
+    295
+   ],
+   "classes": 35,
+   "held_in": {
+    "price_walk_harvest": 35
+   },
+   "joins_4321": {
+    "2": 34,
+    "4": 1
+   },
+   "rows": [
+    52,
+    57
+   ]
+  },
+  "5909": {
+   "M": [
+    250,
+    295
+   ],
+   "classes": 125,
+   "held_in": {
+    "price_walk": 2,
+    "price_walk_harvest": 123
+   },
+   "joins_4321": {
+    "1": 83,
+    "2": 33,
+    "3": 9
+   },
+   "rows": [
+    48,
+    59
+   ]
+  }
+ },
+ "stored_elsewhere": 0,
+ "stored_in": {}
+}

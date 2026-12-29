@@ -187,7 +187,7 @@ def test_the_new_strings_are_in_no_other_data_file_and_the_known_ones_are(summar
     words, seen = set(), set()
     for p in sorted((ROOT / "data").rglob("*")):
         if p.is_file() and not p.is_relative_to(DATA):
-            for t in SS.texts(p):
+            for t in SS.texts(p, DATA):  # but for the corpus's copies of this folder's
                 words.update(w for w in pat.findall(t) if len(w) in lengths)
                 seen |= names_in(t, names)
     stored = {RL.sha(N.canon(w)) for w in words if len(set(w)) == 7 and N.is_superpermutation(w, 7)}

@@ -1,0 +1,673 @@
+{
+ "issue": 274,
+ "lengths": {
+  "5906": {
+   "among_starts": 415,
+   "apart": {
+    "46": 1040
+   },
+   "apart_pantone": {
+    "0": 1040
+   },
+   "finishes": 1040,
+   "finishes_per_main_path": {
+    "1": 1040
+   },
+   "main_paths_by_M": {
+    "645": 1,
+    "650": 149,
+    "655": 417,
+    "660": 365,
+    "665": 104,
+    "670": 4
+   },
+   "new_by_M": {
+    "645": 1,
+    "650": 149,
+    "655": 417,
+    "660": 365,
+    "665": 104,
+    "670": 4
+   },
+   "new_main_paths": 1040,
+   "new_strings": 1040,
+   "working_main_paths": 1455
+  },
+  "5907": {
+   "among_starts": 0,
+   "apart": {
+    "46": 13478
+   },
+   "apart_pantone": {
+    "0": 13478
+   },
+   "finishes": 13493,
+   "finishes_per_main_path": {
+    "1": 13493
+   },
+   "main_paths_by_M": {
+    "620": 4,
+    "625": 68,
+    "630": 550,
+    "635": 1624,
+    "640": 2778,
+    "645": 3455,
+    "650": 3050,
+    "655": 1595,
+    "660": 357,
+    "665": 12
+   },
+   "new_by_M": {
+    "620": 2,
+    "625": 66,
+    "630": 545,
+    "635": 1619,
+    "640": 2777,
+    "645": 3455,
+    "650": 3050,
+    "655": 1595,
+    "660": 357,
+    "665": 12
+   },
+   "new_main_paths": 13493,
+   "new_strings": 13478,
+   "working_main_paths": 13493
+  }
+ },
+ "new_strings": 14518,
+ "run_order": [
+  "p0_s3l3",
+  "p0_s5l6",
+  "p0_s8l8",
+  "p0_s8l10",
+  "p0_s10l12",
+  "p0_s5l5a4",
+  "t0p_s3l3",
+  "t0p_s5l6",
+  "p5_s3l3",
+  "p5_s5l6",
+  "p5_s8l8",
+  "p5_s8l10",
+  "p5_s5l5a4",
+  "d5_s3l3",
+  "d5_s5l6",
+  "d5_s8l8",
+  "d5_s8l10",
+  "d10_s3l3",
+  "d10_s5l6",
+  "d10_s8l8",
+  "u5_s3l3",
+  "u5_s5l6",
+  "u5_s8l8",
+  "u5_s8l10"
+ ],
+ "runs": {
+  "d10_s3l3": {
+   "L": 3,
+   "cap": 100000,
+   "delta": 10,
+   "distinct": 0,
+   "joins": "all3",
+   "laid": 0,
+   "length": 5905,
+   "not_among_starts": 0,
+   "open_decided": {},
+   "seconds": 16,
+   "start_length": 5907,
+   "starts": 13493,
+   "status": {
+    "dead": 0,
+    "open": 0,
+    "works": 0
+   },
+   "strip": 3,
+   "tool": "extend.py",
+   "working_known": 0,
+   "working_main_paths": 0
+  },
+  "d10_s5l6": {
+   "L": 6,
+   "cap": 100000,
+   "delta": 10,
+   "distinct": 0,
+   "joins": "all3",
+   "laid": 0,
+   "length": 5905,
+   "not_among_starts": 0,
+   "open_decided": {},
+   "seconds": 16,
+   "start_length": 5907,
+   "starts": 13493,
+   "status": {
+    "dead": 0,
+    "open": 0,
+    "works": 0
+   },
+   "strip": 5,
+   "tool": "extend.py",
+   "working_known": 0,
+   "working_main_paths": 0
+  },
+  "d10_s8l8": {
+   "L": 8,
+   "cap": 100000,
+   "delta": 10,
+   "distinct": 0,
+   "joins": "all3",
+   "laid": 0,
+   "length": 5905,
+   "not_among_starts": 0,
+   "open_decided": {},
+   "seconds": 16,
+   "start_length": 5907,
+   "starts": 13493,
+   "status": {
+    "dead": 0,
+    "open": 0,
+    "works": 0
+   },
+   "strip": 8,
+   "tool": "extend.py",
+   "working_known": 0,
+   "working_main_paths": 0
+  },
+  "d5_s3l3": {
+   "L": 3,
+   "cap": 100000,
+   "delta": 5,
+   "distinct": 0,
+   "joins": "all3",
+   "laid": 0,
+   "length": 5905,
+   "not_among_starts": 0,
+   "open_decided": {},
+   "seconds": 2,
+   "start_length": 5906,
+   "starts": 1455,
+   "status": {
+    "dead": 0,
+    "open": 0,
+    "works": 0
+   },
+   "strip": 3,
+   "tool": "extend.py",
+   "working_known": 0,
+   "working_main_paths": 0
+  },
+  "d5_s5l6": {
+   "L": 6,
+   "cap": 100000,
+   "delta": 5,
+   "distinct": 0,
+   "joins": "all3",
+   "laid": 0,
+   "length": 5905,
+   "not_among_starts": 0,
+   "open_decided": {},
+   "seconds": 2,
+   "start_length": 5906,
+   "starts": 1455,
+   "status": {
+    "dead": 0,
+    "open": 0,
+    "works": 0
+   },
+   "strip": 5,
+   "tool": "extend.py",
+   "working_known": 0,
+   "working_main_paths": 0
+  },
+  "d5_s8l10": {
+   "L": 10,
+   "cap": 100000,
+   "delta": 5,
+   "distinct": 0,
+   "joins": "all3",
+   "laid": 0,
+   "length": 5905,
+   "not_among_starts": 0,
+   "open_decided": {},
+   "seconds": 2,
+   "start_length": 5906,
+   "starts": 1455,
+   "status": {
+    "dead": 0,
+    "open": 0,
+    "works": 0
+   },
+   "strip": 8,
+   "tool": "extend.py",
+   "working_known": 0,
+   "working_main_paths": 0
+  },
+  "d5_s8l8": {
+   "L": 8,
+   "cap": 100000,
+   "delta": 5,
+   "distinct": 0,
+   "joins": "all3",
+   "laid": 0,
+   "length": 5905,
+   "not_among_starts": 0,
+   "open_decided": {},
+   "seconds": 2,
+   "start_length": 5906,
+   "starts": 1455,
+   "status": {
+    "dead": 0,
+    "open": 0,
+    "works": 0
+   },
+   "strip": 8,
+   "tool": "extend.py",
+   "working_known": 0,
+   "working_main_paths": 0
+  },
+  "p0_s10l12": {
+   "L": 12,
+   "cap": 100000,
+   "delta": 0,
+   "distinct": 1455,
+   "joins": "all3",
+   "laid": 2161,
+   "length": 5906,
+   "not_among_starts": 1040,
+   "open_decided": {},
+   "seconds": 8,
+   "start_length": 5906,
+   "starts": 415,
+   "status": {
+    "dead": 291,
+    "open": 0,
+    "works": 1870
+   },
+   "strip": 10,
+   "tool": "extend.py",
+   "working_known": null,
+   "working_main_paths": 1455
+  },
+  "p0_s3l3": {
+   "L": 3,
+   "cap": 100000,
+   "delta": 0,
+   "distinct": 415,
+   "joins": "all3",
+   "laid": 830,
+   "length": 5906,
+   "not_among_starts": 0,
+   "open_decided": {},
+   "seconds": 4,
+   "start_length": 5906,
+   "starts": 415,
+   "status": {
+    "dead": 0,
+    "open": 0,
+    "works": 830
+   },
+   "strip": 3,
+   "tool": "extend.py",
+   "working_known": null,
+   "working_main_paths": 415
+  },
+  "p0_s5l5a4": {
+   "L": 5,
+   "cap": 100000,
+   "delta": 0,
+   "distinct": 446,
+   "joins": "all4",
+   "laid": 1152,
+   "length": 5906,
+   "not_among_starts": 31,
+   "open_decided": {},
+   "seconds": 4,
+   "start_length": 5906,
+   "starts": 415,
+   "status": {
+    "dead": 291,
+    "open": 0,
+    "works": 861
+   },
+   "strip": 5,
+   "tool": "extend.py",
+   "working_known": null,
+   "working_main_paths": 446
+  },
+  "p0_s5l6": {
+   "L": 6,
+   "cap": 100000,
+   "delta": 0,
+   "distinct": 997,
+   "joins": "all3",
+   "laid": 1703,
+   "length": 5906,
+   "not_among_starts": 582,
+   "open_decided": {},
+   "seconds": 6,
+   "start_length": 5906,
+   "starts": 415,
+   "status": {
+    "dead": 291,
+    "open": 0,
+    "works": 1412
+   },
+   "strip": 5,
+   "tool": "extend.py",
+   "working_known": null,
+   "working_main_paths": 997
+  },
+  "p0_s8l10": {
+   "L": 10,
+   "cap": 100000,
+   "delta": 0,
+   "distinct": 1455,
+   "joins": "all3",
+   "laid": 2161,
+   "length": 5906,
+   "not_among_starts": 1040,
+   "open_decided": {},
+   "seconds": 7,
+   "start_length": 5906,
+   "starts": 415,
+   "status": {
+    "dead": 291,
+    "open": 0,
+    "works": 1870
+   },
+   "strip": 8,
+   "tool": "extend.py",
+   "working_known": null,
+   "working_main_paths": 1455
+  },
+  "p0_s8l8": {
+   "L": 8,
+   "cap": 100000,
+   "delta": 0,
+   "distinct": 477,
+   "joins": "all3",
+   "laid": 1183,
+   "length": 5906,
+   "not_among_starts": 62,
+   "open_decided": {},
+   "seconds": 2,
+   "start_length": 5906,
+   "starts": 415,
+   "status": {
+    "dead": 291,
+    "open": 0,
+    "works": 892
+   },
+   "strip": 8,
+   "tool": "extend.py",
+   "working_known": null,
+   "working_main_paths": 477
+  },
+  "p5_s3l3": {
+   "L": 3,
+   "cap": 100000,
+   "delta": -5,
+   "distinct": 4980,
+   "joins": "all3",
+   "laid": 8758,
+   "length": 5907,
+   "not_among_starts": 4980,
+   "open_decided": {},
+   "seconds": 12,
+   "start_length": 5906,
+   "starts": 415,
+   "status": {
+    "dead": 3778,
+    "open": 0,
+    "works": 4980
+   },
+   "strip": 3,
+   "tool": "extend.py",
+   "working_known": null,
+   "working_main_paths": 4980
+  },
+  "p5_s5l5a4": {
+   "L": 5,
+   "cap": 100000,
+   "delta": -5,
+   "distinct": 9240,
+   "joins": "all4",
+   "laid": 22605,
+   "length": 5907,
+   "not_among_starts": 9240,
+   "open_decided": {},
+   "seconds": 49,
+   "start_length": 5906,
+   "starts": 415,
+   "status": {
+    "dead": 13365,
+    "open": 0,
+    "works": 9240
+   },
+   "strip": 5,
+   "tool": "extend.py",
+   "working_known": null,
+   "working_main_paths": 9240
+  },
+  "p5_s5l6": {
+   "L": 6,
+   "cap": 100000,
+   "delta": -5,
+   "distinct": 11165,
+   "joins": "all3",
+   "laid": 25248,
+   "length": 5907,
+   "not_among_starts": 11165,
+   "open_decided": {},
+   "seconds": 29,
+   "start_length": 5906,
+   "starts": 415,
+   "status": {
+    "dead": 14083,
+    "open": 0,
+    "works": 11165
+   },
+   "strip": 5,
+   "tool": "extend.py",
+   "working_known": null,
+   "working_main_paths": 11165
+  },
+  "p5_s8l10": {
+   "L": 10,
+   "cap": 100000,
+   "delta": -5,
+   "distinct": 12632,
+   "joins": "all3",
+   "laid": 33889,
+   "length": 5907,
+   "not_among_starts": 12632,
+   "open_decided": {},
+   "seconds": 70,
+   "start_length": 5906,
+   "starts": 415,
+   "status": {
+    "dead": 21257,
+    "open": 0,
+    "works": 12632
+   },
+   "strip": 8,
+   "tool": "extend.py",
+   "working_known": null,
+   "working_main_paths": 12632
+  },
+  "p5_s8l8": {
+   "L": 8,
+   "cap": 100000,
+   "delta": -5,
+   "distinct": 8472,
+   "joins": "all3",
+   "laid": 28293,
+   "length": 5907,
+   "not_among_starts": 8472,
+   "open_decided": {},
+   "seconds": 27,
+   "start_length": 5906,
+   "starts": 415,
+   "status": {
+    "dead": 19821,
+    "open": 0,
+    "works": 8472
+   },
+   "strip": 8,
+   "tool": "extend.py",
+   "working_known": null,
+   "working_main_paths": 8472
+  },
+  "t0p_s3l3": {
+   "L": 3,
+   "cap": 100000,
+   "delta": 0,
+   "distinct": 415,
+   "joins": "all3",
+   "laid": 415,
+   "length": 5906,
+   "not_among_starts": 0,
+   "open_decided": {},
+   "seconds": 2,
+   "start_length": 5906,
+   "starts": 415,
+   "status": {
+    "dead": 0,
+    "open": 0,
+    "works": 415
+   },
+   "strip": 3,
+   "tool": "two_ends.py",
+   "working_known": null,
+   "working_main_paths": 415
+  },
+  "t0p_s5l6": {
+   "L": 6,
+   "cap": 100000,
+   "delta": 0,
+   "distinct": 997,
+   "joins": "all3",
+   "laid": 1408,
+   "length": 5906,
+   "not_among_starts": 582,
+   "open_decided": {},
+   "seconds": 18,
+   "start_length": 5906,
+   "starts": 415,
+   "status": {
+    "dead": 291,
+    "open": 0,
+    "works": 1117
+   },
+   "strip": 5,
+   "tool": "two_ends.py",
+   "working_known": null,
+   "working_main_paths": 997
+  },
+  "u5_s3l3": {
+   "L": 3,
+   "cap": 100000,
+   "delta": 5,
+   "distinct": 1455,
+   "joins": "all3",
+   "laid": 2161,
+   "length": 5906,
+   "not_among_starts": 1455,
+   "open_decided": {},
+   "seconds": 26,
+   "start_length": 5907,
+   "starts": 13493,
+   "status": {
+    "dead": 291,
+    "open": 0,
+    "works": 1870
+   },
+   "strip": 3,
+   "tool": "extend.py",
+   "working_known": null,
+   "working_main_paths": 1455
+  },
+  "u5_s5l6": {
+   "L": 6,
+   "cap": 100000,
+   "delta": 5,
+   "distinct": 1455,
+   "joins": "all3",
+   "laid": 2161,
+   "length": 5906,
+   "not_among_starts": 1455,
+   "open_decided": {},
+   "seconds": 29,
+   "start_length": 5907,
+   "starts": 13493,
+   "status": {
+    "dead": 291,
+    "open": 0,
+    "works": 1870
+   },
+   "strip": 5,
+   "tool": "extend.py",
+   "working_known": null,
+   "working_main_paths": 1455
+  },
+  "u5_s8l10": {
+   "L": 10,
+   "cap": 100000,
+   "delta": 5,
+   "distinct": 1455,
+   "joins": "all3",
+   "laid": 2161,
+   "length": 5906,
+   "not_among_starts": 1455,
+   "open_decided": {},
+   "seconds": 41,
+   "start_length": 5907,
+   "starts": 13493,
+   "status": {
+    "dead": 291,
+    "open": 0,
+    "works": 1870
+   },
+   "strip": 8,
+   "tool": "extend.py",
+   "working_known": null,
+   "working_main_paths": 1455
+  },
+  "u5_s8l8": {
+   "L": 8,
+   "cap": 100000,
+   "delta": 5,
+   "distinct": 1455,
+   "joins": "all3",
+   "laid": 2161,
+   "length": 5906,
+   "not_among_starts": 1455,
+   "open_decided": {},
+   "seconds": 32,
+   "start_length": 5907,
+   "starts": 13493,
+   "status": {
+    "dead": 291,
+    "open": 0,
+    "works": 1870
+   },
+   "strip": 8,
+   "tool": "extend.py",
+   "working_known": null,
+   "working_main_paths": 1455
+  }
+ },
+ "starts": {
+  "count": 415,
+  "glue": 380,
+  "stored": 35
+ },
+ "stored_elsewhere": 15,
+ "stored_in": {
+  "data/band/band_runs.jsonl.gz": 2,
+  "data/corpus/gathered/strings_5907.txt": 11,
+  "data/third_hop/new_strings.txt.xz": 2
+ },
+ "working_5905": {
+  "known": 0,
+  "main_paths": 0
+ }
+}

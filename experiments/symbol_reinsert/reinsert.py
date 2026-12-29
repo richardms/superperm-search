@@ -12,6 +12,10 @@ gap) with no more copies was listed.
 
     python experiments/symbol_reinsert/reinsert.py fewest STRING_FILE [SYMBOLS [SECONDS]]
     python experiments/symbol_reinsert/reinsert.py others STRING_FILE [SYMBOLS [SECONDS [COUNT]]]
+    python experiments/symbol_reinsert/reinsert.py fewer STRING_FILE [SYMBOLS [SECONDS [COUNT]]]
+
+`fewer` (issue 287) lists every normalized placement with fewer copies than the string has, up to COUNT, and says
+whether one with two copies fewer exists ("two_fewer": "no" is a proof, "yes" or "open").
 
 STRING_FILE holds one string (white space is ignored); SYMBOLS defaults to every symbol of the string.  One JSON
 line is printed for each symbol.  At seven symbols a case takes 10 to 20 seconds; at eight about 3 GB of memory
@@ -151,6 +155,37 @@ def others(s: str, z: str, count: int = 20, seconds: float = 600.0):
     return out, status, info
 
 
+def fewer(s: str, z: str, count: int = 20, seconds: float = 600.0):
+    """Every normalized placement of z with fewer copies than s has (at most count of them; issue 287), and whether
+    one with two copies fewer exists.  -> (strings, status, info); status complete (the list is every normalized
+    one, proved), count (count reached) or time; info["two_fewer"]: "no" (proved), "yes" or "open"."""
+    t0 = time.time()
+    solver, info, W, own, x = _solver(s, z, s.count(z) - 1, seconds)
+    if solver is None:
+        return [], info["result"], info
+    out, status = [], "count"
+    while len(out) < count:
+        r = _solve(solver, t0, seconds)
+        if r is None or r is False:
+            status = "time" if r is None else "complete"
+            break
+        mod = solver.get_model()
+        gaps = {g for g in range(len(x)) if mod[x[g] - 1] > 0}
+        t = build(W, gaps, z)
+        assert count_permutations(t, info["n"]) == math.factorial(info["n"])
+        out.append(t)
+        solver.add_clause([-x[g] if g in gaps else x[g] for g in range(len(x))])
+    solver.delete()
+    two = "no"
+    if s.count(z) >= 2:
+        solver, _, _, _, _ = _solver(s, z, s.count(z) - 2, seconds)
+        r = _solve(solver, time.time(), seconds)
+        two = {None: "open", False: "no", True: "yes"}[r]
+        solver.delete()
+    info |= dict(seconds=round(time.time() - t0, 1), two_fewer=two)
+    return out, status, info
+
+
 def main(argv):
     what, path = argv[0], argv[1]
     s = "".join(open(path).read().split())
@@ -159,6 +194,9 @@ def main(argv):
     for z in symbols:
         if what == "fewest":
             print(json.dumps(fewest(s, z, seconds)), flush=True)
+        elif what == "fewer":
+            out, status, info = fewer(s, z, int(argv[4]) if len(argv) > 4 else 20, seconds)
+            print(json.dumps(info | dict(status=status, fewer=out)), flush=True)
         else:
             out, status, info = others(s, z, int(argv[4]) if len(argv) > 4 else 20, seconds)
             print(json.dumps(info | dict(status=status, others=out)), flush=True)

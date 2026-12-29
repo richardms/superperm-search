@@ -27,6 +27,7 @@ sys.path.insert(0, str(ROOT / "experiments" / "region_walk"))
 import region  # noqa: E402
 import region_novel as novel  # noqa: E402
 import region_walk as walk  # noqa: E402
+import stored_strings as SS  # noqa: E402
 
 DATA = ROOT / "data" / "region_walk"
 WALKS = [json.loads(line) for line in gzip.open(DATA / "walks.jsonl.gz", "rt")]
@@ -118,10 +119,8 @@ def stored(length, paths):
     pat = re.compile("(?<![1-9])[1-7]{%d}(?![1-9])" % length)
     keys = set()
     for path in paths:
-        op = gzip.open if path.endswith(".gz") else open
-        with op(path, "rt") as fh:
-            for line in fh:
-                keys.update(walk.canon(w) for w in pat.findall(line))
+        for t in SS.texts(Path(path), DATA):  # but for the corpus's copies of this folder's strings
+            keys.update(walk.canon(w) for w in pat.findall(t))
     return keys
 
 
@@ -131,7 +130,7 @@ def named_in_data(names):
     for p in sorted((ROOT / "data").rglob("*")):
         if not p.is_file() or p.is_relative_to(DATA):
             continue
-        raw = [p.read_bytes()]
+        raw = [SS.contents(p, DATA)]
         if p.suffix == ".gz":
             raw = [gzip.decompress(raw[0])]
         elif p.suffix == ".xz":

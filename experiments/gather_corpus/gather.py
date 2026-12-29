@@ -90,6 +90,27 @@ SOURCES = [
       ["data/crossed_loops/strings_n7.jsonl"]),
     S("message_passing", "Loops chosen by message passing (belief propagation) with a beam search", 130, "2026-12-25",
       "new", ["origin/claude/mixed-finish:data/message_passing/strings_n7.jsonl"]),
+    # second gathering, 28 December.  New sources go at the end: other data files name gathered strings by line
+    S("edge_assembly", "Genetic algorithm: pieces of one known string put into another (edge assembly crossover)", 178,
+      "2026-12-26", "near relative", ["data/edge_assembly/new_strings.txt.gz"]),
+    S("symbol_reinsert", "One symbol taken out of the record and put back with one copy more", 182, "2026-12-27",
+      "near relative", ["data/symbol_reinsert/uphill_strings.jsonl.gz", "data/gap_move_codex/uphill_5906.json"]),
+    S("region_walk", "Walk from a known string that re-solves one region after another at equal length or one letter up",
+      194, "2026-12-27", "near relative", ["data/region_walk/new_strings_n7.txt"]),
+    S("price_walk", "Walk from a published 5,905 by exact re-solves of regions, at a price that pays for fewer rows", 140,
+      "2026-12-27", "new", ["data/price_walk/new_strings.txt"]),
+    S("price_walk", "Walk from a published 5,905 by exact re-solves of regions, at a price that pays for fewer rows", 226,
+      "2026-12-28", "new", ["data/price_walk_harvest/new_strings.txt.xz"]),
+    S("forced_hop", "Region of a published 5,905 re-solved so that the symbol that never hops must hop", 233,
+      "2026-12-28", "near relative", ["data/forced_hop/new_strings.txt"]),
+    S("every_hop_descent", "Exact re-solves one letter shorter around strings of 5,908 in which every symbol hops", 238,
+      "2026-12-28", "near relative", ["data/every_hop/new_strings.txt.xz"]),
+    S("pantone_price_walk", "Price walk from a Pantone-type string, trading heavy joins for loops", 242, "2026-12-28",
+      "new", ["data/empty_middle/new_strings.txt.xz"]),
+    S("pantone_kicks", "The Pantone-side price walks taken on by other regions, sideways steps and kicks", 247,
+      "2026-12-28", "new", ["data/sideways/new_strings.txt.xz", "data/sideways/sideways_runs.jsonl.gz"]),
+    S("price_oscillation", "Price walk that first pays more for loops, then for letters again", 249, "2026-12-28", "new",
+      ["data/oscillation/new_strings.txt.xz"]),
 ]
 # issue 73 records how each string was made
 HOW = {"crossing": ("crossing", "Two finishes of one main path crossed", "new"),
@@ -141,6 +162,20 @@ def words(text: str):
             if "0" in w:                                            # symbols 0 to 6
                 w = w.translate(str.maketrans("0123456", "1234567"))
             yield w, r
+
+
+def shorter_spelling(c: str) -> str | None:
+    """The canonical form of the shorter string that visits the permutations in the order of c, or None.
+
+    An order (of first visits, read from either end) spells its string tightly when each step overlaps as far as it
+    can.  A string that is longer than that is only a loose spelling of the shorter one."""
+    best = c
+    for w in (c, c[::-1]):
+        order = list(dict.fromkeys(p for i in range(len(w) - 6) if len(set(p := w[i:i + 7])) == 7))
+        text = order[0] + "".join(b[7 - next(k for k in range(1, 8) if a[k:] == b[:7 - k]):]
+                                  for a, b in zip(order, order[1:]))
+        best = min(best, text, key=len)
+    return canonical(best) if len(best) < len(c) else None
 
 
 def main_path_of(s: str):
@@ -314,6 +349,10 @@ def gather(project_files, public) -> tuple[list[dict], collections.Counter]:
             if tech != new[c]["technique"] and tech not in new[c].setdefault("also_found_by", []):
                 new[c]["also_found_by"].append(tech)
     for c, e in new.items():
+        if short := shorter_spelling(c):
+            e["loose_form_of"] = sha(short)
+            if e["relation"] == "new":                              # nothing new in a longer spelling
+                e["relation"] = "near relative"
         e["tree"] = bool(e["main_path"]) and agrees(e["main_path"], c)
         if not e["tree"] and (got := main_path_of(c)):
             e["main_path"], e["tree"] = got[0], True
@@ -337,8 +376,8 @@ def gather(project_files, public) -> tuple[list[dict], collections.Counter]:
     return first + entries, tally
 
 
-KEYS = ("sha", "length", "file", "line", "technique", "how", "issue", "found", "relation", "also_found_by", "published_as",
-        "family", "main_path", "rows", "value", "tree", "whole_3cycles", "source")
+KEYS = ("sha", "length", "file", "line", "technique", "how", "issue", "found", "relation", "loose_form_of", "also_found_by",
+        "published_as", "family", "main_path", "rows", "value", "tree", "whole_3cycles", "source")
 
 
 def read_index() -> list[dict]:

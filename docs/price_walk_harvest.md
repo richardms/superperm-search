@@ -133,7 +133,7 @@ the earliest string on the line the walks took at each length from 5,906 to 5,91
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | New classes | 158 | 159 | 185 | 147 | 145 | 102 | 65 | 15 | 4 |
 
-- They are not gathered into `data/corpus/`.
+- Those of at most 5,910 letters were gathered into [`data/corpus/`](../data/corpus/README.md) on 28 December.
 
 ## Data
 

@@ -111,6 +111,6 @@ symbol 5 never hops), at most 300 seconds a region:
 - `data/forced_hop/forced_hop_runs.jsonl.gz`: one line per region (field `run`, then the line of `forced_hop.py
   around`); `data/forced_hop/forced_hop_summary.json`: per run the settings, the counts, the regions out of time and
   the strings found, and the stored strings of their lengths; `data/forced_hop/new_strings.txt`: the new strings
-  found, one a line (not added to `data/corpus/`).
+  found, one a line (added to [`data/corpus/`](../data/corpus/README.md) on 28 December).
 - `tests/test_forced_hop_data.py`: every region once, the counts, every string found (every permutation, its hops, its
   kept pieces), and a few regions decided again.

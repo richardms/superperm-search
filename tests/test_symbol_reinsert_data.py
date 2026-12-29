@@ -113,7 +113,9 @@ def test_the_uphill_lists_are_complete_and_only_symbol_7_of_the_record_moves():
 
 def test_every_uphill_string_is_the_record_with_symbol_7_moved_and_new():
     W, own = reinsert.without(RECORD, "7")
-    corpus = set(json.loads(x)["sha"] for x in open(ROOT / "data" / "corpus" / "index.jsonl"))
+    # new when found; on 28 December they were gathered into the corpus themselves
+    corpus = {e["sha"] for e in map(json.loads, open(ROOT / "data" / "corpus" / "index.jsonl"))
+              if e["technique"] != "symbol_reinsert"}
     moves = [d for d in rows("uphill_strings.jsonl.gz") if d["source"] == "record"]
     for d in moves:
         t = d["string"]
