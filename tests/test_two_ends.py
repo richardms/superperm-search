@@ -9,8 +9,9 @@ pytest.importorskip("numba")
 pytest.importorskip("pysat")
 
 ROOT = Path(__file__).resolve().parents[1]
+BETWEEN = str(ROOT / "experiments" / "between_ends")
 sys.path.insert(0, str(ROOT))
-sys.path.insert(0, str(ROOT / "experiments" / "between_ends"))
+sys.path.insert(0, BETWEEN)
 sys.path.insert(0, str(ROOT / "experiments" / "sym_chains"))
 
 import bare_middle as BM  # noqa: E402
@@ -21,6 +22,13 @@ import record_middle as RM  # noqa: E402
 import two_ends  # noqa: E402
 from superperm.routes import lay, mirror, parse  # noqa: E402
 from chains import join_codes  # noqa: E402
+
+# Put between_ends last again (the tools above put it first when imported): it has a walk.py of its own, and
+# tests/test_symbol_reinsert.py, collected before this file, imports experiments/symbol_reinsert/walk.py by the
+# name `walk` only when its test runs.
+while BETWEEN in sys.path:
+    sys.path.remove(BETWEEN)
+sys.path.append(BETWEEN)
 
 RECORD = "4666446666[4321]6666466636666[4321]666646646666[4321]666646646666[4321]6666366646666[4321]6666446664"
 
