@@ -1,6 +1,7 @@
 """Recount archived runs, reconstruct all survivors and optionally replay the native searches."""
 
 import collections
+import functools
 import itertools
 import json
 import re
@@ -40,6 +41,34 @@ def canonical(route):
 def wider(route):
     rows = ROWS.findall(route)
     return len(rows) > 70 or any(d not in "643" or j not in ("", "321", "4321") for d, j in rows)
+
+
+@functools.lru_cache(maxsize=None)
+def order_key(route):
+    """Score and ordered rotation classes, starting at 1234567 in either direction."""
+
+    def order(text):
+        # check returns exits in traversal order, one per visited 1-cycle.
+        _, _, exits = verify.check(0, 144, 0, text, 20, 20, positive=False)
+        return tuple(verify.lookup[x] for x in exits)
+
+    return 20, min(order(route), order(mirror(route)))
+
+
+def diversity(routes):
+    spellings = set(map(canonical, routes))
+    scope = collections.defaultdict(set)
+    for s in spellings:
+        scope[order_key(s)].add(wider(s))
+    # Classify scope from all observed spellings. A mixed order has a
+    # standard representative and is counted separately from outside-only.
+    return dict(
+        spellings=len(spellings),
+        outside_spellings=sum(map(wider, spellings)),
+        orders=len(scope),
+        outside_orders=sum(kinds == {True} for kinds in scope.values()),
+        mixed_orders=sum(len(kinds) == 2 for kinds in scope.values()),
+    )
 
 
 def check_exact(route, item, native):
@@ -138,8 +167,9 @@ def pilot(native=False):
     for route, item in data["exact"].items():
         assert mirror(mirror(route)) == route
         check_exact(route, item, native)
-    unique = {canonical(s) for s in referenced}
-    assert len(unique) == 56 and sum(map(wider, unique)) == 44
+    assert diversity(referenced) == dict(
+        spellings=56, outside_spellings=44, orders=45, outside_orders=33, mixed_orders=0
+    )
     assert all(x["status"] == "dead" for x in data["exact"].values())
     counts = collections.defaultdict(collections.Counter)
     per_arm = collections.defaultdict(set)
@@ -156,10 +186,7 @@ def pilot(native=False):
                 runs_with_survivors=int(bool(hits)),
             )
             per_arm[tag].update(map(canonical, hits))
-    return {
-        tag: dict(counts[tag], distinct=len(per_arm[tag]), wider=sum(map(wider, per_arm[tag])))
-        for tag in sorted(counts)
-    }
+    return {tag: dict(counts[tag], **diversity(per_arm[tag])) for tag in sorted(counts)}
 
 
 if __name__ == "__main__":

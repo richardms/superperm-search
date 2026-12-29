@@ -1,6 +1,6 @@
 # Can MAP-Elites get past compulsory loops?
 
-**Yes, for individual paths.** In a short pilot, a new search using crossover produced 17 different paths that survived every compulsory attachment starting from the nine previously blocked routes. Of those, 11 use a pattern outside the standard search through 70 rows. Across both starting sets and all methods, the exact solver rejected all 56 distinct survivors. We have no 5,904-symbol string from this pilot.
+**Yes, for individual paths.** In a short pilot, starting from the nine previously blocked routes, the crossover variant found 15 distinct main paths that survived every compulsory attachment. Nine of these used patterns outside the standard search through 70 rows. Across both starting sets and all methods, the exact solver rejected all 56 surviving spellings of 45 main paths. We have no 5,904-symbol string from this pilot.
 
 [Search and verification code](../experiments/map_elites/) · [Local comparison](../experiments/map_elites/evidence/comparison.jsonl) · [Pilot records](../experiments/map_elites/evidence/pilot.json) · [Reproduction](../experiments/map_elites/README.md)
 
@@ -48,20 +48,24 @@ origin 4382
 
 The fourth policy adds suffix crossover, a coarse description of unusual joins and five-class rows, stronger selection and more weight on preserving attachment options. These changes were tested together. We cannot attribute the improvement to crossover alone.
 
-Each trial had a 3.2-second wall limit and stopped early at four survivors or when its visited set exceeded 250,000 entries. The table counts only seeds for which all four methods returned. A trial can produce several related paths. The distinct count collapses alphabet renamings and path reversal within a row of the table. Trial totals count repeated discoveries across trials.
+Each trial had a 3.2-second wall limit and stopped early at four survivors or when its visited set exceeded 250,000 entries. The table counts only seeds for which all four methods returned. A successful trial found at least one survivor. Occurrences include repeated discoveries across trials.
 
-| Starts | Policy | Successful trials | Survivor occurrences | Distinct | Outside standard family through 70 rows |
+We count diversity in two ways, separately within each table row. A **spelling** records row lengths and joins, identifying reversals. A **path** records the score and the order of rotation classes visited. We start at 1234567 in each direction and take the lexicographically smaller order. Different spellings can visit the same classes in the same order. We still check each spelling for completion.
+
+The [standard family through 70 rows](long_paths.md) uses lengths 6, 4 and 3 and joins 321 and 4321. The last two columns give total counts with counts outside this family in parentheses. We count a path as outside only if all its observed spellings in that sample lie outside. A path with both types is reported separately. This test concerns the scope of that particular search. It cannot establish novelty.
+
+| Starts | Policy | Successful trials | Occurrences | Spellings (outside) | Paths (outside) |
 |---|---|---:|---:|---:|---:|
 | Nine | Gaps | 0/13 | 0 | 0 | 0 |
 | Nine | Structural | 0/13 | 0 | 0 | 0 |
 | Nine | Structural + propagation | 0/13 | 0 | 0 | 0 |
-| Nine | Crossover | **10/13** | 40 | 17 | 11 |
-| Mixed | Gaps | 5/51 | 15 | 11 | 8 |
-| Mixed | Structural | 2/51 | 6 | 6 | 4 |
+| Nine | Crossover | **10/13** | 40 | 17 (11) | 15 (9) |
+| Mixed | Gaps | 5/51 | 15 | 11 (8) | 9 (6) |
+| Mixed | Structural | 2/51 | 6 | 6 (4) | 5 (3) |
 | Mixed | Structural + propagation | 0/51 | 0 | 0 | 0 |
-| Mixed | Crossover | **21/51** | 68 | 40 | 30 |
+| Mixed | Crossover | **21/51** | 68 | 40 (30) | 33 (23) |
 
-The full pilot includes the unmatched final trials. Across 266 trials, 65 written survivor routes reduced to **56** after mirror equivalence. Of those, **44** fall outside the [standard family through 70 rows](long_paths.md), which uses lengths 6, 4 and 3 and joins 321 and 4321. This comparison describes the scope of that search. It does not establish that a route is new to the wider literature. All 65 exact verdicts were reproduced locally. The longest replay took 36,938 nodes, below the one-million-node cap.
+Including unmatched final trials, the pilot made 71,358,227 attempts across 266 trials. The 65 written survivors reduced to **56 spellings** (44 outside) and **45 paths** (33 outside). Eleven paths had two spellings each. None had both types of spelling. All 65 exact verdicts were reproduced locally. The longest replay took 36,938 nodes, below the one-million-node cap.
 
 ## A second completion check
 
@@ -69,7 +73,7 @@ The native solver tries an orientation for each loop. A separate [Python solver]
 
 At each decision, take the component with fewest exits. A connected completion must use at least one of them, so branch on its first included exit and exclude earlier alternatives on later branches. A search that reaches a cap is inconclusive. Changing the initial alphabet changes tie breaking and provides another way to search the same tree of possibilities.
 
-The independent procedure accepted 92 witnessed forests when restricted to their listed loops. It rejected the nine blocked parents and **all 56 pilot survivor classes**. One initial traversal hit its 100,000-node limit. The final check varied the alphabet and obtained a completed rejection for every class.
+The independent procedure accepted 92 witnessed forests when restricted to their listed loops. It rejected the nine blocked parents and **all 56 pilot spellings**. One initial traversal hit its 100,000-node limit. The final check varied the alphabet and obtained a completed rejection for every spelling.
 
 ## Larger comparison
 

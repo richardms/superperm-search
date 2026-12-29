@@ -15,7 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
-from replay import canonical, wider, mirror
+from replay import canonical, diversity, mirror
 from check import evaluate, explain
 import verify as v
 
@@ -99,18 +99,17 @@ def groups(path, pilot=False):
             possible.setdefault(canonical(s), set()).add(r["status"])
     assert seen == set(range(count))
     for key, record in matched.items():
-        record["unique"] = len(by_arm[key])
-        record["wider"] = sum(map(wider, by_arm[key]))
+        record.update(diversity(by_arm[key]))
     totals.update(
         inputs=count,
         labelled=len(raw),
-        distinct=len(possible),
-        wider=sum(map(wider, possible)),
+        **diversity(possible),
         capped_replays=sum(r["status"] == "capped" for r in raw.values()),
     )
     for labels in possible.values():
         assert not {"dead", "word"}.issubset(labels)
-        totals["word" if "word" in labels else "dead" if "dead" in labels else "unresolved"] += 1
+        outcome = "word" if "word" in labels else "dead" if "dead" in labels else "unresolved"
+        totals[outcome + "_spellings"] += 1
     return dict(totals=dict(totals), matched=dict(matched), all_trials=dict(full)), raw
 
 
