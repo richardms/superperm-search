@@ -1,0 +1,218 @@
+{
+ "mmax": 68,
+ "vmin": 20,
+ "tests": 7,
+ "slack": 2,
+ "window": 6,
+ "nparts": 4096,
+ "split": 18,
+ "steps": 229703553550,
+ "window_steps": 11916588920,
+ "seconds": 82519,
+ "different": 1137496,
+ "by_rows": [
+  {
+   "rows": 40,
+   "listed": 6,
+   "pass": 4,
+   "different": 2,
+   "palindromes": 0
+  },
+  {
+   "rows": 41,
+   "listed": 3,
+   "pass": 1,
+   "different": 1,
+   "palindromes": 0
+  },
+  {
+   "rows": 42,
+   "listed": 19,
+   "pass": 9,
+   "different": 9,
+   "palindromes": 0
+  },
+  {
+   "rows": 43,
+   "listed": 71,
+   "pass": 5,
+   "different": 5,
+   "palindromes": 0
+  },
+  {
+   "rows": 44,
+   "listed": 244,
+   "pass": 57,
+   "different": 36,
+   "palindromes": 0
+  },
+  {
+   "rows": 45,
+   "listed": 468,
+   "pass": 44,
+   "different": 42,
+   "palindromes": 0
+  },
+  {
+   "rows": 46,
+   "listed": 1751,
+   "pass": 195,
+   "different": 171,
+   "palindromes": 1
+  },
+  {
+   "rows": 47,
+   "listed": 2925,
+   "pass": 223,
+   "different": 219,
+   "palindromes": 0
+  },
+  {
+   "rows": 48,
+   "listed": 10292,
+   "pass": 972,
+   "different": 678,
+   "palindromes": 3
+  },
+  {
+   "rows": 49,
+   "listed": 16307,
+   "pass": 851,
+   "different": 827,
+   "palindromes": 0
+  },
+  {
+   "rows": 50,
+   "listed": 55373,
+   "pass": 2603,
+   "different": 2193,
+   "palindromes": 1
+  },
+  {
+   "rows": 51,
+   "listed": 83989,
+   "pass": 2683,
+   "different": 2635,
+   "palindromes": 0
+  },
+  {
+   "rows": 52,
+   "listed": 245262,
+   "pass": 7775,
+   "different": 5892,
+   "palindromes": 3
+  },
+  {
+   "rows": 53,
+   "listed": 387807,
+   "pass": 7055,
+   "different": 6901,
+   "palindromes": 0
+  },
+  {
+   "rows": 54,
+   "listed": 1051161,
+   "pass": 17573,
+   "different": 14290,
+   "palindromes": 2
+  },
+  {
+   "rows": 55,
+   "listed": 1624705,
+   "pass": 16943,
+   "different": 16426,
+   "palindromes": 0
+  },
+  {
+   "rows": 56,
+   "listed": 4116753,
+   "pass": 37330,
+   "different": 28881,
+   "palindromes": 6
+  },
+  {
+   "rows": 57,
+   "listed": 6252317,
+   "pass": 34217,
+   "different": 33202,
+   "palindromes": 0
+  },
+  {
+   "rows": 58,
+   "listed": 14618260,
+   "pass": 62251,
+   "different": 51660,
+   "palindromes": 3
+  },
+  {
+   "rows": 59,
+   "listed": 22236913,
+   "pass": 58551,
+   "different": 56785,
+   "palindromes": 0
+  },
+  {
+   "rows": 60,
+   "listed": 50489172,
+   "pass": 101892,
+   "different": 81006,
+   "palindromes": 8
+  },
+  {
+   "rows": 61,
+   "listed": 73681597,
+   "pass": 85519,
+   "different": 82677,
+   "palindromes": 0
+  },
+  {
+   "rows": 62,
+   "listed": 157278731,
+   "pass": 126209,
+   "different": 105570,
+   "palindromes": 4
+  },
+  {
+   "rows": 63,
+   "listed": 227749031,
+   "pass": 105859,
+   "different": 102552,
+   "palindromes": 0
+  },
+  {
+   "rows": 64,
+   "listed": 161706822,
+   "pass": 149098,
+   "different": 119677,
+   "palindromes": 2
+  },
+  {
+   "rows": 65,
+   "listed": 231436573,
+   "pass": 112981,
+   "different": 108964,
+   "palindromes": 0
+  },
+  {
+   "rows": 66,
+   "listed": 439050,
+   "pass": 140698,
+   "different": 117386,
+   "palindromes": 4
+  },
+  {
+   "rows": 67,
+   "listed": 678217,
+   "pass": 103469,
+   "different": 99882,
+   "palindromes": 0
+  },
+  {
+   "rows": 68,
+   "listed": 56876930,
+   "pass": 122653,
+   "different": 98927,
+   "palindromes": 2
+  }
+ ]
+}

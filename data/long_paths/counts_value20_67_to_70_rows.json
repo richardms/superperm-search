@@ -1,0 +1,84 @@
+{
+ "mmax": 70,
+ "vmin": 20,
+ "tests": 7,
+ "slack": 2,
+ "window": 6,
+ "nparts": 16384,
+ "split": 18,
+ "steps": 702182965248,
+ "window_steps": 45106688560,
+ "seconds": 238552,
+ "by_rows": [
+  {
+   "rows": 67,
+   "listed": 655899422,
+   "pass": 103469,
+   "different": 99882,
+   "palindromes": 0,
+   "value_25": 13,
+   "results": {
+    "dead": 99882
+   },
+   "tools": {
+    "settle": 99882
+   },
+   "most_steps": 96
+  },
+  {
+   "rows": 68,
+   "listed": 943662,
+   "pass": 122653,
+   "different": 98927,
+   "palindromes": 2,
+   "value_25": 7,
+   "results": {
+    "dead": 98927
+   },
+   "tools": {
+    "settle": 98927
+   },
+   "most_steps": 63
+  },
+  {
+   "rows": 69,
+   "listed": 1891154,
+   "pass": 82846,
+   "different": 79468,
+   "palindromes": 0,
+   "value_25": 13,
+   "results": {
+    "dead": 79468
+   },
+   "tools": {
+    "settle": 79468
+   },
+   "most_steps": 52
+  },
+  {
+   "rows": 70,
+   "listed": 156310585,
+   "pass": 85731,
+   "different": 71690,
+   "palindromes": 1,
+   "value_25": 5,
+   "results": {
+    "dead": 71690
+   },
+   "tools": {
+    "settle": 71690
+   },
+   "most_steps": 126
+  }
+ ],
+ "all_rows_different": 1288654,
+ "rows_from": 67,
+ "rows_to": 70,
+ "main_paths": 349967,
+ "results": {
+  "dead": 349967
+ },
+ "median_steps": 2,
+ "most_steps": 126,
+ "verdicts_sha256": "2e38b83d2e8613056b026151ed63aacfb9d5b79874f7c71b7afeb7b956e93d60"
+}
