@@ -6,9 +6,9 @@ Finished part files (`pN.txt`) and `roots.txt` of three runs, state of 29 Decemb
 |---|---|---|---|
 | `l1new.zip` | 81 to 87 rows, 8192 parts | 8191, all but 5788 | `4b2a1e9209316dae6eee09ff9495cb55abd244425cb911ed479c9f0abd1600db` |
 | `l2new.zip` | 88 to 96 rows, 8192 parts | 8192, complete | `0c89eb69b043b2733bc00babbdb4ec74d943a9766aeaa53369021870aa5ca2f1` |
-| `split-5788.zip` | part 5788 of the first run, pieces 2200 to 7999 of 8000 | 5799, all but piece 7892 | `e3eb23058c3fa50d389fdecc5ac3cce5bbeaa980a62926d8ad246ecdc50019cf` |
+| `split-5788.zip` | part 5788 of the first run, pieces 2200 to 7999 of 8000 | 5800, complete | `11ad638cc130fb4201a951ae143dbdcd02e715c26355c79b758d3b40bb09c5b8` |
 
-Pieces 0 to 2199 of part 5788 were searched elsewhere and are not here. Piece 7892 was still running.
+Pieces 0 to 2199 of part 5788 were searched elsewhere and are not here.
 
 ## Programs
 
