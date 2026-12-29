@@ -3,8 +3,9 @@
 usage: finish_all.py OUT.jsonl RUN.jsonl...
 
 A main path works if its line in RUN.jsonl says so, or if RUN_decide.out (`decide_open.py`) says so for an open one.
-Main paths are taken once (`extend.ident`: the same for every spelling and for the mirror image), in the order the
-runs give them.  For each: every finish (`experiments/cross_finish/every.py`), the string built from it and checked,
+Main paths are taken once per finished length and `extend.ident` (the same for every spelling and for the mirror
+image), in the order the runs give them. The same 1-cycle order can be split into different numbers of rows,
+which changes its score and finished length.  For each: every finish (`experiments/cross_finish/every.py`), the string built from it and checked,
 its class (`region_novel.canon`: symbols renamed in order of appearance, the smaller of the two directions), and
 whether the class is stored in data/ (`stored_strings.stored`).  One line a string: run, path (its number here),
 route, M (1-cycles on the main path), L, every (complete: the list of finishes is proved whole), finishes, loops,
@@ -28,25 +29,31 @@ import every as EV  # noqa: E402
 import extend  # noqa: E402
 import region_novel as N  # noqa: E402
 import stored_strings as SS  # noqa: E402
-from superperm.routes import build_string  # noqa: E402
+from superperm.routes import build_string, lay, length_if_finished  # noqa: E402
 
 TOKEN = re.compile(r'\d|\[\d+\]')
 
 
+def work_key(route: str) -> tuple:
+    """Finished length and canonical 1-cycle order (issue 267)."""
+    k = lay(route, 7)
+    return length_if_finished(k.score, 7), extend.ident(route)
+
+
 def working(runs) -> dict:
-    """ident -> (route, run) for every main path that works, first spelling met."""
+    """(length, ident) -> (route, run) for every working main path, first spelling met."""
     paths = {}
     for f in runs:
         for x in open(f):
             r = json.loads(x)
             if r['result'] == 'works':
-                paths.setdefault(extend.ident(r['route']), (r['route'], Path(f).stem))
+                paths.setdefault(work_key(r['route']), (r['route'], Path(f).stem))
         dec = Path(str(f).replace('.jsonl', '_decide.out'))
         if dec.exists():
             for x in open(dec):
                 d = json.loads(x)
                 if d['result'] == 'works':
-                    paths.setdefault(extend.ident(d['route']), (d['route'], Path(f).stem))
+                    paths.setdefault(work_key(d['route']), (d['route'], Path(f).stem))
     return paths
 
 
