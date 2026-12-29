@@ -61,7 +61,7 @@ At 81 to 96 rows not one main has room: the searches never reached the last row 
 
 ## What is not covered
 
-- The lists of mains, and all long parts except number 5788, come from an earlier build. It compared floating-point sums with a margin of 0.01. The finish test and part 5788 compare whole numbers.
+- The lists of mains, and all long parts except number 5788, come from an earlier build. It compared floating-point sums with a margin of 0.01. The finish test and part 5788 compare whole numbers. For mains of at most 76 rows that build listed every main that passes the two support tests. The current one also drops mains without room, so it gives shorter lists: at 43:233 it lists 29,295 of the 30,096, at 44:238 98,059 of the 110,306. To get the lists with the hashes of `mains.tsv.gz`, use the first version (commit 385ee3d).
 - The searches cover ordinary mains. The five options with a four on the main belong to Stage 7.
 - The 46 pairs of 9 to 44 rows. On samples, 44:238 (110,306 mains) needs about 6 hours on four threads, 43:233 about 5 and 42:228 about 12. From 41 rows down a single main takes from about 15 seconds on one thread to more than a minute. For mains of at most 34 rows, companions with a four would need a program of their own.
 
