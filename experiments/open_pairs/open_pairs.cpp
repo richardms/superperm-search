@@ -252,6 +252,7 @@ int main(int c,char**v){
   need(c>=7,"usage: open_pairs R:M[,R:M...] THREADS OUTDIR PARTS FIRST LAST [chain.txt]");
   auto env=[](const char*n,int d){ const char*s=getenv(n); return s?atoi(s):d; };
   plain=env("PLAIN",0); from=env("FROM",40); listing=env("MAINS",0); LK=env("LK",300); LG=env("LG",1); LF=env("LF",44); LMAIN=env("LMAIN",1000); step=env("STEP",3); most_=env("MOST",16);
+  need(plain||LF>ROOTROW,"LF must exceed ROOTS unless PLAIN=1"); // speculative weighted look must not emit roots
   build(); { ifstream f(c>7?v[7]:"chain.txt"); int k=0; while(k<600&&f>>hmin[k])k++; need(k>96,"no chain row"); for(;k<600;k++)hmin[k]=9999; }
   { stringstream ss(v[1]); string t; while(getline(ss,t,',')){ int r=0,m=0; need(sscanf(t.c_str(),"%d:%d",&r,&m)==2&&r>ROOTROW&&r<=96&&6*r-m>=0&&6*r-m<HM,"bad target"); T.push_back({r,6*r-m}); } }
   need(!T.empty()&&T.size()<=64,"1 to 64 targets"); tables();

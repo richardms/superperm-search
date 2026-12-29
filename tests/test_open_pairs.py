@@ -76,6 +76,20 @@ def test_damaged_and_foreign_files_stop_the_run(tmp_path):
 
 
 @needs_build
+def test_weighted_look_not_allowed_during_root_generation(tmp_path):
+    prog = build(tmp_path, "open_pairs", "-DROOTS=14")
+    import os
+    def run(**kwargs):
+        env = dict(os.environ, SPLIT="0/5", LF="9", LK="10", **kwargs)
+        return subprocess.run([str(prog), "15:84", "1", str(tmp_path / "out"), "1", "0", "1"],
+                              cwd=HERE, env=env, capture_output=True)
+    bad = run(PLAIN="0")
+    assert bad.returncode != 0 and b"LF must exceed ROOTS" in bad.stderr
+    assert not (tmp_path / "out").exists()
+    assert run(PLAIN="1").returncode == 0
+
+
+@needs_build
 def test_duplicate_finish_chunk_stops_run(tmp_path):
     prog = build(tmp_path, "finish")
     listing = tmp_path / "mains.txt"

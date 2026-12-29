@@ -79,6 +79,9 @@ python check_parts.py finish OUT MAINS CHUNK
 New-build receipts include the part/chunk number and (for main enumeration) listing mode.
 Their run version is different: use a **new output directory** for new builds,
 and the original binary for resuming existing runs; do not rewrite old receipts.
+New builds also reject weighted look-ahead at or before root generation
+(`LF <= ROOTS` unless `PLAIN=1`), which can duplicate or renumber roots.
+The normal setting `LF=44` is unaffected for ROOTS=8 or 14.
 For an explicitly legacy structural check of earlier files, use:
 
 ```
