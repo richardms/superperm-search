@@ -4,8 +4,8 @@
 
 Every fifth seed aims at 5,905 (TG=15, a running check that the search can succeed), the others at 5,904 (TG=20).
 A part takes about 1 to 3 minutes. It starts no new part after STOP_AT or once the file named by PCSHARE_REQUEST
-exists, waits for the running parts, writes summary.json and exits 0.  A finish of 5,904 (a W line with value 20)
-is copied to FOUND.txt at once.
+exists, waits for the running parts, writes summary.json and exits 0.  On completion of a part, a finish of 5,904 (a W line with value 20)
+is copied to FOUND.txt even in a 5,905 calibration part.
 """
 import collections
 import datetime
@@ -51,9 +51,10 @@ def main(exe, out, threads, stop_at, first=FIRST):
                 errors.append((seed, code))
                 return
             wins = [x for x in lines if x.startswith("W")]
-            if wins and target == "20":
+            wins5904 = [x for x in wins if x.split()[1] == "20"]
+            if wins5904:
                 with lock, open(out / "FOUND.txt", "a") as f:
-                    f.write("\n".join(wins) + "\n")
+                    f.write("\n".join(wins5904) + "\n")
             os.replace(part, done)
             print(done.name, "hits", len(lines) - 1, "finishes", len(wins), flush=True)
 
@@ -74,6 +75,8 @@ def main(exe, out, threads, stop_at, first=FIRST):
                 c["seconds"] += round(float(v[-1]))
             else:
                 c[{"0": "dead", "1": "finish", "-1": "open"}[v[4]]] += 1
+                if v[0] == "W":
+                    c["finish_value_" + v[1]] += 1
     (out / "summary.json").write_text(json.dumps(total, indent=1))
     print(json.dumps(total), "errors", errors, flush=True)
     return 1 if errors else 0
