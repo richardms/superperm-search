@@ -1,0 +1,403 @@
+{
+ "issue": 289,
+ "starts": {
+  "5910": {
+   "classes": 143,
+   "M": {
+    "225": 3,
+    "230": 5,
+    "235": 3,
+    "245": 10,
+    "250": 26,
+    "255": 18,
+    "260": 4,
+    "265": 12,
+    "270": 28,
+    "275": 22,
+    "280": 8,
+    "285": 3,
+    "290": 1
+   }
+  },
+  "5911": {
+   "classes": 103,
+   "M": {
+    "205": 3,
+    "210": 4,
+    "215": 1,
+    "220": 6,
+    "225": 16,
+    "230": 11,
+    "235": 7,
+    "240": 4,
+    "245": 16,
+    "250": 22,
+    "255": 9,
+    "260": 3,
+    "265": 1
+   }
+  }
+ },
+ "runs": {
+  "u10_9": {
+   "starts": "s5910",
+   "start_count": 143,
+   "starts_done": 143,
+   "start_length": 5910,
+   "length": 5909,
+   "cut": 8,
+   "laid_back_at_most": 10,
+   "joins": "all3",
+   "cap": 10000,
+   "sat_limit": {
+    "3": 15,
+    "60": 128
+   },
+   "laid": 830117,
+   "dead": 798465,
+   "sat_dead": 30646,
+   "works": 36,
+   "sat_works": 701,
+   "sat_open": 269,
+   "retried": 269,
+   "retry": {
+    "dead at 1800 s": 12,
+    "dead at 60 s": 223,
+    "open at 60 s": 34
+   },
+   "working_main_paths": 698,
+   "lowest_working_M": 235
+  },
+  "v9_8a": {
+   "starts": "w9_p1",
+   "start_count": 55,
+   "starts_done": 55,
+   "start_length": 5909,
+   "length": 5908,
+   "cut": 8,
+   "laid_back_at_most": 10,
+   "joins": "all3",
+   "cap": 10000,
+   "sat_limit": {
+    "60": 55
+   },
+   "laid": 8112,
+   "dead": 7281,
+   "sat_dead": 831,
+   "works": 0,
+   "sat_works": 0,
+   "sat_open": 0,
+   "retried": 0,
+   "retry": {},
+   "working_main_paths": 0,
+   "lowest_working_M": null
+  },
+  "v9_8b": {
+   "starts": "w9_p2",
+   "start_count": 310,
+   "starts_done": 310,
+   "start_length": 5909,
+   "length": 5908,
+   "cut": 8,
+   "laid_back_at_most": 10,
+   "joins": "all3",
+   "cap": 10000,
+   "sat_limit": {
+    "60": 310
+   },
+   "laid": 85672,
+   "dead": 83532,
+   "sat_dead": 2140,
+   "works": 0,
+   "sat_works": 0,
+   "sat_open": 0,
+   "retried": 0,
+   "retry": {},
+   "working_main_paths": 0,
+   "lowest_working_M": null
+  },
+  "u11_10": {
+   "starts": "s5911",
+   "start_count": 103,
+   "starts_done": 103,
+   "start_length": 5911,
+   "length": 5910,
+   "cut": 8,
+   "laid_back_at_most": 10,
+   "joins": "all3",
+   "cap": 10000,
+   "sat_limit": {
+    "3": 103
+   },
+   "laid": 2019176,
+   "dead": 1846811,
+   "sat_dead": 169031,
+   "works": 31,
+   "sat_works": 1585,
+   "sat_open": 1718,
+   "retried": 1718,
+   "retry": {
+    "dead at 1800 s": 8,
+    "dead at 60 s": 1403,
+    "open at 60 s": 304,
+    "works at 60 s": 3
+   },
+   "working_main_paths": 1531,
+   "lowest_working_M": 210
+  },
+  "v10_9a": {
+   "starts": "w10_p1",
+   "start_count": 12,
+   "starts_done": 12,
+   "start_length": 5910,
+   "length": 5909,
+   "cut": 8,
+   "laid_back_at_most": 10,
+   "joins": "all3",
+   "cap": 10000,
+   "sat_limit": {
+    "3": 12
+   },
+   "laid": 2369,
+   "dead": 1956,
+   "sat_dead": 411,
+   "works": 0,
+   "sat_works": 0,
+   "sat_open": 2,
+   "retried": 2,
+   "retry": {
+    "dead at 60 s": 2
+   },
+   "working_main_paths": 0,
+   "lowest_working_M": null
+  },
+  "v9_8c": {
+   "starts": "w9_p3",
+   "start_count": 9,
+   "starts_done": 9,
+   "start_length": 5909,
+   "length": 5908,
+   "cut": 8,
+   "laid_back_at_most": 10,
+   "joins": "all3",
+   "cap": 10000,
+   "sat_limit": {
+    "60": 9
+   },
+   "laid": 2081,
+   "dead": 1751,
+   "sat_dead": 330,
+   "works": 0,
+   "sat_works": 0,
+   "sat_open": 0,
+   "retried": 0,
+   "retry": {},
+   "working_main_paths": 0,
+   "lowest_working_M": null
+  },
+  "v10_9b": {
+   "starts": "w10_p2",
+   "start_count": 94,
+   "starts_done": 94,
+   "start_length": 5910,
+   "length": 5909,
+   "cut": 8,
+   "laid_back_at_most": 10,
+   "joins": "all3",
+   "cap": 10000,
+   "sat_limit": {
+    "3": 94
+   },
+   "laid": 13293,
+   "dead": 10422,
+   "sat_dead": 2842,
+   "works": 0,
+   "sat_works": 0,
+   "sat_open": 29,
+   "retried": 29,
+   "retry": {
+    "dead at 60 s": 24,
+    "open at 60 s": 5
+   },
+   "working_main_paths": 0,
+   "lowest_working_M": null
+  }
+ },
+ "lengths": {
+  "5909": {
+   "working_main_paths": 698,
+   "main_paths_by_M": {
+    "235": 1,
+    "240": 6,
+    "245": 18,
+    "250": 38,
+    "255": 73,
+    "260": 81,
+    "265": 46,
+    "270": 38,
+    "275": 73,
+    "280": 114,
+    "285": 113,
+    "290": 68,
+    "295": 23,
+    "300": 6
+   },
+   "lists": {
+    "complete": 698
+   },
+   "found_added": 0,
+   "new_strings": 6048,
+   "new_by_M": {
+    "235": 3,
+    "240": 30,
+    "245": 107,
+    "250": 236,
+    "255": 460,
+    "260": 594,
+    "265": 456,
+    "270": 343,
+    "275": 669,
+    "280": 1126,
+    "285": 1175,
+    "290": 676,
+    "295": 148,
+    "300": 25
+   }
+  },
+  "5910": {
+   "working_main_paths": 1531,
+   "main_paths_by_M": {
+    "210": 3,
+    "215": 12,
+    "220": 31,
+    "225": 60,
+    "230": 109,
+    "235": 129,
+    "240": 110,
+    "245": 114,
+    "250": 184,
+    "255": 291,
+    "260": 289,
+    "265": 150,
+    "270": 43,
+    "275": 6
+   },
+   "lists": {
+    "cap": 11,
+    "complete": 1520
+   },
+   "found_added": 4,
+   "new_strings": 24970,
+   "new_by_M": {
+    "210": 30,
+    "215": 150,
+    "220": 358,
+    "225": 733,
+    "230": 1428,
+    "235": 1686,
+    "240": 1646,
+    "245": 2187,
+    "250": 3847,
+    "255": 5652,
+    "260": 4724,
+    "265": 2019,
+    "270": 460,
+    "275": 50
+   }
+  }
+ },
+ "route_scan": {
+  "routes": 1696442,
+  "read": 715560,
+  "stored": 1,
+  "main_path_files": [
+   "data/gap_up/main_paths.jsonl.xz",
+   "data/gap_walk/main_paths.jsonl.xz",
+   "data/glue/main_paths.jsonl.xz",
+   "data/menu/main_paths.jsonl.xz",
+   "data/mixed_finish/main_paths_5904.jsonl.gz",
+   "data/mixed_finish/main_paths_5905.jsonl.gz",
+   "data/near_mirror/defect_10_on_shorter_main_paths.jsonl",
+   "data/pantone_menu/main_paths.jsonl.xz",
+   "data/record_range/stored_5906_main_paths.jsonl.xz",
+   "data/segments/main_paths.jsonl.xz",
+   "data/set_walk/new_main_paths.jsonl",
+   "data/wider_wall/main_paths.jsonl.gz",
+   "data/works_or_dead/working_main_paths.jsonl"
+  ]
+ },
+ "frontier_before": {
+  "175": 5913,
+  "177": 5916,
+  "180": 5913,
+  "185": 5912,
+  "190": 5912,
+  "195": 5912,
+  "197": 5915,
+  "200": 5912,
+  "205": 5911,
+  "210": 5911,
+  "215": 5911,
+  "220": 5911,
+  "222": 5914,
+  "225": 5910,
+  "230": 5910,
+  "235": 5910,
+  "240": 5911,
+  "242": 5913,
+  "245": 5910,
+  "250": 5909,
+  "255": 5909,
+  "260": 5909,
+  "265": 5908,
+  "267": 5912,
+  "270": 5908,
+  "272": 5912,
+  "275": 5908,
+  "277": 5912,
+  "280": 5907,
+  "285": 5907,
+  "290": 5907,
+  "295": 5907,
+  "297": 5911,
+  "300": 5907
+ },
+ "new_below_frontier": [
+  [
+   5909,
+   235,
+   3
+  ],
+  [
+   5909,
+   240,
+   30
+  ],
+  [
+   5909,
+   245,
+   107
+  ],
+  [
+   5910,
+   210,
+   30
+  ],
+  [
+   5910,
+   215,
+   150
+  ],
+  [
+   5910,
+   220,
+   358
+  ],
+  [
+   5910,
+   240,
+   1646
+  ]
+ ],
+ "new_strings": 31018
+}
