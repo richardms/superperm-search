@@ -2,14 +2,15 @@
 
 Issue [#254](https://github.com/richardms/superperm-search/issues/254). Tools in `experiments/long_paths/`, data in `data/long_paths/`, tests in `tests/test_long_paths.py`.
 
-[Every main path](every_path.md) (#109) lists the main paths of the record's make (rows of 6, 4 and 3, joins 321 and [4321]) of value 20, the value a string of 5,904 letters needs, up to 58 rows. Its cost doubles with every row. This note measures where that search spends its steps, adds three tests that are applied to every partial main path, and takes the list to 66 rows.
+[Every main path](every_path.md) (#109) lists the main paths of the record's make (rows of 6, 4 and 3, joins 321 and [4321]) of value 20, the value a string of 5,904 letters needs, up to 58 rows. Its cost doubles with every row. This note measures where that search spends its steps, adds three tests that are applied to every partial main path, and takes the list to 70 rows.
 
 ## In short
 
 - **The same list, about 17 times cheaper at 58 rows.** The new lister returns exactly the 164,070 main paths of #109 with 5.4e8 steps instead of 9.0e9, in 2.5 minutes of one core instead of 44.
-- **No string of 5,904 letters on this make through 66 rows.** 774,617 more main paths of 59 to 66 rows pass the first test; the exact finisher proves every one dead (half of them within 2 steps, the most 992). Through 64 rows this is a second count, with our own programs, of a part of a published result; 65 and 66 rows are beyond every search we know of.
+- **No string of 5,904 letters on this make through 70 rows.** 1,124,584 more main paths of 59 to 70 rows pass the first test; the exact finisher proves every one dead (half of them within 2 steps, the most 992). Through 64 rows this is a second count, with our own programs, of a part of a published result; 65 to 70 rows are beyond every search we know of. 70 rows is the length of the record's own main path of this make.
+- **The passing main paths thin out.** Their number by rows peaks at 64 rows (119,677) and falls to 71,690 at 70 rows, while the search grows 1.75 times a row.
 - **The gain is a fixed factor, not a slower growth.** The steps still grow about 1.8 times with every row (2.1 before). Section 2 says why: the search is bounded from below by the number of partial main paths that still have a continuation of value 20, and that number grows as fast as the old search.
-- **What it costs to go on** (one make, measured speed, section 6): 68 rows about 15 core-hours, 70 rows about 50, 72 rows about 160, 74 rows about 520.
+- **What it costs to go on** (section 6): 72 rows about 2.2e12 steps, 200 to 300 thread-hours of the PC; 74 rows about 6.6e12 steps. 72 rows is running.
 
 ## 1 The search and its three tests
 
@@ -38,7 +39,7 @@ Measured on the list of value 20 up to 50 rows (26,096,960 steps, 144,054 main p
 
 - **Nine steps in ten are spent in subtrees that end one unit of value short.** For sampled dead subtrees the best value still within reach was exactly one below what was needed, while g allowed 2 to 4 more. The cause is the path as a whole, which has used the 2-cycles a dense continuation needs. Knowing only the last rows recovers a part of it: with the last 3 rows 26.1 million steps become 8.9 million, with 6 rows 6.8 million, with 12 rows 5.0 million, against 1.9 million for a perfect bound.
 - **A main path that fails the first test was lost 10 to 20 rows before its end** (the row at which its first stranded 1-cycle appeared, for the 135,693 failing ones). The reach test acts there.
-- **Growth with every row** (from the lists to 46, 48, 50, 52 and 54 rows): all steps 2.1, steps with a main path of value 20 below 2.1, those the reach test leaves 1.95, steps with a passing main path below 1.65, passing main paths 1.4 (1.1 at 59 to 66 rows). A test on partial main paths can at best bring the search down to the third of these numbers unless it foresees the first test many rows ahead. None of the tests tried does.
+- **Growth with every row** (from the lists to 46, 48, 50, 52 and 54 rows): all steps 2.1, steps with a main path of value 20 below 2.1, those the reach test leaves 1.95, steps with a passing main path below 1.65, passing main paths 1.4 (falling after 64 rows). A test on partial main paths can at best bring the search down to the third of these numbers unless it foresees the first test many rows ahead. None of the tests tried does.
 
 ## 3 Checks
 
@@ -65,6 +66,10 @@ The 66-row run was checked part by part after it ended: all 1,024 parts are ther
 | 60 | | 1,945,165,082 | 9 min | 301,861 |
 | 64 | | 22,477,766,470 | 1.6 h | 712,337 |
 | 66 | | 72,818,548,327 | 4.7 h | 938,687 |
+| 68 | | 229,703,553,550 | 22.9 h on the PC | 1,137,496 |
+| 70 | | 702,182,965,248 | 66.3 h on the PC | 1,288,654 |
+
+To 66 rows the time is of cores of the cloud machine (4.3 million steps a second); 68 and 70 rows ran on 9 to 22 threads of a 12-core PC (2.8 to 2.9 million steps a thread-second), with a build for Windows that gives the known steps and passes at 54 rows exactly.
 
 New main paths that pass the first test, and their verdicts (`settle` with 1,000 steps, the SAT finisher was never needed):
 
@@ -78,11 +83,17 @@ New main paths that pass the first test, and their verdicts (`settle` with 1,000
 | 64 | 119,677 | 2 | 119,677 |
 | 65 | 108,964 | 0 | 108,964 |
 | 66 | 117,386 | 4 | 117,386 |
-| all | 774,617 | 18 | 774,617 |
+| 67 | 99,882 | 0 | 99,882 |
+| 68 | 98,927 | 2 | 98,927 |
+| 69 | 79,468 | 0 | 79,468 |
+| 70 | 71,690 | 1 | 71,690 |
+| all | 1,124,584 | 21 | 1,124,584 |
 
-**Every one is dead.** Half are dead within 2 steps of the exact finisher, the most 992. 37 of them have value 25, the rest value 20.
+**Every one is dead.** Half are dead within 2 steps of the exact finisher, the most 992. 75 of them have value 25, the rest value 20.
 
-The number of passing main paths hardly grows here (about 1.1 a row from 59 to 66 rows), far slower than the search.
+The number of passing main paths grows slowly to 64 rows and then falls, while the search keeps growing.
+
+The run to 70 rows (16,384 parts) and the run to 68 rows (4,096 parts) list the same 973,426 main paths of 59 to 68 rows, and the run to 70 rows lists the same 774,617 main paths of 59 to 66 rows as the run to 66 rows. So every number of rows up to 68 has two runs with different parts that agree; 69 and 70 rows have one.
 
 ## 5 Tried, no gain
 
@@ -95,14 +106,12 @@ The number of passing main paths hardly grows here (about 1.1 a row from 59 to 6
 
 ## 6 The cost of longer lists
 
-Measured: 4.3 million steps a second on one core of the cloud machine (the small searches included), and a growth of 1.80 a row from 64 to 66 rows.
+Steps of the runs: 64 rows 2.25e10, 66 rows 7.28e10, 68 rows 2.30e11, 70 rows 7.02e11. The growth is 1.80, 1.78 and 1.75 a row.
 
-| rows up to | steps (estimate) | core-hours |
+| rows up to | steps (estimate) | thread-hours of the PC |
 |---|---:|---:|
-| 68 | 2.4e+11 | 15 |
-| 70 | 7.6e+11 | 50 |
-| 72 | 2.5e+12 | 160 |
-| 74 | 8.0e+12 | 520 |
+| 72 | 2.2e12 | 200 to 300 |
+| 74 | 6.6e12 | 600 to 900 |
 
 The wider make (rows of 5, every join of three letters), which is the make of the ends of the known main paths of 5,905, grows by about 3 a row. The same tests apply to it (section 3), but 66 rows of it are out of reach this way.
 
@@ -110,7 +119,7 @@ The wider make (rows of 5, every join of three letters), which is the make of th
 
 - One make: rows of 6, 4 and 3, joins 321 and [4321]. Only one of the 91 known main paths of 5,905 is of this make.
 - "Dead" is a proof that no set of whole 2-cycles finishes the main path. Finishes of other kinds are not covered.
-- One program for the lists above 58 rows. It is checked against the old lister where that reaches, and its tests are proofs, but 59 rows and more have no second count of ours.
+- One program for the lists above 58 rows. It is checked against the old lister where that reaches, and its tests are proofs, but 59 rows and more have no count by a second program. Runs of this program with different parts agree up to 68 rows.
 - The estimate of section 6 assumes that the growth stays as it is.
 
 ## 8 Files and commands
@@ -122,7 +131,7 @@ The wider make (rows of 5, every join of three letters), which is the make of th
 - `experiments/long_paths/collect.py OUT.jsonl COUNTS.json MINROWS PART.txt ...`: one main path of each mirror pair, counts by rows. It takes a run only if every part is there once and the lines of every part agree with the part's receipt (the number of main paths for every number of rows and value class), and it writes one line for each part with its counts and checksum.
 - `experiments/long_paths/pack.py NAME OUTDIR DECIDED.jsonl KEPT.jsonl COUNTS.json MINROWS MAXROWS`: the data files, for an explicit range of rows.
 - `experiments/long_paths/viz/`: an animated replay of the whole search to 44 rows (`index.html`; `make_trace.py TABLE 44 20 trace.json` records it).
-- `data/long_paths/counts_value20_59_to_66_rows.json` and `verdicts_value20_59_to_66_rows.jsonl.gz`: every new main path that passes the first test, with its verdict. `parts_value20_to_66_rows.jsonl`: the 1,024 parts of the run, with what the lister counted in each and the checksum of what it wrote.
+- `data/long_paths/counts_value20_59_to_66_rows.json` and `verdicts_value20_59_to_66_rows.jsonl.gz`: every new main path that passes the first test, with its verdict. `parts_value20_to_66_rows.jsonl`: the 1,024 parts of the run, with what the lister counted in each and the checksum of what it wrote. The same three files for 67 to 70 rows (`..._67_to_70_rows`, `parts_value20_to_70_rows.jsonl`), and for the run to 68 rows its counts and parts (`run_value20_to_68_rows.json`, `parts_value20_to_68_rows.jsonl`).
 
 ```
 g++ -O3 -march=native -std=c++17 -o longpaths experiments/long_paths/longpaths.cpp
