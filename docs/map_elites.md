@@ -186,4 +186,22 @@ Across both methods, 84 spellings represented 57 orders and 55 completion proble
 
 Keep ordinary crossover. This discount yielded about 30% fewer different problems per CPU hour in this sample. The paired results offer little evidence that discouraging previously successful parents helps, and the discount cannot change which survivor appears first. A next test could diversify the initial routes before the first survivor, matching the CPU budget and counting problems absent from the same frozen archive. The present experiment cannot rule out other ways to encourage diversity.
 
+## Starting routes before the first survivor
+
+We moved the diversity choice to the start of the trial. The comparison uses ordinary crossover throughout. We vary two things separately, the pool of routes and how we pick twelve of them.
+
+| Pool | Routes | Source |
+|---|---:|---|
+| Original | 273 | The previous mixed starting pool, with up to ten gaps |
+| Published | 288 | Three equal samples of previously rejected paths through 70 rows |
+| Previous survivors | 372 | One representative of every fixed-path completion problem in the 40-input study |
+
+The published pool contains 96 paths from each of the [through 58](every_path.md), [59 to 66 and 67 to 70](long_paths.md) row archives. Within each band, we sort the 1,024 largest recorded step counts in descending order and break ties by route text. We take the first 96 distinct loop problems absent from the old starting routes and the 40-input archive. This biases the pool towards harder cases under the earlier solver. It is not a uniform sample of all paths. For previous survivors we take the lexicographically first mirror-normalised spelling of each problem. A rejection applies to the unedited path. Its neighbours can have different completion options.
+
+**Random** sampling makes twelve uniform draws with replacement, as in the mixed baseline. **Spread** sampling begins with the same first draw. Each further draw maximises the smallest distance to any route already chosen. Distance is the count of differing bits across the 720 occupied-class flags and 840 usable-loop flags in the canonical direction. A seeded shuffle breaks ties. This gives twelve different keys. The comparison includes the effect of avoiding duplicates. Several starting routes can still compete for one archive cell.
+
+We use 24 seeds, rotating the execution order of the six conditions. Each trial starts a fresh archive. We reset the random generator before editing to keep the initial edit seed the same despite any tie breaking during insertion. Every trial makes 240,000 attempts on one CPU thread. We suppress the original seed spellings, the twelve selected starters and their reversals. All subsequent surviving spellings are retained for checking.
+
+We count a completion problem as **fresh** only if its exact masks are absent from the entire 40-input archive and all three starting pools, including unselected routes and the nine earlier failures. This is a comparison with a fixed reference set. Different keys may still be equivalent under other symmetries. We make no claim of global novelty.
+
 These samples leave the independent exhaustive folding search unchanged.

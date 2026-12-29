@@ -68,4 +68,10 @@ Recount the [saved local comparison](evidence/novelty.json) with `python -I -B n
 
 For a fresh local comparison, build once and run `python -I -B run_arms.py DIRECTORY` in this folder with an empty output directory. Use `--preview` for the first four scheduled trials. Omitting the flag continues from the same directory and validates previously saved files. The manifest pins the executables, input archive and search sources. On the shared PC use the installed one-thread `fold-perm-pilot` wrapper with `--checkpoint`, respecting all holds. Run the bounded recount and timing tests separately. The original timed study and this comparison require no new cloud submissions.
 
+## Starting-route comparison
+
+[Start selection](start_sets.py) builds the original, published and previous-survivor pools. [The driver](starts/run_arms.py) uses ordinary crossover with twelve supplied starters. [The recount](starts/recount.py) checks the schedule, recomputes the initial distances, distinguishes the first survivor from the first fresh problem and verifies the saved frequencies. It uses the same whole-loop keys as the larger study.
+
+For a fresh generation run use `python -I -B starts/run_arms.py DIRECTORY` with an empty output directory and the three published verdict archives from `data/every_path` and `data/long_paths`. The optional `--preview` runs the first six of the 144 trials. Omit it to continue. Use the same PC Share controls as for the prior local comparison, including `--checkpoint` and any applicable `--pause-file PATH` arguments. The new native `starts` mode leaves the older comparison modes available.
+
 No result here is imported into a production ledger. Search caps and incomplete trials are not proofs.

@@ -425,6 +425,7 @@ struct Run {
     int policy, source;
     const History *history;
     bool discount;
+    bool supplied = false;
     int changedParents = 0;
     vector<Elite> elites;
     map<array<int, 5>, int> pos;
@@ -616,6 +617,8 @@ struct Run {
         double priority = quality;
         if (history && !initial && full && !s.gaps && !s.bad) {
             auto n = history->counts(p.z);
+            if (supplied)
+                cout << "F " << attempts << "\n";
             cout << "D " << p.origin << " " << show(p.z) << " " << n.first << " " << n.second
                  << "\n";
             // Both arms still emit every survivor and keep the usual quality
@@ -633,9 +636,25 @@ struct Run {
                 v = {p, quality, b.score, priority};
         }
     }
-    void run(int ms, int fixed) {
+    void run(int ms, int fixed, int startSeed = 0) {
         auto tick = Clock::now();
-        if (source == 0) {
+        if (startSeed) {
+            supplied = true;
+            for (int h = 0; h < 12; h++) {
+                string text;
+                cin >> text;
+                assert(cin);
+                Path p = {0, parse(text)};
+                Board b;
+                bool ok = b.replay(p);
+                assert(ok && b.score == 20);
+                consider(p, true);
+            }
+            cout << "I " << elites.size() << "\n";
+            // Tie breaking during insertion can consume different numbers of
+            // draws. Reset before the first edit of each matched trial.
+            rng.seed(startSeed);
+        } else if (source == 0) {
             for (int i = 0; i < 9; i++)
                 consider(seeds[i], true);
         } else {
@@ -721,7 +740,8 @@ int main(int argc, char **argv) {
         return 0;
     }
     History previous;
-    bool variety = argc == 2 && string(argv[1]) == "variety";
+    bool supplied = argc == 2 && string(argv[1]) == "starts";
+    bool variety = supplied || (argc == 2 && string(argv[1]) == "variety");
     assert(argc == 1 || variety);
     if (variety)
         previous.load();
@@ -733,7 +753,8 @@ int main(int argc, char **argv) {
         assert((b == 0 || b == 1) && seed > 0 && ms > 0 && ms <= 60000 && fixed >= 0);
         assert(variety ? ((a == 3 || a == 4) && fixed > 0 && fixed <= 240000)
                        : (a >= 0 && a <= 3));
-        Run(a, b, seed, variety ? &previous : nullptr).run(ms, fixed);
+        assert(!supplied || (a == 3 && b == 1));
+        Run(a, b, seed, variety ? &previous : nullptr).run(ms, fixed, supplied ? seed : 0);
     }
     return 0;
 }
