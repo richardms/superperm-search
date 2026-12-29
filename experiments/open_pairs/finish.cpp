@@ -60,10 +60,10 @@ int main(int c,char**v){
   { ifstream f(c>6?v[6]:"chain.txt"); int k=0; while(k<600&&f>>hmin[k])k++; need(k>96,"no chain row"); }
   map<string,unsigned> OB; { ifstream f(c>5?v[5]:"options.txt"); string k,rest; unsigned b; while(f>>k>>b){ getline(f,rest); need(b>0&&b<512,"at most eight loops"); need(!OB.count(k),"pair twice"); OB[k]=b; } } need(!OB.empty(),"no options");
   vector<string> Ls; { ifstream f(v[1]); string s; while(getline(f,s))if(!s.empty())Ls.push_back(s); } string dir=v[3]; filesystem::create_directories(dir);
-  { string z="finish 6 chunk "+string(v[4]); for(int k:hmin)z+=" "+to_string(k); for(auto&[k,b]:OB)z+=" "+k+" "+to_string(b); z+=" "+to_string(capn)+" "+to_string(setsonly)+" "+to_string(dump)+" "+to_string(deepest)+" "+to_string(look);
+  { string z="finish 7 chunk "+string(v[4]); for(int k:hmin)z+=" "+to_string(k); for(auto&[k,b]:OB)z+=" "+k+" "+to_string(b); z+=" "+to_string(capn)+" "+to_string(setsonly)+" "+to_string(dump)+" "+to_string(deepest)+" "+to_string(look);
     u64 h=fnv(14695981039346656037ull,z); for(auto&l:Ls)h=fnv(h,l+"\n"); char b[64]; snprintf(b,64,"run %016llx\n",(unsigned long long)h); runline=b; }
   size_t chunk=size_t(atoi(v[4])), n=(Ls.size()+chunk-1)/chunk; atomic<size_t> nx{0}; vector<thread> P; auto t0=chrono::steady_clock::now(); atomic<u64> leads{0},open{0},alive{0};
-  for(int k=0;k<atoi(v[2]);k++)P.emplace_back([&]{ for(;;){ size_t b=nx++; if(b>=n)break; string name=dir+"/f"+to_string(b)+".txt"; if(done_before(name))continue; string out; map<string,array<u64,10>> BL;
+  for(int k=0;k<atoi(v[2]);k++)P.emplace_back([&]{ for(;;){ size_t b=nx++; if(b>=n)break; string name=dir+"/f"+to_string(b)+".txt"; string receipt="receipt chunk "+to_string(b)+"\n"; if(done_before(name,receipt))continue; string out; map<string,array<u64,10>> BL;
     map<string,array<u64,7>> R;
     for(size_t i=b*chunk;i<min(Ls.size(),(b+1)*chunk);i++){ const string&s=Ls[i]; size_t sp=s.find(' '); string key=s.substr(0,sp), wd=s.substr(sp+1); auto it=OB.find(key); need(it!=OB.end(),"pair without options");
       auto w=make_unique<Walk>(); auto f=make_unique<F>(); int r=atoi(key.c_str()), row=0, cnt=0, p=0; B12 m{}; f->r=r; f->optB=it->second;
@@ -74,6 +74,6 @@ int main(int c,char**v){
       if(U.size()>=7&&(setsonly||(w->keep(r)&&f->room(0,97-r,U)))){ alive++; f->go(0,U); }
       auto&a=R[key]; u64 g[7]={1,f->sets,f->lps,f->tried,f->rows,f->leads,f->open}; for(int y=0;y<7;y++)a[size_t(y)]+=g[y]; leads+=f->leads; open+=f->open; auto&bl=BL[key]; for(int y=0;y<9;y++)bl[size_t(y)]+=f->byloops[y]; bl[9]+=f->noroom; if(!f->lines.empty())out+="MAIN "+s+"\n"+f->lines; }
     string head; for(auto&[k2,a]:R){ head+=k2; const char*nm[7]={"mains","sets","weighed","tried","rows","leads","open"}; for(int y=0;y<7;y++)head+=string(" ")+nm[y]+" "+to_string(a[size_t(y)]); head+="\n"+k2+" searches by loops"; for(int y=0;y<9;y++)head+=" "+to_string(BL[k2][size_t(y)]); head+=" sets ended by their own weights "+to_string(BL[k2][9])+"\n"; }
-    save(name,head+out+"END\n"); } });
+    save(name,head+out+"END\n",receipt); } });
   for(auto&t:P)t.join(); printf("%zu mains, %llu with room, leads %llu, open %llu, %.1f s\n",Ls.size(),(unsigned long long)alive,(unsigned long long)leads,(unsigned long long)open,chrono::duration<double>(chrono::steady_clock::now()-t0).count());
 }

@@ -60,13 +60,42 @@ def test_damaged_and_foreign_files_stop_the_run(tmp_path):
         return subprocess.run([str(prog), targets, "1", str(out), "200000", "0", "2"], cwd=HERE,
                               capture_output=True).returncode
     assert run() == 0 and run() == 0
+    roots = (out / "roots.txt").read_bytes()
     assert run("56:302") != 0
+    assert (out / "roots.txt").read_bytes() == roots
     part = out / "p1.txt"
     whole = part.read_bytes()
+    part.write_bytes((out / "p0.txt").read_bytes())
+    assert run() != 0
+    part.write_bytes(whole)
+    assert run() == 0
     part.write_bytes(whole[:-3])
     assert run() != 0
     part.write_bytes(bytes(len(whole)))
     assert run() != 0
+
+
+@needs_build
+def test_duplicate_finish_chunk_stops_run(tmp_path):
+    prog = build(tmp_path, "finish")
+    listing = tmp_path / "mains.txt"
+    archive = ROOT / "docs" / "n7_restrictions" / "short_companions_mains.txt"
+    words = [x.split()[3] for x in archive.read_text().splitlines() if x.split()[1] == "73:394"][:2]
+    assert len(words) == 2
+    listing.write_text("".join(f"73:394 {w}\n" for w in words))
+    out = tmp_path / "finish"
+
+    def run():
+        return subprocess.run([str(prog), str(listing), "1", str(out), "1"], cwd=HERE,
+                              capture_output=True).returncode
+
+    assert run() == 0 and run() == 0
+    part = out / "f1.txt"
+    whole = part.read_bytes()
+    part.write_bytes((out / "f0.txt").read_bytes())
+    assert run() != 0
+    part.write_bytes(whole)
+    assert run() == 0
 
 
 def table(name):

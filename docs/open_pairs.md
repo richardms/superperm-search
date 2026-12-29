@@ -57,7 +57,7 @@ At 81 to 96 rows not one main has room: the searches never reached the last row 
 - Codex confirmed the option list, and showed with whole-number certificates of its own that all 683 archived mains at 73:394 and 76:410 are dead (issue 246).
 - The enumerator gives the same counts as `short_companions.c` at 28:153, 35:190 and 43:233. It finds the leads of Stage 8 stored at 28:150, 31:166, 37:198, 40:214 and 41:220.
 - 2,898 pieces of part 5788 were searched on both machines. All agree on the result, and 2,754 files are the same to the byte. The others differ slightly in the number of prefixes, because the weights come from floating-point steps.
-- `check_parts.py` reads every part file of a run separately. It refuses a file that is cut short, missing or from another run.
+- `check_parts.py` checks receipt structure, recorded counts and run/part identity for new-build files. It detects copied/swapped indexed receipts and missing listed mains. It does not check that the reported traversal was actually performed. The archived runs above predate indexed receipts; the two original PC long-run archives do not even have a run header.
 
 ## What is not covered
 
@@ -75,3 +75,20 @@ MAINS=1 ./open_pairs 50:270,51:276 THREADS OUT 256 0 256
 ./finish MAINS THREADS OUT CHUNK
 python check_parts.py finish OUT MAINS CHUNK
 ```
+
+New-build receipts include the part/chunk number and (for main enumeration) listing mode.
+Their run version is different: use a **new output directory** for new builds,
+and the original binary for resuming existing runs; do not rewrite old receipts.
+For an explicitly legacy structural check of earlier files, use:
+
+```
+python check_parts.py parts OLD_OUT PARTS --legacy --listing
+python check_parts.py parts OLD_LONG_OUT PARTS --legacy --counts-only
+python check_parts.py finish OLD_OUT MAINS CHUNK --legacy
+```
+
+Legacy hashes/manifests and independent replay remain separate checks: legacy
+files cannot bind the body to a specific part, and pre-header files cannot bind
+it to a run. The check compares the recorded run headers; it does not recompute the run digest
+from its original parameters or independently attest the calculation. Neither
+mode is a proof of a traversal or an exclusion on its own.
