@@ -1,0 +1,502 @@
+{
+ "apart": {
+  "1": 48,
+  "46": 380
+ },
+ "apart_pantone": {
+  "0": 380,
+  "46": 18,
+  "50": 18,
+  "51": 6,
+  "53": 3,
+  "55": 3
+ },
+ "cap": 100000,
+ "finishes": 428,
+ "issue": 273,
+ "least_rows": 8,
+ "new_by_M": {
+  "370": 4,
+  "375": 8,
+  "385": 4,
+  "390": 16,
+  "395": 16,
+  "645": 103,
+  "650": 193,
+  "655": 81,
+  "660": 3
+ },
+ "new_main_paths": 392,
+ "new_strings": 428,
+ "open_5905_left": [
+  [
+   "egan+egan",
+   "data/wall: dead",
+   1
+  ],
+  [
+   "egan+egan",
+   "data/wall: open",
+   4
+  ],
+  [
+   "egan+egan",
+   "data/wider_wall: dead_elsewhere",
+   3
+  ],
+  [
+   "egan+egan",
+   "data/wider_wall: dead_group_sizes",
+   2
+  ],
+  [
+   "egan+egan",
+   "data/wider_wall: dead_sat_5s",
+   2
+  ],
+  [
+   "egan+egan",
+   "data/wider_wall: open",
+   9
+  ],
+  [
+   "egan+egan",
+   "in neither",
+   3
+  ]
+ ],
+ "run_order": [
+  "record+record",
+  "record+pantone",
+  "record+egan",
+  "pantone+pantone",
+  "pantone+egan",
+  "egan+egan",
+  "rec6+pantone",
+  "rec6+egan",
+  "record+pantone at 5,908"
+ ],
+ "runs": {
+  "egan+egan": {
+   "by_length": {
+    "5905": {
+     "dead": 18,
+     "open": 44
+    },
+    "5906": {
+     "dead": 31,
+     "open": 294
+    },
+    "5907": {
+     "open": 2
+    }
+   },
+   "cap": 100000,
+   "distinct": 389,
+   "glued": 2476901,
+   "joins": "all3",
+   "least_rows": 8,
+   "least_value": 5,
+   "most_value": null,
+   "open_by_sat": {
+    "5905": {
+     "36 rows or more: dead": 20,
+     "36 rows or more: open": 2,
+     "under 36 rows: not tried": 20,
+     "under 36 rows: open": 2
+    },
+    "5906": {
+     "36 rows or more: dead": 3,
+     "under 36 rows: not tried": 291
+    },
+    "5907": {
+     "under 36 rows: not tried": 2
+    }
+   },
+   "words_a": "egan",
+   "words_b": "egan"
+  },
+  "pantone+egan": {
+   "by_length": {
+    "5905": {
+     "dead": 194
+    },
+    "5906": {
+     "dead": 223,
+     "open": 378,
+     "works": 35
+    },
+    "5907": {
+     "dead": 113,
+     "open": 9
+    }
+   },
+   "cap": 100000,
+   "distinct": 952,
+   "glued": 799818,
+   "joins": "all3",
+   "least_rows": 8,
+   "least_value": 5,
+   "most_value": null,
+   "open_by_sat": {
+    "5906": {
+     "36 rows or more: dead": 37,
+     "under 36 rows: dead": 1,
+     "under 36 rows: not tried": 330,
+     "under 36 rows: open": 10
+    },
+    "5907": {
+     "under 36 rows: not tried": 9
+    }
+   },
+   "words_a": "pantone",
+   "words_b": "egan"
+  },
+  "pantone+pantone": {
+   "by_length": {
+    "5905": {
+     "dead": 12
+    },
+    "5906": {
+     "dead": 118,
+     "open": 57,
+     "works": 384
+    },
+    "5907": {
+     "dead": 69
+    }
+   },
+   "cap": 100000,
+   "distinct": 640,
+   "glued": 428050,
+   "joins": "all3",
+   "least_rows": 8,
+   "least_value": 5,
+   "most_value": null,
+   "open_by_sat": {
+    "5906": {
+     "36 rows or more: dead": 30,
+     "under 36 rows: dead": 1,
+     "under 36 rows: not tried": 16,
+     "under 36 rows: open": 10
+    }
+   },
+   "words_a": "pantone",
+   "words_b": "pantone"
+  },
+  "rec6+egan": {
+   "by_length": {
+    "5904": {
+     "dead": 98
+    },
+    "5905": {
+     "dead": 1331,
+     "open": 12
+    },
+    "5906": {
+     "dead": 4250,
+     "open": 925
+    },
+    "5907": {
+     "dead": 2456,
+     "open": 2981
+    }
+   },
+   "cap": 100000,
+   "distinct": 12053,
+   "glued": 8476868,
+   "joins": "all3",
+   "least_rows": 8,
+   "least_value": 5,
+   "most_value": null,
+   "open_by_sat": {
+    "5905": {
+     "36 rows or more: dead": 12
+    },
+    "5906": {
+     "36 rows or more: dead": 409,
+     "36 rows or more: open": 124,
+     "under 36 rows: not tried": 376,
+     "under 36 rows: open": 16
+    },
+    "5907": {
+     "36 rows or more: not tried": 1196,
+     "under 36 rows: not tried": 1785
+    }
+   },
+   "words_a": "rec6",
+   "words_b": "egan"
+  },
+  "rec6+pantone": {
+   "by_length": {
+    "5905": {
+     "dead": 68
+    },
+    "5906": {
+     "dead": 956,
+     "open": 165,
+     "works": 43
+    },
+    "5907": {
+     "dead": 2423,
+     "open": 1306
+    }
+   },
+   "cap": 100000,
+   "distinct": 4961,
+   "glued": 1298617,
+   "joins": "all3",
+   "least_rows": 8,
+   "least_value": 5,
+   "most_value": null,
+   "open_by_sat": {
+    "5906": {
+     "36 rows or more: dead": 132,
+     "36 rows or more: open": 21,
+     "under 36 rows: not tried": 11,
+     "under 36 rows: open": 1
+    },
+    "5907": {
+     "36 rows or more: not tried": 808,
+     "under 36 rows: not tried": 498
+    }
+   },
+   "words_a": "rec6",
+   "words_b": "pantone"
+  },
+  "record+egan": {
+   "by_length": {
+    "5904": {
+     "dead": 77
+    },
+    "5905": {
+     "dead": 133,
+     "open": 7
+    },
+    "5906": {
+     "dead": 160,
+     "open": 171
+    },
+    "5907": {
+     "dead": 14,
+     "open": 224
+    }
+   },
+   "cap": 100000,
+   "distinct": 786,
+   "glued": 1767290,
+   "joins": "all3",
+   "least_rows": 8,
+   "least_value": 5,
+   "most_value": null,
+   "open_by_sat": {
+    "5905": {
+     "36 rows or more: dead": 7
+    },
+    "5906": {
+     "36 rows or more: dead": 33,
+     "36 rows or more: open": 32,
+     "under 36 rows: not tried": 90,
+     "under 36 rows: open": 16
+    },
+    "5907": {
+     "under 36 rows: not tried": 224
+    }
+   },
+   "words_a": "record",
+   "words_b": "egan"
+  },
+  "record+pantone": {
+   "by_length": {
+    "5905": {
+     "dead": 13
+    },
+    "5906": {
+     "dead": 251,
+     "open": 32
+    },
+    "5907": {
+     "dead": 177,
+     "open": 146
+    }
+   },
+   "cap": 100000,
+   "distinct": 619,
+   "glued": 280112,
+   "joins": "all3",
+   "least_rows": 8,
+   "least_value": 5,
+   "most_value": null,
+   "open_by_sat": {
+    "5906": {
+     "36 rows or more: dead": 28,
+     "36 rows or more: open": 3,
+     "under 36 rows: open": 1
+    },
+    "5907": {
+     "under 36 rows: not tried": 146
+    }
+   },
+   "words_a": "record",
+   "words_b": "pantone"
+  },
+  "record+pantone at 5,908": {
+   "by_length": {
+    "5908": {
+     "dead": 55,
+     "open": 2
+    }
+   },
+   "cap": 100000,
+   "distinct": 57,
+   "glued": 14210,
+   "joins": "all3",
+   "least_rows": 8,
+   "least_value": 0,
+   "most_value": 0,
+   "open_by_sat": {
+    "5908": {
+     "36 rows or more: not tried": 2
+    }
+   },
+   "words_a": "record",
+   "words_b": "pantone"
+  },
+  "record+record": {
+   "by_length": {
+    "5905": {
+     "dead": 14,
+     "works (known)": 28
+    },
+    "5906": {
+     "dead": 128,
+     "open": 14
+    },
+    "5907": {
+     "open": 179
+    }
+   },
+   "cap": 100000,
+   "distinct": 363,
+   "glued": 2801232,
+   "joins": "all3",
+   "least_rows": 8,
+   "least_value": 5,
+   "most_value": null,
+   "open_by_sat": {
+    "5906": {
+     "36 rows or more: dead": 14
+    },
+    "5907": {
+     "36 rows or more: not tried": 4,
+     "under 36 rows: not tried": 175
+    }
+   },
+   "words_a": "record",
+   "words_b": "record"
+  }
+ },
+ "sat_runs": {
+  "all_sat": {
+   "cases": 56,
+   "result": {
+    "dead": 24,
+    "open": 32
+   },
+   "seconds": 60
+  },
+  "big_sat": {
+   "cases": 4,
+   "result": {
+    "dead": 4
+   },
+   "seconds": null
+  },
+  "mid10_sat": {
+   "cases": 125,
+   "result": {
+    "dead": 91,
+    "open": 34
+   },
+   "seconds": 60
+  },
+  "mid15_sat": {
+   "cases": 22,
+   "result": {
+    "dead": 20,
+    "open": 2
+   },
+   "seconds": 300
+  },
+  "r6e10_sat": {
+   "cases": 520,
+   "result": {
+    "dead": 391,
+    "open": 129
+   },
+   "seconds": 30
+  },
+  "r6e15_sat": {
+   "cases": 8,
+   "result": {
+    "dead": 8
+   },
+   "seconds": null
+  },
+  "r6p10_sat": {
+   "cases": 51,
+   "result": {
+    "dead": 35,
+    "open": 16
+   },
+   "seconds": 30
+  },
+  "rp_sat": {
+   "cases": 22,
+   "result": {
+    "dead": 18,
+    "open": 4
+   },
+   "seconds": 120
+  },
+  "rp_sat_try": {
+   "cases": 2,
+   "result": {
+    "dead": 2
+   },
+   "seconds": 120
+  },
+  "rr_sat": {
+   "cases": 14,
+   "result": {
+    "dead": 14
+   },
+   "seconds": null
+  }
+ },
+ "stored_elsewhere": 0,
+ "stored_in": {},
+ "words": {
+  "egan": {
+   "count": 272,
+   "what": "stored main paths of 5,906 with M below 200 (Egan's kind)"
+  },
+  "pantone": {
+   "count": 35,
+   "what": "stored main paths of 5,906 with M 600 or more (the Pantone side)"
+  },
+  "rec6": {
+   "count": 465,
+   "what": "stored main paths of 5,906 with M 300 to 449 (record type)"
+  },
+  "record": {
+   "count": 91,
+   "what": "the 91 spellings of the 28 known main paths of 5,905"
+  }
+ },
+ "works_5906": {
+  "main_paths": 427,
+  "new": 392,
+  "stored": 35
+ }
+}
