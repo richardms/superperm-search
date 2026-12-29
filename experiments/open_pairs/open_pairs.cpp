@@ -27,6 +27,8 @@
 //   parts already there are skipped if they are whole and come from the same run (first line), else the program stops.  roots.txt holds the counts of the first ROOTROW rows.
 // Build with -O3 -march=native -std=c++20 -pthread -fassociative-math -fno-signed-zeros -fno-trapping-math -fno-math-errno.
 //   env MAINS=1 lists the mains that pass (a) to (f), PLAIN=1 switches (d) to (f) off, FROM=row first row of (d), (e).
+//   One part that is too large: build with -DROOTS=14 and set SPLIT=N/M.  Only what lies in part N of M of the ordinary
+//   build is searched, cut into PARTS pieces by the prefixes of 14 rows.
 #include <immintrin.h>
 #include <algorithm>
 #include <array>
@@ -61,7 +63,13 @@ static u64 far_[504][8], one_[504][8]; static int16_t meet[504][504];
 static int hmin[600];
 struct Target{ int r,h; }; static vector<Target> T;
 static u64 OK[MR][HM], endT[MR], halfT[MR];
-static int plain=0, from=40, listing=0, step=2, most_=24; static const int ROOTROW=8;
+static int plain=0, from=40, listing=0, step=2, most_=24; 
+#ifndef ROOTS
+#define ROOTS 8
+#endif
+static const int ROOTROW=ROOTS;
+static int first8=0;                                    // prefixes of 8 rows met so far (only with SPLIT)
+
 
 static void build(){
   map<array<int,7>,int> ix; int p[7]={0,1,2,3,4,5,6}, n=0;
@@ -93,7 +101,7 @@ static void tables(){
       if(i<=A&&2*(h+hmin[A-i])>g.h)continue;             // first half <= last half, and together at most h
       OK[i][h]|=1ull<<t; } }
 }
-struct Root{ uint16_t p[ROOTROW+1]; uint8_t l[ROOTROW+1]; };
+struct Root{ uint16_t p[ROOTROW+1]; uint8_t l[ROOTROW+1]; int top=0; };   // top: number of its first 8 rows
 struct Sum{ u64 nodes=0, cut_d=0, cut_e=0, cut_f=0, ends[64]{}, mains[64]{}; };
 static inline int pc(__m512i a,__m512i pa,__m512i b,__m512i pb){
 #ifdef __AVX512VPOPCNTDQ__
@@ -211,7 +219,8 @@ struct Walk{ Weights lp; int ww[40][720]; const int*W[MR]{}; int WQ[MR]{}; int64
         }
       if(e){ bool ok=plain||keep(i); for(;e;e&=e-1){ int a=__builtin_ctzll(e); o.ends[a]++; if(ok){ o.mains[a]++; print(a); } } }
       t&=~endT[i]; if(!t)continue;
-      if(roots&&i==ROOTROW){ Root r; for(int k=1;k<=i;k++){ r.p[k]=uint16_t(wp[k]); r.l[k]=uint8_t(wl[k]); } roots->push_back(r); continue; }
+      if(roots&&i==8)first8++;
+      if(roots&&i==ROOTROW){ Root r; r.top=first8-1; for(int k=1;k<=i;k++){ r.p[k]=uint16_t(wp[k]); r.l[k]=uint8_t(wl[k]); } roots->push_back(r); continue; }
       if(!plain&&i>=LF&&wn[i]<39&&(!wn[i]||i-wr[i]>=LG)&&stop==~0ull){      // a short look first; weights only where it does not end
         Sum was=o; size_t len=lines.size(); stop=o.nodes+u64(LK); next(i,h2,t,RQ[p][l-1]); stop=~0ull; tried++;
         if(cut){ cut=false; u64 n=o.nodes; o=was; o.nodes=n; lines.resize(len); again++; if(valid>i-1)valid=i-1; if(weigh(i))next(i,h2,t,RQ[p][l-1]); } }
@@ -248,10 +257,12 @@ int main(int c,char**v){
   need(!T.empty()&&T.size()<=64,"1 to 64 targets"); tables();
   int th=atoi(v[2]), parts=atoi(v[4]), first=atoi(v[5]), last=atoi(v[6]); string dir=v[3]; need(th>0&&parts>0&&first>=0&&last<=parts,"bad parts");
   filesystem::create_directories(dir);
-  { u64 h=14695981039346656037ull; string z="open_pairs 5 "+string(v[1])+" parts "+to_string(parts); for(int k:hmin)z+=" "+to_string(k); for(int k:{plain,from,step,most_,listing,LK,LI,LG,LF,LMAIN})z+=" "+to_string(k);
+  pair<int,int> split{0,0}; if(const char*s=getenv("SPLIT"))need(sscanf(s,"%d/%d",&split.first,&split.second)==2&&split.first>=0&&split.second>split.first&&ROOTROW>=8,"bad SPLIT");
+  { u64 h=14695981039346656037ull; string z="open_pairs 5 "+string(v[1])+" parts "+to_string(parts); if(ROOTROW!=8||split.second)z+=" roots "+to_string(ROOTROW)+" split "+to_string(split.first)+"/"+to_string(split.second); for(int k:hmin)z+=" "+to_string(k); for(int k:{plain,from,step,most_,listing,LK,LI,LG,LF,LMAIN})z+=" "+to_string(k);
     char b[64]; snprintf(b,64,"run %016llx\n",(unsigned long long)fnv(h,z)); runline=b; }
   u64 all=T.size()==64?~0ull:(1ull<<T.size())-1; vector<Root> roots;
   { auto w=make_unique<Walk>(); w->roots=&roots; w->rec(0,1,0,all,Walk::allowed(1,0,all)); save(dir+"/roots.txt",text(w->o,"roots "+to_string(roots.size())+" parts "+to_string(parts)+"\n")); }
+  if(split.second){ vector<Root> z; for(auto&r:roots)if(r.top%split.second==split.first)z.push_back(r); roots=z; }
   printf("%zu targets, %zu roots of %d rows, parts %d..%d of %d\n",T.size(),roots.size(),ROOTROW,first,last-1,parts); fflush(stdout);
   atomic<int> nx{first}, done{0}; vector<thread> pool; auto t0=chrono::steady_clock::now(); atomic<u64> nodes{0};
   for(int k=0;k<th;k++)pool.emplace_back([&]{ for(;;){ int b=nx++; if(b>=last)break; string name=dir+"/p"+to_string(b)+".txt";
