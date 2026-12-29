@@ -10,7 +10,7 @@
 // files already there are skipped.  LEAD lines: a finish.  OPEN lines: a search that reached its cap (CAP, default 5e6 rows).
 // env DEEP=n: weights after the first n supports (default 2).  LOOK=n: a companion search of more than n rows gets
 // weights for its own set of seven (default 5000).
-// env DUMP=1 lists every companion search (TRY lines, for check_rings.py).
+// env DUMP=1 lists every companion search (TRY lines).
 // env SETS=1 only counts the seven-support forests, without weights (for the comparison with check_sets.py).
 #define main walk_main
 #include "open_pairs.cpp"

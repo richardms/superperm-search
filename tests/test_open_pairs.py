@@ -1,8 +1,8 @@
 """The options of experiments/open_pairs, its programs on small cases, and the recorded totals."""
-import json
+import gzip
 import shutil
 import subprocess
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 
 import pytest
@@ -67,3 +67,40 @@ def test_damaged_and_foreign_files_stop_the_run(tmp_path):
     assert run() != 0
     part.write_bytes(bytes(len(whole)))
     assert run() != 0
+
+
+def table(name):
+    lines = gzip.open(ROOT / "data" / "open_pairs" / name, "rt").read().splitlines()
+    head = lines[0].split("\t")
+    return [dict(zip(head, x.split("\t"))) for x in lines[1:]]
+
+
+def test_every_part_is_there_and_the_long_pairs_are_empty():
+    parts = defaultdict(list)
+    for x in table("parts.tsv.gz"):
+        parts[x["run"]].append(x)
+    want = {"short": range(256), "middle": range(256), "long88": range(8192), "part5788": range(8000),
+            "long81": [n for n in range(8192) if n != 5788]}
+    assert set(parts) == set(want)
+    for run, numbers in want.items():
+        assert [int(x["part"]) for x in parts[run]] == list(numbers)
+    prefixes = {run: sum(int(x["prefixes"]) for x in v) for run, v in parts.items()}
+    assert prefixes == {"short": 377_630_788, "middle": 2_472_629_576, "long81": 231_819_299_933,
+                        "long88": 152_140_441_705, "part5788": 60_183_339_760}
+    assert all(not x["ends_and_mains"] for run in ("long81", "long88", "part5788") for x in parts[run])
+
+
+def test_every_listed_main_from_45_rows_was_tested():
+    listed = Counter()
+    for x in table("parts.tsv.gz"):
+        for word in x["ends_and_mains"].split():
+            pair, count = word.split("=")
+            listed[pair] += int(count.split("/")[1])
+    mains = {x["pair"]: int(x["mains"]) for x in table("mains.tsv.gz")}
+    assert {k: v for k, v in listed.items() if v} == mains
+    tested = Counter()
+    for x in table("finish.tsv.gz"):
+        tested[x["pair"]] += int(x["mains"])
+        assert x["leads"] == x["open"] == "0"
+    assert tested == {k: v for k, v in mains.items() if int(k.split(":")[0]) >= 45}
+    assert sum(tested.values()) == 2_307_463
