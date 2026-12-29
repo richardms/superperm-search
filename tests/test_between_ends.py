@@ -1,4 +1,6 @@
 """Tools of issue 50: the step profile census and the extension of known main paths."""
+import json
+import lzma
 import sys
 from pathlib import Path
 
@@ -92,3 +94,43 @@ def test_bare_truncation_is_an_opt_in_zero_row_replacement():
     assert extend.extensions(base, 0, 0, codes, include_empty=True) == [base]
     assert extend.extensions(base, 0, 5, codes, include_empty=True) == []
     assert settle(base, 7, 0, 1_000_000)[0] == "dead"
+
+
+def test_record_range_bare_truncations_complete():
+    """The missing zero-row slice of #268, checked by both direct truncation and the opt-in enumerator."""
+    record = extend.known_routes(5905)
+    archive = ROOT / "data/record_range/stored_5906_main_paths.jsonl.xz"
+    with lzma.open(archive, "rt") as f:
+        stored = [json.loads(line)["route"] for line in f if line.strip()]
+    assert len(record) == 91 and len(stored) == 772
+    known = {extend.ident(r) for r in record}
+    codes = join_codes("all3")
+    for sources, delta, expected in (
+        (record, 0, [(7, 0), (13, 13), (14, 0), (0, 0), (7, 0)]),
+        (stored, 5, [(32, 0), (2, 0), (15, 0), (9, 0), (5, 0)]),
+    ):
+        for strip, (total, working) in zip((3, 5, 8, 10, 12), expected):
+            # Independently lay each bare truncation and keep exactly the 5905 score.
+            direct = set()
+            for r in sources:
+                for text in (r, mirror(r)):
+                    rows = parse(text)
+                    bare = unparse(rows[:-strip - 1] + [(rows[-strip - 1][0], "")])
+                    k = lay(bare, 7)
+                    assert k is not None
+                    if k.score == 15:
+                        direct.add(extend.ident(bare))
+            c = {"extensions": 0}
+            routes = extend.candidates(sources, 0, delta, codes, strip, c, include_empty=True)
+            canonical = {extend.ident(r): r for r in routes}
+            assert set(canonical) == direct and len(canonical) == total
+            works = set()
+            for key, r in canonical.items():
+                status, _, _ = settle(r, 7, 0, 100_000_000)
+                assert status in ("works", "dead")
+                if status == "works":
+                    works.add(key)
+            assert len(works) == working and works <= known
+            if delta == 5 and strip == 3:
+                nonempty = extend.candidates(sources, 3, 5, codes, 3, {"extensions": 0})
+                assert len(set(canonical) - {extend.ident(r) for r in nonempty}) == 24

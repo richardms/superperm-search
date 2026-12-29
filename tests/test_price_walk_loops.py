@@ -177,6 +177,45 @@ def test_loop_wall_agrees_with_every_order_at_four_symbols():
     assert LW.window("60") == (None, 60) and LW.window("24:60") == (24, 60) and LW.window("24:") == (24, None)
 
 
+def test_loop_wall_takes_a_start_inside_its_window_when_the_target_is_shorter():
+    """`loop_wall.one` (issue 261): a start whose own loops lie inside the window may ask for a shorter string, which
+    is found exactly when an order of the region's nodes gives one with its loops in the window; at the start's own
+    length or more that window is still refused."""
+    import loop_wall as LW
+
+    nb = R.neighbours(4)
+    seen = collections.Counter()
+    for seed in range(1, 41):
+        rng = random.Random(300 + seed)
+        route = R.route_of(R.greedy(4, rng), 4)
+        if seed % 2:
+            i = rng.randrange(len(route) - 6)
+            block = route[i:i + 6]
+            rng.shuffle(block)
+            route = route[:i] + block + route[i + 6:]
+        x0, l0 = PW.counts(route)["X"], PW.cost_of(route, 1, 0)
+        for _ in range(4):
+            free = R.region_around(rng.choice(sorted(nb)), rng.choice([1, 2]), nb, rng)
+            if len(R.pieces(route, free)) > 7:
+                continue
+            orders = [(t, x, PW.counts(t)["X"], PW.counts(x)["X"]) for t, x in every_order(route, free)]
+            for lo, hi in ((x0, x0), (None, x0), (x0, None), (None, None)):
+                def inside(v):
+                    return (lo is None or v >= lo) and (hi is None or v <= hi)
+                for target in (l0 - 1, l0 - 2):
+                    want = any(PW.cost_of(t, 1, 0) <= target and PW.cost_of(x, 1, 0) <= target and inside(vt)
+                               and inside(vx) for t, x, vt, vx in orders)
+                    status, new, info = LW.one(route, free, target, 60, lo, hi)
+                    assert status == ("found" if want else "none"), (seed, sorted(free), lo, hi, target, info)
+                    if new is not None:
+                        assert sorted(new) == sorted(route) and PW.cost_of(new, 1, 0) <= target
+                        assert inside(PW.counts(new)["X"])
+                    seen[status] += 1
+                with pytest.raises(ValueError):
+                    LW.one(route, free, l0, 60, lo, hi)
+    assert min(seen["found"], seen["none"]) >= 3, seen
+
+
 @pytest.mark.parametrize("gain", [False, True])
 def test_shed_walk_gives_up_a_loop_a_step(tmp_path, gain):
     """`loop_wall.py shed` from a published string of 5,905: each step taken has at least one loop fewer (with
