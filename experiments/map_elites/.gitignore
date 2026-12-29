@@ -1,0 +1,5 @@
+*.exe
+*.obj
+/escape
+/treefinish
+/controls.json

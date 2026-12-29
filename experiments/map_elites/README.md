@@ -1,0 +1,39 @@
+# MAP-Elites on the seven-symbol main path
+
+[Experiment design and results](../../docs/map_elites.md)
+
+## Reproduce the checks offline
+
+Run in this directory with assertions enabled. Python 3.11 or later and a C++17 compiler are sufficient. The replay and tests need no Modal credentials. On the shared Windows PC follow the [PC Share rules](../../AGENTS.md) first. Use one thread under the existing `fold-perm-pilot` job for each of these commands, with host process visibility and the normal hold checks.
+
+```sh
+python -I -B replay.py
+python -I -B build.py
+python -I -B check.py
+python -I -B replay.py --native
+```
+
+* The first command reconstructs the reported paths, checks forced choices and recounts both tables from the saved data. It reads the stored exact verdicts.
+* The build uses MSVC on Windows and `c++` on Linux. The checker compares forward and reversed routes on 296 controls, including 14 known feasible routes, the nine blocked parents and 273 other seeds.
+* The last command reruns all 1.2 million local edit attempts, compares every counter except elapsed time and every recorded example, and independently reruns the native forest search for every pilot survivor. The timed pilot is replayed from its written routes. A fresh timed run may find different routes.
+
+For a fresh single-thread run, the native program reads one space-separated request per line on standard input.
+
+```text
+3 0 471175 3200 0
+```
+
+Fields are policy, starting set, positive RNG seed, wall milliseconds and fixed attempt count. A nonzero attempt count replaces the time limit. Policies are 0 for gaps, 1 for structural descriptors, 2 for extra propagation and 3 for crossover. Source 0 starts with nine blocked parents. Source 1 samples twelve entries with replacement from the rest of [seeds.txt](seeds.txt). Each trial builds a new archive. The single input above exercises the crossover policy without any network calls.
+
+## Reading the data
+
+A route starts at the zero-based index in the lexicographic list of seven-symbol permutations. A digit gives the row length. At the end of a row, a bracket gives the order in which to append the first three or four symbols of the exit. The default is 321. The last row stops. Each row contributes its length minus five to the score, with a further penalty of five for a four-symbol join. A fully connected pure-loop completion has length `5908 - score/5`.
+
+* [escape.cpp](escape.cpp) implements editing, reversal, archive selection, replay of the original two failure chains and component contraction. It stores one elite per combination of path size, score band, gap count and policy-specific descriptors. It suppresses the starting routes and repeated or reversed routes within each run. The sampled descriptions of unusual rows use a 13-bin hash. A collision only affects which route the archive keeps.
+* [treefinish.cpp](treefinish.cpp) enumerates legal loop attachments with a fail-first choice of class. The initial forest only influences ordering. [verify.py](verify.py) reconstructs the incidence data from the alphabet and checks routes, exits, attachment costs and any completed word. [proofs.py](proofs.py) performs forced contraction independently.
+* The first nine seeds and [proofs.json](proofs.json) come from the earlier five-row repair. The other 273 are the sorted unique route strings with at most ten gaps from the previous training comparisons and mandatory-loop trials. [earlier.json](evidence/earlier.json) contains historical totals for context. They are separate from the two replayable studies here.
+* [comparison.jsonl](evidence/comparison.jsonl) stores the 30 fixed local runs. An H example contains the origin, route, forced-choice mask, old failure flags, number of isolated components after propagation, number of forced joins, and counts of classes with one or two options. Every survivor and a sample of failures are retained.
+* [pilot.json](evidence/pilot.json) stores the timed trials and the exact verdict for each survivor spelling. A case has a request, a summary and a list of survivor spellings. Summary fields are attempts, valid edits including initial insertions, visited set size, archive size, score-20 count, gap-free count, old chains broken (only meaningful on source 0), survivor count, minimum isolated count (9999 when no gap-free path) and elapsed seconds.
+* [islands.py](islands.py) runs the timed groups and checks surviving paths. Each group of four workers rotates all four policies on shared seeds. The folder contains [worker definitions](modal_worker.py) for the recorded Modal configuration. There is no automatic submission or deployment. The one-off account and billing controller stays outside the repository.
+
+No result here is imported into a production ledger. Search caps and incomplete trials are not proofs.

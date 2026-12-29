@@ -1,0 +1,70 @@
+# Can MAP-Elites get past compulsory loops?
+
+**Yes, for individual paths.** In a short pilot, a new search using crossover produced 17 different paths that survived every compulsory attachment starting from the nine previously blocked routes. Of those, 11 use a pattern outside the standard search through 70 rows. Across both starting sets and all methods, the exact solver rejected all 56 distinct survivors. We have no 5,904-symbol string from this pilot.
+
+[Search and verification code](../experiments/map_elites/) · [Local comparison](../experiments/map_elites/evidence/comparison.jsonl) · [Pilot records](../experiments/map_elites/evidence/pilot.json) · [Reproduction](../experiments/map_elites/README.md)
+
+## What went wrong with the earlier repairs?
+
+A main path visits rotation classes of the seven symbols. Each additional pure loop must attach six different connected components, joining them into one. A gap is an off-path class with no available loop. Even a path without gaps can fail. If a component has only one way out, we have to take that loop. This can eliminate the last way out of another component.
+
+The [earlier experiments](../experiments/map_elites/evidence/earlier.json) used PERM growth with a MAP-Elites archive. The archive kept different kinds of promising partial paths available for later growth. Adding it beat PERM alone on best score in 185 of 208 paired trials, with 19 ties and four losses. Those trials used only 16 starting forests. Score measured the quality of the main path.
+
+A second comparison gave each of three methods 40 CPU seconds over 32 new starting forests. The original archive found 322 score-20 routes, each with at least three gaps. Penalising current gaps found 62, including seven with at most two gaps. Predicting gaps six rows ahead found 20, of which three had at most two gaps.
+
+Local repairs of three related paths yielded [nine gap-free routes](../experiments/map_elites/proofs.json). For the original labelling, classes 21, 61 and 67 forced loops 605, 368 and 499 in succession. The next attachment isolated either class 66 or the six classes 171, 172, 173, 181, 205 and 517. A further 900 repair windows produced 81 alternatives. Nine had no immediate gap and all nine still failed. The node cap interrupted 194 windows. The check during growth fired on 505,668 of 520,610 scans, which left little scope to distinguish promising paths.
+
+## What counts as escaping a conflict?
+
+We record three separate outcomes for a new score-20 path.
+
+1. **The old explanation fails.** Replay both chains using their original class labels. Require each singleton, its unique attachment and the final isolated component. An edit can break the recorded chain while leaving the same island cut off. For example, a local variant at origin 4616 forces 605, 368 and 637, omitting 499, and still isolates the six classes.
+2. **The path survives all forced choices.** Start again with the entire main path contracted. Repeatedly join components with one legal exit. A path survives if this process reaches a connected forest or gets stuck without a contradiction. The second outcome still requires branching. The independent Python replay scans components in a different order from the C++ code.
+3. **The entire string passes verification.** Search for a complete loop forest. For each success, reconstruct the word, check its alphabet, count its length and require all 5,040 permutations among its seven-symbol windows. A capped search remains unresolved.
+
+For the first comparison, every edit has to preserve distinct rotation classes. We reverse the path to edit its beginning, grow a new ending, swap an interior interval for a short segment with the same boundary permutation, or change an individual row. The archive accepts intermediate scores from 6 through 20. Temporary conflicts affect the ranking. An edit can undo a forced choice.
+
+## Fixed local comparison
+
+Each cell below combines five random seeds and 200,000 attempted edits. Each method saw the same starting routes for a given seed. The first set used all nine old failures. The second drew twelve routes with replacement per seed from a pool of 273 prior score-20 paths with at most ten gaps. Only the first set has a common reference for the old failure chains.
+
+| Starts | Archive policy | Score 20 | Gap-free | Old chains broken | Survived all forced choices |
+|---|---|---:|---:|---:|---:|
+| Nine | Gaps | 596 | 70 | 15 | 0 |
+| Nine | Structural | 252 | 45 | 16 | 0 |
+| Nine | Structural + propagation | 118 | 26 | 13 | 0 |
+| Mixed | Gaps | 389 | 28 | — | 1 |
+| Mixed | Structural | 325 | 25 | — | 1 |
+| Mixed | Structural + propagation | 266 | 9 | — | 0 |
+
+Both successes in the last column were the same route. The independent replay got through 15 forced joins. The exact search then exhausted its alternatives in 32 nodes. This route is now a control in every cloud task.
+
+```text
+origin 4382
+666646646666[4312]6666466466646664[312]636664[312]63666466646646666
+```
+
+## Modal pilot
+
+The fourth policy adds suffix crossover, a coarse description of unusual joins and five-class rows, stronger selection and more weight on preserving attachment options. These changes were tested together. We cannot attribute the improvement to crossover alone.
+
+Each trial had a 3.2-second wall limit and stopped early at four survivors or when its visited set exceeded 250,000 entries. The table counts only seeds for which all four methods returned. A trial can produce several related paths. The distinct count collapses alphabet renamings and path reversal within a row of the table. Trial totals count repeated discoveries across trials.
+
+| Starts | Policy | Successful trials | Survivor occurrences | Distinct | Outside standard family through 70 rows |
+|---|---|---:|---:|---:|---:|
+| Nine | Gaps | 0/13 | 0 | 0 | 0 |
+| Nine | Structural | 0/13 | 0 | 0 | 0 |
+| Nine | Structural + propagation | 0/13 | 0 | 0 | 0 |
+| Nine | Crossover | **10/13** | 40 | 17 | 11 |
+| Mixed | Gaps | 5/51 | 15 | 11 | 8 |
+| Mixed | Structural | 2/51 | 6 | 6 | 4 |
+| Mixed | Structural + propagation | 0/51 | 0 | 0 | 0 |
+| Mixed | Crossover | **21/51** | 68 | 40 | 30 |
+
+The full pilot includes the unmatched final trials. Across 266 trials, 65 written survivor routes reduced to **56** after mirror equivalence. Of those, **44** fall outside the [standard family through 70 rows](long_paths.md), which uses lengths 6, 4 and 3 and joins 321 and 4321. This comparison describes the scope of that search. It does not establish that a route is new to the wider literature. All 65 exact verdicts were reproduced locally. The longest replay took 36,938 nodes, below the one-million-node cap.
+
+## Larger comparison
+
+The larger run launched on 29 December 2026 with 40 independent inputs. Each has 16 workers, a search window of 3,620 seconds and a 16-second maximum per trial. Seeds and time limits differ from the pilot. The analysis will keep the two studies separate and count both matched trials and distinct survivors. The outcome remains pending.
+
+The samples do not exhaust this family of paths. They do not change the stage reached by the independent exhaustive folding search.
