@@ -23,6 +23,21 @@ The recount reports `spellings` modulo reversal, and `orders` by score and the o
 
 Run `python -I -B split_check.py` to reproduce the two-exit diagnostic on the pilot. It tests all 14 known feasible routes without restricting the available loops, then checks the nine original failures before examining the survivors. A result of `undecided` means that this diagnostic stopped without a proof either way.
 
+### Reproduce the larger study
+
+The [compressed archive](evidence/followup.jsonl.gz) contains 40 JSON lines, one per input in scheduled order. Each line follows the pilot format. Its SHA-256 is `fb0c78ce214790713b642f42c81647ba662a8d089ffa85c0a5e8ff981c9cfa81`.
+
+```sh
+python -I -B followup.py
+python -I -B followup.py --native
+python -I -B split_check.py --input evidence/followup.jsonl.gz
+python -I -B timing.py
+```
+
+The first command checks the complete schedule, recounts every trial and groups identical starting seeds across the four policies. Keys such as `0-3` give the starting set followed by the policy number. The `paired` counts compare policy 3 with the union of policies 0 to 2. The second command additionally reruns every distinct labelled completion check. The third tests both exits of components with two remaining options. The last command compares CPU cost on the same representatives, one per spelling. Timing varies by machine. Use `timing.py --pilot` for the smaller comparison.
+
+On the shared PC, use the same one-thread PC Share job with `--checkpoint` for the full native replay and split check. Append a fresh local directory path after `--native`, or `--cache DIRECTORY` for the split check. These optional directories store separate per-case receipts. Reuse each directory only to resume its own unchanged check. A completed run prints `Native replay complete` or `Split check complete`. Leave caches and binaries out of the repository. Time the short paired comparison in a single uninterrupted pass.
+
 For a fresh single-thread run, the native program reads one space-separated request per line on standard input.
 
 ```text
@@ -37,7 +52,7 @@ A route starts at the zero-based index in the lexicographic list of seven-symbol
 
 * [escape.cpp](escape.cpp) implements editing, reversal, archive selection, replay of the original two failure chains and component contraction. It stores one elite per combination of path size, score band, gap count and policy-specific descriptors. It suppresses the starting routes and repeated or reversed routes within each run. The sampled descriptions of unusual rows use a 13-bin hash. A collision only affects which route the archive keeps.
 * [treefinish.cpp](treefinish.cpp) enumerates legal loop attachments with a fail-first choice of class. The initial forest only influences ordering. [verify.py](verify.py) reconstructs the incidence data from the alphabet and checks routes, exits, attachment costs and any completed word. [proofs.py](proofs.py) performs forced contraction independently.
-* The first nine seeds and [proofs.json](proofs.json) come from the earlier five-row repair. The other 273 are the sorted unique route strings with at most ten gaps from the previous training comparisons and mandatory-loop trials. [earlier.json](evidence/earlier.json) contains historical totals for context. They are separate from the two replayable studies here.
+* The first nine seeds and [proofs.json](proofs.json) come from the earlier five-row repair. The other 273 are the sorted unique route strings with at most ten gaps from the previous training comparisons and mandatory-loop trials. [earlier.json](evidence/earlier.json) contains historical totals for context. They are separate from the fixed comparison, timed pilot and larger study.
 * [comparison.jsonl](evidence/comparison.jsonl) stores the 30 fixed local runs. An H example contains the origin, route, forced-choice mask, old failure flags, number of isolated components after propagation, number of forced joins, and counts of classes with one or two options. Every survivor and a sample of failures are retained.
 * [pilot.json](evidence/pilot.json) stores the timed trials and the exact verdict for each survivor spelling. A case has a request, a summary and a list of survivor spellings. Summary fields are attempts, valid edits including initial insertions, visited set size, archive size, score-20 count, gap-free count, old chains broken (only meaningful on source 0), survivor count, minimum isolated count (9999 when no gap-free path) and elapsed seconds.
 * [islands.py](islands.py) runs the timed groups and checks surviving paths. Each group of four workers rotates all four policies on shared seeds. The folder contains [worker definitions](modal_worker.py) for the recorded Modal configuration. There is no automatic submission or deployment. The one-off account and billing controller stays outside the repository.

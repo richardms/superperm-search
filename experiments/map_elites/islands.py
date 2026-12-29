@@ -130,6 +130,10 @@ def run(config, stop=lambda: False):
 
 
 if __name__ == "__main__":
+    if os.name != "posix":
+        raise RuntimeError(
+            "Use the single-thread replay on Windows. This entry point is for Linux."
+        )
     if not __debug__:
         raise RuntimeError("Enable assertions")
     config = json.loads(sys.argv[1])

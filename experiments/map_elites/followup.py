@@ -14,7 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
-from replay import canonical, diversity, mirror, results, stopped
+from replay import canonical, diversity, mirror, order_key, results, stopped
 from split_check import initial
 import verify as v
 
@@ -34,6 +34,8 @@ def groups(path, pilot=False):
     raw = {}
     possible = {}
     totals = collections.Counter()
+    occurrences = collections.Counter()
+    per_input = {}
     for result in records:
         cfg = result["config"]
         i = cfg["index"]
@@ -76,6 +78,7 @@ def groups(path, pilot=False):
                 grouped[seed][a] = key, metrics, spellings
                 full[key].update(metrics)
                 hits.update(spellings)
+                occurrences.update(map(canonical, spellings))
                 totals.update(trials=1, attempts=n, passed=passed)
         for group in grouped.values():
             if len(group) != 4:
@@ -91,6 +94,7 @@ def groups(path, pilot=False):
                 matched[key].update(metrics)
                 by_arm[key].update(map(canonical, spellings))
         assert set(result["exact"]) == hits
+        per_input[i] = set(map(canonical, hits))
         for s, r in result["exact"].items():
             assert r["status"] in ("dead", "word", "capped") and 0 <= r["nodes"] <= 1000000
             assert mirror(mirror(s)) == s
@@ -99,6 +103,22 @@ def groups(path, pilot=False):
             raw[k] = r
             possible.setdefault(canonical(s), set()).add(r["status"])
     assert seen == set(range(count))
+    assert sum(occurrences.values()) == totals["passed"] and occurrences.keys() == possible.keys()
+    frequencies = collections.Counter()
+    for route, n in occurrences.items():
+        frequencies[order_key(route)] += n
+    totals.update(
+        top_ten_occurrences=sum(n for _, n in frequencies.most_common(10)),
+        singleton_orders=sum(n == 1 for n in frequencies.values()),
+    )
+    # Input order is by scheduled index, independent of completion time.
+    prefix_orders = {}
+    cumulative = set()
+    for i in sorted(per_input):
+        cumulative.update(map(order_key, per_input[i]))
+        if i + 1 in {1, 5, 10, 20, 30, count}:
+            prefix_orders[i + 1] = len(cumulative)
+    assert cumulative == frequencies.keys()
     for key, record in matched.items():
         assert record["trials"] == sum(paired[key.split("-")[0]].values())
         record.update(diversity(by_arm[key]))
@@ -114,7 +134,11 @@ def groups(path, pilot=False):
         totals[outcome + "_spellings"] += 1
     return (
         dict(
-            totals=dict(totals), matched=dict(matched), paired=dict(paired), all_trials=dict(full)
+            totals=dict(totals),
+            prefix_orders=prefix_orders,
+            matched=dict(matched),
+            paired=dict(paired),
+            all_trials=dict(full),
         ),
         raw,
     )

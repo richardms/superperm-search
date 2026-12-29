@@ -47,6 +47,7 @@ def mirror(route):
     )
 
 
+@functools.lru_cache(maxsize=4096)
 def canonical(route):
     return min(route, mirror(route))
 

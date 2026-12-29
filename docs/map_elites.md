@@ -1,8 +1,8 @@
 # Can MAP-Elites get past compulsory loops?
 
-**Yes, for individual paths.** In a short pilot, starting from the nine previously blocked routes, the crossover variant found 15 distinct main paths that survived every compulsory attachment. Nine of these used patterns outside the standard search through 70 rows. Across both starting sets and all methods, the exact solver rejected all 56 surviving spellings of 45 main paths. We have no 5,904-symbol string from this pilot.
+**We can escape the original conflicts. We have no 5,904-symbol string.** Starting with nine blocked routes, the crossover variant found at least one survivor in 9,518 of 9,522 matched trials in the [larger comparison](#larger-comparison). Across all four policies and both starting sets we saw 241,632 survivor occurrences. They represent just 393 distinct main paths. The exact solver rejected all 613 surviving spellings without hitting its cap.
 
-[Search and verification code](../experiments/map_elites/) · [Local comparison](../experiments/map_elites/evidence/comparison.jsonl) · [Pilot records](../experiments/map_elites/evidence/pilot.json) · [Reproduction](../experiments/map_elites/README.md)
+[Search and verification code](../experiments/map_elites/) · [Local comparison](../experiments/map_elites/evidence/comparison.jsonl) · [Pilot records](../experiments/map_elites/evidence/pilot.json) · [Larger study](../experiments/map_elites/evidence/followup.jsonl.gz) · [Reproduction](../experiments/map_elites/README.md)
 
 ## What went wrong with the earlier repairs?
 
@@ -92,6 +92,59 @@ This accounts for 37 of 45 pilot paths without a full tree search. We tested all
 
 ## Larger comparison
 
-The larger run launched on 29 December 2026 with 40 independent inputs. Each has 16 workers, a search window of 3,620 seconds and a 16-second maximum per trial. Seeds and time limits differ from the pilot. The analysis will keep the two studies separate and count both matched trials and distinct survivors. The outcome remains pending.
+All 40 scheduled inputs returned on 29 December 2026. Each used 16 search processes on eight CPU cores, a window of 3,620 seconds and a 16-second maximum per trial. The same early stopping rules applied as in the pilot. Modal preempted and restarted seven inputs. Each index contributes its single completed result. Counts exclude work lost on interruption. The seeds and time limits differ from the pilot, which we report separately.
 
-The samples do not exhaust this family of paths. They do not change the stage reached by the independent exhaustive folding search.
+We matched all four policies on 47,594 seeds. The table includes 190,376 trials. The 2,118 trials from incomplete groups at the ends of the time windows contribute only to the overall totals. A trial is successful here if any path survives compulsory joins.
+
+| Starts | Policy | Successful trials | Occurrences | Spellings (outside) | Paths (outside) |
+|---|---|---:|---:|---:|---:|
+| Nine | Gaps | 1,393/9,522 | 4,867 | 106 (88) | 75 (57) |
+| Nine | Structural | 18/9,522 | 50 | 23 (18) | 16 (11) |
+| Nine | Structural + propagation | 11/9,522 | 28 | 14 (8) | 13 (7) |
+| Nine | Crossover | 9,518/9,522 | 38,060 | 189 (146) | 135 (92) |
+| Mixed | Gaps | 11,538/38,072 | 37,758 | 329 (281) | 226 (178) |
+| Mixed | Structural | 4,481/38,072 | 11,776 | 164 (137) | 116 (89) |
+| Mixed | Structural + propagation | 2,681/38,072 | 7,060 | 115 (92) | 88 (65) |
+| Mixed | Crossover | 35,745/38,072 | 139,529 | 509 (436) | 327 (254) |
+
+From the nine blocked routes, the crossover variant alone succeeded on 8,100 seeds. On another 1,418 it succeeded alongside at least one other method. All four methods failed on the remaining four. On mixed starts the corresponding counts were 22,941, 12,804 and 1,519, with 808 seeds where only the other methods found survivors. Crossover, selection, descriptors and scoring changed together. The comparison measures that combination.
+
+### How many different paths did we reach?
+
+All 192,494 trials together made **194,922,222,870 attempted edits**. The native Windows solver reproduced the Linux verdicts and node counts for all 6,318 distinct pairs of written route and starting permutation. The 613 spellings include 538 outside the standard family. Of the 393 main paths, 318 were observed only outside it. No path had spellings on both sides of this boundary. Counts overlap between methods and starting sets.
+
+The ten most frequent paths accounted for 131,975 of 241,632 occurrences (54.6%). Just 58 paths occurred once. In order of scheduled input index, the cumulative path counts were as follows.
+
+| Inputs included | 1 | 5 | 10 | 20 | 30 | 40 |
+|---|---:|---:|---:|---:|---:|---:|
+| Distinct main paths | 188 | 259 | 297 | 346 | 375 | 393 |
+
+The last ten inputs added 18 paths. This is a description of the sample, with no claim that the search has exhausted the family.
+
+### How much does the two-exit check explain?
+
+| First decisive event | Spellings | Paths |
+|---|---:|---:|
+| Both exits of one component fail in the first round | 501 | 314 |
+| Combining failed choices in the first round isolates a component | 39 | 29 |
+| A later round proves failure | 46 | 31 |
+| Still undecided | 27 | 19 |
+
+The diagnostic explained **374 of 393 paths (95.2%)**. The remaining 19 (4.8%) include 13 outside the standard family. Every spelling of a given path landed in the same category. The full solver rejected all 19.
+
+### Is it faster?
+
+We [timed both methods](../experiments/map_elites/timing.py) on the same 613 representatives. For each spelling we chose the lexicographically first recorded pair of route text and origin. We prepared the main path and solver input once, then ran one pass per method on one Windows CPU thread. Each pass used one persistent C++ solver. CPU time sums the Python driver and solver, including process startup and communication. The native-only pass ran first.
+
+| Method | Calls to C++ | C++ search nodes | CPU seconds | Elapsed seconds |
+|---|---:|---:|---:|---:|
+| Full solver alone | 613 | 640,473 | 2.75 | 3.22 |
+| Python two-exit check, then full solver if needed | 27 | 168,190 | 7.44 | 8.06 |
+
+The diagnostic left 27 of 613 spellings (4.4%) undecided. Its Python overhead outweighed the savings from fewer native calls. The combined pass took 2.7 times as much CPU time. This single paired measurement concerns these implementations on saved paths. It does not measure generation speed or predict the cost of a compiled probe.
+
+### Next experiment
+
+Keep the native finisher. Test whether reducing the selection weight of frequently rediscovered path orders improves the yield of distinct survivors per CPU hour. Compare against the same crossover policy on matched seeds and retain each spelling for exact verification. Use the two-exit check afterwards to see how many new paths survive this stronger test. Repeated orders and failed exits of a fixed path are unsafe reasons to discard a future edit.
+
+These samples leave the independent exhaustive folding search unchanged.
