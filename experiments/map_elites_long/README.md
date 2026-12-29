@@ -1,0 +1,38 @@
+# MAP-Elites for long main paths
+
+Issue [#295](https://github.com/richardms/superperm-search/issues/295), 29 December 2026 (Claude). A redesign of the search of #286. The tables, the reversal, the short-interval bank and the test of forced loops follow its `escape.cpp`; `perm.dat` and `graph.txt` are its files.
+
+**Result.** From a single row, one run reached two spellings of a main path of 5,905 whose finish was already known. At 5,904 nothing was found.
+
+## What is different
+
+* Every run starts from one row of 6. No stored path is used.
+* Only main paths of `MINR` (60) rows or more count as candidates. The archive has a cell for each length (in threes), number of four-letter joins, usable loops of the most blocked symbol, number of unusual three-letter joins, value and gaps.
+* Moves that copy, mirror, swap or drop stretches and whole blocks between four-letter joins.
+* A parent loses rank each time it is used (`DEC`). Before this, runs kept returning to two families that are dead.
+* The exact search runs on every candidate, up to `CAP` steps.
+* Joins are the three-letter ones and [4321] (`K1=1`).
+
+The archive's axes were chosen after comparing cold candidates with the 91 known main paths, so the test is not blind. The starts are unrelated to them; the design is not.
+
+## Runs
+
+| Target | Setting | Starts | Edits | Core-hours | Result |
+|---|---|---:|---:|---:|---|
+| 5,905 | earlier versions and other settings | about 400 | | 3.4 | every candidate dead |
+| 5,905 | `DEC=.05` | 66 | 423 million | 0.7 | one start (seed 42005) reached a known 5,905, at edit 14,934,974 |
+| 5,904 | several, some from the pool of cold 5,905 candidates | 100 | 652 million | 1.1 | every candidate dead, none at the step cap |
+
+Times are of the search alone. All 5,905 candidates that reached the step cap were then decided: the two spellings of the known path work, 17,539 checks (some repeated) are dead. In four 5,904 runs written out in full the candidates are 611 spellings of 169 paths, 74 to 81 rows long. That is longer than the complete lists of 5,904 reach (70 rows).
+
+One success in 66 starts is too few to give a rate. The 5,904 effort is small, so it says little about whether a 5,904 exists.
+
+## Use
+
+```sh
+g++ -O3 -march=native -std=c++17 -o mapl mapl.cpp
+TG=15 WM=.1 WO=0 DEC=.05 WN=.1 MINR=60 K1=1 BUILD=3 CAP=20000 TOUR=32 QUIT=4000000 ./mapl 15000000 42005 > run.txt   # about 100 s
+python judge.py decided.jsonl 10 run.txt
+```
+
+`TG` is 15 for 5,905 and 20 for 5,904. Arguments are the edits per start and the seeds. `QUIT` ends a start early when it has no candidate at the step cap. `POOL=FILE` adds routes to the start. Run in this directory.
