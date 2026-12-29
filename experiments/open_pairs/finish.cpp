@@ -9,7 +9,7 @@
 // usage: finish MAINS THREADS OUTDIR CHUNK [options.txt [chain.txt]]    MAINS: lines "r:m word"; one output file per CHUNK mains,
 // files already there are skipped.  LEAD lines: a finish.  OPEN lines: a search that reached its cap (CAP, default 5e6 rows).
 // env DEEP=n: weights after the first n supports (default 2).  LOOK=n: a companion search of more than n rows gets
-// weights for its own set of seven (default 300).
+// weights for its own set of seven (default 5000).
 // env DUMP=1 lists every companion search (TRY lines, for check_rings.py).
 // env SETS=1 only counts the seven-support forests, without weights (for the comparison with check_sets.py).
 #define main walk_main
@@ -17,7 +17,7 @@
 #undef main
 struct B12{ u64 w[12]; };
 static B12 S[504], Ci[840];
-static u64 capn=5000000; static int setsonly=0, dump=0, deepest=2; static u64 look=300;
+static u64 capn=5000000; static int setsonly=0, dump=0, deepest=2; static u64 look=5000;
 static int sh(const B12&a,const B12&b){int n=0;for(int i=0;i<12;i++)n+=__builtin_popcountll(a.w[i]&b.w[i]);return n;}
 #include "ring.hpp"
 struct F{
@@ -42,7 +42,7 @@ struct F{
   string what(){ string h; for(int i=0;i<7;i++)h+=" "+to_string(ch[i]); return h; }
   void companions(){                                    // every number of loops that the options allow
     // first with the weights at hand, then, if that takes long, with weights for this very set
-    int own=0; for(int b=0;b<9;b++)if(optB>>b&1){ tried++; byloops[b]++; bool ok=co.run(comp[7],nc[7],97-r-b,b,lw[7],lq[7],own?capn:look); rows+=co.rows;
+    int own=0; bool same=false; for(int b=0;b<9;b++)if(optB>>b&1){ tried++; byloops[b]++; bool ok=co.run(comp[7],nc[7],97-r-b,b,lw[7],lq[7],own?capn:look,same); same=true; rows+=co.rows;
       if(co.over&&!own){ vector<int> N; own=room(7,97-r,N)?1:2; if(own==1){ ok=co.run(comp[7],nc[7],97-r-b,b,lw[7],lq[7],capn); rows+=co.rows; } }
       if(own==2){ noroom++; return; }
       if(dump)lines+="TRY rows "+to_string(co.rows)+what()+" B "+to_string(b)+"\n";
@@ -60,7 +60,7 @@ int main(int c,char**v){
   { ifstream f(c>6?v[6]:"chain.txt"); int k=0; while(k<600&&f>>hmin[k])k++; need(k>96,"no chain row"); }
   map<string,unsigned> OB; { ifstream f(c>5?v[5]:"options.txt"); string k,rest; unsigned b; while(f>>k>>b){ getline(f,rest); need(b>0&&b<512,"at most eight loops"); need(!OB.count(k),"pair twice"); OB[k]=b; } } need(!OB.empty(),"no options");
   vector<string> Ls; { ifstream f(v[1]); string s; while(getline(f,s))if(!s.empty())Ls.push_back(s); } string dir=v[3]; filesystem::create_directories(dir);
-  { string z="finish 5 chunk "+string(v[4]); for(int k:hmin)z+=" "+to_string(k); for(auto&[k,b]:OB)z+=" "+k+" "+to_string(b); z+=" "+to_string(capn)+" "+to_string(setsonly)+" "+to_string(dump)+" "+to_string(deepest)+" "+to_string(look);
+  { string z="finish 6 chunk "+string(v[4]); for(int k:hmin)z+=" "+to_string(k); for(auto&[k,b]:OB)z+=" "+k+" "+to_string(b); z+=" "+to_string(capn)+" "+to_string(setsonly)+" "+to_string(dump)+" "+to_string(deepest)+" "+to_string(look);
     u64 h=fnv(14695981039346656037ull,z); for(auto&l:Ls)h=fnv(h,l+"\n"); char b[64]; snprintf(b,64,"run %016llx\n",(unsigned long long)h); runline=b; }
   size_t chunk=size_t(atoi(v[4])), n=(Ls.size()+chunk-1)/chunk; atomic<size_t> nx{0}; vector<thread> P; auto t0=chrono::steady_clock::now(); atomic<u64> leads{0},open{0},alive{0};
   for(int k=0;k<atoi(v[2]);k++)P.emplace_back([&]{ for(;;){ size_t b=nx++; if(b>=n)break; string name=dir+"/f"+to_string(b)+".txt"; if(done_before(name))continue; string out; map<string,array<u64,10>> BL;
