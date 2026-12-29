@@ -2,8 +2,10 @@
 
 import collections
 import functools
+import gzip
 import itertools
 import json
+import os
 import re
 import subprocess
 import sys
@@ -17,6 +19,17 @@ import verify
 
 EVIDENCE = ROOT / "evidence"
 ROWS = re.compile(r"([1-6])(?:\[([1-4]+)\])?")
+
+
+def results(path):
+    with gzip.open(path, "rt", encoding="utf8") as f:
+        for line in f:
+            yield json.loads(line)
+
+
+def stopped():
+    request = os.environ.get("PCSHARE_REQUEST")
+    return bool((request and Path(request).exists()) or (ROOT / "PAUSE").exists())
 
 
 def mirror(route):

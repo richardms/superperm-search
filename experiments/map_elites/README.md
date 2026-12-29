@@ -21,6 +21,8 @@ For an independent decision on the 56 pilot spellings (45 main paths), run `pyth
 
 The recount reports `spellings` modulo reversal, and `orders` by score and the order of the 1-cycles in a normalised alphabet, also modulo reversal. The `outside_orders` count requires every observed spelling of that order in the sample to lie outside the standard family. The `mixed_orders` count records orders observed with both types of spelling. Exact verdicts remain attached to the written routes and starting permutations.
 
+Run `python -I -B split_check.py` to reproduce the two-exit diagnostic on the pilot. It tests all 14 known feasible routes without restricting the available loops, then checks the nine original failures before examining the survivors. A result of `undecided` means that this diagnostic stopped without a proof either way.
+
 For a fresh single-thread run, the native program reads one space-separated request per line on standard input.
 
 ```text

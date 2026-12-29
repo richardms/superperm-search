@@ -5,7 +5,6 @@ The native check is separate to keep the recount runnable without a build.
 """
 
 import collections
-import gzip
 import hashlib
 import json
 import os
@@ -15,15 +14,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
-from replay import canonical, diversity, mirror
-from check import evaluate, explain
+from replay import canonical, diversity, mirror, results, stopped
+from split_check import initial
 import verify as v
-
-
-def results(path):
-    with gzip.open(path, "rt", encoding="utf8") as f:
-        for line in f:
-            yield json.loads(line)
 
 
 def groups(path, pilot=False):
@@ -36,6 +29,7 @@ def groups(path, pilot=False):
     seen = set()
     full = collections.defaultdict(collections.Counter)
     matched = collections.defaultdict(collections.Counter)
+    paired = collections.defaultdict(collections.Counter)
     by_arm = collections.defaultdict(set)
     raw = {}
     possible = {}
@@ -86,6 +80,13 @@ def groups(path, pilot=False):
         for group in grouped.values():
             if len(group) != 4:
                 continue
+            source = group[3][0].split("-")[0]
+            assert all(tag.startswith(source + "-") for tag, _, _ in group.values())
+            crossover = bool(group[3][2])
+            other = any(group[a][2] for a in range(3))
+            paired[source][
+                ("neither", "other_only", "crossover_only", "both")[2 * crossover + other]
+            ] += 1
             for key, metrics, spellings in group.values():
                 matched[key].update(metrics)
                 by_arm[key].update(map(canonical, spellings))
@@ -99,6 +100,7 @@ def groups(path, pilot=False):
             possible.setdefault(canonical(s), set()).add(r["status"])
     assert seen == set(range(count))
     for key, record in matched.items():
+        assert record["trials"] == sum(paired[key.split("-")[0]].values())
         record.update(diversity(by_arm[key]))
     totals.update(
         inputs=count,
@@ -110,12 +112,12 @@ def groups(path, pilot=False):
         assert not {"dead", "word"}.issubset(labels)
         outcome = "word" if "word" in labels else "dead" if "dead" in labels else "unresolved"
         totals[outcome + "_spellings"] += 1
-    return dict(totals=dict(totals), matched=dict(matched), all_trials=dict(full)), raw
-
-
-def stopped():
-    request = os.environ.get("PCSHARE_REQUEST")
-    return bool((request and Path(request).exists()) or (ROOT / "PAUSE").exists())
+    return (
+        dict(
+            totals=dict(totals), matched=dict(matched), paired=dict(paired), all_trials=dict(full)
+        ),
+        raw,
+    )
 
 
 def verify_native(raw, cache=None):
@@ -140,8 +142,10 @@ def verify_native(raw, cache=None):
             if dest and dest.exists():
                 assert json.loads(dest.read_bytes()) == [s, item]
                 continue
-            marked, ban, hist = evaluate(o, s, 20)
-            assert not hist[0] and explain(marked, ban)["status"] != "disconnected"
+            marked, ban, _ = v.check(0, 144, o, s, 20, 20, positive=False)
+            # An isolated component has no possible exit, including after
+            # further contractions. This tests both gaps and forced chains.
+            assert initial(marked, ban) is not None
             args = [
                 1000000,
                 "-",

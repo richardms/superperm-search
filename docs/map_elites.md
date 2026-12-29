@@ -75,6 +75,21 @@ At each decision, take the component with fewest exits. A connected completion m
 
 The independent procedure accepted 92 witnessed forests when restricted to their listed loops. It rejected the nine blocked parents and **all 56 pilot spellings**. One initial traversal hit its 100,000-node limit. The final check varied the alphabet and obtained a completed rejection for every spelling.
 
+## Where do survivors fail next?
+
+After seeing the pilot, we [tested a stronger rule](../experiments/map_elites/split_check.py) on the saved paths. When a component has exactly two possible exits, a connected forest must use at least one of them. Try including each loop separately, then follow only compulsory choices. An isolated component proves that this loop cannot occur in a completion of the current path. If both exits fail, we can reject the path immediately.
+
+When no single pair proves failure, forbid all loops that failed individually and repeat forced contraction. This can expose further two-exit components. Stop if a round makes no progress. The test only concerns a fixed path. A later edit can restore a blocked exit.
+
+| First decisive event | Pilot spellings | Pilot paths |
+|---|---:|---:|
+| Both exits of one component fail in the first round | 32 | 27 |
+| Combining failed choices in the first round isolates a component | 4 | 3 |
+| A later round proves failure | 9 | 7 |
+| Still undecided | 11 | 8 |
+
+This accounts for 37 of 45 pilot paths without a full tree search. We tested all 56 spellings and found no difference between spellings of the same path. The rule preserved all 14 feasible control routes and detected the original nine failures before any split. The full solver was still needed for the eight undecided paths. This diagnostic was separate from candidate generation.
+
 ## Larger comparison
 
 The larger run launched on 29 December 2026 with 40 independent inputs. Each has 16 workers, a search window of 3,620 seconds and a 16-second maximum per trial. Seeds and time limits differ from the pilot. The analysis will keep the two studies separate and count both matched trials and distinct survivors. The outcome remains pending.
