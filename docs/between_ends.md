@@ -64,14 +64,14 @@ The six-symbol scale runs from 1 row (the Egan-type 873, with 29 whole 2-cycles)
 
 The 91 working main paths of 5,905 in `data/route_training_set` have 62 to 74 rows. The earlier search for their ends was complete for ends of up to 14 rows, so longer ends were open.
 
-Each main path was extended at either end by more rows whose values sum to 0, so that the string would stay at 5,905. A row of 5 is worth 0, a 6 and a 4 together are worth 0, and so on. Every extension that lays without meeting a 1-cycle twice went to the exact solver `settle`.
+Each main path was extended at either end by one or more rows whose values sum to 0, so that the string would stay at 5,905. A row of 5 is worth 0, a 6 and a 4 together are worth 0, and so on. Every extension that lays without meeting a 1-cycle twice went to the exact solver `settle`.
 
 | Joins | Rows added | Extensions | Work | New |
 |---|---:|---:|---:|---:|
 | the five of three letters | up to 10 | 30,508 | 13 | 0 |
 | all 28 | up to 6 | 3,339 | 13 | 0 |
 
-The 13 that work are known main paths: a known end that is a longer version of another known end. That is the check that the method finds what is there. As a second check, the last three rows of every main path were cut off and their value asked back in up to three rows: 182 ways, 28 different ones work, all known.
+The 13 that work are known main paths: a known end that is a longer version of another known end. That is the check that the method finds what is there. As a second check, the last three rows of every main path were cut off and their value asked back in one to three rows: 182 ways, 28 different ones work, all known.
 
 So the family stops where the known list stops. Ends that are long and not a longer version of a working end are not covered by this test.
 
@@ -118,6 +118,7 @@ python census6.py ../../data/known/n6_minimal_872_all45116.txt.xz profiles.csv
 python extend.py 5905 10 0 all3 100000 2 ext.jsonl              # value-neutral extensions of the known main paths
 python extend.py 5905 3 0 all3 100000 2 ctl.jsonl 3             # control: cut three rows and find the ends again
 python extend.py 5905 4 -5 all3 100000 2 ext5906.jsonl          # one letter up
+python extend.py 5905 0 0 all3 100000 2 bare.jsonl 3 --include-empty  # just zero-row replacements after a cut
 python build_strings.py ext5906.jsonl strings.jsonl             # write out and check the strings
 python walk.py 5905 walk.jsonl 4 -5 all3 100000 2 12 60         # extend what was found, as long as something works
 python usable.py
@@ -126,5 +127,5 @@ python usable.py
 ## Limits
 
 - Six symbols says nothing certain about seven. The census is exhaustive; the reading for seven symbols is an analogy plus one test.
-- The extension test covers ends that are longer versions of working ends, up to 10 more rows. It does not cover new long ends, changes inside a main path, or main paths outside the known family.
+- The original extension test is nonempty (one to L added rows). After a positive cut, use `--include-empty` to also test bare truncations whose replacement value is zero; L=0 tests just those. The historical counts use the default nonempty mode. The extension test covers ends that are longer versions of working ends, up to 10 more rows. It does not cover new long ends, changes inside a main path, or main paths outside the known family.
 - Nothing here is a lead on 5,904.

@@ -68,3 +68,27 @@ def test_usable_counts_for_the_record():
     on, ok, off = usable.usable(
         "4666446666[4321]6666466636666[4321]666646646666[4321]666646646666[4321]6666366646666[4321]6666446664", 7)
     assert (on, ok, len(off), int(off.min())) == (390, 188, 330, 1)
+
+
+def test_bare_truncation_is_an_opt_in_zero_row_replacement():
+    # A real 5906 route from the #268 archive. The final three rows have value -5
+    # (6, 3, 1 joined by three letters), so cutting them without replacement
+    # raises the main path's score by 5, the value needed at 5905.
+    base = ("4666446666[4321]6666466636666[4321]666646646666[4321]"
+            "666646646666[4321]6666366646666[4321]66664[312]5[213]466")
+    source = base + "63[213]1"
+    assert lay(source, 7).score == 10 and lay(base, 7).score == 15
+    codes = join_codes("all3")
+    # Preserve the old counts by default; including the empty replacement
+    # adds the actual bare prefix, once in the directed-candidate inventory.
+    old = list(extend.candidates([source], 3, 5, codes, 3, {"extensions": 0}))
+    assert len(old) == 8 and extend.ident(base) not in {extend.ident(e) for e in old}
+    count = {"extensions": 0}
+    new = list(extend.candidates([source], 3, 5, codes, 3, count, include_empty=True))
+    assert set(old) <= set(new) and new.count(base) == 1 and count["extensions"] == len(new)
+    only = list(extend.candidates([source], 0, 5, codes, 3, {"extensions": 0}, include_empty=True))
+    assert base in only and all(lay(e, 7).score == 15 for e in only)
+    assert extend.extensions(base, 0, 0, codes) == []
+    assert extend.extensions(base, 0, 0, codes, include_empty=True) == [base]
+    assert extend.extensions(base, 0, 5, codes, include_empty=True) == []
+    assert settle(base, 7, 0, 1_000_000)[0] == "dead"
