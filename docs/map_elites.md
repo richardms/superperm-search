@@ -63,6 +63,14 @@ Each trial had a 3.2-second wall limit and stopped early at four survivors or wh
 
 The full pilot includes the unmatched final trials. Across 266 trials, 65 written survivor routes reduced to **56** after mirror equivalence. Of those, **44** fall outside the [standard family through 70 rows](long_paths.md), which uses lengths 6, 4 and 3 and joins 321 and 4321. This comparison describes the scope of that search. It does not establish that a route is new to the wider literature. All 65 exact verdicts were reproduced locally. The longest replay took 36,938 nodes, below the one-million-node cap.
 
+## A second completion check
+
+The native solver tries an orientation for each loop. A separate [Python solver](../experiments/map_elites/component_check.py) ignores orientation. It represents each connected component by a bit set of incident loops. Joining six components removes any remaining loop that touches more than one of them. Such a loop would close a cycle.
+
+At each decision, take the component with fewest exits. A connected completion must use at least one of them, so branch on its first included exit and exclude earlier alternatives on later branches. A search that reaches a cap is inconclusive. Changing the initial alphabet changes tie breaking and provides another way to search the same tree of possibilities.
+
+The independent procedure accepted 92 witnessed forests when restricted to their listed loops. It rejected the nine blocked parents and **all 56 pilot survivor classes**. One initial traversal hit its 100,000-node limit. The final check varied the alphabet and obtained a completed rejection for every class.
+
 ## Larger comparison
 
 The larger run launched on 29 December 2026 with 40 independent inputs. Each has 16 workers, a search window of 3,620 seconds and a 16-second maximum per trial. Seeds and time limits differ from the pilot. The analysis will keep the two studies separate and count both matched trials and distinct survivors. The outcome remains pending.

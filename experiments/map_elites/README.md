@@ -17,6 +17,8 @@ python -I -B replay.py --native
 * The build uses MSVC on Windows and `c++` on Linux. The checker compares forward and reversed routes on 296 controls, including 14 known feasible routes, the nine blocked parents and 273 other seeds.
 * The last command reruns all 1.2 million local edit attempts, compares every counter except elapsed time and every recorded example, and independently reruns the native forest search for every pilot survivor. The timed pilot is replayed from its written routes. A fresh timed run may find different routes.
 
+For an independent decision on the 56 distinct pilot survivors, run `python -I -B component_check.py`. This slower test uses a Python search on component sets and runs without the C++ binaries. For a check of the larger study's trial grouping on the pilot, run `python -I -B followup.py --pilot --native`. The latter reuses one solver process across inputs. The pilot has 266 trials and 71,358,227 attempted edits.
+
 For a fresh single-thread run, the native program reads one space-separated request per line on standard input.
 
 ```text
