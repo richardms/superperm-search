@@ -121,6 +121,14 @@ The ten most frequent paths accounted for 131,975 of 241,632 occurrences (54.6%)
 
 The last ten inputs added 18 paths. This is a description of the sample, with no claim that the search has exhausted the family.
 
+### How many different loop problems did we reach?
+
+The [review of the larger study](https://github.com/richardms/superperm-search/pull/286) suggested counting the completion problems themselves. We reproduced the grouping in [loop_groups.py](../experiments/every_path/loop_groups.py) with an [independent recount](../experiments/map_elites/graphs.py). In each direction start at 1234567. Record the score, the occupied rotation classes and every available loop. A loop is available if the path does not forbid it and it meets at most one occupied class. Take the smaller of the two tuples.
+
+The 393 paths reduce to **372 distinct fixed-path problems**. Nineteen keys each cover multiple paths. No path order maps to multiple keys in these data. All 45 pilot keys reappear, leaving 327 additional problems relative to that pilot. The reviewer also reported independent rejections for all 372 using the component solver, including the 19 left open by the two-exit test.
+
+Equal keys give the same unrestricted whole-loop choices for a fixed path. This comparison assumes no barred symbol. Different spellings of the same problem can still offer different edits, so we retain them and never reject a descendant on this basis.
+
 ### How much does the two-exit check explain?
 
 | First decisive event | Spellings | Paths |

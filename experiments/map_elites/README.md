@@ -30,11 +30,12 @@ The [compressed archive](evidence/followup.jsonl.gz) contains 40 JSON lines, one
 ```sh
 python -I -B followup.py
 python -I -B followup.py --native
+python -I -B graphs.py
 python -I -B split_check.py --input evidence/followup.jsonl.gz
 python -I -B timing.py
 ```
 
-The first command checks the complete schedule, recounts every trial and groups identical starting seeds across the four policies. Keys such as `0-3` give the starting set followed by the policy number. The `paired` counts compare policy 3 with the union of policies 0 to 2. The second command additionally reruns every distinct labelled completion check. The third tests both exits of components with two remaining options. The last command compares CPU cost on the same representatives, one per spelling. Timing varies by machine. Use `timing.py --pilot` for the smaller comparison.
+The first command checks the complete schedule, recounts every trial and groups identical starting seeds across the four policies. Keys such as `0-3` give the starting set followed by the policy number. The `paired` counts compare policy 3 with the union of policies 0 to 2. The second command additionally reruns every distinct labelled completion check. The third compares exact masks of occupied classes and usable loops. The fourth tests both exits of components with two remaining options. The last command compares CPU cost on the same representatives, one per spelling. Timing varies by machine. Use `timing.py --pilot` for the smaller comparison.
 
 On the shared PC, use the same one-thread PC Share job with `--checkpoint` for the full native replay and split check. Append a fresh local directory path after `--native`, or `--cache DIRECTORY` for the split check. These optional directories store separate per-case receipts. Reuse each directory only to resume its own unchanged check. A completed run prints `Native replay complete` or `Split check complete`. Leave caches and binaries out of the repository. Time the short paired comparison in a single uninterrupted pass.
 
