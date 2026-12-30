@@ -21,3 +21,11 @@ SHA-256 of the sources in `experiments/open_pairs` as git stores them (LF line e
 | `ring.hpp` | `da3a8340c74a30b5d6d834ae1fbd0eb7a7e46b880c76cf6c466c10e0df80cf9e` | `e7eae3412aee7c51b6e4ddaeaabb4c677163d13ebeec9ceed384c9397ba1fb29` |
 | `chain.txt` | `53afb3d4ff4e91d348744f6b1a308d40eb8ef46e504ded2aed958cb93f965d27` | `53afb3d4ff4e91d348744f6b1a308d40eb8ef46e504ded2aed958cb93f965d27` |
 | program | `open_pairs3.exe` `497b185fcca3299e7496f2457b7c7ff580257aba7f006d3a4deded2199dfd8f8` | `open_pairs14.exe` `0623f92c5f5cb33a21ba9f0fdf47bf3083fe8bc73fedbaa0838fb5f4bfbcf36d` |
+
+## Finish tests
+
+`finish6.exe` (`6fc38829d66acf2235c3416a6f588b3cea5a90c9f2ea1b7c369bd2f020b8f9b7`), built from commit `4e55d71dd7c6b8dd34a69bd9b797624159277371`: `finish.cpp` `d3dd2807b5ee2b78ee090645d434694dc72ab171149838ec5f159b1bb204b7c3`, `ring.hpp` `d2cc2ecd90140d534af145579fa7626e37e32330d459775facef910c99ecdced`, `options.txt` `a238ff958a909b02e74fba478b565d8013cbac1ca08c2c1d097786f3ba0963bd`. Run as `finish6.exe MAINS THREADS OUT 20 options.txt chain.txt`. The lists of mains were made with the first build of `open_pairs.cpp` (commit 41abe5f); their hashes equal those in `data/open_pairs/mains.tsv.gz`.
+
+| Zip | Pair | Mains | SHA-256 of the list | Leads | Open | SHA-256 of the zip |
+|---|---|---|---|---|---|---|
+| `fin43.zip` | 43:233 | 30,096 | `0966ef964676b13bdb8b49f8399b7e25b8e412f455c527d14df8eb0767114216` | 0 | 0 | `a8c278202269e4c618bf1749864ad19d7f7e884e63d0d7d2b2858bf26b5a4b4f` |
