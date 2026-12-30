@@ -13,7 +13,7 @@ import tarfile
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from resistant.plan import make_inputs, schedule
+from resistant import plan as original
 from run_arms import digest, save
 from starts.run_arms import check, run_one
 from graphs import graph_key
@@ -29,19 +29,29 @@ def arguments():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("directory", type=Path)
     p.add_argument("--pause-file", type=Path, action="append", default=[])
+    p.add_argument("--mixed", action="store_true", help="Use broad, mixed and recent starters")
+    p.add_argument("--first-round", action="store_true", help="Only the first 19 mixed triples")
     p.add_argument(
         "--prepare", action="store_true", help="Build a portable input from prior evidence"
     )
     p.add_argument("--preview", action="store_true", help="Only the first two matched triples")
     p.add_argument("--workers", type=int, default=1, help="Multi-process sampling on Linux only")
     args = p.parse_args()
+    if args.first_round and (not args.mixed or args.preview):
+        p.error("--first-round requires --mixed and excludes --preview")
     dest = args.directory.resolve()
     dest.mkdir(parents=True, exist_ok=True)
 
     def stop():
         return stopped() or any(
             p.exists()
-            for p in (dest / "record.json", dest / "PAUSE", dest.parent / "PAUSE", *args.pause_file)
+            for p in (
+                dest / "record.json",
+                dest / "unresolved.json",
+                dest / "PAUSE",
+                dest.parent / "PAUSE",
+                *args.pause_file,
+            )
         )
 
     return args, dest, stop
@@ -54,21 +64,21 @@ def pin(path, obj):
         save(path, obj)
 
 
-def prepare(dest, stop):
-    inputs = make_inputs(stop)
+def prepare(dest, stop, design, files):
+    inputs = design.make_inputs(stop)
     if not inputs:
         return
     past, pool, _ = inputs
-    plan = list(schedule(pool))
+    plan = list(design.schedule(pool))
     payload = dict(
-        files={p: digest(ROOT / p) for p in FILES}, counts=dict(past[0]), pool=pool, plan=plan
+        files={p: digest(ROOT / p) for p in files}, counts=dict(past[0]), pool=pool, plan=plan
     )
     meta = dest / "input.json"
     pin(meta, payload)
     # Only these source files, tables and public counts go into the bundle.
     buffer = io.BytesIO()
     with tarfile.open(fileobj=buffer, mode="w") as archive:
-        for name, path in [(s, ROOT / s) for s in FILES] + [("input.json", meta)]:
+        for name, path in [(s, ROOT / s) for s in files] + [("input.json", meta)]:
             body = path.read_bytes()
             info = tarfile.TarInfo(name)
             info.size = len(body)
@@ -93,17 +103,18 @@ def prepare(dest, stop):
     )
 
 
-def restore(dest):
+def restore(dest, design, files):
     data = json.loads((dest / "input.json").read_bytes())
-    assert data["files"] == {p: digest(ROOT / p) for p in FILES}
+    assert data["files"] == {p: digest(ROOT / p) for p in files}
     counts = collections.Counter(data["counts"])
     orders, graphs = collections.Counter(), collections.Counter()
     for s, n in counts.items():
         orders[order_key(s)] += n
         graphs[graph_key(s)] += n
     assert (len(counts), sum(counts.values()), len(orders), len(graphs)) == (613, 241632, 393, 372)
-    assert data["plan"] == list(schedule(data["pool"]))
-    return (counts, orders, graphs), dict(resistant=data["pool"]), data["plan"]
+    assert data["plan"] == list(design.schedule(data["pool"]))
+    key = data["plan"][0]["pool"]
+    return (counts, orders, graphs), {key: data["pool"]}, data["plan"]
 
 
 def sample(i):
@@ -122,17 +133,22 @@ def main():
     args, DEST, stop = arguments()
     if stop():
         return
+    design, files = original, FILES
+    if args.mixed:
+        from resistant import mixed
+
+        design, files = mixed, FILES + ["resistant/mixed.py"]
     if args.prepare:
-        prepare(DEST, stop)
+        prepare(DEST, stop, design, files)
         if stop():
             return
-    PAST, SETS, PLAN = restore(DEST)
+    PAST, SETS, PLAN = restore(DEST, design, files)
     assert 1 <= args.workers <= 32
     pin(
         DEST / "generator.json",
         dict(input=digest(DEST / "input.json"), binary=digest(ROOT / ("escape" + v.SUFFIX))),
     )
-    count = 6 if args.preview else len(PLAN)
+    count = 6 if args.preview else 57 if args.first_round else len(PLAN)
     hits = 0
     cpu = 0
     with (
@@ -153,7 +169,9 @@ def main():
             if finish <= 6 or finish % 10 == 0 or finish == count:
                 print("Saved", finish, "hits", hits, "cpu", round(cpu, 3), flush=True)
     # Use a single compressed stream so common spelling fragments compress across trials.
-    target = DEST / ("preview.gz" if args.preview else "trials.gz")
+    target = DEST / (
+        "preview.gz" if args.preview else "local-57.gz" if args.first_round else "trials.gz"
+    )
     tmp = target.with_suffix(".part")
     with tmp.open("wb") as handle, gzip.GzipFile(
         filename="", fileobj=handle, mode="wb", compresslevel=6, mtime=0

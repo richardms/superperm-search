@@ -21,13 +21,15 @@ def main():
     assert not (args.prepare or args.preview) and args.workers == 1
     if stop():
         return
+    name = "mixed_first" if args.first_round else "mixed"
+    archive = ARCHIVE.with_name(name + ".jsonl.gz") if args.mixed else ARCHIVE
     solver = ROOT / ("treefinish" + v.SUFFIX)
-    cache = dest / "labels"
+    cache = dest / (name + "-labels" if args.mixed else "labels")
     cache.mkdir(exist_ok=True)
     pin(
         cache / "manifest.json",
         {
-            "archive": digest(ARCHIVE),
+            "archive": digest(archive),
             "solver": digest(solver),
             "inputs": {
                 f: digest(ROOT / f)
@@ -35,7 +37,7 @@ def main():
             },
         },
     )
-    with gzip.open(ARCHIVE, "rt") as f:
+    with gzip.open(archive, "rt") as f:
         labels = sorted({(s, o) for row in f for o, s, *_ in json.loads(row)["hits"]})
     nodes = []
     with subprocess.Popen(

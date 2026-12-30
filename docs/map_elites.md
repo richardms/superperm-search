@@ -260,3 +260,19 @@ The [native solver](../experiments/map_elites/evidence/resistant_checks.json) re
 **Decision.** Stop scaling this pool alone. A useful next comparison would draw the first route from the 19 resistant problems and the other eleven from the wider survivor pool. Use the same editing seeds and compare with twelve draws from the wider pool. Freeze the seven new problems into the reference before measuring fresh survivors. The different reference sets and budgets prevent a direct comparison of discovery rates with the 144-trial study.
 
 These sampled outcomes apply to the tested fixed paths. They leave the independent exhaustive folding search unchanged and give no general exclusion at length 5,904.
+
+## One resistant starter among eleven broader routes
+
+The [first local round](../experiments/map_elites/evidence/mixed_first.jsonl.gz) covers 19 matched triples, one per resistant starter. The reference now includes the seven recent discoveries, for 1,143 problems in total. This is the first of 20 rounds available in the [schedule](../experiments/map_elites/resistant/mixed.py). All counts here come from this round alone.
+
+For the **broad** control, sample twelve different routes from all 372 earlier survivors. For the **mixed** trial, replace the first route with a resistant one absent from the twelve. Keep the other eleven in order. The control can already include resistant routes. In twelve pairs the change went from zero resistant starters to one. In six pairs another resistant starter was present among the eleven and the first route was ordinary. In one pair the first route was already resistant. As a third comparison, **recent** starts use twelve distinct routes from the 210 plus seven subsequent discoveries. Every triple uses the same edit seed for all three methods. The same first six local trials counted once in the 57.
+
+| Pool | Observations | Distinct problems | Trials with a fresh problem | Fresh problems | Fresh problems passing the probe |
+|---|---:|---:|---:|---:|---:|
+| Broad | 5,821 | 466 | 2 | 2 | 0 |
+| Mixed | 5,465 | 459 | 2 | 2 | 0 |
+| Recent | 10,095 | 389 | 4 | 1 | 0 |
+
+The broad and mixed trials tied on fresh counts 17 times and won once each. They shared one discovery, which was also the only one found by recent starts. In the twelve zero-to-one pairs the broad control won once and eleven pairs tied. There is little evidence here that forcing a resistant starter helps. The sample is too small to establish equivalence.
+
+In 13,680,000 attempts, 21,381 observations reduced to 1,962 spellings, 621 orders and 521 mask pairs. All three fresh problems failed both exits in the first round. An independent solver rejected those three and the 17 previously seen undecided cases. The [representative checks](../experiments/map_elites/evidence/mixed_first_checks.json) and all 6,167 labelled checks completed with zero successes and zero caps. The labelled replay used 8,978,072 nodes, at most 60,947 in any one check. These fixed-path results give no general exclusion.

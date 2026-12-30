@@ -8,6 +8,43 @@ import unittest
 
 
 class MapElitesEvidence(unittest.TestCase):
+    def test_mixed_first_round(self):
+        root = Path(__file__).resolve().parents[1] / "experiments" / "map_elites"
+        data = json.loads(
+            subprocess.check_output(
+                [
+                    sys.executable,
+                    "-I",
+                    "-B",
+                    str(root / "resistant" / "recount.py"),
+                    "--mixed",
+                    "--first-round",
+                ],
+                cwd=root,
+                timeout=300,
+            )
+        )
+        self.assertEqual(data["reference"], 1143)
+        self.assertEqual(data["native"], {"dead": 521})
+        self.assertEqual(data["independent"], {"dead": 20})
+        self.assertEqual((data["labels"], data["orders"], data["spellings"]), (6167, 621, 1962))
+        for method, trials, fresh in [
+            ("broad", 19, 2),
+            ("mixed", 19, 2),
+            ("recent", 19, 1),
+            ("all", 57, 3),
+        ]:
+            row = data["methods"][method]
+            self.assertEqual((row["trials"], row["edits"]), (trials, 240000 * trials))
+            self.assertEqual(row["probe"], {"both_exits": fresh})
+            self.assertEqual(row["repeating_trials"], 0)
+        self.assertEqual(data["methods"]["all"]["occurrences"], 21381)
+        self.assertEqual(
+            data["paired"]["broad-mixed"],
+            dict(wins=1, ties=17, losses=1, shared=1, left_only=1, right_only=1),
+        )
+        self.assertEqual(data["matched"]["none_to_one"]["pairs"], 12)
+
     def test_resistant_starters(self):
         root = Path(__file__).resolve().parents[1] / "experiments" / "map_elites"
         report = json.loads(

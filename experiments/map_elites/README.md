@@ -104,3 +104,17 @@ To reproduce generation in an isolated checkout, build the programs and run `pyt
 The third command checks every distinct spelling and origin in the archive using one persistent native solver. It saves groups of 32 checks in `CACHE/labels`. The completed run printed `Verified dead 1093 labelled cases, total nodes 1600831 maximum 49765`. A candidate or an unresolved check ends this replay for inspection.
 
 The Linux output `trials.gz` uses the hit format from the starting-route comparison. CPU timings depend on the machine. For a new export, use an isolated copy with no previous resistant evidence, transfer the checked output as `DIRECTORY/linux-trials.gz` and run `python -I -B resistant/recount.py DIRECTORY --export`. Preserve the original evidence. No script provisions compute or submits cloud jobs.
+
+## Mixed starting routes
+
+The [mixed schedule](resistant/mixed.py) builds 372 broad starters, including 19 resistant routes, and 217 more recent ones. Its reference of 1,143 problems includes every starting route. Schedule generation takes consecutive seeds above 730,000,000. Within a round we retain the first triple for each resistant starter. The control samples twelve distinct routes from all 372, including the possibility of resistant routes. In the second trial a resistant starter absent from those twelve replaces just the first draw. The third trial samples twelve distinct recent routes using a separate stream. Each triple resets to the same edit seed after initialisation.
+
+To reproduce the local pilot, use a separate directory and run `python -I -B resistant/run_arms.py DIRECTORY --mixed --prepare --first-round`. This generates the first 57 trials. The six-trial preview, if used, counts towards these 57. Use a new directory for every different study or source version. For the 19-route study as originally submitted, the unchanged driver and source hashes are available at commit `9669b69`.
+
+The following commands recount the first complete round, repeat its exact checks and repeat every labelled check respectively. Only the last two need a compiled solver. Use the one-thread PC Share job with checkpoint support and both pause files on Richard's PC. A completed check creates reusable decisions and verified batches under CACHE. A change of archive or program requires a separate cache.
+
+```sh
+python -I -B resistant/recount.py --mixed --first-round
+python -I -B resistant/recount.py CACHE --mixed --first-round
+python -I -B resistant/labels.py CACHE --mixed --first-round
+```
