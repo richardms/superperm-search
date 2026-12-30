@@ -65,9 +65,13 @@ STORED = ("works", "sat_works", "sat_open")
 VERDICTS = STORED + ("dead", "sat_dead")
 
 
-def completed_starts(out: Path) -> set[int]:
-    """Read intact start blocks; never append to an ambiguous/interrupted receipt."""
+def completed_starts(out: Path, *, extra: bool | None = None) -> set[int]:
+    """Read intact start blocks; extra=None for lay_each, bool for lay_other.
+
+    This validates receipt structure, not the unchanged input file or search parameters.
+    """
     done, pending, observed = set(), None, Counter()
+    observed_why = Counter()
     if not out.exists():
         return done
 
@@ -94,17 +98,39 @@ def completed_starts(out: Path) -> set[int]:
                 tally = row["summary"]
                 if (not isinstance(tally, dict) or set(tally) - set(VERDICTS)
                         or any(type(v) is not int or v < 0 for v in tally.values())
-                        or sum(tally.values()) != row.get("extensions")
+                        or type(row.get("extensions")) is not int
+                        or sum(tally.values()) != row["extensions"]
                         or any(observed[k] != tally.get(k, 0) for k in STORED)):
                     invalid(line, "summary disagrees with its result rows or extension total")
+                if extra is None:
+                    if "extra" in row:
+                        invalid(line, "wrong runner for this receipt")
+                else:
+                    if row.get("extra") is not extra:
+                        invalid(line, "different or missing --extra mode")
+                    by_loops, others = row.get("by_loops"), row.get("others")
+                    if (type(by_loops) is not int or not 0 <= by_loops <= row["extensions"]
+                            or type(others) is not int or others < 0
+                            or (not others and row["extensions"])
+                            or (extra and by_loops != row["extensions"])
+                            or observed_why["loops"] > by_loops
+                            or observed_why["key"] > row["extensions"] - by_loops):
+                        invalid(line, "inconsistent alternative-spelling counts")
                 done.add(i)
-                pending, observed = None, Counter()
+                pending, observed, observed_why = None, Counter(), Counter()
             else:
                 verdict = row.get("settle")
                 if verdict == "open":
                     verdict = "sat_" + str(row.get("sat"))
                 if verdict not in STORED:
                     invalid(line, "unexpected result verdict")
+                if extra is not None:
+                    why = row.get("why")
+                    if why not in ("key", "loops") or (extra and why != "loops"):
+                        invalid(line, "unexpected alternative-spelling result kind")
+                    observed_why[why] += 1
+                elif "why" in row:
+                    invalid(line, "wrong runner for this receipt")
                 pending = i
                 observed[verdict] += 1
     if pending is not None:
