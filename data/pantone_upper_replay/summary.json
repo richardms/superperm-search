@@ -1,0 +1,43 @@
+{
+  "issue": 309,
+  "base_commit": "529e1050a5db9a81009056cb3d8681076704997d",
+  "seeds": 458,
+  "runs": {
+    "step1": 2110,
+    "step1top": 2282,
+    "step1full": 158,
+    "step2full": 5978,
+    "step3full": 4198
+  },
+  "distinct": 8920,
+  "prior_audit_overlap": [
+    "1590d595aebd0157",
+    "2a2c42fa451c55c5",
+    "365d805c4f366234",
+    "3eba6da7f6224528",
+    "4fdf3af665ac1fd4",
+    "73a639e318d65202",
+    "8e7a20ed83399d05",
+    "9d6291d3a90b82df",
+    "d67592e10c9ca34d",
+    "db47001860f90bd1"
+  ],
+  "absent_from_prior_audit": 8910,
+  "by_M": {
+    "680": 1264,
+    "685": 2542,
+    "690": 2372,
+    "695": 1818,
+    "700": 702,
+    "705": 182,
+    "710": 28,
+    "715": 2
+  },
+  "baseline_size": 47447,
+  "baseline_sha256": "d6055e8a67572599f4198214a0d4c648e7cfb7b31355b2aee63530e3a216a59d",
+  "archive_sha256": {
+    "receipts.jsonl.xz": "7fd3a4ad433a132dff3df0a318f81cfd0f826b95f194dc659c2378160a36d51e",
+    "seeds.jsonl.xz": "825386ad335748884f0998a1b47a8c2a4815f1093f7e0e190b32ad2c15b1114a",
+    "prior_audit_hashes.txt.xz": "5c810f45fe3db5affb3cc580ca4b9230a3b9d8fbdade9a6c4c99462fc687082d"
+  }
+}
