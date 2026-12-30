@@ -1,8 +1,9 @@
 """Run mapl over many seeds in parallel, one small part per seed; finished parts are skipped.
 
-    python job.py EXE OUTDIR THREADS STOP_AT [FIRST_SEED]      STOP_AT is local time, e.g. 2026-12-30T08:00
+    python job.py EXE OUTDIR THREADS STOP_AT [FIRST_SEED [STARTS]]      STOP_AT is local time, e.g. 2026-12-30T08:00
 
-Every fifth seed aims at 5,905 (TG=15, a running check that the search can succeed), the others at 5,904 (TG=20).
+With STARTS the job aims that many starts at 5,904 only, gives each the full number of edits, and then ends.
+Without it, every fifth seed aims at 5,905 (TG=15, a running check that the search can succeed), the others at 5,904 (TG=20).
 A part takes about 1 to 3 minutes. It starts no new part after STOP_AT or once the file named by PCSHARE_REQUEST
 exists, waits for the running parts, writes summary.json and exits 0.  A finish of 5,904 (a W line with value 20)
 is copied to FOUND.txt at once.
@@ -23,11 +24,12 @@ SETTING = dict(WM=".1", WO="0", DEC=".05", WN=".1", MINR="60", MAXR="110", K1="1
 EDITS, FIRST = "20000000", 200_000
 
 
-def main(exe, out, threads, stop_at, first=FIRST):
+def main(exe, out, threads, stop_at, first=FIRST, starts=None):
     out.mkdir(parents=True, exist_ok=True)
     end = datetime.datetime.fromisoformat(stop_at)
     lock, state = threading.Lock(), dict(next=first)
     errors = []
+    setting = dict(SETTING, QUIT="-1") if starts else SETTING
 
     def stop():
         request = os.environ.get("PCSHARE_REQUEST")
@@ -37,15 +39,17 @@ def main(exe, out, threads, stop_at, first=FIRST):
         while not stop():
             with lock:
                 seed = state["next"]
+                if starts and seed >= first + starts:
+                    return
                 state["next"] += 1
-            target = "15" if seed % 5 == 0 else "20"
+            target = "15" if seed % 5 == 0 and not starts else "20"
             done = out / f"T{target}_{seed}.txt"
             if done.exists():
                 continue
             part = done.with_suffix(".part")
             with open(part, "w") as f:
                 code = subprocess.run([str(exe), EDITS, str(seed)], cwd=HERE, stdout=f,
-                                      env=dict(os.environ, TG=target, **SETTING)).returncode
+                                      env=dict(os.environ, TG=target, **setting)).returncode
             lines = part.read_text().splitlines()
             if code or not lines or not lines[-1].startswith("S "):
                 errors.append((seed, code))
@@ -80,4 +84,4 @@ def main(exe, out, threads, stop_at, first=FIRST):
 
 
 if __name__ == "__main__":
-    sys.exit(main(Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve(), int(sys.argv[3]), sys.argv[4], *map(int, sys.argv[5:6])))
+    sys.exit(main(Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve(), int(sys.argv[3]), sys.argv[4], *map(int, sys.argv[5:7])))
