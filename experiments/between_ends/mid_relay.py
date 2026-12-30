@@ -38,12 +38,13 @@ def relays(route: str, wmax: int, L: int, delta: int, codes) -> dict:
     for a in range(1, len(rows) - 1):
         for b in range(a + 1, min(len(rows), a + wmax + 1)):
             joins = [rows[i][1] for i in range(a - 1, b)]
-            v_cut = sum(d - 5 for d, _ in rows[a:b]) - sum(5 for j in joins if len(j) == 4)
+            # A join costs five points per letter beyond three, including the joins into and out of the cut.
+            v_cut = sum(d - 5 for d, _ in rows[a:b]) - sum(5 * max(0, len(j) - 3) for j in joins)
             prefix = [tuple(r) for r in rows[:a]]
             suffix = [tuple(r) for r in rows[b:]]
             ptext = unparse(prefix[:-1] + [(prefix[-1][0], "")])
             for jf in codes:
-                for e in extensions(ptext, L, v_cut + delta + (5 if len(jf) == 4 else 0), codes):
+                for e in extensions(ptext, L, v_cut + delta + 5 * max(0, len(jf) - 3), codes):
                     er = parse(e)
                     er[-1] = (er[-1][0], "" if jf == "321" else jf)
                     new = unparse([tuple(r) for r in er] + suffix)
