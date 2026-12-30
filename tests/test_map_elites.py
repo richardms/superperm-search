@@ -8,6 +8,44 @@ import unittest
 
 
 class MapElitesEvidence(unittest.TestCase):
+    def test_new_ends(self):
+        root = Path(__file__).resolve().parents[1] / "experiments" / "map_elites"
+        expected = {
+            1: (14574, 14574, 0, 0, 0, 0, 0, 0, 0, 0),
+            2: (274572, 38232, 37, 51006, 9, 7, 0, 0, 0, 0),
+            3: (5701968, 90486, 273, 178146, 557, 216, 2, 2, 1, 1),
+            4: (122048208, 148332, 1257, 854472, 1682, 538, 7, 7, 5, 0),
+            5: (2661437088, 326646, 4760, 3318570, 3334, 1078, 8, 8, 6, 0),
+            6: (58561071552, 518778, 18258, 12954054, 10216, 3109, 17, 17, 14, 0),
+            7: (1298984501376, 753522, 67997, 47723610, 25983, 6187, 84, 84, 34, 0),
+        }
+        for flags, lengths, total in [
+            ([], range(1, 4), (2, 1, 1)),
+            (["--longer"], range(4, 8), (84, 34, 0)),
+        ]:
+            cmd = [sys.executable, "-I", "-B", str(root / "ends" / "run_arms.py"), *flags]
+            data = json.loads(subprocess.check_output(cmd, cwd=root, timeout=300))
+            self.assertEqual((data["spellings"], data["keys"], data["fresh"]), total)
+            self.assertEqual(data["native"], {"dead": total[2]} if total[2] else {})
+            self.assertEqual(data["independent"], {"dead": total[2]} if total[2] else {})
+            self.assertEqual(data["probe"], {} if flags else {"both_exits": 1})
+            for n in lengths:
+                row = data["lengths"][str(n)]
+                self.assertEqual(row["attempts"], row["existing"] + row["collision"] + row["new"])
+                self.assertEqual(row["new"], row["counts"][0])
+                self.assertEqual(
+                    (
+                        row["attempts"],
+                        row["existing"],
+                        row["ends"],
+                        *row["counts"][:4],
+                        row["spellings"],
+                        row["keys"],
+                        row["fresh"],
+                    ),
+                    expected[n],
+                )
+
     def test_pool_joins(self):
         root = Path(__file__).resolve().parents[1] / "experiments" / "map_elites"
         data = json.loads(

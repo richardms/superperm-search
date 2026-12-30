@@ -145,3 +145,23 @@ python -I -B pool/labels.py POOL_DIRECTORY
 ```
 
 Each generation command checks completed parts before resuming. At the end it compares the generated evidence with the decompressed archive. Each labels command checks every distinct reading at origin zero with the native solver. A word or an unresolved check stops the replay for inspection. On Richard's PC use the installed one-thread PC Share wrapper and both shared pause files as above. Use `--checkpoint` for both searches and label replays. Preserve all existing manifests and executables when building a different version.
+
+## Generating endings directly
+
+The [driver](ends/run_arms.py) builds new ends from row lengths one to six and the six possible orders of a three-letter join. It uses the same `join_pool` executable as above. Recount the [one-to-three-row archive](evidence/ends.json.gz) with the first command and the [four-to-seven-row archive](evidence/ends_long.json.gz) with the second. No build is needed for either command.
+
+```sh
+python -I -B ends/run_arms.py
+python -I -B ends/run_arms.py --longer
+```
+
+For generation and exact replay build `treefinish` and `join_pool` as above, then use two separate new directories. The checkpoint and pause rules above apply throughout.
+
+```sh
+python -I -B ends/run_arms.py END_DIRECTORY
+python -I -B ends/run_arms.py END_DIRECTORY --labels
+python -I -B ends/run_arms.py LONG_DIRECTORY --longer
+python -I -B ends/run_arms.py LONG_DIRECTORY --longer --labels
+```
+
+Each part puts at most 8,192 new ends first in the list of fragments, followed by the 26,688 parent tails. Pair the reverse of each new end with each compatible parent tail. Only the third family of counts and witnesses is populated. A compatible parent tail must have at least 13 rows because the new end contributes at most seven points. The longer run independently regenerates the first three lengths and compares all admitted fragments and counts before testing new lengths. It adds the first run's fresh key to the reference.

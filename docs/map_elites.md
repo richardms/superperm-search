@@ -6,6 +6,8 @@
 
 **Changing the [starting routes](#starting-routes-before-the-first-survivor) reached 210 fresh loop problems.** The largest contribution came from starting with widely separated representatives of previous survivors. All 210 failed the two-exit test and the full solver.
 
+**The [mixed-start pilot](#one-resistant-starter-among-eleven-broader-routes), [cut experiments](#joining-resistant-routes-to-every-survivor) and [new endings](#generating-short-ends-directly) added 18 further problems.** Three came from mixed-start trials, two from joining resistant parents, twelve from the wider pool and one from generating endings. All eighteen failed both exits at a component on the first round. The 19-route study before these experiments had added seven.
+
 [Search and verification code](../experiments/map_elites/) · [Local comparison](../experiments/map_elites/evidence/comparison.jsonl) · [Pilot records](../experiments/map_elites/evidence/pilot.json) · [Larger study](../experiments/map_elites/evidence/followup.jsonl.gz) · [Reproduction](../experiments/map_elites/README.md)
 
 ## What went wrong with the earlier repairs?
@@ -311,3 +313,25 @@ The [35 parts](../experiments/map_elites/evidence/pool.json.gz) use a reference 
 Five of the twelve fresh problems arose both ways. Four came only from the long pairs and three only from short ends. Each failed both exits on the first round and both solvers rejected all twelve. The full replay rejected all 2,743 distinct readings with no caps, using 3,876,940 nodes in total and at most 61,593 per reading. This comparison tests the chosen spellings. Different spellings of a single completion problem can yield different fragments.
 
 The short group reached eight new problems in about 2 million attempts, close to the nine in 67.6 million other long pairs. This describes a fixed set of cuts. It motivates generating short ends directly, without assuming that other pools will have the same yield.
+
+## Generating short ends directly
+
+We replaced one end of a retained fragment from the same 592 parents with a new section of one to seven rows. Each new row has length one to six. All joins inside the new section and the join to the retained fragment use any permutation of three letters. Both readings of every parent are available. We skipped sections already present in the pool because the preceding all-pairs run had covered them.
+
+The [first run](../experiments/map_elites/evidence/ends.json.gz) enumerated the one-, two- and three-row sections directly against a reference of 1,160 problems. The [extension](../experiments/map_elites/evidence/ends_long.json.gz) grew sections a row at a time. A repeated rotation class cannot be undone by further growth at this end. The best retained fragment has score 22, so the new section needs at least −2. Each remaining row can contribute at most one. We cut off a partial section when even this would fall short.
+
+For lengths one through three the faster generator reproduced the entire set of eligible new sections and the counts from direct enumeration. We then applied it to lengths four through seven, adding the one new problem from the shorter run to the reference. An independent count by score gives the size of the unfiltered product. It is much larger than the number of actual trials. The table counts only trials left after removing previously used ends and sections with an internal collision.
+
+| New rows | Eligible new sections | Joins tried | No repeated class | No initial gap | Surviving spellings | Problems | Fresh |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 2 | 37 | 51,006 | 9 | 7 | 0 | 0 | 0 |
+| 3 | 273 | 178,146 | 557 | 216 | 2 | 1 | 1 |
+| 4 | 1,257 | 854,472 | 1,682 | 538 | 7 | 5 | 0 |
+| 5 | 4,760 | 3,318,570 | 3,334 | 1,078 | 8 | 6 | 0 |
+| 6 | 18,258 | 12,954,054 | 10,216 | 3,109 | 17 | 14 | 0 |
+| 7 | 67,997 | 47,723,610 | 25,983 | 6,187 | 84 | 34 | 0 |
+
+The 92,582 new sections produced 65,079,858 actual joins. A spelling can occur at several lengths. The two three-row survivors represented the same fresh problem. Both exits failed on the first round, and the native and independent checks rejected it in 18 and 41 nodes respectively. The four readings failed in 146 native nodes altogether. Lengths four through seven produced 84 distinct spellings in total, representing 34 problems already in the enlarged reference. A replay of all 168 readings rejected them in 96,167 nodes, at most 13,723 per case. No caps or successful completions occurred.
+
+**Decision.** Stop expanding this one-end family for now. The new cases passed compulsory joins but failed as soon as we tested both choices at a component with two exits. A useful next test would keep the two failure explanations and change two intervals in the same edit, one affecting each explanation. Compare that with two randomly placed changes under equal edit counts. Measure new problems that resist the two-exit test and check every survivor exactly. The present results cover only this parent sample and these allowed joins. They do not exclude a string of length 5,904.
