@@ -165,3 +165,34 @@ python -I -B ends/run_arms.py LONG_DIRECTORY --longer --labels
 ```
 
 Each part puts at most 8,192 new ends first in the list of fragments, followed by the 26,688 parent tails. Pair the reverse of each new end with each compatible parent tail. Only the third family of counts and witnesses is populated. A compatible parent tail must have at least 13 rows because the new end contributes at most seven points. The longer run independently regenerates the first three lengths and compares all admitted fragments and counts before testing new lengths. It adds the first run's fresh key to the reference.
+
+## Paired edits and two cuts
+
+To replay the evidence offline without compiling, run the following in this folder. The dot provides the location to check for a pause. Neither replay writes trials. Each rebuilds the original parent population and reference, then checks the archived counters and survivor witnesses. The first replay reconstructs the two failure locations and checks that the weights and parent order exactly reproduce the plan used for generation.
+
+```sh
+python -I -B paired/recount.py . --mode replay
+python -I -B paired/bend_check.py . --mode replay
+```
+
+To repeat generation, start in a separate checkout. Set aside a new directory named DIRECTORY outside the repository. Build `treefinish` with the usual build and compile the two extra programs separately. The six-parent controls count once in the full schedule. The same directory can hold all four phases, each with its own manifest.
+
+```sh
+python -I -B build.py
+python -I -B build.py --paired
+python -I -B build.py --bends
+python -I -B paired/run_arms.py DIRECTORY --mode prepare
+python -I -B paired/run_arms.py DIRECTORY --mode preview --phase paired
+python -I -B paired/run_arms.py DIRECTORY --mode local --phase paired
+python -I -B paired/run_arms.py DIRECTORY --mode local --phase deep
+python -I -B paired/run_arms.py DIRECTORY --mode local --phase pivot
+python -I -B paired/run_arms.py DIRECTORY --mode local --phase reverse
+python -I -B paired/labels.py DIRECTORY
+python -I -B paired/bend_check.py DIRECTORY --mode labels
+```
+
+The label commands use the published evidence and a separate native decision for each distinct written route at origin zero. The PC Share, checkpoint and shared pause rules above apply. A cap saves an unresolved case and stops the ungrouped replay. On Linux the portable interval worker uses `paired/worker.py` with `parents.txt` in the experiment root, a phase name and an optional `--workers` count. No program creates an instance or bills an account.
+
+The two interval archives store 32 blocks each. A B line gives the catalogue size. A P line records parent index, candidate fragments placed, legal single and paired changes, pairs exchanging score, pairs reusing a class released by the partner and pairs with positive weight on both changes under the better assignment. Arms 0 through 3 mean single, random quarter, guided quarter and full pairs. W records give arm, one or two zero-based half-open intervals with replacement texts, and the resulting route. S gives arm, attempts, pairs with both weights positive, overlap with the random sample for the guided arm, unique written routes, gap-free routes and retained hits. The Linux and Windows controls are compared on the uncompressed data.
+
+In the two-cut archives P gives the parent. W gives the two row indices, the two new row codes and the resulting spelling. A code is 30 times the row length minus 30, plus the lexicographic index of the joining order among the six three-letter orders followed by the 24 four-letter orders. S counts score-compatible choices, legal paths, gap-free paths, survivors and retained witnesses per parent. The [recount](paired/bend_check.py) rebuilds each new spelling independently, including the reversal.

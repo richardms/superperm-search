@@ -8,6 +8,44 @@ import unittest
 
 
 class MapElitesEvidence(unittest.TestCase):
+    def paired_report(self, name):
+        root = Path(__file__).resolve().parents[1] / "experiments" / "map_elites"
+        cmd = [sys.executable, "-I", "-B", str(root / "paired" / name), ".", "--mode", "replay"]
+        return json.loads(subprocess.check_output(cmd, cwd=root, timeout=600))
+
+    def test_turns(self):
+        data = self.paired_report("bend_check.py")
+        self.assertEqual(data["pivot"]["counts"], [96946332, 3226, 1920, 1134, 1134])
+        self.assertEqual(data["reverse"]["counts"], [102397698, 91323, 84669, 78816, 2673])
+        self.assertEqual([data[k]["fresh"] for k in ("pivot", "reverse", "union")], [1, 5, 5])
+        self.assertEqual(data["union"]["native"], {"dead": 615})
+        self.assertEqual(data["union"]["independent"], {"dead": 24})
+        self.assertEqual(data["union"]["labels"], 2257)
+        self.assertEqual(data["union"]["probe"], {"both_exits": 5})
+
+    def test_paired_intervals(self):
+        data = self.paired_report("recount.py")
+        self.assertEqual(data["union"]["native"], {"dead": 520})
+        self.assertEqual(data["union"]["independent"], {"dead": 35})
+        self.assertEqual(data["union"]["labels"], 2666)
+        self.assertEqual(data["union"]["fresh"], 19)
+        self.assertEqual(data["union"]["probe"], dict(both_exits=14, combined=4, undecided=1))
+        for phase, total, tried, found, wins in [
+            ("paired", 163051, 40966, [8, 6, 6, 12], (3, 4, 600)),
+            ("deep", 454315, 113808, [14, 12, 8, 16], (4, 8, 595)),
+        ]:
+            r = data[phase]
+            self.assertEqual(r["parents"], 607)
+            self.assertEqual(r["two_targets"]["n"], 472)
+            self.assertEqual(r["arms"]["full"]["tried"], total)
+            for arm in ["random", "guided"]:
+                self.assertEqual(r["arms"][arm]["tried"], tried)
+            names = ["one", "random", "guided", "full"]
+            self.assertEqual([r["arms"][arm]["fresh"] for arm in names], found)
+            self.assertEqual(tuple(r["all_pairs"][k] for k in ("guided", "random", "ties")), wins)
+            self.assertEqual(len(r["resistant"]), 1)
+            self.assertEqual(set(r["resistant"][0]["examples"]), {"one", "guided", "full"})
+
     def test_new_ends(self):
         root = Path(__file__).resolve().parents[1] / "experiments" / "map_elites"
         expected = {

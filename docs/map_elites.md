@@ -335,3 +335,56 @@ For lengths one through three the faster generator reproduced the entire set of 
 The 92,582 new sections produced 65,079,858 actual joins. A spelling can occur at several lengths. The two three-row survivors represented the same fresh problem. Both exits failed on the first round, and the native and independent checks rejected it in 18 and 41 nodes respectively. The four readings failed in 146 native nodes altogether. Lengths four through seven produced 84 distinct spellings in total, representing 34 problems already in the enlarged reference. A replay of all 168 readings rejected them in 96,167 nodes, at most 13,723 per case. No caps or successful completions occurred.
 
 **Decision.** Stop expanding this one-end family for now. The new cases passed compulsory joins but failed as soon as we tested both choices at a component with two exits. A useful next test would keep the two failure explanations and change two intervals in the same edit, one affecting each explanation. Compare that with two randomly placed changes under equal edit counts. Measure new problems that resist the two-exit test and check every survivor exactly. The present results cover only this parent sample and these allowed joins. They do not exclude a string of length 5,904.
+
+## Changing two intervals together
+
+We applied the [two-interval search](../experiments/map_elites/paired_search.cpp) to 607 parents. They include the earlier 592 and the fifteen distinct problems added by the two cut studies and new endings. We fixed the reference at 1,161 problems before the comparison. The goal was a fresh problem that would survive the two-exit check. Every survivor still needs exact completion.
+
+### Choosing the changes
+
+A replacement preserves the entry and exit permutations of the interval. Its number of rows can change. Each edit removes at least one row, keeps the terminal row outside the interval and must change both boundary rows of the interval. A pair must leave at least one original row between the edits. We allow a score loss in one interval if the other makes it up. We also allow an edit to reuse a rotation class removed by its partner. This permits some changes that could never be applied one at a time.
+
+The [catalogue](../experiments/map_elites/paired_search.cpp) contains simple fragments whose outgoing join reaches a class outside the fragment. Cost is the number of rows less the score, with a four-letter join costing five more than a three-letter join on the same row. Both old and new lengths are at most the width. The cost limit applies to each new fragment. The smaller catalogue used width 11, cost at most 9 and an absolute score change of at most 4 per interval. The deeper catalogue used 13, 11 and 5. They contained 1,335,056 and 18,207,637 fragments respectively.
+
+For each parent, [the planner](../experiments/map_elites/paired/plan.py) contracts forced loops, then takes the first pair of exits in mask order for which both choices lead to isolation. It records the loops incident to the first stranded component on each branch. A row gets one weight per branch, summing the number of shared incident loops over its classes. An edit takes the weights of rows from which it removes at least one class. This measures proximity to a failure. It gives no guarantee that an exit actually opens.
+
+Assign the two edits to different branches in the better of the two orders. First maximise the smaller assigned weight, then their sum. Random priority breaks ties. If no failed pair is available all weights are zero. Of 607 parents, 472 had positive weights for both branches somewhere in the route. Two had weights for just one branch. The other 133 had none.
+
+The random and guided methods each take the first quarter of legal pairs, rounded up separately for each parent. They use the same pseudorandom priorities. We separately test every legal pair and every qualifying single edit. No parent hit the 200,000-choice limit. The full set contains both samples. We count attempts before discarding repeated spellings within a parent and method.
+
+### Matched results
+
+The two [smaller](../experiments/map_elites/evidence/paired_pairs.gz) and [deeper](../experiments/map_elites/evidence/deep_pairs.gz) archives came from a temporary RunPod CPU instance. The first six parents at each depth matched the Windows controls byte for byte after decompression, including all spellings and counters. These controls count once in the 607.
+
+| Width | Selection | Attempts | Surviving occurrences | Distinct problems | Fresh | Fresh surviving both exits |
+|---|---|---:|---:|---:|---:|---:|
+| 11 | Single edit | 19,744 | 8,233 | 500 | 8 | 1 |
+| 11 | Random quarter | 40,966 | 12,479 | 263 | 6 | 0 |
+| 11 | Guided quarter | 40,966 | 4,893 | 244 | 6 | 1 |
+| 11 | All pairs | 163,051 | 49,062 | 303 | 12 | 1 |
+| 13 | Single edit | 32,533 | 10,247 | 508 | 14 | 1 |
+| 13 | Random quarter | 113,808 | 16,379 | 266 | 12 | 0 |
+| 13 | Guided quarter | 113,808 | 4,568 | 205 | 8 | 1 |
+| 13 | All pairs | 454,315 | 65,068 | 310 | 16 | 1 |
+
+At width 13, 105,003 pairs exchanged score and 95,362 reused a class released by the other edit. These sets can overlap. Guidance put positive weight on both targeted edits in 43,833 attempts against 14,291 at random. Yet it won on the number of fresh problems for just four parents, lost for eight and tied for 595. The two selections differed for 458 parents. At width 11 the corresponding win, loss and tie counts were 3, 4 and 600.
+
+The smaller study found fifteen fresh problems. The deeper study included them all and raised the union to **nineteen**. Fourteen failed both exits immediately. Four failed after combining several failed choices. One remained undecided. The [two independent solvers](../experiments/map_elites/evidence/pair_checks.json) rejected that last representative in 4,242 and 1,033 nodes. The full solver rejected all 520 mask representatives and the independent solver confirmed the 19 fresh problems and 16 older undecided cases. The separate ungrouped replay rejected all 2,666 distinct written routes at origin zero in 2,998,349 nodes, with a maximum of 34,523. No search hit a cap.
+
+The same fresh resistant key arose in both guided samples and from a single edit. In zero-based, half-open row coordinates, parent 570 supplies a guided example by replacing rows [5,11) with `6` and [23,26) with `5[4321]6666`. Parent 35 reaches the same problem by replacing [26,27) with `6[4321]5`. Neither random quarter found it. One such observation is too little to establish an advantage for guidance. The two edits also preserve the permutation at each boundary, limiting how far they can change the path. We next relaxed that restriction.
+
+## Freeing the boundary permutations
+
+The [two-cut program](../experiments/map_elites/bends.cpp) revisits the same 607 parents. It allows the permutation at the far side of each edit to change, which can relabel every later rotation class. The reference now includes all 19 fresh problems from the interval study, giving 1,180.
+
+* **Pivot.** Select any two different row positions in order. Change both encoded rows. Each replacement can use any length from one to six and any three- or four-letter joining order. Keep a pair only if the changes in score cancel.
+* **Reverse.** Cut after rows i and k, with k at least i + 2. Reverse the subpath from i + 1 through k, including the corresponding reversal of each internal join. Choose new lengths and joining orders for row i and the last row of the reversed subpath. Preserve the total score. This includes symmetric cases that reproduce the original route.
+
+The terminal row always uses the conventional implicit join. The attempt counts include cuts that fail early when a prefix or middle repeats a class. Python counts the compatible pairs independently using only their scores.
+
+| Method | Compatible choices | No repeated class | No initial gap | Survived compulsory joins | Spellings | Problems | Fresh |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| [Pivot](../experiments/map_elites/evidence/pivot_turns.gz) | 96,946,332 | 3,226 | 1,920 | 1,134 | 911 | 424 | 1 |
+| [Reverse](../experiments/map_elites/evidence/reverse_turns.gz) | 102,397,698 | 91,323 | 84,669 | 78,816 | 1,378 | 612 | 5 |
+
+Reversal found the fresh problem from the pivot test as well. All five failed both exits in the first round. The [exact checks](../experiments/map_elites/evidence/turn_checks.json) rejected 615 mask representatives. The independent solver rejected the five new and 19 previously undecided cases. The separate replay rejected all 2,257 distinct written routes at origin zero, using 2,886,584 nodes in total and at most 61,593 for one route. No cap or completed string occurred.
