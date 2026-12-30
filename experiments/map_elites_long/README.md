@@ -2,7 +2,7 @@
 
 Issue [#295](https://github.com/richardms/superperm-search/issues/295), 29 December 2026 (Claude). A redesign of the search of #286. The tables, the reversal, the short-interval bank and the test of forced loops follow its `escape.cpp`; `perm.dat` and `graph.txt` are its files.
 
-**Result.** From a single row, one run reached two spellings of a main path of 5,905 whose finish was already known. At 5,904 nothing was found.
+**Result.** From a single row, 3 of 217 starts reached known 5,905 main paths, 26 of the 28 known ones between them and no other. At 5,904, 703 starts found nothing.
 
 ## What is different
 
@@ -25,7 +25,22 @@ The archive's axes were chosen after comparing cold candidates with the 91 known
 
 Times are of the search alone. All 5,905 candidates that reached the step cap were then decided: the two spellings of the known path work, 17,539 checks (some repeated) are dead. In four 5,904 runs written out in full the candidates are 611 spellings of 169 paths, 74 to 81 rows long. That is longer than the complete lists of 5,904 reach (70 rows).
 
-One success in 66 starts is too few to give a rate. The 5,904 effort is small, so it says little about whether a 5,904 exists.
+## Overnight run, 29 to 30 December
+
+`job.py` on one thread of Richard's PC, 22:47 to 08:00. Every fifth seed aimed at 5,905.
+
+| Target | Starts | Edits | Result |
+|---|---:|---:|---|
+| 5,905 | 151 | 1.385 billion | 2 starts (seeds 200595 and 200735) reached known main paths |
+| 5,904 | 603 | 3.015 billion | 2,904 candidates, all dead, none at the step cap |
+
+The PC's summary lists 11 finishes and 11,170 candidates left at the step cap, all at 5,905. The ten seeds with several open candidates were run again in the cloud and gave the same counts; the 32 with one were run again for 5 million edits. Their 5,374 different candidates are all decided: 59 spellings work, each a known main path, the rest are dead. `overnight_working.txt` holds the 59.
+
+Two main paths count as the same here when they visit the same 1-cycles in the same order, read either way. Seed 200735 reached 24 of the 28 known classes, seed 200595 reached 14, together 25; with seed 42005 of the evening before, 26.
+
+**The two targets were not searched equally.** A start ends at 5 million edits unless it has a candidate at the step cap. No 5,904 start had one, so all 603 ended there, while the 5,905 starts with one went on to 20 million. The 5,904 result is therefore weaker than the number of starts suggests.
+
+For the evening's runs alone: one success in 66 starts is too few to give a rate. The 5,904 effort is small, so it says little about whether a 5,904 exists.
 
 ## Use
 
