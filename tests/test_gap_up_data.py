@@ -58,10 +58,26 @@ def census(s):
     return best
 
 
+@functools.lru_cache(maxsize=None)
+def held_by_the_price_walks(L):
+    """The classes of L letters in data/price_walk and data/price_walk_harvest."""
+    pat = re.compile(r"(?<![0-9])[1-7]{%d}(?![0-9])" % L)
+    out = set()
+    for folder in ("price_walk", "price_walk_harvest"):
+        for p in sorted((ROOT / "data" / folder).rglob("*")):
+            if p.is_file():
+                for t in SS.texts(p):
+                    out |= {N.canon(w) for w in set(pat.findall(t)) if len(set(w)) == 7}
+    return frozenset(c for c in out if N.is_superpermutation(c, 7))
+
+
 def test_the_starts_are_the_stored_classes_inside_the_gap():
+    """The stored classes of 5,908 and 5,909 with census M 200 to 299.  When the runs began every one of them was in
+    data/price_walk or data/price_walk_harvest (the packer read all of data/), so those two folders are read here:
+    later notes store more there (issue 289's data/ridge holds new strings of 5,909 with M 235 to 300)."""
     want = []
     for L in (5908, 5909):
-        for k in SS.stored(L, 7, ROOT, skip=[p for p in DATA.rglob("*") if p.is_file()]):
+        for k in held_by_the_price_walks(L):
             c = census(k)
             if c and 200 <= c[0] < 300:
                 want.append((L, c[0], c[1]))
@@ -71,6 +87,7 @@ def test_the_starts_are_the_stored_classes_inside_the_gap():
         assert k.score == VALUE[r["L"]] and len(k.cycles) == r["M"] and r["rows"] == len(parse(r["route"]))
         assert r["joins_4321"] == r["route"].count("[4321]") and r["held_in"]
         assert all((ROOT / f).is_file() for f in r["held_in"])
+        assert any(f.startswith(("data/price_walk/", "data/price_walk_harvest/")) for f in r["held_in"]), r["held_in"]
     for L, s in SUMMARY["starts"].items():
         assert s["classes"] == sum(r["L"] == int(L) for r in STARTS)
 
