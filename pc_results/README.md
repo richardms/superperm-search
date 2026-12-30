@@ -30,3 +30,14 @@ SHA-256 of the sources in `experiments/open_pairs` as git stores them (LF line e
 |---|---|---|---|---|---|---|
 | `fin43.zip` | 43:233 | 30,096 | `0966ef964676b13bdb8b49f8399b7e25b8e412f455c527d14df8eb0767114216` | 0 | 0 | `a8c278202269e4c618bf1749864ad19d7f7e884e63d0d7d2b2858bf26b5a4b4f` |
 | `fin44.zip` | 44:238 | 110,306 | `e72bfd58da7218f0c6c0b4105b1fdbb0dbd31b214f9fa4b1e63ca2dbc24d4b9a` | 0 | 0 | `31c2a811456d40ac5f7779a3e03f070acdd5cb57501b48433e5e0fa6382e5ea2` |
+
+## 59 to 67 rows
+
+Not complete: part 1735 of 2048 is missing, and of its 8000 pieces these five: 6024, 6271, 6296, 6298, 7827. State of 30 December 2026, 12:00. No main has room so far.
+
+| Zip | Run | Part files | Program | SHA-256 |
+|---|---|---|---|---|
+| `x15new.zip` | 15 pairs with 59 to 67 rows, 2048 parts | 2047, all but 1735 | `open_pairs3.exe` | `cd3c84c6670a37a465f9afa117f0c90a70602b22e9b0a18da830094fb656f936` |
+| `split-x15-1735.zip` | part 1735 of that run (`SPLIT=1735/2048`), 8000 pieces | 7995 | `open_pairs14.exe` | `81e2ada549e562e391d0c0ffc797df6dd3dc601e2c4b4e2807d44e342855b476` |
+
+Targets: `59:318,60:323,61:328,61:329,62:333,62:334,63:338,63:339,64:343,64:344,65:348,65:349,66:353,66:354,67:358`.
