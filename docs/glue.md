@@ -49,6 +49,20 @@ Runs (`sat_list.py`, any finish with whole loops; each verdict counted once, in 
 
 Open main paths under 36 rows are the short main paths that neither `settle` nor the SAT finisher decides (issues 135 and 151), and the SAT finisher was not given most of them; it was not given the 4,847 open ones worth 5,907 either. The 24 worth 5,905 that stay open all come from egan+egan. 8 of them are dead in stored data, as main paths of issue 151's wall (`data/wall`) or issue 155's wider make (`data/wider_wall`): 3 decided elsewhere, 2 by the group-size test, 2 by the SAT finisher within 5 seconds, 1 in the wall; 13 are open there too (9 in the wider make's 877 open groups, 4 in the wall), and 3 are in neither.
 
+### The low-M hill (30 December follow-up)
+
+For `165 <= M <= 205`, the [follow-up in issue 273](https://github.com/richardms/superperm-search/issues/273#issuecomment-8225189229) quotes 2,657 rows that were open **after settle**. Of these, the published archive already records 109 SAT-dead rows:
+
+| Length | Open after settle | SAT dead | SAT open | Not sent to SAT | Still open in this archive |
+|---|---:|---:|---:|---:|---:|
+| 5,905 | 31 | 8 | 3 | 20 | 23 |
+| 5,906 | 750 | 101 | 141 | 508 | 649 |
+| 5,907 | 1,875 | 0 | 0 | 1,875 | 1,875 |
+| 5,908 | 1 | 0 | 0 | 1 | 1 |
+| **Total** | **2,657** | **109** | **144** | **2,404** | **2,548** |
+
+These are archived route occurrences counted run by run, not distinct completion problems or a global unresolved count. The same follow-up reports a new sample of ten of the 1,875 previously untested 5,907 rows: two dead and eight still open. Those individual receipts are not in the archive, so this table describes only the published archive; no further exclusions are credited here.
+
 ## New main paths and strings of 5,906
 
 427 different working main paths of 5,906: 35 stored ones (the Pantone side's) and 392 new ones. Every finish of each (`finish_all.py`, all complete): 428 strings, all new.
