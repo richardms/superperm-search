@@ -48,6 +48,9 @@ struct Change {
         return high < 0 || (other.i <= low && high < other.k);
     }
 };
+#ifdef TRACE_RANK
+#include "trace_fields.hpp"
+#endif
 struct Choice {
     int score;
     U64 tie;
@@ -94,6 +97,9 @@ void trial(int id, string z, vector<Weight> weights) {
         value[i + 1] = value[i] + val(z[i]);
     }
     assert(value[n] == 20);
+#ifdef TRACE_RANK
+    TraceFields trace(id, z);
+#endif
     vector<Change> edits;
     for (int i = 0; i < n - 1; ++i) {
         for (int k = i + minOld; k <= min(i + width, n - 1); ++k) {
@@ -202,6 +208,10 @@ void trial(int id, string z, vector<Weight> weights) {
             Board board;
             assert(board.replay({0, out}) && board.score == 20);
             auto st = stats(board, false, false);
+#ifdef TRACE_RANK
+            if (arm == 3)
+                trace.emit(a, edits[x.j], marked, board, !st.gaps && !st.bad);
+#endif
             if (st.gaps)
                 continue;
             ++covered;

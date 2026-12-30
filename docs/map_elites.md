@@ -388,3 +388,79 @@ The terminal row always uses the conventional implicit join. The attempt counts 
 | [Reverse](../experiments/map_elites/evidence/reverse_turns.gz) | 102,397,698 | 91,323 | 84,669 | 78,816 | 1,378 | 612 | 5 |
 
 Reversal found the fresh problem from the pivot test as well. All five failed both exits in the first round. The [exact checks](../experiments/map_elites/evidence/turn_checks.json) rejected 615 mask representatives. The independent solver rejected the five new and 19 previously undecided cases. The separate replay rejected all 2,257 distinct written routes at origin zero, using 2,886,584 nodes in total and at most 61,593 for one route. No cap or completed string occurred.
+
+## Repeating the moves until the queue is empty
+
+A single unsuccessful edit can still lead to a better starting point. We kept every spelling surviving the compulsory joins, including those already known to fail exact completion. We tried the same single and paired interval changes at width 13, the pivot and the reversal. We kept both directions of each written route. Two readings with the same completion problem need not offer the same next move.
+
+The earlier trials had already covered the first 607 routes. Their survivors and the reversed readings supplied another 3,678 routes. Those produced just **ten new readings**. Trying all four moves on the ten added none. The [saved queue](../experiments/map_elites/evidence/walk.json.gz) therefore ends after 4,295 readings including the original parents. Neither the route limit nor the pair limit was reached.
+
+| Work on the 3,688 additional readings | Count |
+|---|---:|
+| Legal single interval changes | 287,361 |
+| Legal interval pairs | 3,644,159 |
+| Score-compatible pivots | 1,080,680,158 |
+| Score-compatible reversals | 1,139,613,294 |
+| Surviving written neighbours, deduplicated within each source | 1,257,815 |
+
+Those ten readings represent five spellings after reversal and four completion problems. Three were new against the 1,185-problem reference. Two failed both exits directly. One failed after combining choices. The [exact checks](../experiments/map_elites/evidence/walk_checks.json) rejected all four and the independent solver rejected the three fresh ones. Testing each reading separately took 538 nodes in total and at most 112 per reading. Nothing hit a cap.
+
+The local replay rebuilt every discovery from its source. It also regenerated the first, middle and final batches on Windows, matching the counters, discoveries and digests of all neighbours for 64 sources. The rest of the enumeration ran on a temporary Linux CPU instance. This is evidence of exhaustion for **these starts, survivor filter and four move rules**. A path through a discarded intermediate, a new kind of move or a different initial route lies outside this test.
+
+## Can the failed branches tell us where to edit?
+
+The earlier priority used proximity to two stranded components. A [review suggestion](https://github.com/richardms/superperm-search/pull/286#issuecomment-8222140684) asked whether the **actual changes to the masks along the failed branches** are more informative. We measured how soon a fixed sample budget recovers problems that were fresh against the original 1,161. This retrospective comparison cannot add a discovery to the full enumeration.
+
+We reconstructed the [failure traces](../experiments/map_elites/evidence/traces.json.gz) in both branches of the first failing two-exit test. We scanned the root component first, then singleton classes in ascending order, appending merged components. We tried two-exit masks in increasing numerical order. Each branch retains the common forced sequence, the chosen exit, subsequent forced loops, terminal class set and all incident loop IDs. Of the 607 parents, 474 had such a witness. We used all 474, including four without legal pairs, without assuming the branches touch disjoint classes.
+
+For each edit and branch we counted two things.
+
+* Occupied bits that changed within the old or replacement interval and lie on a forced loop or in the terminal component.
+* Initially usable loop bits that changed for loops meeting that interval and appearing on the path or incident to the terminal component. A loop is initially usable if it is allowed and meets the occupied set at most once.
+
+Both scores use the **joint** result of the two edits. A changed loop can count for both edits. This gives four [weights](../experiments/map_elites/evidence/trace_weights.gz) per candidate. The temporary Linux worker reproduced the entire unannotated width-13 archive byte for byte. Its first six annotated parents matched the Windows run. We independently recomputed 481 weight rows in Python, covering the first and last surviving pair per eligible parent with survivors and every occurrence of a fresh key.
+
+The 454,315 legal pairs gave 453,642 written candidates after deduplication within each parent. The eligible 474 parents contributed 342,195. For each parent and each of 16 fixed seeds we kept a quarter of its distinct candidates, rounded up. Each method selected 85,726 candidates per seed, using identical random priorities for ties. We held the reference, edit count, score and exact decisions fixed. No outcome label enters a ranking.
+
+1. **Random** uses the random priorities alone.
+2. **One target** alternates branches across parents and seeds. It rewards the better of the two edits on that branch. The other edit has no separate score. Random ties select between equally ranked legal pairs.
+3. **Two targets** assigns the two edits to opposite branches. Of the two assignments it chooses the one maximising the weaker score first and the sum second.
+
+Only 18 eligible parents produced any fresh problems. The complete eligible pool contained 14 fresh problems, just one of which resisted the probe.
+
+| Ranking | Mean survivors per seed | Mean fresh per seed | Fresh across all seeds | Seeds recovering the resistant problem |
+|---|---:|---:|---:|---:|
+| Random | 12,030 | 8.50 | 14 | 3/16 |
+| One target | 4,399 | 1.31 | 2 | 0/16 |
+| Two targets | 3,016 | 0 | 0 | 0/16 |
+| Smallest positive total, exploratory | 18,924 | 11.94 | 12 | 16/16 |
+| Smallest total including zero, exploratory | 19,518 | 10.00 | 10 | 16/16 |
+
+The two methods favouring large changes lost many candidates at the compulsory joins. The two-target method lost to random on the number of fresh problems in 173 parent-seed comparisons and tied in the other 7,411. The one-target method won five, lost 161 and tied 7,418.
+
+**Exploratory follow-up.** After seeing those results we reversed the preference. We summed all four weights, preferring the smallest positive sum and putting zero last in one test, and allowing zero to come first in the other. This counts overlaps more than once. Both recovered the one resistant problem on every seed. Random selection was the only method to cover all 14 across the seeds. Repeated recovery of a single case says little about a different starting population. None of these priorities is a valid reason to discard an edit.
+
+### Testing the rankings on separate starting problems
+
+Before looking at this test we fixed the five rankings above and expanded the comparison set to 1,188 keys. We took one canonical representative for each of the 554 keys in the original reference that was absent from the 607 starting problems. They come from the old seeds and the previously sampled long paths. These are separate inputs to the interval search, although the pools had already been used in earlier experiments.
+
+Only **six** had a first-round two-exit failure. For 548 a component became isolated during compulsory joins, before branching. For this second group we kept just the single forced path and stranded component and set the unused branch weights to zero. We compared random selection and the two minimal-change rules there. The groups are reported separately.
+
+The [complete width-13 run](../experiments/map_elites/evidence/reserve_pairs.gz) included 37,632 single changes and 1,244,258 pairs. The first six parents reproduced the Windows control exactly. Nineteen single and 63 paired results survived, representing 59 distinct written routes. The [native solver](../experiments/map_elites/evidence/reserve_checks.json) rejected all 31 completion problems. The independent solver confirmed seven of those decisions, including all three fresh problems. Single edits added one and pairs added two. All three failed both exits at the first round. The ungrouped replay rejected all 59 in 178,302 nodes with a maximum of 23,633 and no cap.
+
+| Starting failure | Parents | Distinct pairs within parents | Selected per seed | Fresh problems available to pairs |
+|---|---:|---:|---:|---:|
+| Both exits | 6 | 21,334 | 5,335 | 2 |
+| Earlier isolation | 548 | 1,216,332 | 304,288 | 0 |
+
+Among the six, both small-change methods found both fresh problems on all 16 seeds. Random selection found both once, one on ten seeds and neither on five. The two large-change methods found none. Both fresh problems came from **one parent**. Among the 548, random selection averaged 13.69 surviving pairs per seed, the smallest total 30.00 and the smallest positive total 37.56. All those survivors were already known. The independent sample provides no additional resistant case on which to test the apparent advantage.
+
+We checked the six eligible starting routes and all 59 surviving written routes in both directions against the earlier queue. That left 16 additional readings. A [local pass](../experiments/map_elites/evidence/reserve_walk.json.gz) tried 1,374 single changes, 69,371 pairs, 2,576,348 score-compatible pivots and 2,606,220 score-compatible reversals. The 92 surviving neighbours counted within sources were all already known.
+
+The [last local pass](../experiments/map_elites/evidence/isolated_walk.json.gz) tried the two remaining moves on the same representative of each of the 548 initially isolated problems. An independent count from the row scores matched all 119,082,369 compatible pivots and 130,143,198 compatible reversals. The 39 surviving neighbours counted within sources were already known. This covers the four moves on one starting spelling for each of the 1,161 original problems and both readings of admitted survivors. We did not require both readings of an initially isolated input.
+
+### Decision after the two-interval study
+
+The interval trials, two-cut trials, repeated moves and separate starters added 19 + 5 + 3 + 3 = **30 distinct problems** to the original 1,161. Twenty-four failed both exits immediately and five failed when choices were combined. Only one resisted the probe and both exact solvers rejected it. No length-5,904 string was found.
+
+Stop scaling this set of moves and survivors. The queues have emptied, and prioritising these same candidates differently cannot supply a new problem. If we later have genuinely different starting families, small positive changes merit a comparison with random selection. Retain a random sample because it reached problems the priority missed. These results leave the general length-5,904 question open.

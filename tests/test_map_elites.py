@@ -8,10 +8,108 @@ import unittest
 
 
 class MapElitesEvidence(unittest.TestCase):
-    def paired_report(self, name):
+    def paired_report(self, name, *options):
         root = Path(__file__).resolve().parents[1] / "experiments" / "map_elites"
-        cmd = [sys.executable, "-I", "-B", str(root / "paired" / name), ".", "--mode", "replay"]
+        cmd = [
+            sys.executable,
+            "-I",
+            "-B",
+            str(root / "paired" / name),
+            ".",
+            "--mode",
+            "replay",
+            *options,
+        ]
         return json.loads(subprocess.check_output(cmd, cwd=root, timeout=600))
+
+    def test_isolated_moves(self):
+        data = self.paired_report("walk_check.py", "--phase", "isolated")
+        self.assertTrue(data["complete"])
+        self.assertEqual(data["layers"], [[548, 548]])
+        self.assertEqual(data["counts"], [0, 0, 119082369, 130143198, 39])
+        self.assertEqual(data["new"], 0)
+        self.assertEqual(data["spellings"], 0)
+        self.assertEqual(data["keys"], 0)
+        self.assertEqual(data["fresh"], 0)
+        self.assertEqual(data["native"], {})
+        self.assertEqual(data["independent"], {})
+        self.assertEqual(data["probe"], {})
+
+    def test_last_moves(self):
+        data = self.paired_report("walk_check.py", "--phase", "reserve")
+        self.assertTrue(data["complete"])
+        self.assertEqual(data["layers"], [[16, 16]])
+        self.assertEqual(data["counts"], [1374, 69371, 2576348, 2606220, 92])
+        self.assertEqual((data["new"], data["fresh"]), (0, 0))
+
+    def test_separate_routes(self):
+        data = self.paired_report("reserve.py")
+        self.assertEqual(
+            data["counts"],
+            dict(
+                singles=37632,
+                pairs=1244258,
+                unique=1237666,
+                single_hits=19,
+                pair_hits=63,
+                labels=59,
+                keys=31,
+                fresh=3,
+                single_fresh=1,
+                pair_fresh=2,
+            ),
+        )
+        self.assertEqual(data["native"], {"dead": 31})
+        self.assertEqual(data["independent"], {"dead": 7})
+        self.assertEqual(data["probe"], {"both_exits": 3})
+        for phase, parents, n, k, possible in [
+            ("early", 548, 1216332, 304288, 0),
+            ("both", 6, 21334, 5335, 2),
+        ]:
+            stats = data[phase]["stats"]
+            self.assertEqual(
+                (stats["parents"], stats["candidates"], stats["selected"]), (parents, n, k)
+            )
+            self.assertEqual((stats["possible"], stats["resistant"]), (possible, 0))
+        for name, seen, fresh in [
+            ("random", 219, 12),
+            ("least", 480, 32),
+            ("least_positive", 601, 32),
+        ]:
+            self.assertEqual(sum(data["early"]["arms"][name]["survived"]), seen)
+            self.assertEqual(sum(data["both"]["arms"][name]["fresh"]), fresh)
+        for name in ("one", "two"):
+            self.assertEqual(data["both"]["arms"][name]["ever"], 0)
+
+    def test_trace_ranking(self):
+        data = self.paired_report("trace_check.py")
+        stats = data["stats"]
+        self.assertEqual((stats["total"], stats["passed"]), (453642, 65068))
+        self.assertEqual((stats["parents"], stats["nonempty"], stats["sources"]), (474, 470, 18))
+        self.assertEqual((stats["candidates"], stats["selected"]), (342195, 85726))
+        self.assertEqual((stats["possible"], stats["resistant"], stats["recomputed"]), (14, 1, 481))
+        for name, survived, fresh, ever, escapes in [
+            ("random", 192486, 136, 14, 3),
+            ("one", 70391, 21, 2, 0),
+            ("two", 48254, 0, 0, 0),
+            ("least_positive", 302779, 191, 12, 16),
+            ("least", 312282, 160, 10, 16),
+        ]:
+            row = data["arms"][name]
+            self.assertEqual(len(row["fresh"]), 16)
+            self.assertEqual(sum(row["survived"]), survived)
+            self.assertEqual((sum(row["fresh"]), row["ever"]), (fresh, ever))
+            self.assertEqual(sum(row["escapes"]), escapes)
+
+    def test_repeated_moves(self):
+        data = self.paired_report("walk_check.py")
+        self.assertTrue(data["complete"])
+        self.assertEqual(data["layers"], [[3678, 3688], [3688, 3688]])
+        self.assertEqual(data["counts"], [287361, 3644159, 1080680158, 1139613294, 1257815])
+        self.assertEqual([data[k] for k in ("new", "spellings", "keys", "fresh")], [10, 5, 4, 3])
+        self.assertEqual(data["native"], {"dead": 4})
+        self.assertEqual(data["independent"], {"dead": 3})
+        self.assertEqual(data["probe"], {"both_exits": 2, "combined": 1})
 
     def test_turns(self):
         data = self.paired_report("bend_check.py")

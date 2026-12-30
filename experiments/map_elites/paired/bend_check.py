@@ -55,7 +55,8 @@ def verify_row(parent, rev, counts, hits):
         for k in range(i + 1 + int(rev), n):
             b = values[k] if not rev else score(rows[i + 1][0] + rows[k][1:])
             expected += count(values[i], b, k == n - 1, rev)
-    assert expected == counts[0]
+    if counts is not None:
+        assert expected == counts[0]
     for a, b, x, y, s in hits:
         i, k = int(a), int(b)
         assert 0 <= i < k < n

@@ -26,8 +26,8 @@ FINGERPRINTS = {
 }
 
 
-def read_records(data, k):
-    ranges = [(0, 6)] + [(lo, min(lo + 20, 607)) for lo in range(6, 607, 20)]
+def read_records(data, k, n=607):
+    ranges = [(0, 6)] + [(lo, min(lo + 20, n)) for lo in range(6, n, 20)]
     size = None
     for (lo, hi), part in zip(ranges, gzip.decompress(data).split(b"\nB "), strict=True):
         count, rs = check((b"B " if lo else b"") + part, lo, hi, k)

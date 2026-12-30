@@ -196,3 +196,43 @@ The label commands use the published evidence and a separate native decision for
 The two interval archives store 32 blocks each. A B line gives the catalogue size. A P line records parent index, candidate fragments placed, legal single and paired changes, pairs exchanging score, pairs reusing a class released by the partner and pairs with positive weight on both changes under the better assignment. Arms 0 through 3 mean single, random quarter, guided quarter and full pairs. W records give arm, one or two zero-based half-open intervals with replacement texts, and the resulting route. S gives arm, attempts, pairs with both weights positive, overlap with the random sample for the guided arm, unique written routes, gap-free routes and retained hits. The Linux and Windows controls are compared on the uncompressed data.
 
 In the two-cut archives P gives the parent. W gives the two row indices, the two new row codes and the resulting spelling. A code is 30 times the row length minus 30, plus the lexicographic index of the joining order among the six three-letter orders followed by the 24 four-letter orders. S counts score-compatible choices, legal paths, gap-free paths, survivors and retained witnesses per parent. The [recount](paired/bend_check.py) rebuilds each new spelling independently, including the reversal.
+
+## Repeated moves and trace ranking
+
+These two replays run offline on the committed evidence, with no compiler or cloud account. Both rebuild the original population. The walk replay reconstructs each discovery, the queue and the totals. The trace replay reconstructs both failed branches, checks the scores of the first and last surviving pair per eligible parent and every fresh occurrence, then repeats all three rankings and the two exploratory controls.
+
+```sh
+python -I -B paired/walk_check.py . --mode replay
+python -I -B paired/trace_check.py . --mode replay
+```
+
+For generation use the builds above, an empty DIRECTORY and the same shared-PC controls. Keep assertions enabled for both languages. The first four commands prepare the plan and run a six-parent walk control. The final command checks the trace control against the original deep trial.
+
+```sh
+python -I -B build.py --trace
+python -I -B paired/run_arms.py DIRECTORY --mode prepare
+python -I -B paired/walk_arms.py DIRECTORY --mode prepare
+python -I -B paired/trace_plan.py DIRECTORY
+python -I -B paired/trace_worker.py DIRECTORY --preview
+```
+
+For full generation on an isolated Linux machine build the same programs there. Put a copy of `frontier.gz`, `parents.txt` and `trace.txt` directly in the experiment root alongside the two permutation tables. Run these from that root. Use a worker count suitable for the machine. The reported runs used 17 and 14 respectively.
+
+```sh
+python3 -I -B paired/frontier.py --workers 17 --seconds 810 --max-routes 30000
+python3 -I -B paired/trace_worker.py --workers 14
+```
+
+The first command saves a batch ledger in `walk/`. Compare `trials.gz` with `evidence/walk.json.gz` after decompression. The counters are legal singles, legal pairs, compatible pivots, compatible reversals and distinct surviving neighbours. Each batch includes a digest of the neighbour lists in input order and one witness per discovery. The witness gives a source index, a move number from zero to three in the same order, then the interval or cut data described above. With the local plan still in DIRECTORY, the optional `paired/walk_check.py DIRECTORY --mode control` regenerates three batches and `--mode labels` rechecks the ten new readings with the native solver.
+
+The second command saves `rank/trials.gz`. Compare with `evidence/trace_weights.gz` after decompression. There is one line per distinct full-arm candidate in parent and trial order. Four integers give the two branch scores for each edit in turn. A final bit joins surviving candidates to the W rows in `deep_pairs.gz`. Stripping all annotations must reproduce the uncompressed deep trial byte for byte. The two full outputs have separate manifests. Use a new directory for changed inputs or builds.
+
+### Separate starting routes
+
+Run `python -I -B paired/reserve.py . --mode replay` to check the additional archive offline. It rebuilds the other 554 problem keys from the earlier seed and published pools, regenerates the failure traces and recounts the evidence in `reserve_pairs.gz` and `reserve_checks.json`.
+
+To regenerate, use a fresh DIRECTORY and the same trace build. Run `paired/reserve.py DIRECTORY --mode prepare` under the local controls. Use `paired/trace_worker.py DIRECTORY --reserve --preview` for the first six. For the full Linux run install the resulting `parents.txt` and `trace.txt` in the separate experiment root and run `python3 -I -B paired/trace_worker.py --reserve --workers 14`. The output is `rank/trials.gz`. Here the file contains the trial records as well as the added T lines. The old priority fields in the parent plan are zero. Only single edits and full pairs count for discovery. In the early-failure group only one trace exists, so its two unused scores are zero. The other ranking rules and seeds are unchanged. The archive can be checked without regenerating the trials. The optional `paired/reserve.py DIRECTORY --mode labels` rechecks all surviving written routes with the native solver.
+
+Finally, `python -I -B paired/walk_check.py . --mode replay --phase reserve` reconstructs the remaining starts from the first walk, the separate starting problems and the new survivors. To regenerate this last pass locally, give `paired/walk_check.py` the **original 607-parent** DIRECTORY and `--mode export --phase reserve`. It uses a separate `reserve-walk` subdirectory and one worker. The worker keeps verified batches if interrupted. No further readings were discovered in this pass.
+
+Use `python -I -B paired/walk_check.py . --mode replay --phase isolated` to check the remaining cut trials. To regenerate them under the same controls, use the original DIRECTORY and `--mode export --phase isolated`. This phase writes to `isolated-walk`. The first 548 rows contain zeroes in the first two count columns because `reserve_pairs.gz` already covers single and paired edits on those starts. The replay counts compatible pivots and reversals independently for each row. Any new surviving readings then receive all four moves.
