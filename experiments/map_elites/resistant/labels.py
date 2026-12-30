@@ -11,7 +11,7 @@ sys.path.insert(0, str(ROOT))
 from resistant.run_arms import arguments, pin
 from resistant.recount import ARCHIVE
 from replay import check_exact
-from run_arms import digest
+from run_arms import digest, save
 from split_check import initial
 import verify as v
 
@@ -23,8 +23,14 @@ def main():
         return
     name = "mixed_first" if args.first_round else "mixed"
     archive = ARCHIVE.with_name(name + ".jsonl.gz") if args.mixed else ARCHIVE
-    solver = ROOT / ("treefinish" + v.SUFFIX)
     cache = dest / (name + "-labels" if args.mixed else "labels")
+    with gzip.open(archive, "rt") as f:
+        labels = sorted({(s, o) for row in f for o, s, *_ in json.loads(row)["hits"]})
+    replay_labels(archive, labels, dest, cache, stop)
+
+
+def replay_labels(archive, labels, dest, cache, stop):
+    solver = ROOT / ("treefinish" + v.SUFFIX)
     cache.mkdir(exist_ok=True)
     pin(
         cache / "manifest.json",
@@ -37,8 +43,6 @@ def main():
             },
         },
     )
-    with gzip.open(archive, "rt") as f:
-        labels = sorted({(s, o) for row in f for o, s, *_ in json.loads(row)["hits"]})
     nodes = []
     with subprocess.Popen(
         [solver], cwd=ROOT, text=True, stdin=subprocess.PIPE, stdout=subprocess.PIPE
@@ -74,6 +78,7 @@ def main():
                         if status != "0":
                             rec = v.finish(0, 144, o, s, 20, cap=1_000_000)
                             assert rec["status"] == {"1": "word", "-1": "capped"}[status]
+                            assert rec["nodes"] == int(n)
                             check_exact(s, dict(origin=o, **rec), False)
                             save(
                                 dest / ("record.json" if status == "1" else "unresolved.json"),

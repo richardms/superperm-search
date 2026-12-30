@@ -2,4 +2,6 @@
 *.obj
 /escape
 /treefinish
+/splice
+/join_pool
 /controls.json

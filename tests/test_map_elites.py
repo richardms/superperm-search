@@ -8,6 +8,81 @@ import unittest
 
 
 class MapElitesEvidence(unittest.TestCase):
+    def test_pool_joins(self):
+        root = Path(__file__).resolve().parents[1] / "experiments" / "map_elites"
+        data = json.loads(
+            subprocess.check_output(
+                [sys.executable, "-I", "-B", str(root / "pool" / "run_arms.py")],
+                cwd=root,
+                timeout=300,
+            )
+        )
+        self.assertEqual(data["tails"], {"0": 891, "1": 25591, "2": 206})
+        self.assertEqual(data["parts"], 35)
+        self.assertEqual(data["all"], dict(spellings=1373, orders=645, keys=609, fresh=12))
+        for name, counts, spellings, orders, keys, fresh in [
+            ("control", [5448972, 25396, 11320, 5364, 2743], 398, 356, 356, 0),
+            ("broad", [67620852, 190581, 73696, 33747, 14470], 1212, 578, 544, 9),
+            ("short", [2020194, 34400, 19850, 9470, 6694], 988, 618, 605, 8),
+        ]:
+            self.assertEqual(
+                data["families"][name],
+                dict(counts=counts, spellings=spellings, orders=orders, keys=keys, fresh=fresh),
+            )
+        self.assertEqual(data["probe"], {"both_exits": 12})
+        self.assertEqual(data["native"], {"dead": 12})
+        self.assertEqual(data["independent"], {"dead": 12})
+
+    def test_capped_label_stops_replay(self):
+        root = Path(__file__).resolve().parents[1] / "experiments" / "map_elites"
+        code = """
+import io, json, sys, tempfile
+from pathlib import Path
+from unittest.mock import MagicMock, patch
+sys.path.insert(0, sys.argv[1])
+from resistant import labels
+route = "366663666466646646664664666466466644666466646666"
+answer = dict(status="capped", nodes=1000000, cursor="test")
+worker = MagicMock()
+worker.stdout = io.StringIO("-1 1000000 test" + chr(10))
+worker.wait.return_value = 0
+with tempfile.TemporaryDirectory() as tmp:
+    dest = Path(tmp)
+    with patch.object(labels, "digest", return_value="test"), \\
+         patch.object(labels.subprocess, "Popen") as popen, \\
+         patch.object(labels.v, "finish", return_value=answer):
+        popen.return_value.__enter__.return_value = worker
+        labels.replay_labels(None, [(route, 0), (route, 1)], dest, dest / "cache", lambda: False)
+    assert json.loads((dest / "unresolved.json").read_bytes()) == dict(route=route, origin=0, **answer)
+    assert not (dest / "cache" / "0000.json").exists()
+    assert not (dest / "record.json").exists()
+    worker.stdin.write.assert_called_once()
+"""
+        subprocess.check_output(
+            [sys.executable, "-I", "-B", "-c", code, str(root)], cwd=root, timeout=30
+        )
+
+    def test_splices(self):
+        root = Path(__file__).resolve().parents[1] / "experiments" / "map_elites"
+        data = json.loads(
+            subprocess.check_output(
+                [sys.executable, "-I", "-B", str(root / "splices" / "run_arms.py")],
+                cwd=root,
+                timeout=300,
+            )
+        )
+        for name, counts, spellings, keys, fresh in [
+            ("three", [27265974, 234424, 150950, 111473, 4792], 398, 356, 2),
+            ("four", [115447656, 190876, 12785, 742, 65], 8, 8, 0),
+            ("both", [142713630, 425300, 163735, 112215, 4857], 398, 356, 2),
+        ]:
+            self.assertEqual(
+                data[name], dict(counts=counts, spellings=spellings, keys=keys, fresh=fresh)
+            )
+        self.assertEqual(data["probe"], {"both_exits": 2})
+        self.assertEqual(data["exact"], {"dead": 2})
+        self.assertEqual(data["independent"], {"dead": 2})
+
     def test_mixed_first_round(self):
         root = Path(__file__).resolve().parents[1] / "experiments" / "map_elites"
         data = json.loads(

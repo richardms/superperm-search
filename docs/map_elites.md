@@ -276,3 +276,38 @@ For the **broad** control, sample twelve different routes from all 372 earlier s
 The broad and mixed trials tied on fresh counts 17 times and won once each. They shared one discovery, which was also the only one found by recent starts. In the twelve zero-to-one pairs the broad control won once and eleven pairs tied. There is little evidence here that forcing a resistant starter helps. The sample is too small to establish equivalence.
 
 In 13,680,000 attempts, 21,381 observations reduced to 1,962 spellings, 621 orders and 521 mask pairs. All three fresh problems failed both exits in the first round. An independent solver rejected those three and the 17 previously seen undecided cases. The [representative checks](../experiments/map_elites/evidence/mixed_first_checks.json) and all 6,167 labelled checks completed with zero successes and zero caps. The labelled replay used 8,978,072 nodes, at most 60,947 in any one check. These fixed-path results give no general exclusion.
+
+## Joining resistant routes to every survivor
+
+We adapted the cut-and-join method from [#305](https://github.com/richardms/superperm-search/issues/305) and [#306](https://github.com/richardms/superperm-search/pull/306) to a different population. Our parents all reached score 20 and failed completion. The 592 chosen spellings represent 372 original problems, 210 from the starting-pool study, seven from the resistant pool and three from the mixed round. The reference for measuring novelty now contains 1,146 problems.
+
+The [enumerator](../experiments/map_elites/splice.cpp) takes each of the 19 resistant parents on the left and all 592 on the right, including itself. It reads both in both directions, keeps at least eight whole rows from each and replaces the join at the cut. The final row on each left fragment contributes its row length less five for a three-letter join or ten for a four-letter join. An index by suffix score selects all cuts that give 20. We try every permutation of those three or four letters. Reversing a route covers the opposite parent order. A trial here counts a cut and a join, including duplicates.
+
+| Join | Trials | No repeated class | No initial gap | Survived compulsory joins | Spellings | Problems | Fresh |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Three letters | 27,265,974 | 234,424 | 150,950 | 111,473 | 398 | 356 | 2 |
+| Four letters | 115,447,656 | 190,876 | 12,785 | 742 | 8 | 8 | 0 |
+| Union | 142,713,630 | 425,300 | 163,735 | 112,215 | 398 | 356 | 2 |
+
+The [38 saved parts](../experiments/map_elites/evidence/splices.json.gz) retain one witness per spelling modulo reversal within each part. Python independently counted eligible trials and reconstructed each retained spelling from its two parents and the replacement join. It checked class occupancy and forced joins for each distinct spelling. Both new problems failed both exits on the first round. The exact solver used 52 and 51 nodes respectively, and the independent component search used 33 and 32. Both returned dead. A separate replay in both directions rejected all 795 distinct readings, using 819,258 nodes in total and at most 61,593 per case. No solver reached its limit.
+
+The eight spellings from four-letter joins also arose from three-letter joins elsewhere on the route. That overlap motivates broadening the three-letter experiment first. It says nothing definitive about four-letter joins in other populations.
+
+## All pairs of the 592 parents
+
+The [wider search](../experiments/map_elites/join_pool.cpp) allows a cut after any whole row, including the last. It also allows a single retained row on either side. Every retained prefix, with its old final join removed, is the mirror of a suffix of the reversed parent. We therefore list every distinct nonempty suffix in either reading of the parents. Reversing the first suffix gives the prefix. We take unordered pairs including the diagonal because reversal swaps the two suffixes and permutes the six possible joining orders. We keep all six orders. With three-letter joins the two suffix scores must sum to 20.
+
+There were 26,688 distinct suffixes. Of these, 891 long suffixes occurred in the resistant parents, 25,591 other long suffixes occurred only in the wider pool and 206 contained fewer than eight rows. A short end on either side puts the pair in the short group. Among the remaining pairs, a suffix occurring in any resistant parent puts the pair in the control group. This convention gives disjoint attempts, although several choices can produce the same spelling or completion problem.
+
+The [35 parts](../experiments/map_elites/evidence/pool.json.gz) use a reference of 1,148 problems including the two just discovered. The control generated **exactly the same set of 398 spellings** as the previous three-letter enumeration, with 5,448,972 attempts in place of 27,265,974.
+
+| Pair | Attempts | No repeated class | No initial gap | Survived compulsory joins | Spellings | Orders | Problems | Fresh |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Resistant control | 5,448,972 | 25,396 | 11,320 | 5,364 | 398 | 356 | 356 | 0 |
+| Other long pairs | 67,620,852 | 190,581 | 73,696 | 33,747 | 1,212 | 578 | 544 | 9 |
+| At least one short end | 2,020,194 | 34,400 | 19,850 | 9,470 | 988 | 618 | 605 | 8 |
+| Union | 75,090,018 | 250,377 | 104,866 | 48,581 | 1,373 | 645 | 609 | 12 |
+
+Five of the twelve fresh problems arose both ways. Four came only from the long pairs and three only from short ends. Each failed both exits on the first round and both solvers rejected all twelve. The full replay rejected all 2,743 distinct readings with no caps, using 3,876,940 nodes in total and at most 61,593 per reading. This comparison tests the chosen spellings. Different spellings of a single completion problem can yield different fragments.
+
+The short group reached eight new problems in about 2 million attempts, close to the nine in 67.6 million other long pairs. This describes a fixed set of cuts. It motivates generating short ends directly, without assuming that other pools will have the same yield.

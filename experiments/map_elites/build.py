@@ -45,7 +45,10 @@ if win:
     cxx = [str(cl), "/nologo", "/O2", "/MT", "/EHsc", "/std:c++17", "/DNOMINMAX"]
 else:
     cxx = ["c++", "-std=c++17", "-O3"]
-for target in ("escape", "treefinish"):
+targets = {(): ("escape", "treefinish"), ("--splice",): ("splice",), ("--pool",): ("join_pool",)}
+if tuple(sys.argv[1:]) not in targets:
+    raise SystemExit("Use build.py, build.py --splice or build.py --pool")
+for target in targets[tuple(sys.argv[1:])]:
     name = target + (".exe" if win else "")
     args = ["/Fe:" + name, "/link", "/STACK:8388608"] if win else ["-o", name]
     sp.run(cxx + [target + ".cpp"] + args, env=env, check=True)

@@ -711,6 +711,7 @@ struct Run {
              << elapsed << endl;
     }
 };
+#ifndef MAP_ELITES_LIBRARY
 int main(int argc, char **argv) {
     init();
     ifstream f("seeds.txt");
@@ -758,3 +759,4 @@ int main(int argc, char **argv) {
     }
     return 0;
 }
+#endif

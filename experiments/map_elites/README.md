@@ -118,3 +118,30 @@ python -I -B resistant/recount.py --mixed --first-round
 python -I -B resistant/recount.py CACHE --mixed --first-round
 python -I -B resistant/labels.py CACHE --mixed --first-round
 ```
+
+## Cut-and-join experiments
+
+Both searches use 592 parent spellings, one per loop problem, reconstructed from the earlier evidence. Use Python without `-O` and compile with assertions enabled. Run the following offline checks from this directory. They need neither compiled programs nor network access.
+
+```sh
+python -I -B splices/run_arms.py
+python -I -B pool/run_arms.py
+```
+
+The first check reconstructs the 19 resistant starters crossed with the full pool. The [archive](evidence/splices.json.gz) has SHA-256 `6c6b655e49971f00ca7a1fccd78521ab113a942e2224c9088eff0c58f61a1953`. Each witness gives the direction and retained row count on the left, parent index, direction and first retained row on the right, joining permutation and resulting spelling. Indices start at zero. One part covers a left parent with a particular join width.
+
+The second check reconstructs [the wider experiment](evidence/pool.json.gz). Each part covers a consecutive range of indices into the sorted distinct nonempty tails of the same parents read both ways. Each witness gives the indices of two tails, the joining permutation and the written route. Reverse the first tail before inserting the join. The three lists in each part are the resistant control, the remaining long pairs and pairs with a short end. The first list across all parts must give exactly the same 398 spellings after reversal as the earlier three-letter experiment.
+
+In both archives the five counters give score-compatible attempts, routes with distinct rotation classes, gap-free routes, routes surviving compulsory joins and witnesses retained after removing duplicate or reversed spellings within that part and group. Offline recount verifies the number of attempts, reconstructs the witnesses, checks their legality and recomputes the sets of problems needing new verdicts. The intermediate counts and solver decisions are recorded. To repeat generation and the exact checks, use the following commands in a fresh checkout. Use different empty directories for the two experiments.
+
+```sh
+python -I -B build.py
+python -I -B build.py --splice
+python -I -B splices/run_arms.py CUT_DIRECTORY
+python -I -B splices/labels.py CUT_DIRECTORY
+python -I -B build.py --pool
+python -I -B pool/run_arms.py POOL_DIRECTORY
+python -I -B pool/labels.py POOL_DIRECTORY
+```
+
+Each generation command checks completed parts before resuming. At the end it compares the generated evidence with the decompressed archive. Each labels command checks every distinct reading at origin zero with the native solver. A word or an unresolved check stops the replay for inspection. On Richard's PC use the installed one-thread PC Share wrapper and both shared pause files as above. Use `--checkpoint` for both searches and label replays. Preserve all existing manifests and executables when building a different version.
