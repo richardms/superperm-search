@@ -84,3 +84,23 @@ The second command rebuilds the sample from the published verdicts, applies the 
 For a fresh generation run use `python -I -B starts/run_arms.py DIRECTORY` with an empty output directory and the three published verdict archives from `data/every_path` and `data/long_paths`. The optional `--preview` runs the first six of the 144 trials. Omit it to continue. Use the same PC Share controls as for the prior local comparison, including `--checkpoint` and any applicable `--pause-file PATH` arguments. The new native `starts` mode leaves the older comparison modes available.
 
 No result here is imported into a production ledger. Search caps and incomplete trials are not proofs.
+
+## Three starting strategies on 19 routes
+
+[The schedule](resistant/plan.py) reconstructs the 19 prior loop problems that passed the two-exit probe. It creates 20 rounds of 19 matched triples. Each problem supplies the first route once per round. The order of the three methods rotates. Each uses a new archive, twelve initial draws and 240,000 ordinary crossover edits. The unique method skips repeated draws from the random stream. Spread uses the same first route and maximises the distance to the nearest selection.
+
+The [trial archive](evidence/resistant.jsonl.gz) contains 1,140 JSON lines in schedule order. Its SHA-256 is `fd5c67a1763a61cd1793b9bff3b85c43d83c0e1c178122d59a4e8bbf4c2c1478`. The [completion checks](evidence/resistant_checks.json) cover the lexicographically first canonical spelling of every observed mask pair. Origin zero labels the alphabet in its natural order. The `probe` and `rounds` fields describe the two-exit test. The `native` entry records the exact solver. An independent component search checks every fresh problem and every undecided probe.
+
+From this directory run the first command to rebuild the assignments, recount the observations and check the archived decisions. To recompute decisions, build the two programs as above and run the second command with an empty cache directory. Neither command needs network access.
+
+```sh
+python -I -B resistant/recount.py
+python -I -B resistant/recount.py CACHE
+python -I -B resistant/labels.py CACHE
+```
+
+To reproduce generation in an isolated checkout, build the programs and run `python -I -B resistant/run_arms.py DIRECTORY --prepare --preview`. This writes a pinned plan, a portable source bundle and the first six trials. Omit both flags to continue from those trials. The sampling driver verifies and skips saved files. A standalone Linux worker can unpack `input.tar.gz` in an empty folder, compile `g++ -O3 -std=c++17 escape.cpp -o escape` there and run `python3 -I -B resistant/run_arms.py . --workers 30`. It only needs Python and the compiled generator. Use the single-worker default on Richard's PC with the same PC Share checkpoint controls and pause files as above.
+
+The third command checks every distinct spelling and origin in the archive using one persistent native solver. It saves groups of 32 checks in `CACHE/labels`. The completed run printed `Verified dead 1093 labelled cases, total nodes 1600831 maximum 49765`. A candidate or an unresolved check ends this replay for inspection.
+
+The Linux output `trials.gz` uses the hit format from the starting-route comparison. CPU timings depend on the machine. For a new export, use an isolated copy with no previous resistant evidence, transfer the checked output as `DIRECTORY/linux-trials.gz` and run `python -I -B resistant/recount.py DIRECTORY --export`. Preserve the original evidence. No script provisions compute or submits cloud jobs.

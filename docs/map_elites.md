@@ -229,6 +229,34 @@ The 17,795 survivor occurrences reduced to 1,916 spellings, 643 orders and 545 d
 
 We took the lexicographically first canonical spelling of each fresh problem for the two-exit diagnostic. Both exits of one component failed immediately in 155 cases. Combining individually failed choices in the first round exposed 21 more. Later rounds resolved the remaining 34. **None escaped the two-exit check.** Independently, the full native solver rejected all 6,553 distinct pairs of spelling and starting permutation. The [replay](../experiments/map_elites/starts/recount.py) matched every verdict and node count. The largest search used 67,313 nodes, with no capped cases.
 
-**Next comparison.** Keep ordinary crossover. Test starts drawn from the 19 prior problems that resisted the two-exit check against size-matched samples of the other prior problems. Count fresh descendants that themselves resist the check. This would test whether resilience to forced choices carries over to nearby routes. Any undecided case still needs the full solver.
+## Three starting strategies on the 19 resistant problems
 
-These samples leave the independent exhaustive folding search unchanged.
+**None of the seven fresh problems survived the two-exit test.** The 19 parents that resisted this test had all failed exact completion. We asked whether editing those parents would produce *new* problems that were similarly hard to reject, and whether selecting twelve different parents would help. This comparison holds the pool of 19 fixed. A comparison against a size-matched pool of other parents remains open.
+
+### How the starts were matched
+
+We used the first canonical spelling in lexicographic order for each of the 19 qualifying mask pairs from the original 372. We checked all 613 prior spellings for consistent pass or fail decisions within each key. The [schedule](../experiments/map_elites/resistant/plan.py) takes consecutive integer seeds above 620,000,000. Within each of 20 rounds we keep the first seed to produce each possible first route. That gives 380 matched triples with each route starting exactly 20 triples.
+
+Every trial starts with twelve draws. **Random** allows repeats. **Unique** follows the same stream of uniform draws, skipping repetitions. **Spread** starts with the same first draw and uses the earlier farthest-first rule. The three trials use ordinary crossover, separate archives, the same editing seed after insertion and 240,000 attempts each. The first six trials on the PC and on Linux matched on all deterministic fields, including 522 hits. The Linux results include those trials once. We used 30 parallel single-worker trials on a temporary 32-vCPU RunPod instance.
+
+We froze the reference before generation. It includes all 926 previous reference problems and the 210 fresh problems from the starting-pool study. A problem is fresh here if its pair of exact masks is absent from these 1,136 keys. Shared discoveries count once in the union. A trial with a fresh problem can rediscover a problem also found by another trial.
+
+### Results
+
+The [1,140 trials](../experiments/map_elites/evidence/resistant.jsonl.gz) made 273,600,000 attempted edits. The primary outcome was a fresh problem that the two-exit probe could not reject. All methods scored zero.
+
+| Strategy | Trials with repeated starters | Distinct starter sets | Distinct problems | Trials finding a fresh problem | Fresh problems | Fresh problems passing the probe |
+|---|---:|---:|---:|---:|---:|---:|
+| Random | 377 | 380 | 191 | 12 | 5 | 0 |
+| Unique | 0 | 379 | 188 | 4 | 4 | 0 |
+| Spread | 0 | 10 | 181 | 9 | 4 | 0 |
+
+Starter sets ignore order and multiplicity. Spread increased the median minimum distance between starters from 11 for Unique to 26, but repeatedly chose the same few sets. On per-trial fresh counts, Spread beat Unique nine times, lost four and tied 367 times. Each found one fresh problem the other missed. Random and Spread tied in 359 of 380 triples. The small differences in total discoveries give little basis for preferring any one strategy.
+
+The 95,338 survivor occurrences represent 289 spellings, 203 orders and 196 completion problems. The cumulative union of fresh problems after each quarter was 5, 6, 7 and 7. All seven were seen only outside the standard family through 70 rows. Every one failed both exits at a component in the first round. Seventeen previously seen problems resisted the probe. None of those was fresh.
+
+The [native solver](../experiments/map_elites/evidence/resistant_checks.json) rejected one representative of each of the 196 problems with no caps. A separate component search confirmed all seven fresh rejections and all 17 undecided cases. We then [checked all 1,093 distinct pairs of written route and starting permutation](../experiments/map_elites/resistant/labels.py) without grouping by mask. All failed, using 1,600,831 nodes in total and at most 49,765 for one case. No cap or record occurred.
+
+**Decision.** Stop scaling this pool alone. A useful next comparison would draw the first route from the 19 resistant problems and the other eleven from the wider survivor pool. Use the same editing seeds and compare with twelve draws from the wider pool. Freeze the seven new problems into the reference before measuring fresh survivors. The different reference sets and budgets prevent a direct comparison of discovery rates with the 144-trial study.
+
+These sampled outcomes apply to the tested fixed paths. They leave the independent exhaustive folding search unchanged and give no general exclusion at length 5,904.

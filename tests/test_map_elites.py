@@ -8,6 +8,44 @@ import unittest
 
 
 class MapElitesEvidence(unittest.TestCase):
+    def test_resistant_starters(self):
+        root = Path(__file__).resolve().parents[1] / "experiments" / "map_elites"
+        report = json.loads(
+            subprocess.check_output(
+                [sys.executable, "-I", "-B", str(root / "resistant" / "recount.py")],
+                cwd=root,
+                timeout=300,
+            )
+        )
+        self.assertEqual(report["reference"], 1136)
+        self.assertEqual(report["native"], {"dead": 196})
+        self.assertEqual(report["independent"], {"dead": 24})
+        self.assertEqual(
+            (report["labels"], report["spellings"], report["orders"]), (1093, 289, 203)
+        )
+        combined = report["methods"]["all"]
+        self.assertEqual((combined["edits"], combined["occurrences"]), (273600000, 95338))
+        self.assertEqual(combined["cumulative"], [5, 6, 7, 7])
+        self.assertEqual((combined["fresh"], report["outside_only"]), (7, 7))
+        self.assertEqual(combined["probe"], {"both_exits": 7})
+        for method, keys, fresh, sets, trials in [
+            ("random", 191, 5, 380, 12),
+            ("unique", 188, 4, 379, 4),
+            ("spread", 181, 4, 10, 9),
+        ]:
+            row = report["methods"][method]
+            self.assertEqual((row["trials"], row["edits"]), (380, 91200000))
+            self.assertEqual(
+                (row["keys"], row["fresh"], row["starting_sets"], row["fresh_trials"]),
+                (keys, fresh, sets, trials),
+            )
+            self.assertEqual(row["repeating_trials"], 377 if method == "random" else 0)
+            self.assertEqual(row["probe"], {"both_exits": fresh})
+        self.assertEqual(
+            report["paired"]["unique-spread"],
+            dict(wins=4, losses=9, ties=367, shared=3, left_only=1, right_only=1),
+        )
+
     def test_starting_pools(self):
         root = Path(__file__).resolve().parents[1] / "experiments" / "map_elites"
         report = json.loads(
