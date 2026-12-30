@@ -20,6 +20,12 @@ OTHER_SPEC = importlib.util.spec_from_file_location(
 lay_other = importlib.util.module_from_spec(OTHER_SPEC)
 with patch.dict(sys.modules, {"lay_each": lay_each}):
     OTHER_SPEC.loader.exec_module(lay_other)
+SPELLINGS_SPEC = importlib.util.spec_from_file_location(
+    "lay_spellings_receipts", ROOT / "experiments/between_ends/lay_spellings.py"
+)
+lay_spellings = importlib.util.module_from_spec(SPELLINGS_SPEC)
+with patch.dict(sys.modules, {"lay_each": lay_each, "lay_other": lay_other}):
+    SPELLINGS_SPEC.loader.exec_module(lay_spellings)
 
 
 def line(**row):
@@ -141,6 +147,76 @@ class TestOtherReceipts(unittest.TestCase):
                         run.assert_called_once()
                 self.assertTrue(out.read_text().startswith(first))
                 self.assertEqual(lay_each.completed_starts(out, extra=extra), {0, 1})
+
+
+class TestSpellingsReceipts(unittest.TestCase):
+    @staticmethod
+    def summary(i=0, **changes):
+        fields = dict(start=i, summary={"works": 1, "dead": 1}, extensions=2,
+                      others=1, by_loops=0, extra=False, seconds=0,
+                      classes=1, read_seconds=0)
+        fields.update(changes)
+        return line(**fields)
+
+    def inputs(self, root):
+        src, classes, out = (root / n for n in ("starts.jsonl", "classes.jsonl", "out.jsonl"))
+        content = line(route="6", string="1234567") + line(route="5", string="1234567")
+        src.write_text(content)
+        classes.write_text(content)
+        return out, [str(src), str(classes), "0", "2", "10", "5", "8",
+                     "all3", "10000", "3", str(out)]
+
+    def test_spellings_rejects_interruption_and_wrong_runner(self):
+        row = line(start=0, route="6", settle="works", why="key")
+        cases = (
+            row, row + '{"start":0,', row + self.summary().rstrip("\n"),
+            row + row + self.summary(),
+            row + TestOtherReceipts.summary(by_loops=0),
+            row + self.summary(classes=0), row + self.summary(read_seconds=-1),
+            row + self.summary() + self.summary(),
+        )
+        for content in cases:
+            with self.subTest(content=content), tempfile.TemporaryDirectory() as d:
+                out, args = self.inputs(Path(d))
+                out.write_text(content)
+                before = out.read_bytes()
+                with patch.object(lay_spellings, "lay_spellings_start") as run:
+                    with self.assertRaisesRegex(ValueError, "not appending"):
+                        lay_spellings.main(args)
+                    run.assert_not_called()
+                self.assertEqual(out.read_bytes(), before)
+
+    def test_spellings_valid_resume_and_distinct_runner(self):
+        with tempfile.TemporaryDirectory() as d:
+            out, args = self.inputs(Path(d))
+            first = line(start=0, route="6", settle="works", why="key") + self.summary()
+            out.write_text(first)
+            self.assertEqual(lay_each.completed_starts(out, extra=False, spellings=True), {0})
+            with self.assertRaisesRegex(ValueError, "not appending"):
+                lay_each.completed_starts(out, extra=False)
+            def fake_start(*parts):
+                self.assertEqual(parts[0], "5")
+                self.assertEqual(parts[1], ["1234567"])
+                self.assertEqual(parts[-1], 1)
+                return ([dict(start=1, route="5", settle="works", why="key")],
+                        json.loads(self.summary(1)))
+            # The runner must use its own explicit imports, not lay_other module globals.
+            with patch.dict(sys.modules, {
+                "extend": types.SimpleNamespace(ident=lambda t: t),
+                "chains": types.SimpleNamespace(join_codes=lambda x: x),
+            }):
+                with patch.object(lay_spellings, "lay_spellings_start", side_effect=fake_start) as run:
+                    lay_spellings.main(args)
+                    run.assert_called_once()
+            self.assertTrue(out.read_text().startswith(first))
+            self.assertEqual(lay_each.completed_starts(out, extra=False, spellings=True), {0, 1})
+
+    def test_spellings_explicit_imports(self):
+        modules = {"extend": types.SimpleNamespace(ident=lambda t: "same"),
+                   "gather": types.SimpleNamespace(main_path_of=lambda t: ("different", [])),
+                   "superperm.routes": types.SimpleNamespace(mirror=lambda t: t[::-1])}
+        with patch.dict(sys.modules, modules):
+            self.assertEqual(lay_spellings.spellings("6", ["1234567"]), ["different"])
 
 
 if __name__ == "__main__":

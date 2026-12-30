@@ -65,8 +65,10 @@ STORED = ("works", "sat_works", "sat_open")
 VERDICTS = STORED + ("dead", "sat_dead")
 
 
-def completed_starts(out: Path, *, extra: bool | None = None) -> set[int]:
+def completed_starts(out: Path, *, extra: bool | None = None, spellings: bool = False) -> set[int]:
     """Read intact start blocks; extra=None for lay_each, bool for lay_other.
+
+    spellings=True distinguishes lay_spellings from ordinary lay_other.
 
     This validates receipt structure, not the unchanged input file or search parameters.
     """
@@ -102,6 +104,13 @@ def completed_starts(out: Path, *, extra: bool | None = None) -> set[int]:
                         or sum(tally.values()) != row["extensions"]
                         or any(observed[k] != tally.get(k, 0) for k in STORED)):
                     invalid(line, "summary disagrees with its result rows or extension total")
+                if spellings:
+                    classes, read_seconds = row.get("classes"), row.get("read_seconds")
+                    if (type(classes) is not int or classes < 1
+                            or type(read_seconds) not in (int, float) or not read_seconds >= 0):
+                        invalid(line, "missing or invalid class-spelling summary fields")
+                elif "classes" in row or "read_seconds" in row:
+                    invalid(line, "wrong runner for this receipt")
                 if extra is None:
                     if "extra" in row:
                         invalid(line, "wrong runner for this receipt")
