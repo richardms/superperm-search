@@ -45,7 +45,7 @@ import gather as G  # noqa: E402
 from chains import join_codes  # noqa: E402
 from superperm.forest import settle  # noqa: E402
 from superperm.kernel import tables  # noqa: E402
-from superperm.routes import lay, mirror, parse, unparse  # noqa: E402
+from superperm.routes import lay, mirror, parse  # noqa: E402
 
 
 def other_spellings(route: str, string: str) -> list:
@@ -63,13 +63,7 @@ def keyed(route: str, L: int, delta: int, codes, strip: int):
     """(extension, key) for every extension of a route, both ends, as `extend.candidates` lays them (the key: a digest
     of the 1-cycles in order)."""
     for text in (route, mirror(route)):
-        rows = parse(text)
-        want = delta
-        if strip:
-            want += sum(d - 5 for d, j in rows[-strip:]) - sum(5 for d, j in rows[-strip - 1:-1] if len(j) == 4)
-            rows = rows[:-strip]
-            rows[-1] = (rows[-1][0], "")
-            text = unparse(rows)
+        text, want = E.cut_end(text, strip, delta)
         yield from E.extensions(text, L, want, codes, True)
 
 
