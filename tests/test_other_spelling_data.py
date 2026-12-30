@@ -101,7 +101,7 @@ def stored(L):
 
 
 def test_the_starts_are_those_of_issues_283_and_289():
-    """o10_9 (and o11_10): issue 289's stored starts of 5,910 (and 5,911) in its order; o9_8: issue 283's starts of
+    """o10_9 and o11_10: issue 289's stored starts of 5,910 and 5,911 in its order; o9_8: issue 283's starts of
     5,909; p9_8: issue 289's working main paths of 5,909 with M up to 260 that read as another spelling, by M and
     route (each with the string of one of its listed finishes; the first finish of every other one reads as no other
     spelling).  Each start's string is where held_at says, and its other spellings are those the string and its
@@ -111,10 +111,10 @@ def test_the_starts_are_those_of_issues_283_and_289():
         mine[r["run"]].append(r)
     for run in mine:
         assert [r["i"] for r in mine[run]] == list(range(len(mine[run]))), run
-    assert set(mine) == set(SUMMARY["runs"]) and {"o10_9", "o9_8", "p9_8"} <= set(mine)
-    for run, L in (("o10_9", 5910), ("o11_10", 5911)):   # o11_10: a later part (its runs were still going)
+    assert set(mine) == set(SUMMARY["runs"]) == {"o10_9", "o11_10", "o9_8", "p9_8"}
+    for run, L in (("o10_9", 5910), ("o11_10", 5911)):
         want = [r["route"] for r in sorted(RIDGE_STARTS, key=lambda r: r["i"]) if r["L"] == L and r["from_run"] is None]
-        assert run not in mine or [r["route"] for r in mine[run]] == want, run
+        assert [r["route"] for r in mine[run]] == want, run
     assert sorted(r["route"] for r in mine["o9_8"]) == sorted(r["route"] for r in GAP_UP_STARTS if r["L"] == 5909)
     deep = {p["route"]: p for p in RIDGE_PATHS if p["L"] == 5909 and p["M"] <= 260}
     routes = [r["route"] for r in mine["p9_8"]]
@@ -138,12 +138,17 @@ def test_the_starts_are_those_of_issues_283_and_289():
 
 
 def test_every_start_has_one_line_of_verdicts():
+    """One line per start laid, the counts summed into the run's; the starts not laid (not_laid: o11_10's starts 6 to
+    14, whose process was stopped) have none."""
     per = collections.defaultdict(list)
     for r in PER:
         per[r["run"]].append(r)
+    assert {name: run["not_laid"] for name, run in SUMMARY["runs"].items() if run["not_laid"]} == {
+        "o11_10": list(range(6, 15))}
     for name, run in SUMMARY["runs"].items():
         rs = per[name]
-        assert sorted(r["start"] for r in rs) == list(range(run["start_count"])) and run["starts_done"] == len(rs)
+        laid = [i for i in range(run["start_count"]) if i not in run["not_laid"]]
+        assert sorted(r["start"] for r in rs) == laid and run["starts_done"] == len(rs)
         total = collections.Counter()
         for r in rs:
             assert sum(r.get(k, 0) for k in VERDICTS) == r["laid"] and set(r) - set(VERDICTS) == {
