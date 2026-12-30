@@ -271,6 +271,13 @@ def test_every_working_route_is_finished_every_way():
     assert SUMMARY["strings"] == sum(f["finishes"] for f in FINS)
 
 
+def test_distinct_finish_count():
+    """Finishes from other spellings can give the same canonical string."""
+    canonical = {N.canon(build_string(f["route"], x["loops"])) for f in FINS for x in f["strings"]}
+    assert None not in canonical
+    assert SUMMARY["strings_distinct"] == len(canonical)
+
+
 def test_every_new_string_is_built_and_new():
     seen = set()
     for f in FINS:
