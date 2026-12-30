@@ -53,7 +53,7 @@ At 81 to 96 rows not one main has room: the searches never reached the last row 
 
 ## Fifteen more pairs, if the reports are not used
 
-Without the companion searches reported in issue 12, 15 more pairs are open: 59:318, 60:323, 61:328, 61:329, 62:333, 62:334, 63:338, 63:339, 64:343, 64:344, 65:348, 65:349, 66:353, 66:354 and 67:358. No main with room was found at any of them. **Two pieces are still missing** (6024 and 6298 of the 8,000 into which part 1735 of 2,048 was cut), so these pairs are not settled yet. The rest took 429 billion prefixes. If those pieces hold no main with room either, these pairs are empty whatever companions are allowed.
+Without the companion searches reported in issue 12, 15 more pairs are open: 59:318, 60:323, 61:328, 61:329, 62:333, 62:334, 63:338, 63:339, 64:343, 64:344, 65:348, 65:349, 66:353, 66:354 and 67:358. No main with room was found at any of them, so these pairs are empty whatever companions are allowed. The search took 482 billion prefixes. One of its 2,048 parts, number 1735, was cut into 8,000 pieces.
 
 ## Checks
 
@@ -70,10 +70,11 @@ Without the companion searches reported in issue 12, 15 more pairs are open: 59:
 - The lists of mains, and all parts of the other searches except numbers 5788 and 1735, come from an earlier build. It compared floating-point sums with a margin of 0.01. The finish test and those two parts compare whole numbers. For mains of at most 76 rows that build listed every main that passes the two support tests. The current one also drops mains without room, so it gives shorter lists: at 43:233 it lists 29,295 of the 30,096, at 44:238 98,059 of the 110,306. To get the lists with the hashes of `mains.tsv.gz`, use the first version (commit 385ee3d).
 - The searches cover ordinary mains. The five options with a four on the main belong to Stage 7.
 - The 44 pairs of 9 to 42 rows. In a run of 64 mains of 42:228 a main took 21 seconds of one thread, or about 75 hours for all 12,864. Small samples have been wrong by a factor of 5 in both directions. From 41 rows down a single main takes from about 15 seconds on one thread to more than a minute. For mains of at most 34 rows, companions with a four would need a program of their own.
+- Of the 7,021 result files of 43:233 and 44:238, 21 pairs with support sets to test have identical counts (found by Codex). The 42 groups of mains were run again from the ordered lists: all 21 pairs came out identical again, and none of them shares a main, so the files are no copies. In six of the 42 groups the Linux build tested one or two support sets more than the Windows build, because the two round the proposed weights differently. Each exclusion is compared in whole numbers in both.
 
 ## Data and replay
 
-`data/open_pairs/parts.tsv.gz` has a line for every part file: prefixes, prefixes dropped by the two support tests, and the ends and mains at each pair. The runs `short` and `middle` listed the mains of 70 pairs with at most 76 rows, `long81`, `long88` and `part5788` are the long pairs, `extra` and `part1735` the fifteen more. `finish.tsv.gz` has a line for every file and pair of the finish test, `mains.tsv.gz` the number of mains and a hash of the sorted list for each pair.
+`data/open_pairs/parts.tsv.gz` has a line for every part file: prefixes, prefixes dropped by the two support tests, and the ends and mains at each pair. The runs `short` and `middle` listed the mains of 70 pairs with at most 76 rows, `long81`, `long88` and `part5788` are the long pairs, `extra` and `part1735` the fifteen more. `finish.tsv.gz` has a line for every file and pair of the finish test, `mains.tsv.gz` the number of mains and a hash of the sorted list for each pair. `m43_ordered.txt.gz` and `m44_ordered.txt.gz` hold the mains of 43:233 and 44:238 in the order of the finish test, 20 for each file, so they fix which mains belong to which line.
 
 ```
 cd experiments/open_pairs
