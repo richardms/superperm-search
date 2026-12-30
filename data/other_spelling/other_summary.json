@@ -5,6 +5,7 @@
    "starts": "data/ridge (5910)",
    "start_count": 143,
    "starts_done": 143,
+   "not_laid": [],
    "start_length": 5910,
    "length": 5909,
    "with_others": 118,
@@ -29,10 +30,50 @@
    "working_main_paths": 429,
    "lowest_working_M": 240
   },
+  "o11_10": {
+   "starts": "data/ridge (5911)",
+   "start_count": 103,
+   "starts_done": 94,
+   "not_laid": [
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+   ],
+   "start_length": 5911,
+   "length": 5910,
+   "with_others": 92,
+   "cut": 8,
+   "laid_back_at_most": 10,
+   "joins": "all3",
+   "cap": 10000,
+   "sat_limit": 3,
+   "laid": 1028596,
+   "by_loops": 403446,
+   "two_passes": 2,
+   "dead": 923140,
+   "sat_dead": 103487,
+   "works": 8,
+   "sat_works": 701,
+   "sat_open": 1260,
+   "retried": 1260,
+   "retry": {
+    "dead at 60 s": 1102,
+    "open at 60 s": 158
+   },
+   "working_main_paths": 674,
+   "lowest_working_M": 215
+  },
   "o9_8": {
    "starts": "data/gap_up (5909)",
    "start_count": 125,
    "starts_done": 125,
+   "not_laid": [],
    "start_length": 5909,
    "length": 5908,
    "with_others": 88,
@@ -61,6 +102,7 @@
    "starts": "data/ridge_paths (5909)",
    "start_count": 184,
    "starts_done": 184,
+   "not_laid": [],
    "start_length": 5909,
    "length": 5908,
    "with_others": 184,
@@ -93,7 +135,7 @@
     "300": 36,
     "305": 39
    },
-   "stored_elsewhere": 0,
+   "stored_elsewhere": 75,
    "lists": {
     "complete": 123
    },
@@ -141,12 +183,48 @@
     "285": 326,
     "290": 55
    }
+  },
+  "5910": {
+   "working_main_paths": 674,
+   "main_paths_by_M": {
+    "215": 4,
+    "220": 9,
+    "225": 19,
+    "230": 39,
+    "235": 69,
+    "240": 52,
+    "245": 63,
+    "250": 72,
+    "255": 126,
+    "260": 157,
+    "265": 58,
+    "270": 6
+   },
+   "stored_elsewhere": 437,
+   "lists": {
+    "complete": 674
+   },
+   "found_added": 0,
+   "new_strings": 2606,
+   "new_by_M": {
+    "215": 32,
+    "220": 96,
+    "225": 200,
+    "230": 408,
+    "235": 440,
+    "240": 32,
+    "245": 184,
+    "250": 191,
+    "255": 330,
+    "260": 528,
+    "265": 165
+   }
   }
  },
  "route_scan": {
-  "routes": 1703630,
-  "read": 693403,
-  "stored": 81,
+  "routes": 1705818,
+  "read": 717214,
+  "stored": 593,
   "main_path_files": [
    "data/gap_up/main_paths.jsonl.xz",
    "data/gap_walk/main_paths.jsonl.xz",
@@ -158,6 +236,7 @@
    "data/pantone_menu/main_paths.jsonl.xz",
    "data/record_range/stored_5906_main_paths.jsonl.xz",
    "data/ridge/main_paths.jsonl.xz",
+   "data/right_of_gap/main_paths.jsonl.xz",
    "data/segments/main_paths.jsonl.xz",
    "data/set_walk/new_main_paths.jsonl",
    "data/wider_wall/main_paths.jsonl.gz",
@@ -283,5 +362,5 @@
   "720": 5908
  },
  "new_below_frontier": [],
- "new_strings": 3189
+ "new_strings": 5795
 }
