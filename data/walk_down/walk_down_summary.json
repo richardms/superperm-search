@@ -1,0 +1,273 @@
+{
+ "issue": 308,
+ "starts": {
+  "p6_edge": 138,
+  "p7_edge": 622,
+  "p8_edge": 3
+ },
+ "start_folders": [
+  "data/band",
+  "data/glue",
+  "data/oscillation",
+  "data/pantone_menu",
+  "data/sideways"
+ ],
+ "round1": {
+  "d8_8": {
+   "starts": 3,
+   "laid": 269,
+   "above": 239,
+   "decided": 30,
+   "verdicts": {
+    "dead": 30
+   },
+   "working": 0,
+   "working_main_paths": 0,
+   "working_by_M": {},
+   "seconds": 0.6
+  },
+  "d8_9": {
+   "starts": 3,
+   "laid": 3173,
+   "above": 3018,
+   "decided": 155,
+   "verdicts": {
+    "dead": 155
+   },
+   "working": 0,
+   "working_main_paths": 0,
+   "working_by_M": {},
+   "seconds": 2.7
+  },
+  "d7_8": {
+   "starts": 622,
+   "laid": 357408,
+   "above": 346554,
+   "decided": 10854,
+   "verdicts": {
+    "dead": 9306,
+    "works": 1548
+   },
+   "working": 1548,
+   "working_main_paths": 700,
+   "working_by_M": {
+    "605": 8,
+    "610": 152,
+    "615": 1388
+   },
+   "seconds": 282.7
+  },
+  "d7_7": {
+   "starts": 622,
+   "laid": 29756,
+   "above": 28274,
+   "decided": 1482,
+   "verdicts": {
+    "dead": 1482
+   },
+   "working": 0,
+   "working_main_paths": 0,
+   "working_by_M": {},
+   "seconds": 31.6
+  },
+  "d6_7": {
+   "starts": 138,
+   "laid": 9720,
+   "above": 9714,
+   "decided": 6,
+   "verdicts": {
+    "dead": 6
+   },
+   "working": 0,
+   "working_main_paths": 0,
+   "working_by_M": {},
+   "seconds": 10.9
+  },
+  "d6_6": {
+   "starts": 138,
+   "laid": 715,
+   "above": 715,
+   "decided": 0,
+   "verdicts": {},
+   "working": 0,
+   "working_main_paths": 0,
+   "working_by_M": {},
+   "seconds": 0.0
+  }
+ },
+ "round2": {
+  "w9": {
+   "tries": 700,
+   "laid": 758788,
+   "outside": 748288,
+   "decided": 10500,
+   "decided_by_M": {
+    "590": 56,
+    "595": 1016,
+    "600": 9428
+   },
+   "verdicts": {
+    "dead": 10500
+   },
+   "working": 0,
+   "seconds": 393.2
+  },
+  "w8": {
+   "tries": 700,
+   "laid": 63240,
+   "outside": 59944,
+   "decided": 3296,
+   "decided_by_M": {
+    "590": 16,
+    "595": 312,
+    "600": 2968
+   },
+   "verdicts": {
+    "dead": 3296
+   },
+   "working": 0,
+   "seconds": 49.7
+  }
+ },
+ "deeper": {
+  "deep_8_14_5909": {
+   "routes": 8,
+   "laid": 20672,
+   "outside": 17844,
+   "decided": 2828,
+   "decided_by_M": {
+    "590": 772,
+    "595": 720,
+    "600": 1336
+   },
+   "verdicts": {
+    "dead": 2828
+   },
+   "working": 0
+  },
+  "deep_4_10_5910": {
+   "routes": 8,
+   "laid": 66120,
+   "outside": 62620,
+   "decided": 3500,
+   "decided_by_M": {
+    "590": 96,
+    "595": 704,
+    "600": 2700
+   },
+   "verdicts": {
+    "dead": 3500
+   },
+   "working": 0
+  },
+  "deep_8_14_5910": {
+   "routes": 8,
+   "laid": 229576,
+   "outside": 180456,
+   "decided": 49120,
+   "decided_by_M": {
+    "580": 3424,
+    "585": 6340,
+    "590": 7720,
+    "595": 10460,
+    "600": 21176
+   },
+   "verdicts": {
+    "dead": 49120
+   },
+   "working": 0
+  }
+ },
+ "main_paths": 1548,
+ "routes": 1472,
+ "idents": 700,
+ "finished": 1472,
+ "strings": 1472,
+ "strings_distinct": 700,
+ "new_strings": 697,
+ "new_by_length": {
+  "5908": 697
+ },
+ "new_by_census_M": {
+  "605": 3,
+  "610": 71,
+  "615": 623
+ },
+ "stored_strings_of_finishes": 6,
+ "frontier_before": {
+  "605": 5908,
+  "610": 5908,
+  "615": 5908,
+  "620": 5907,
+  "625": 5907,
+  "630": 5907,
+  "635": 5906,
+  "640": 5906,
+  "645": 5906,
+  "650": 5906,
+  "655": 5906,
+  "660": 5906,
+  "665": 5906,
+  "670": 5906,
+  "675": 5907,
+  "680": 5908
+ },
+ "stored_in_band": [
+  [
+   425,
+   5907
+  ],
+  [
+   430,
+   5907
+  ],
+  [
+   435,
+   5907
+  ],
+  [
+   440,
+   5908
+  ],
+  [
+   445,
+   5909
+  ],
+  [
+   450,
+   5910
+  ]
+ ],
+ "stored_in_band_folders": [
+  "data/band_walk"
+ ],
+ "first_occurrences_read_as_census": true,
+ "issue257_shortest_by_first_M": {
+  "580": 5916,
+  "590": 5915,
+  "595": 5910,
+  "600": 5909,
+  "605": 5910,
+  "610": 5908,
+  "615": 5908,
+  "625": 5907,
+  "630": 5907
+ },
+ "new_by_length_and_M": [
+  [
+   5908,
+   605,
+   3
+  ],
+  [
+   5908,
+   610,
+   71
+  ],
+  [
+   5908,
+   615,
+   623
+  ]
+ ]
+}
