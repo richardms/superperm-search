@@ -1,0 +1,328 @@
+{
+ "issue": 303,
+ "starts": {
+  "s5_edge": 12,
+  "s6_edge": 28,
+  "s6_edge2": 56,
+  "s7_edge": 28,
+  "s7_band1": 42,
+  "s7_walk0": 43
+ },
+ "start_folders": [
+  "data/band",
+  "data/between_ends",
+  "data/cross_finish",
+  "data/descent",
+  "data/edge_assembly",
+  "data/every_hop",
+  "data/far_descent",
+  "data/known",
+  "data/menu",
+  "data/price_walk_harvest",
+  "data/region_walk",
+  "data/tsp_chain"
+ ],
+ "round1": {
+  "r1_6": {
+   "starts": 28,
+   "laid": 974640,
+   "below": 446474,
+   "verdicts": {
+    "dead": 528066,
+    "sat_dead": 100
+   },
+   "working": 0,
+   "working_by_M": {},
+   "seconds": 1225.8
+  },
+  "r1_5s4": {
+   "starts": 12,
+   "laid": 1628,
+   "below": 310,
+   "verdicts": {
+    "dead": 1318
+   },
+   "working": 0,
+   "working_by_M": {},
+   "seconds": 3.5
+  },
+  "r1_6s4": {
+   "starts": 56,
+   "laid": 1122806,
+   "below": 25962,
+   "verdicts": {
+    "dead": 1096802,
+    "sat_dead": 42
+   },
+   "working": 0,
+   "working_by_M": {},
+   "seconds": 3191.7
+  },
+  "r1_56s4": {
+   "starts": 12,
+   "laid": 160083,
+   "below": 24304,
+   "verdicts": {
+    "dead": 135765,
+    "sat_dead": 14
+   },
+   "working": 0,
+   "working_by_M": {},
+   "seconds": 608.9
+  },
+  "r1_67s4": {
+   "starts": 28,
+   "laid": 2469070,
+   "below": 173156,
+   "verdicts": {
+    "dead": 2294614,
+    "sat_dead": 976,
+    "sat_works": 16,
+    "works": 308
+   },
+   "working": 324,
+   "working_by_M": {
+    "420": 152,
+    "425": 140,
+    "430": 32
+   },
+   "seconds": 10048.1
+  },
+  "r1_7s4": {
+   "starts": 7,
+   "laid": 2350002,
+   "below": 176829,
+   "verdicts": {
+    "dead": 2173097,
+    "sat_dead": 49,
+    "works": 27
+   },
+   "working": 27,
+   "working_by_M": {
+    "425": 17,
+    "430": 9,
+    "435": 1
+   },
+   "seconds": 7042.7
+  }
+ },
+ "round3": {
+  "t_band1_0": {
+   "tries": 1,
+   "decided": 100720,
+   "laid": 101143,
+   "working": 1,
+   "working_by_M": {
+    "435": 1
+   }
+  },
+  "walk7": {
+   "tries": 1,
+   "decided": 117864,
+   "laid": 118478,
+   "working": 0,
+   "working_by_M": {}
+  },
+  "walk7b": {
+   "tries": 2,
+   "decided": 199555,
+   "laid": 202287,
+   "working": 0,
+   "working_by_M": {}
+  },
+  "walk7c": {
+   "tries": 16,
+   "decided": 93563,
+   "laid": 3409790,
+   "working": 0,
+   "working_by_M": {}
+  },
+  "walk8c": {
+   "tries": 4,
+   "decided": 575091,
+   "laid": 1092718,
+   "working": 1,
+   "working_by_M": {
+    "440": 1
+   }
+  },
+  "walk9c": {
+   "tries": 3,
+   "decided": 179859,
+   "laid": 717389,
+   "working": 2,
+   "working_by_M": {
+    "445": 2
+   }
+  },
+  "walk10c": {
+   "tries": 3,
+   "decided": 1338935,
+   "laid": 2212697,
+   "working": 1,
+   "working_by_M": {
+    "450": 1
+   }
+  }
+ },
+ "main_paths": 356,
+ "routes": 283,
+ "idents": 163,
+ "finished": 283,
+ "strings": 301,
+ "strings_distinct": 301,
+ "new_strings": 172,
+ "new_by_length": {
+  "5907": 168,
+  "5908": 1,
+  "5909": 2,
+  "5910": 1
+ },
+ "new_by_census_M": {
+  "420": 88,
+  "425": 61,
+  "430": 17,
+  "435": 2,
+  "440": 1,
+  "445": 2,
+  "450": 1
+ },
+ "new_by_length_and_M": [
+  [
+   5907,
+   420,
+   88
+  ],
+  [
+   5907,
+   425,
+   61
+  ],
+  [
+   5907,
+   430,
+   17
+  ],
+  [
+   5907,
+   435,
+   2
+  ],
+  [
+   5908,
+   440,
+   1
+  ],
+  [
+   5909,
+   445,
+   2
+  ],
+  [
+   5910,
+   450,
+   1
+  ]
+ ],
+ "stored_strings_of_finishes": 0,
+ "frontier_before": {
+  "300": 5907,
+  "305": 5907,
+  "310": 5907,
+  "315": 5906,
+  "320": 5906,
+  "322": 5910,
+  "325": 5906,
+  "327": 5910,
+  "330": 5906,
+  "335": 5906,
+  "340": 5906,
+  "345": 5906,
+  "350": 5905,
+  "355": 5905,
+  "360": 5905,
+  "365": 5906,
+  "370": 5905,
+  "375": 5905,
+  "380": 5905,
+  "385": 5905,
+  "390": 5905,
+  "395": 5905,
+  "400": 5905,
+  "402": 5907,
+  "405": 5905,
+  "407": 5907,
+  "410": 5905,
+  "415": 5906,
+  "420": 5907,
+  "605": 5908,
+  "610": 5908,
+  "615": 5908,
+  "620": 5907,
+  "625": 5907,
+  "630": 5907,
+  "635": 5906,
+  "640": 5906,
+  "645": 5906,
+  "650": 5906,
+  "655": 5906,
+  "660": 5906,
+  "665": 5906,
+  "670": 5906,
+  "675": 5907,
+  "680": 5908,
+  "685": 5907,
+  "690": 5907,
+  "695": 5907,
+  "700": 5907
+ },
+ "stored_in_band_before": [],
+ "issue257": {
+  "strings": 30,
+  "no_census_reading": 21,
+  "census_M": [
+   410,
+   415,
+   420,
+   420,
+   610,
+   610,
+   615,
+   625,
+   630
+  ],
+  "census_in_band": 0,
+  "shortest_by_first_M": {
+   "410": 5907,
+   "415": 5906,
+   "420": 5907,
+   "425": 5908,
+   "430": 5910,
+   "435": 5912,
+   "440": 5913,
+   "445": 5915,
+   "450": 5916,
+   "550": 5916,
+   "560": 5916,
+   "570": 5916,
+   "580": 5916,
+   "590": 5915,
+   "595": 5910,
+   "600": 5909,
+   "605": 5910,
+   "610": 5908,
+   "615": 5908,
+   "625": 5907,
+   "630": 5907
+  }
+ },
+ "new_read_by_first_occurrences": "the same M as the census, both ways, for every new string",
+ "sweeps": {
+  "regions": 1656,
+  "starts": 23,
+  "status": {
+   "none": 1656
+  }
+ },
+ "partial": false
+}
