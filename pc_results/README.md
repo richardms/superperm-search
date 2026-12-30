@@ -29,3 +29,4 @@ SHA-256 of the sources in `experiments/open_pairs` as git stores them (LF line e
 | Zip | Pair | Mains | SHA-256 of the list | Leads | Open | SHA-256 of the zip |
 |---|---|---|---|---|---|---|
 | `fin43.zip` | 43:233 | 30,096 | `0966ef964676b13bdb8b49f8399b7e25b8e412f455c527d14df8eb0767114216` | 0 | 0 | `a8c278202269e4c618bf1749864ad19d7f7e884e63d0d7d2b2858bf26b5a4b4f` |
+| `fin44.zip` | 44:238 | 110,306 | `e72bfd58da7218f0c6c0b4105b1fdbb0dbd31b214f9fa4b1e63ca2dbc24d4b9a` | 0 | 0 | `31c2a811456d40ac5f7779a3e03f070acdd5cb57501b48433e5e0fa6382e5ea2` |
