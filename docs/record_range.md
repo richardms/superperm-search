@@ -35,7 +35,7 @@ A string of 5,905 outside the range or in the hole therefore needs an end of a n
 
 ## New ends for the record's middle
 
-Is there another end? `experiments/between_ends/extend.py 5905 L 0 JOINS 100000 1 OUT STRIP` (issue 50, `docs/between_ends.md`): from each of the 91 known working main paths of 5,905 (`data/route_training_set`: the main paths above in all their spellings), cut STRIP rows off one end (each end in turn, the left one through the mirror image), lay back every way of up to L rows whose values add up to what was cut, so that the string keeps 5,905 letters, and give each main path to the exact loop solver `settle`. Joins of three letters (`all3`), or all 28 of three and four letters (`all4`).
+Is there another end? `experiments/between_ends/extend.py 5905 L 0 JOINS 100000 1 OUT STRIP` (issue 50, `docs/between_ends.md`): from each of the 91 known working main paths of 5,905 (`data/route_training_set`: the main paths above in all their spellings), cut STRIP rows off one end (each end in turn, the left one through the mirror image), lay back every way of one to L rows whose values add up to what was cut, so that the string keeps 5,905 letters, and give each main path to the exact loop solver `settle`. Joins of three letters (`all3`), or all 28 of three and four letters (`all4`).
 
 | Rows cut | Laid back, at most | Joins | Cuts that pass a four-letter join | Main paths laid | Work | Dead | Open at 100,000 nodes | Different ones that work | Seconds |
 |---:|---:|---|---:|---:|---:|---:|---:|---:|---:|
@@ -52,7 +52,7 @@ Every main path that works is a known one (28 different ones, the main paths of 
 
 ## Ends one letter shorter for every stored string of 5,906
 
-The same test from the other side: `data/` holds 959 classes of strings of 5,906 (`experiments/region_walk/stored_strings.py 5906`), and 772 of them read as one main path with whole 2-cycles as loops (`main_path_of`; 207 at M 100, 5 at M 105, 5 at M 110, 12 at M 120, 31 at M 130, 2 at M 140, 7 at M 150, 3 at M 160, 3 at M 325, 6 at M 330, 3 at M 335, 15 at M 345, 25 at M 350, 18 at M 355, 11 at M 360, 31 at M 365, 71 at M 370, 52 at M 375, 41 at M 380, 26 at M 385, 11 at M 390, 13 at M 395, 34 at M 400, 50 at M 405, 39 at M 410, 16 at M 415, 1 at M 635, 16 at M 640, 17 at M 645, 1 at M 650). Their main paths are in `stored_5906_main_paths.jsonl.xz`. `extend.py stored_5906_main_paths.jsonl L 5 JOINS 100000 1 OUT STRIP` cuts STRIP rows off one end of each, lays back rows worth 5 more than what was cut, so that the string would have 5,905 letters, and settles each.
+The same test from the other side: `data/` holds 959 classes of strings of 5,906 (`experiments/region_walk/stored_strings.py 5906`), and 772 of them read as one main path with whole 2-cycles as loops (`main_path_of`; 207 at M 100, 5 at M 105, 5 at M 110, 12 at M 120, 31 at M 130, 2 at M 140, 7 at M 150, 3 at M 160, 3 at M 325, 6 at M 330, 3 at M 335, 15 at M 345, 25 at M 350, 18 at M 355, 11 at M 360, 31 at M 365, 71 at M 370, 52 at M 375, 41 at M 380, 26 at M 385, 11 at M 390, 13 at M 395, 34 at M 400, 50 at M 405, 39 at M 410, 16 at M 415, 1 at M 635, 16 at M 640, 17 at M 645, 1 at M 650). Their main paths are in `stored_5906_main_paths.jsonl.xz`. `extend.py stored_5906_main_paths.jsonl L 5 JOINS 100000 1 OUT STRIP` cuts STRIP rows off one end of each, lays back one to L rows worth 5 more than what was cut, so that the string would have 5,905 letters, and settles each.
 
 | Rows cut | Laid back, at most | Joins | Cuts that pass a four-letter join | Main paths laid | Work | Dead | Open at 100,000 nodes | Different ones that work | Seconds |
 |---:|---:|---|---:|---:|---:|---:|---:|---:|---:|
@@ -66,6 +66,22 @@ The same test from the other side: `data/` holds 959 classes of strings of 5,906
 | 12 | 12 | all4 | 734 of 1,544 | 9,289 | 49 | 9,227 | 13 | 28 | 211 |
 
 Every main path that works is a known one of 5,905 (28 different ones): they come from the stored strings of 5,906 that are a published string with one end a letter longer, and they are the control of the test. The 13 different main paths that `settle` left open at its node cap (one of them spelled two ways, with joins 132 and 213) are not known ones; with a bigger cap every one is dead (M 315, 56 rows, dead after 105,684 nodes; M 315, 56 rows, dead after 315,229 nodes; M 320, 57 rows, dead after 365,151 nodes; M 320, 57 rows, dead after 422,490 nodes; M 325, 58 rows, dead after 228,035 nodes; M 335, 60 rows, dead after 108,884 nodes; M 335, 60 rows, dead after 365,811 nodes; M 340, 61 rows, dead after 262,737 nodes; M 340, 61 rows, dead after 358,067 nodes; M 340, 61 rows, dead after 293,447 nodes; M 345, 62 rows, dead after 466,586 nodes; M 345, 62 rows, dead after 245,651 nodes; M 350, 63 rows, dead after 339,211 nodes). So no string of 5,905 differs from a stored string of 5,906 only in the rows cut here at one end, other than the published ones.
+
+## Supplement: zero-row end replacements
+
+Codex, issue [#271](https://github.com/richardms/superperm-search/issues/271). The two original tables count only **nonempty** replacements (one to L rows). When the replacement budget is zero, deleting the cut rows without adding any rows also has the desired value. This is independent of the replacement join alphabet, since there are no new joins. For example, replacing the last three rows of value −5 in a 5,906 main path by nothing increases its value by 5, giving the 5,905 level.
+
+The following check uses the same 91 record spellings and the same 772 class-associated stored routes above, both reading directions, and every cut size in the tables. Use `extend.candidates(..., L=0, include_empty=True)` (CLI: `L=0`, positive `STRIP`, `--include-empty`), canonicalise by `extend.ident` (ordered 1-cycles, modulo reversal) and run `settle` to completion. The test in `tests/test_between_ends.py` also compares these candidates with direct truncation and score calculation.
+
+| Rows cut | From 5,905: candidates | Dead | Known working | From 5,906: candidates | Dead | Working |
+|---:|---:|---:|---:|---:|---:|---:|
+| 3 | 7 | 7 | 0 | 32 | 32 | 0 |
+| 5 | 13 | 0 | 13 | 2 | 2 | 0 |
+| 8 | 14 | 14 | 0 | 15 | 15 | 0 |
+| 10 | 0 | 0 | 0 | 9 | 9 | 0 |
+| 12 | 7 | 7 | 0 | 5 | 5 | 0 |
+
+All are decided (no node-cap verdicts). Of the 32 canonical bare truncations of 5,906 at strip 3, 24 are absent from the matching nonempty strip-3/all3 traversal. Other candidates can overlap the original tables or one another across cut sizes, so these canonical counts **must not be added** to the historical directed counts or treated as global exclusions. The thirteen working routes are all known 5,905 main paths. Thus the conclusion for the tested one-end replacements is unchanged.
 
 ## The sweeps
 
@@ -137,7 +153,7 @@ Every region from a 5,906 that the bound settled is settled for any M: the Lagra
 - The published range is the arithmetic of one construction: one middle of 334 1-cycles and ends of 10, 15, 30, 35 and 40 1-cycles on the left, 6, 11, 26, 31 and 36 on the right. Its hole at 365 lies between two short ends and one long one.
 - No string of 5,905 with M 345 or less, 365, or 415 or more differs from a published string only inside one of the 2,262 regions of 80 1-cycles that answered; 42 regions ran out of time (37 asked for M 345 or less, 5 asked for M 365). Asked again with 900 seconds a region, the strings at M 360 (published 42 and 68) answered "none" in every region.
 - No string of 5,905 at all differs from one of the 81 stored classes of 5,906 at M 325, 330, 335, 345, 365 and 415 only inside one of the 5,735 regions of 80 1-cycles that the bound settled, and none with the M asked inside the other 97, which SAT settled; nor, with M 365, from 13 of the 31 at M 365 inside the 197 regions of 150 that answered (37 ran out of time; the other 18 starts were not asked with regions of this size).
-- The record's middle takes no other end at 5,905 when up to 12 rows of one end are laid anew, and no stored string of 5,906 becomes one of 5,905 when up to 12 rows of one end are: the exact loop solver finds only the published main paths, and decides every main path laid.
+- For the tested cut sizes, replacement widths and join alphabets, the nonempty replacements and the supplementary zero-row test at one end of the record's main paths or of the archived 5,906 paths find only published 5,905 main paths; every laid candidate is decided.
 - A string of 5,905 with a new M would need a new middle, or new ends longer than these cuts; the regions here change a string only locally, so a new middle is out of their reach.
 
 ## What it does not show

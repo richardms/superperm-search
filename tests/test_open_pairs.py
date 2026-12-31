@@ -64,13 +64,56 @@ def test_damaged_and_foreign_files_stop_the_run(tmp_path):
         return subprocess.run([str(prog), targets, "1", str(out), "200000", "0", "2"], cwd=HERE,
                               capture_output=True).returncode
     assert run() == 0 and run() == 0
+    roots = (out / "roots.txt").read_bytes()
     assert run("56:302") != 0
+    assert (out / "roots.txt").read_bytes() == roots
     part = out / "p1.txt"
     whole = part.read_bytes()
+    part.write_bytes((out / "p0.txt").read_bytes())
+    assert run() != 0
+    part.write_bytes(whole)
+    assert run() == 0
     part.write_bytes(whole[:-3])
     assert run() != 0
     part.write_bytes(bytes(len(whole)))
     assert run() != 0
+
+
+@needs_build
+def test_weighted_look_not_allowed_during_root_generation(tmp_path):
+    prog = build(tmp_path, "open_pairs", "-DROOTS=14")
+    import os
+    def run(**kwargs):
+        env = dict(os.environ, SPLIT="0/5", LF="9", LK="10", **kwargs)
+        return subprocess.run([str(prog), "15:84", "1", str(tmp_path / "out"), "1", "0", "1"],
+                              cwd=HERE, env=env, capture_output=True)
+    bad = run(PLAIN="0")
+    assert bad.returncode != 0 and b"LF must exceed ROOTS" in bad.stderr
+    assert not (tmp_path / "out").exists()
+    assert run(PLAIN="1").returncode == 0
+
+
+@needs_build
+def test_duplicate_finish_chunk_stops_run(tmp_path):
+    prog = build(tmp_path, "finish")
+    listing = tmp_path / "mains.txt"
+    archive = ROOT / "docs" / "n7_restrictions" / "short_companions_mains.txt"
+    words = [x.split()[3] for x in archive.read_text().splitlines() if x.split()[1] == "73:394"][:2]
+    assert len(words) == 2
+    listing.write_text("".join(f"73:394 {w}\n" for w in words))
+    out = tmp_path / "out"        # not "finish": that is the program
+
+    def run():
+        return subprocess.run([str(prog), str(listing), "1", str(out), "1"], cwd=HERE,
+                              capture_output=True).returncode
+
+    assert run() == 0 and run() == 0
+    part = out / "f1.txt"
+    whole = part.read_bytes()
+    part.write_bytes((out / "f0.txt").read_bytes())
+    assert run() != 0
+    part.write_bytes(whole)
+    assert run() == 0
 
 
 def table(name):
@@ -185,7 +228,9 @@ def test_groups_hold_every_set_and_the_weights_are_right(tmp_path):
         out = tmp_path / f"out_{name}"
         env = {**os.environ, "SETS": "1", "BOTH": "1", "CERT": str(tmp_path / "cert")}
         subprocess.run([str(prog), str(tmp_path / "main.txt"), "1", str(out), "1"], cwd=HERE, env=env, check=True, capture_output=True)
-        counts[name] = int((out / "f0.txt").read_text().split("\n")[1].split()[4])
+        r = subprocess.run([sys.executable, str(HERE / "check_parts.py"), "finish", str(out), str(tmp_path / "main.txt"), "1"])
+        assert r.returncode == 0
+        counts[name] = int(re.search(r"mains 1 sets (\d+)", (out / "f0.txt").read_text())[1])
     assert counts["finish"] == counts["finish_groups"] == 528
 
     def check(cert):

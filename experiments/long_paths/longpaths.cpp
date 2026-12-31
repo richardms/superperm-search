@@ -22,7 +22,7 @@
 // Environment: TESTS (bit 1 reach, 2 window, 4 direction; default 7; 0 is the tree of allpaths.py), SLACK (2),
 // W (6), WSLACK (window test only when the plain bound leaves at most this much room; default 99), REACH (file
 // that keeps the reach table; the window bounds are shared between parts in REACH.window, or in the file WINDOW),
-// STATS.  Needs TABLE.names (the joins' names) beside TABLE.
+// STATS.  Needs TABLE.names (the joins' names) beside TABLE. Legacy or incompatible cache files are rebuilt.
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
@@ -165,14 +165,49 @@ static void put_in_place(const string &tmp, const string &dst) {
 #endif
     if (rename(tmp.c_str(), dst.c_str())) remove(tmp.c_str());
 }
+// Cache keys are exact input bytes, not just dimensions (issue #269).
+// Bump the format whenever the meaning or derivation of a bound changes.
+static const uint32_t cache_format = 0x4c504301;
+static vector<uint8_t> cache_key;
+static void key_append(const void *ptr, size_t n) {
+    const uint8_t *p = static_cast<const uint8_t *>(ptr);
+    cache_key.insert(cache_key.end(), p, p + n);
+}
+static bool key_matches_bytes(FILE *r, const void *ptr, size_t n) {
+    const uint8_t *p = static_cast<const uint8_t *>(ptr);
+    uint8_t buf[8192];
+    for (size_t i = 0; i < n;) {
+        size_t k = n - i < sizeof(buf) ? n - i : sizeof(buf);
+        if (fread(buf, 1, k, r) != k || memcmp(buf, p + i, k)) return false;
+        i += k;
+    }
+    return true;
+}
+static bool cache_matches(FILE *r, bool reach) {
+    uint32_t fmt;
+    uint64_t n, expected = cache_key.size() + (reach ? inv.size() * sizeof(inv[0]) : 0);
+    return fread(&fmt, sizeof(fmt), 1, r) == 1 && fmt == cache_format &&
+           fread(&n, sizeof(n), 1, r) == 1 && n == expected &&
+           key_matches_bytes(r, cache_key.data(), cache_key.size()) &&
+           (!reach || key_matches_bytes(r, inv.data(), inv.size() * sizeof(inv[0])));
+}
+static bool write_cache_key(FILE *w, bool reach) {
+    uint64_t n = cache_key.size() + (reach ? inv.size() * sizeof(inv[0]) : 0);
+    return fwrite(&cache_format, sizeof(cache_format), 1, w) == 1 &&
+           fwrite(&n, sizeof(n), 1, w) == 1 &&
+           fwrite(cache_key.data(), 1, cache_key.size(), w) == cache_key.size() &&
+           (!reach || fwrite(inv.data(), sizeof(inv[0]), inv.size(), w) == inv.size());
+}
 static string wfile;
 static void window_merge(bool save) {
     if (wfile.empty()) return;
     FILE *r = fopen(wfile.c_str(), "rb");
     i32 hd[4] = {0, 0, 0, 0};
-    if (r && fread(hd, 4, 4, r) == 4 && hd[0] == mmax && hd[1] == W && hd[2] == (i32)wmod && hd[3] == NC) {
+    if (r && fread(hd, 4, 4, r) == 4 && hd[0] == mmax && hd[1] == W && hd[2] == (i32)wmod && hd[3] == NC &&
+        cache_matches(r, false)) {
         vector<int8_t> a(wlo.size()), b(whi.size());
-        if (fread(a.data(), 1, a.size(), r) == a.size() && fread(b.data(), 1, b.size(), r) == b.size())
+        if (fread(a.data(), 1, a.size(), r) == a.size() && fread(b.data(), 1, b.size(), r) == b.size() &&
+            fgetc(r) == EOF && !ferror(r))
             for (size_t i = 0; i < a.size(); i++) { if (a[i] > wlo[i]) wlo[i] = a[i]; if (b[i] < whi[i]) whi[i] = b[i]; }
     }
     if (r) fclose(r);
@@ -181,8 +216,10 @@ static void window_merge(bool save) {
     FILE *w = fopen(tmp.c_str(), "wb");
     if (!w) return;
     hd[0] = mmax; hd[1] = W; hd[2] = (i32)wmod; hd[3] = NC;
-    fwrite(hd, 4, 4, w); fwrite(wlo.data(), 1, wlo.size(), w); fwrite(whi.data(), 1, whi.size(), w);
-    fclose(w); put_in_place(tmp, wfile);
+    bool ok = fwrite(hd, 4, 4, w) == 4 && write_cache_key(w, false) &&
+              fwrite(wlo.data(), 1, wlo.size(), w) == wlo.size() &&
+              fwrite(whi.data(), 1, whi.size(), w) == whi.size();
+    if (fclose(w) == 0 && ok) put_in_place(tmp, wfile); else remove(tmp.c_str());
 }
 
 // ---- the main search -----------------------------------------------------------------------------------------------
@@ -304,12 +341,16 @@ int main(int argc, char **argv) {
     i32 h[7];
     if (!f || fread(h, 4, 7, f) != 7) return 1;
     NP = h[0]; NC = h[1]; NQ = h[2]; NN = h[3]; NJ = h[4]; NR = h[5]; TM = h[6];
-    auto rd = [&](vector<i32> &v, size_t n) { v.resize(n); if (fread(v.data(), 4, n, f) != n) exit(1); };
+    key_append(h, sizeof(h));
+    auto rd = [&](vector<i32> &v, size_t n) {
+        v.resize(n); if (fread(v.data(), 4, n, f) != n) exit(1);
+        key_append(v.data(), n * sizeof(v[0]));
+    };
     rd(cyc, NP); rd(w1i, NP); rd(w2, NP); rd(thr, NC * 7); rd(mem, NQ * 6); rd(jt, (size_t)NN * NP); rd(cost, NN);
     rd(ji, NJ); rd(rows, NR); rd(gain, TM + 1);
     fclose(f);
     { string nn = string(argv[1]) + ".names"; FILE *g = fopen(nn.c_str(), "r"); char buf[64];
-      while (g && fscanf(g, "%63s", buf) == 1) jname.push_back(buf);
+      while (g && fscanf(g, "%63s", buf) == 1) { jname.push_back(buf); key_append(buf, strlen(buf) + 1); }
       if (g) fclose(g);
       if ((int)jname.size() != NN) { fprintf(stderr, "no join names\n"); return 1; } }
     mmax = atoi(argv[3]); vmin = atoi(argv[4]);
@@ -334,16 +375,24 @@ int main(int argc, char **argv) {
         const char *rf = getenv("REACH");                   // the table depends on the make, MMAX and SLACK only
         FILE *r = rf ? fopen(rf, "rb") : nullptr;
         i32 hd[3] = {0, 0, 0};
-        if (r && fread(hd, 4, 3, r) == 3 && hd[0] == mmax && hd[1] == S && hd[2] == NC) {
+        bool cached = false;
+        if (r && fread(hd, 4, 3, r) == 3 && hd[0] == mmax && hd[1] == S && hd[2] == NC && cache_matches(r, true)) {
             best.resize((size_t)(mmax + 1) * NC);
-            if (fread(best.data(), 1, best.size(), r) != best.size()) { fprintf(stderr, "short reach table\n"); return 1; }
-            fclose(r);
-        } else {
-            if (r) fclose(r);
+            cached = fread(best.data(), 1, best.size(), r) == best.size() && fgetc(r) == EOF && !ferror(r);
+        }
+        if (r) fclose(r);
+        if (!cached) {
             build_reach(mmax);
-            if (rf) { string tmp = string(rf) + ".tmp" + to_string((long long)clock()) + "." + to_string(part);
-                FILE *w = fopen(tmp.c_str(), "wb"); hd[0] = mmax; hd[1] = S; hd[2] = NC;
-                fwrite(hd, 4, 3, w); fwrite(best.data(), 1, best.size(), w); fclose(w); put_in_place(tmp, rf); }
+            if (rf) {
+                string tmp = string(rf) + ".tmp" + to_string((long long)clock()) + "." + to_string(part);
+                FILE *w = fopen(tmp.c_str(), "wb");
+                if (w) {
+                    hd[0] = mmax; hd[1] = S; hd[2] = NC;
+                    bool ok = fwrite(hd, 4, 3, w) == 3 && write_cache_key(w, true) &&
+                              fwrite(best.data(), 1, best.size(), w) == best.size();
+                    if (fclose(w) == 0 && ok) put_in_place(tmp, rf); else remove(tmp.c_str());
+                }
+            }
         }
     }
     long long table_steps = nested; nested = 0;

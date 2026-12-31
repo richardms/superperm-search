@@ -1,0 +1,221 @@
+{
+ "walks": 14,
+ "regions": 2400,
+ "status": {
+  "found/None": 3,
+  "none/none": 2033,
+  "none/time": 16,
+  "side/found": 345,
+  "time/None": 3
+ },
+ "groups": {
+  "published": {
+   "walks": 2,
+   "regions": 600,
+   "status": {
+    "none/none": 562,
+    "none/time": 4,
+    "side/found": 33,
+    "time/None": 1
+   },
+   "taken": 33
+  },
+  "record_side": {
+   "walks": 12,
+   "regions": 1800,
+   "status": {
+    "found/None": 3,
+    "none/none": 1471,
+    "none/time": 12,
+    "side/found": 312,
+    "time/None": 2
+   },
+   "taken": 315
+  }
+ },
+ "per_walk": {
+  "published_0": {
+   "status": {
+    "none/none": 171,
+    "none/time": 4,
+    "side/found": 24,
+    "time/None": 1
+   },
+   "taken": {
+    "5905": 24
+   },
+   "down_at_step": []
+  },
+  "published_49": {
+   "status": {
+    "none/none": 391,
+    "side/found": 9
+   },
+   "taken": {
+    "5905": 9
+   },
+   "down_at_step": []
+  },
+  "record_M325": {
+   "status": {
+    "none/none": 141,
+    "none/time": 2,
+    "side/found": 7
+   },
+   "taken": {
+    "5906": 7
+   },
+   "down_at_step": []
+  },
+  "record_M330": {
+   "status": {
+    "none/none": 134,
+    "none/time": 2,
+    "side/found": 14
+   },
+   "taken": {
+    "5906": 14
+   },
+   "down_at_step": []
+  },
+  "record_M335": {
+   "status": {
+    "none/none": 135,
+    "none/time": 2,
+    "side/found": 12,
+    "time/None": 1
+   },
+   "taken": {
+    "5906": 12
+   },
+   "down_at_step": []
+  },
+  "record_M340": {
+   "status": {
+    "none/none": 130,
+    "none/time": 4,
+    "side/found": 15,
+    "time/None": 1
+   },
+   "taken": {
+    "5906": 15
+   },
+   "down_at_step": []
+  },
+  "record_M345": {
+   "status": {
+    "none/none": 117,
+    "side/found": 33
+   },
+   "taken": {
+    "5906": 33
+   },
+   "down_at_step": []
+  },
+  "record_M355": {
+   "status": {
+    "none/none": 111,
+    "none/time": 1,
+    "side/found": 38
+   },
+   "taken": {
+    "5906": 38
+   },
+   "down_at_step": []
+  },
+  "record_M365": {
+   "status": {
+    "none/none": 115,
+    "side/found": 35
+   },
+   "taken": {
+    "5906": 35
+   },
+   "down_at_step": []
+  },
+  "record_M370": {
+   "status": {
+    "none/none": 114,
+    "side/found": 36
+   },
+   "taken": {
+    "5906": 36
+   },
+   "down_at_step": []
+  },
+  "record_M380": {
+   "status": {
+    "none/none": 116,
+    "side/found": 34
+   },
+   "taken": {
+    "5906": 34
+   },
+   "down_at_step": []
+  },
+  "record_M390": {
+   "status": {
+    "found/None": 1,
+    "none/none": 120,
+    "none/time": 1,
+    "side/found": 28
+   },
+   "taken": {
+    "5905": 16,
+    "5906": 13
+   },
+   "down_at_step": [
+    47
+   ]
+  },
+  "record_M400": {
+   "status": {
+    "found/None": 1,
+    "none/none": 116,
+    "side/found": 33
+   },
+   "taken": {
+    "5905": 18,
+    "5906": 16
+   },
+   "down_at_step": [
+    55
+   ]
+  },
+  "record_M415": {
+   "status": {
+    "found/None": 1,
+    "none/none": 122,
+    "side/found": 27
+   },
+   "taken": {
+    "5905": 21,
+    "5906": 7
+   },
+   "down_at_step": [
+    21
+   ]
+  }
+ },
+ "distinct_5905": 52,
+ "distinct_5905_published": 52,
+ "distinct_5906": 260,
+ "distinct_5906_stored": 242,
+ "distinct_5906_stored_by_file": {
+  "data/menu/new_strings.txt.xz": 6,
+  "data/price_walk_harvest/harvest_runs.jsonl.gz": 2,
+  "data/record_glue/new_strings.txt.xz": 136,
+  "data/record_glue/part2_new_strings.txt.xz": 97,
+  "data/segments/new_strings.txt.xz": 1
+ },
+ "around_5905": 52,
+ "around_5906": 271,
+ "new": 18,
+ "new_M": {
+  "400": 3,
+  "405": 7,
+  "410": 4,
+  "415": 2,
+  "420": 2
+ }
+}

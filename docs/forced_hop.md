@@ -18,8 +18,9 @@ the one the first probe found, the strings found fall into 3 classes, all new; e
   Egan's 83 strings of 5,906 have none, and so do 28,622 of the 45,116 shortest strings at six symbols. On the
   record's main paths it is the symbol of the third level of their build (`docs/never_hop.md`).
 - So that symbol marks the one construction we know at 5,905. A string that differs from a published one only in a
-  region and lets it hop would be a string of another kind; the least length at which one exists says what the build
-  costs to break near the record.
+  region and lets it hop would change that labelled property. It need not be a new canonical class or a different
+  construction: another symbol could become the never-hopping one. The least length for the specified region and
+  label measures the cost of changing that property within the model.
 
 ## The re-solve
 
@@ -96,8 +97,11 @@ symbol 5 never hops), at most 300 seconds a region:
   be made to hop at 5,905 or 5,906 (around all 98 classes, regions of 100), and around class 0 no region that was
   decided lets it hop below 5,908 letters, while 5,908 (3 letters more than the record) lets it in 5 of the 24 regions
   of 60.
-- A string of 5,905 in which every symbol hops, if there is one, differs from every published string in more than one
-  such region: it is not a local change of the record's construction.
+- A string of 5,905 in which every symbol hops, if there is one, cannot be obtained by any of the decided
+  single-region re-solves at 5,905 with joins of at most 4 letters. For the 784 size-100 queries across all
+  published classes, 774 are decided after retries and 10 remain open; the 24 size-60 queries around class 0 are
+  decided. Unsampled regions, unresolved queries and longer joins are not excluded. This is not a global restriction
+  on strings of 5,905.
 - Issue 238 (pull request 239) starts its descent from strings of 5,908 in which every symbol hops from these three
   strings, among others.
 

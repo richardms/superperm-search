@@ -111,3 +111,31 @@ def test_every_finish_of_a_main_path_of_5906(tmp_path):
     assert len(rows) == rows[0]["finishes"] == 4 and all(r["every"] == "complete" for r in rows)
     assert {r["L"] for r in rows} == {5906} and all(r["new"] and r["M"] == 365 for r in rows)
     assert len({r["string"] for r in rows}) == 4
+
+
+def test_finish_all_keeps_same_cycle_order_at_two_lengths(tmp_path):
+    # Two working paths from data/menu/main_paths.jsonl.xz have the same
+    # ordered 1-cycles, but their different row splits change the length.
+    tail = ("6666[4321]6666466636666[4321]666646646666[4321]"
+            "666646646666[4321]6666366646666[4321]66664[231]1")
+    a = "65[213]4" + tail
+    b = "1[132]56[132]3" + tail
+    assert extend.ident(a) == extend.ident(b)
+    assert (lay(a, 7).score, lay(b, 7).score) == (10, 5)
+    first = tmp_path / "first.jsonl"
+    second = tmp_path / "second.jsonl"
+    first.write_text("".join(json.dumps(dict(route=r, result="works")) + "\n"
+                             for r in (a, mirror(a))))
+    second.write_text(json.dumps(dict(route=b, result="open")) + "\n")
+    (tmp_path / "second_decide.out").write_text(
+        json.dumps(dict(route=b, result="works")) + "\n")
+    for runs in ([str(first), str(second)], [str(second), str(first)]):
+        paths = finish_all.working(runs)
+        assert set(paths) == {(5906, extend.ident(a)), (5907, extend.ident(b))}
+    (tmp_path / "data").mkdir()
+    out = tmp_path / "strings.jsonl"
+    finish_all.main(str(out), [str(first), str(second)], root=tmp_path)
+    rows = [json.loads(x) for x in out.read_text().splitlines()]
+    assert len(rows) == 8 and all(r["every"] == "complete" for r in rows)
+    assert {L: sum(r["L"] == L for r in rows) for L in (5906, 5907)} == {5906: 4, 5907: 4}
+    assert len({r["string"] for r in rows}) == 8

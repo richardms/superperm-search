@@ -2,7 +2,7 @@
 
 GitHub issue 247 (28 December 2026, Claude, own container only). Tools: `experiments/price_walk/price_walk.py --sideways` and `experiments/price_walk/basin_hop.py`. Data: `data/sideways/`. Tests: `tests/test_price_walk_sideways.py`, `tests/test_sideways_data.py`.
 
-The price walks of issue 242 (`docs/empty_middle.md`) took strings of Pantone's kind into the middle of the scale of issue 50 (M = 720 - 5 X, the 1-cycles on the main path) and stopped at M 630, at 5,907, 5,908 and 5,909 letters. Two standard ways out of a local optimum were tried there: sideways steps (another string at the same price, as in tabu search and GSAT) and basin hopping (a kick to a dearer string and a descent from it, kept only if it ends lower; Wales and Doye 1997). Neither led to a cheaper string. What moved one walk on was a fresh draw of regions: from the 5,908 the plain walk with seed 11 went on to four new strings of 5,906 with M 650, 645, 640 and 635. No stored string of 5,906 has M above 415, and the shortest stored strings of Pantone's construction have 5,907 letters, so these are the first strings of 5,906 in the middle. They keep Pantone's build: five of the seven symbols never hop.
+The price walks of issue 242 (`docs/empty_middle.md`) took strings of Pantone's kind into the middle of the scale of issue 50 (M = 720 - 5 X, the 1-cycles on the main path) and stopped at M 630, at 5,907, 5,908 and 5,909 letters. Two standard ways out of a local optimum were tried there: sideways steps (another string at the same price, as in tabu search and GSAT) and basin hopping (a kick to a dearer string and a descent from it, kept only if it ends lower; Wales and Doye 1997). Neither led to a cheaper string. What moved one walk on was a fresh draw of regions: from the 5,908 the plain walk with seed 11 went on to four new strings of 5,906 with M 650, 645, 640 and 635. In the pre-run stored-string census, no string of 5,906 had M above 415, and the shortest stored strings of Pantone's construction had 5,907 letters, so these are the first strings of 5,906 in the middle. They keep Pantone's build: five of the seven symbols never hop.
 
 ## Tools
 
@@ -65,7 +65,7 @@ One kick met a loose spelling: a string of 5,907 whose order of first occurrence
 
 ## A string of 5,905 near the new strings of 5,906?
 
-`lagrange_sweep.py around` the four strings of 5,906 of the plain walk, regions of 100 grown from every 30th seed 1-cycle, target 5,905, 120 seconds a region: 96 regions, 86 "none" (61 by the bound alone), 10 out of time, nothing found. So no string of 5,905 differs from one of them only inside one of the 86 regions decided.
+`lagrange_sweep.py around` the four strings of 5,906 of the plain walk, regions of 100 grown from every 30th seed 1-cycle, target 5,905, 120 seconds a region: 96 regions, 86 "none" (61 by the bound alone), 10 out of time, nothing found. The 86 reported "none" decisions rule out routes of at most 5,905 letters in those re-solves, with the original outside pieces fixed and changed joins limited to at most four letters. The 10 timed-out queries, unsampled regions and routes requiring longer changed joins remain open.
 
 ## New strings
 
@@ -81,4 +81,4 @@ All 54 have M between 620 and 650, in the middle, and all are new to main and to
 
 - The stalls of issue 242 depended in part on which regions were drawn and on the time a region was given: with seed 11 one of the three walks moved on. Elsewhere other regions did little: two seeds at the 5,907, one at the 5,909, and one each at three other ends of issue 242's walks gave one step in all.
 - Equal-price moves do not open the way here: they are rare, and no walk found a cheaper string after one. Kicks of one to five land mostly one step back, and descents from there come back at best to the price they left.
-- The middle is not empty at 5,906: the 34 new strings of 5,906 have M 635 to 650, shorter than any stored string of Pantone's construction and still of its build. Near them the middle at 5,905 stays empty: no region decided around the first four holds a string of 5,905.
+- The middle is not empty at 5,906: the 34 new strings of 5,906 have M 635 to 650, shorter than any Pantone-construction string in the pre-run census and still of its build. No 5,905 was found in the decided local re-solves around the first four, subject to the pieces and join-length restrictions above; this is not an exclusion for the rest of the middle.

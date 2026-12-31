@@ -1,0 +1,10 @@
+*.exe
+*.obj
+/escape
+/treefinish
+/splice
+/join_pool
+/paired_search
+/bends
+/paired_rank
+/controls.json

@@ -95,9 +95,9 @@ Without the companion searches reported in issue 12, 15 more pairs are open: 59:
 - The enumerator gives the same counts as `short_companions.c` at 28:153, 35:190 and 43:233. It finds the leads of Stage 8 stored at 28:150, 31:166, 37:198, 40:214 and 41:220.
 - 2,898 pieces of part 5788 were searched on both machines. All agree on the result, and 2,754 files are the same to the byte. The others differ slightly in the number of prefixes, because the weights come from floating-point steps.
 - `plant_groups.cpp` hides a random companion with loops the same way and runs the faster test. Of 1,828 with companions of 8 to 24 and 56 to 62 rows, 1,677 were found, 151 reached the 5 million rows of the companion search and none was lost.
-- The faster test goes through the same sets of seven as `finish.cpp` on four mains (302,156 sets).
+- The faster test goes through the same sets of seven as `finish.cpp` on four mains (302,196 sets).
 - `check_groups.py` is a second program in plain Python. It works out the rows, blocks, supports, sets of seven and all sums again from the definitions, and confirms every set of weights that the faster test used on a whole main at 39:212: 9,662 sets of seven with three numbers of loops each.
-- `check_parts.py` reads every part file of a run separately. It refuses a file that is cut short, missing or from another run.
+- `check_parts.py` checks receipt structure, recorded counts and run/part identity for new-build files. It detects copied/swapped indexed receipts and missing listed mains. It does not check that the reported traversal was actually performed. The archived runs above predate indexed receipts; the two original PC long-run archives do not even have a run header. The stored runs of `finish_groups.cpp` (versions 1 and 2, commits c5e2725, c6ba414 and 1e8410e) have a run line but no index either and need `--legacy`. The present version 3 writes the index. The test itself is unchanged.
 
 ## What is not covered
 
@@ -117,3 +117,23 @@ MAINS=1 ./open_pairs 50:270,51:276 THREADS OUT 256 0 256
 ./finish_groups MAINS THREADS OUT CHUNK
 python check_parts.py finish OUT MAINS CHUNK
 ```
+
+New-build receipts include the part/chunk number and (for main enumeration) listing mode.
+Their run version is different: use a **new output directory** for new builds,
+and the original binary for resuming existing runs; do not rewrite old receipts.
+New builds also reject weighted look-ahead at or before root generation
+(`LF <= ROOTS` unless `PLAIN=1`), which can duplicate or renumber roots.
+The normal setting `LF=44` is unaffected for ROOTS=8 or 14.
+For an explicitly legacy structural check of earlier files, use:
+
+```
+python check_parts.py parts OLD_OUT PARTS --legacy --listing
+python check_parts.py parts OLD_LONG_OUT PARTS --legacy --counts-only
+python check_parts.py finish OLD_OUT MAINS CHUNK --legacy
+```
+
+Legacy hashes/manifests and independent replay remain separate checks: legacy
+files cannot bind the body to a specific part, and pre-header files cannot bind
+it to a run. The check compares the recorded run headers; it does not recompute the run digest
+from its original parameters or independently attest the calculation. Neither
+mode is a proof of a traversal or an exclusion on its own.

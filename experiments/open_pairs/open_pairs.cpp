@@ -24,7 +24,7 @@
 //
 // usage: open_pairs R:M[,R:M...] THREADS OUTDIR PARTS FIRST LAST [chain.txt]
 //   writes OUTDIR/pN.txt for each finished part FIRST <= N < LAST (N numbers the prefixes of ROOTROW rows mod PARTS);
-//   parts already there are skipped if they are whole and come from the same run (first line), else the program stops.  roots.txt holds the counts of the first ROOTROW rows.
+//   parts already there are skipped if they have the expected run and part headers and END, else the program stops.  roots.txt holds the counts of the first ROOTROW rows.
 // Build with -O3 -march=native -std=c++20 -pthread -fassociative-math -fno-signed-zeros -fno-trapping-math -fno-math-errno.
 //   env MAINS=1 lists the mains that pass (a) to (f), PLAIN=1 switches (d) to (f) off, FROM=row first row of (d), (e).
 //   One part that is too large: build with -DROOTS=14 and set SPLIT=N/M.  Only what lies in part N of M of the ordinary
@@ -243,32 +243,33 @@ static string text(const Sum&s,const string&lines){
   f<<lines<<"END\n"; return f.str(); }
 static u64 fnv(u64 h,const string&s){ for(unsigned char c:s){ h^=c; h*=1099511628211ull; } return h; }
 static string runline;                                  // first line of every file: what the run depends on
-static bool done_before(const string&name){             // true: there and whole.  Anything else that is there stops the program.
+static bool done_before(const string&name,const string&receipt){             // true: there and whole.  Anything else that is there stops the program.
   if(!filesystem::exists(name))return false; ifstream f(name,ios::binary); stringstream ss; ss<<f.rdbuf(); string s=ss.str();
-  if(s.rfind(runline,0)!=0||s.size()<4||s.compare(s.size()-4,4,"END\n")!=0){ fprintf(stderr,"%s is damaged or from another run\n",name.c_str()); exit(1); } return true; }
-static void save(const string&name,const string&s){
-  { ofstream f(name+".tmp",ios::binary); f<<runline<<s; f.close(); need(bool(f),"cannot write"); } filesystem::rename(name+".tmp",name); }
+  if(s.rfind(runline+receipt,0)!=0||s.size()<4||s.compare(s.size()-4,4,"END\n")!=0){ fprintf(stderr,"%s is damaged or from another run/part\n",name.c_str()); exit(1); } return true; }
+static void save(const string&name,const string&s,const string&receipt){
+  { ofstream f(name+".tmp",ios::binary); f<<runline<<receipt<<s; f.close(); need(bool(f),"cannot write"); } filesystem::rename(name+".tmp",name); }
 int main(int c,char**v){
   need(c>=7,"usage: open_pairs R:M[,R:M...] THREADS OUTDIR PARTS FIRST LAST [chain.txt]");
   auto env=[](const char*n,int d){ const char*s=getenv(n); return s?atoi(s):d; };
   plain=env("PLAIN",0); from=env("FROM",40); listing=env("MAINS",0); LK=env("LK",300); LG=env("LG",1); LF=env("LF",44); LMAIN=env("LMAIN",1000); step=env("STEP",3); most_=env("MOST",16);
+  need(plain||LF>ROOTROW,"LF must exceed ROOTS unless PLAIN=1"); // speculative weighted look must not emit roots
   build(); { ifstream f(c>7?v[7]:"chain.txt"); int k=0; while(k<600&&f>>hmin[k])k++; need(k>96,"no chain row"); for(;k<600;k++)hmin[k]=9999; }
   { stringstream ss(v[1]); string t; while(getline(ss,t,',')){ int r=0,m=0; need(sscanf(t.c_str(),"%d:%d",&r,&m)==2&&r>ROOTROW&&r<=96&&6*r-m>=0&&6*r-m<HM,"bad target"); T.push_back({r,6*r-m}); } }
   need(!T.empty()&&T.size()<=64,"1 to 64 targets"); tables();
   int th=atoi(v[2]), parts=atoi(v[4]), first=atoi(v[5]), last=atoi(v[6]); string dir=v[3]; need(th>0&&parts>0&&first>=0&&last<=parts,"bad parts");
   filesystem::create_directories(dir);
   pair<int,int> split{0,0}; if(const char*s=getenv("SPLIT"))need(sscanf(s,"%d/%d",&split.first,&split.second)==2&&split.first>=0&&split.second>split.first&&ROOTROW>=8,"bad SPLIT");
-  { u64 h=14695981039346656037ull; string z="open_pairs 5 "+string(v[1])+" parts "+to_string(parts); if(ROOTROW!=8||split.second)z+=" roots "+to_string(ROOTROW)+" split "+to_string(split.first)+"/"+to_string(split.second); for(int k:hmin)z+=" "+to_string(k); for(int k:{plain,from,step,most_,listing,LK,LI,LG,LF,LMAIN})z+=" "+to_string(k);
+  { u64 h=14695981039346656037ull; string z="open_pairs 6 "+string(v[1])+" parts "+to_string(parts); if(ROOTROW!=8||split.second)z+=" roots "+to_string(ROOTROW)+" split "+to_string(split.first)+"/"+to_string(split.second); for(int k:hmin)z+=" "+to_string(k); for(int k:{plain,from,step,most_,listing,LK,LI,LG,LF,LMAIN})z+=" "+to_string(k);
     char b[64]; snprintf(b,64,"run %016llx\n",(unsigned long long)fnv(h,z)); runline=b; }
   u64 all=T.size()==64?~0ull:(1ull<<T.size())-1; vector<Root> roots;
-  { auto w=make_unique<Walk>(); w->roots=&roots; w->rec(0,1,0,all,Walk::allowed(1,0,all)); save(dir+"/roots.txt",text(w->o,"roots "+to_string(roots.size())+" parts "+to_string(parts)+"\n")); }
+  { auto w=make_unique<Walk>(); w->roots=&roots; w->rec(0,1,0,all,Walk::allowed(1,0,all)); string name=dir+"/roots.txt", receipt="receipt roots mains "+to_string(bool(listing))+"\n"; if(!done_before(name,receipt))save(name,text(w->o,"roots "+to_string(roots.size())+" parts "+to_string(parts)+"\n"),receipt); }
   if(split.second){ vector<Root> z; for(auto&r:roots)if(r.top%split.second==split.first)z.push_back(r); roots=z; }
   printf("%zu targets, %zu roots of %d rows, parts %d..%d of %d\n",T.size(),roots.size(),ROOTROW,first,last-1,parts); fflush(stdout);
   atomic<int> nx{first}, done{0}; vector<thread> pool; auto t0=chrono::steady_clock::now(); atomic<u64> nodes{0};
   for(int k=0;k<th;k++)pool.emplace_back([&]{ for(;;){ int b=nx++; if(b>=last)break; string name=dir+"/p"+to_string(b)+".txt";
-    if(done_before(name))continue; auto w=make_unique<Walk>();
+    string receipt="receipt part "+to_string(b)+" mains "+to_string(bool(listing))+"\n"; if(done_before(name,receipt))continue; auto w=make_unique<Walk>();
     for(size_t i=size_t(b);i<roots.size();i+=size_t(parts))w->run(roots[i],all);
-    save(name,text(w->o,w->lines)); nodes+=w->o.nodes; done++; if(getenv("TELL"))printf("part %d nodes %.3g lps %.3g killed %.3g cutb %.3g quick %.3g its %.3g looks %.3g again %.3g\n",b,double(w->o.nodes),double(w->lps),double(w->lpk),double(w->cutb),double(w->lp.quick),double(w->lp.its),double(w->tried),double(w->again)); } });
+    save(name,text(w->o,w->lines),receipt); nodes+=w->o.nodes; done++; if(getenv("TELL"))printf("part %d nodes %.3g lps %.3g killed %.3g cutb %.3g quick %.3g its %.3g looks %.3g again %.3g\n",b,double(w->o.nodes),double(w->lps),double(w->lpk),double(w->cutb),double(w->lp.quick),double(w->lp.its),double(w->tried),double(w->again)); } });
   for(auto&t:pool)t.join();
   double s=chrono::duration<double>(chrono::steady_clock::now()-t0).count();
   printf("finished %d parts, %llu prefixes, %.1f s, %.1f M/s\n",int(done),(unsigned long long)nodes,s,double(nodes)/s/1e6);

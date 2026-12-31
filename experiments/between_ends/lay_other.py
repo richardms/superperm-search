@@ -19,7 +19,9 @@ row), and a dead verdict with fewer loops does not rule out more, so the key alo
 --extra decides only those that the key alone would skip (for starts laid first with the key alone).
 
 STARTS.jsonl: one start a line ("route", "string"); starts FIRST .. LAST-1 are laid, and those whose summary line is
-in OUT already are skipped.  OUT gets a line for each new main path laid that works or stays open (as `lay_each.py`)
+in OUT already are skipped, after validating the complete receipt blocks and --extra mode.  An interrupted or
+inconsistent receipt is not appended to; preserve it and use a fresh file or a verified complete prefix.
+OUT gets a line for each new main path laid that works or stays open (as `lay_each.py`)
 and one summary line per start: "summary" (the verdicts), "others" (other spellings), "extensions" (main paths
 decided), "by_loops" (of them, those decided only because their eligible loops differ from every one laid with
 their key; each line of a main path says which, "why": "key" or "loops"), "extra", "seconds".
@@ -32,25 +34,21 @@ import time
 from hashlib import blake2b
 from pathlib import Path
 
-import numpy as np
-
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "experiments" / "sym_chains"))
 for d in ("sat_finish", "gather_corpus"):     # appended: their folders must not shadow others
     if str(ROOT / "experiments" / d) not in sys.path:
         sys.path.append(str(ROOT / "experiments" / d))
-import extend as E  # noqa: E402
-import gather as G  # noqa: E402
-from chains import join_codes  # noqa: E402
-from superperm.forest import settle  # noqa: E402
-from superperm.kernel import tables  # noqa: E402
-from superperm.routes import lay, mirror, parse, unparse  # noqa: E402
+from lay_each import completed_starts  # noqa: E402
 
 
 def other_spellings(route: str, string: str) -> list:
     """The main paths that the string and its reverse read as, other than the route and its mirror image, with the
     route's `extend.ident` (other spellings of the same main path)."""
+    import extend as E
+    import gather as G
+    from superperm.routes import mirror
     out = []
     for t in (string, string[::-1]):
         got = G.main_path_of(t)
@@ -62,6 +60,8 @@ def other_spellings(route: str, string: str) -> list:
 def keyed(route: str, L: int, delta: int, codes, strip: int):
     """(extension, key) for every extension of a route, both ends, as `extend.candidates` lays them (the key: a digest
     of the 1-cycles in order)."""
+    import extend as E
+    from superperm.routes import mirror, parse, unparse
     for text in (route, mirror(route)):
         rows = parse(text)
         want = delta
@@ -76,6 +76,9 @@ def keyed(route: str, L: int, delta: int, codes, strip: int):
 def loops_digest(route: str) -> bytes:
     """A digest of the pure loops a finish of the route may use: those with at most one 1-cycle on the main path,
     less the ones its joins rule out (`Laid.forbidden`)."""
+    import numpy as np
+    from superperm.kernel import tables
+    from superperm.routes import lay
     k = lay(route, 7)
     on = np.zeros(720, bool)
     on[k.cycles] = True
@@ -87,6 +90,8 @@ def loops_digest(route: str) -> bytes:
 def lay_other_start(route: str, string: str, L: int, delta: int, codes, strip: int, cap: int, seconds: float,
                     i: int = 0, extra: bool = False):
     """-> (rows of the laid main paths decided that work or stay open, summary line) for one start."""
+    from superperm.forest import settle
+    from superperm.routes import lay, parse
     from satfin import finish            # PySAT, only when the loop solver stops at its cap
     t0 = time.time()
     others = other_spellings(route, string)
@@ -138,12 +143,13 @@ def main(argv):
     extra = "--extra" in argv
     argv = [a for a in argv if a != "--extra"]
     src, first, last = argv[0], int(argv[1]), int(argv[2])
-    L, delta, strip, codes = int(argv[3]), int(argv[4]), int(argv[5]), join_codes(argv[6])
+    L, delta, strip = int(argv[3]), int(argv[4]), int(argv[5])
     cap, seconds, out = int(float(argv[7])), float(argv[8]), argv[9]
-    starts = [json.loads(x) for x in open(src) if x.strip()]
-    done = set()
-    if Path(out).exists():
-        done = {json.loads(x)["start"] for x in open(out) if '"summary"' in x}
+    with open(src) as fh:
+        starts = [json.loads(x) for x in fh if x.strip()]
+    done = completed_starts(Path(out), extra=extra)
+    from chains import join_codes
+    codes = join_codes(argv[6])
     with open(out, "a") as fh:
         for i in range(first, min(last, len(starts))):
             if i in done:

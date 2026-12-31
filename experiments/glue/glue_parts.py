@@ -12,11 +12,14 @@ row; Codex, issues 292 and 305), so a verdict for one spelling does not hold for
 one line for each profile not met in an earlier part (the glue fields of the first spelling met, with `a` the line
 number in A), then a summary line: words, glued, different routes, main paths (value and 1-cycles in order) and
 profiles met first in this part, seconds.  A part already written is skipped, and a part is
-written whole or not at all, so the run can stop and go on.
+written whole or not at all, so the run can stop and go on. A run.json manifest binds the ordered word lists and
+search parameters. Resume only intact contiguous parts of that run; preserve old or incompatible output and use
+a fresh directory. One writer per output directory.
 """
 from __future__ import annotations
 
 import glob
+import hashlib
 import json
 import os
 import sys
@@ -45,15 +48,79 @@ def profile(route):
     return k.score, min(a, b), LO.loops_digest(route if a <= b else mirror(route))
 
 
+def digest(value):
+    return hashlib.sha256(json.dumps(value, separators=(',', ':'), sort_keys=True).encode()).hexdigest()
+
+
+def bind_manifest(path, config, existing):
+    """Publish the configuration before any part; never adopt unbound old results."""
+    path = Path(path)
+    if path.exists():
+        if json.loads(path.read_text()) != config:
+            raise ValueError(f"{path}: different run configuration; use a fresh output")
+    else:
+        if existing:
+            raise ValueError(f"{path}: existing output has no manifest; preserve it and use a fresh output")
+        tmp = path.with_suffix(path.suffix + '.tmp')
+        tmp.write_text(json.dumps(config) + '\n')
+        os.replace(tmp, path)
+
+
+def read_records(path):
+    """An interrupted last line (even valid JSON without newline) is not a receipt."""
+    # Keep CRLF visible so a truncated final CR cannot pass as a complete line.
+    with open(path, newline="") as fh:
+        for i, line in enumerate(fh, 1):
+            try:
+                r = json.loads(line)
+                if not line.endswith('\n') or not isinstance(r, dict):
+                    raise ValueError("incomplete record")
+            except ValueError as exc:
+                raise ValueError(f"{path}: invalid receipt at line {i}; preserve output") from exc
+            yield r
+
+
+def validated_parts(outdir):
+    """Return the run configuration, unique profiles and source rows of an intact part prefix."""
+    config = json.loads((Path(outdir) / 'run.json').read_text())
+    n, size = config['na'], config['size']
+    known, orders, rows = set(), set(), []
+    for P, p in enumerate(part_files(outdir)):
+        def bad():
+            raise ValueError(f"{p}: inconsistent part receipt; preserve output and use a fresh directory")
+        if Path(p).name != f'part_{P}.jsonl' or P * size >= n:
+            bad()
+        records = list(read_records(p))
+        if not records:
+            bad()
+        batch, summ = records[:-1], records[-1]
+        if (summ.get('summary') is not True or summ.get('part') != P
+                or summ.get('words') != min(size, n - P * size)
+                or summ.get('new_paths') != len(batch)
+                or not all(type(summ.get(k)) is int for k in ('glued', 'routes', 'new_orders', 'new_paths'))
+                or not 0 <= summ['new_orders'] <= len(batch) <= summ['routes'] <= summ['glued']):
+            bad()
+        old_orders = len(orders)
+        for r in batch:
+            if ('summary' in r or not isinstance(r.get('route'), str)
+                    or type(r.get('a')) is not int or not P * size <= r['a'] < min(n, (P + 1) * size)
+                    or type(r.get('b')) is not int or not 0 <= r['b'] < config['nb']
+                    or type(r.get('value')) is not int or not config['minv'] <= r['value'] <= config['maxv']):
+                bad()
+            k = profile(r['route'])
+            if k in known or k[0] != r['value']:
+                bad()
+            known.add(k)
+            orders.add(k[:2])
+        if len(orders) - old_orders != summ['new_orders']:
+            bad()
+        rows.extend(batch)
+    return config, known, rows
+
+
 def known_profiles(outdir):
-    """The profiles of every main path in the parts written so far."""
-    known = set()
-    for p in part_files(outdir):
-        for x in open(p):
-            r = json.loads(x)
-            if 'route' in r:
-                known.add(profile(r['route']))
-    return known
+    """The profiles of every verified part written so far."""
+    return validated_parts(outdir)[1]
 
 
 def glue_part(A, B, P, size, minv, maxv, least, known):
@@ -81,7 +148,12 @@ def glue_part(A, B, P, size, minv, maxv, least, known):
 
 
 def run(A, B, minv, maxv, least, size, outdir):
+    if size <= 0 or least <= 0 or minv > maxv:
+        raise ValueError("invalid glue parameters")
     os.makedirs(outdir, exist_ok=True)
+    config = dict(version=1, A=digest(A), B=digest(B), na=len(A), nb=len(B),
+                  minv=minv, maxv=maxv, least=least, size=size, codes='all3')
+    bind_manifest(Path(outdir) / 'run.json', config, bool(part_files(outdir)))
     known = known_profiles(outdir)
     for P in range((len(A) + size - 1) // size):
         out = os.path.join(outdir, f'part_{P}.jsonl')

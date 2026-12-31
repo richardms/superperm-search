@@ -1,0 +1,85 @@
+{
+  "initial": {
+    "cases": 1056,
+    "expanded": 116410120,
+    "cpu": 143.890625,
+    "paired_vs_perm": [
+      185,
+      19,
+      4
+    ]
+  },
+  "training": {
+    "original": {
+      "trials": 32,
+      "cpu": 40.0,
+      "hits": 322,
+      "distinct": 322,
+      "fewest": 3,
+      "median": 11.0,
+      "at_most_two": 0
+    },
+    "current": {
+      "trials": 32,
+      "cpu": 40.0,
+      "hits": 62,
+      "distinct": 62,
+      "fewest": 1,
+      "median": 7.0,
+      "at_most_two": 7
+    },
+    "trained": {
+      "trials": 32,
+      "cpu": 40.0,
+      "hits": 20,
+      "distinct": 20,
+      "fewest": 2,
+      "median": 6.0,
+      "at_most_two": 3
+    }
+  },
+  "mandatory": {
+    "gaps": {
+      "trials": 24,
+      "cpu": 36.0,
+      "hits": 22,
+      "scans": 0,
+      "conflicts": 0,
+      "expansions": 10843033
+    },
+    "conflicts": {
+      "trials": 24,
+      "cpu": 36.0,
+      "hits": 25,
+      "scans": 520610,
+      "conflicts": 505668,
+      "expansions": 7850439
+    }
+  },
+  "second_repair": {
+    "windows": 900,
+    "capped": 194,
+    "nodes": 26703556,
+    "omitted": 0,
+    "potential": 865,
+    "changed": 50,
+    "variants": 81,
+    "scores": {
+      "20": 81
+    },
+    "gaps": {
+      "1": 30,
+      "2": 18,
+      "7": 15,
+      "0": 9,
+      "5": 6,
+      "3": 3
+    },
+    "conflicts": {
+      "disconnected": 9
+    },
+    "exact": {
+      "dead": 9
+    }
+  }
+}
