@@ -68,10 +68,13 @@ Only the left side depends on the set of seven. So one set of weights is compare
 
 | Pair | Mains | Sets of seven, over all numbers of loops | Companion searches | Rows | Leads or open |
 |---|---:|---:|---:|---:|---:|
+| 37:201 | 8,048 | 3,748,217,100 | 993,028,951 | 572,997,867,279 | 0 |
 | 40:217 | 16,037 | 2,156,333,222 | 102,624,099 | 10,163,747,943 | 0 |
 | 41:222 | 59,017 | 2,513,483,078 | 17,388,415 | 1,186,662,775 | 0 |
 
-37:201, 38:206 and 39:212 are not finished yet, and the totals at the top of this note do not count this table yet.
+37:201 took 5 hours and 47 minutes on 11 threads of the PC, the other two 1 hour and 31 minutes on 3 threads of a container. 24 mains of 37:201 were run on both machines with the same counts everywhere.
+
+38:206 and 39:212 are not finished yet, and the totals at the top of this note do not count this table yet.
 
 ## The long pairs
 
