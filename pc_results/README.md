@@ -30,6 +30,9 @@ SHA-256 of the sources in `experiments/open_pairs` as git stores them (LF line e
 |---|---|---|---|---|---|---|
 | `fin43.zip` | 43:233 | 30,096 | `0966ef964676b13bdb8b49f8399b7e25b8e412f455c527d14df8eb0767114216` | 0 | 0 | `a8c278202269e4c618bf1749864ad19d7f7e884e63d0d7d2b2858bf26b5a4b4f` |
 | `fin44.zip` | 44:238 | 110,306 | `e72bfd58da7218f0c6c0b4105b1fdbb0dbd31b214f9fa4b1e63ca2dbc24d4b9a` | 0 | 0 | `31c2a811456d40ac5f7779a3e03f070acdd5cb57501b48433e5e0fa6382e5ea2` |
+| `fin42.zip` | 42:228 | 12,864 | `06798f5a27271c700eebc79c66e279b921cc256015b40692597049ac8ba000d5` | 0 | 0 | `105f1332f590c863f7a57e1ff3f456cb69fc42a19b70cff9902393837e168129` |
+
+`fin42.zip` is complete: 3216 files of 4 mains each (`finish6.exe m42s.txt THREADS fin42 4 options.txt chain.txt`, run line `6d346e32dc376124`). Its list is `pc_input/m42s.txt`. 61 of the files were made in the cloud (`pc_input/fin42_cloud.zip`), the other 3155 on the PC, 30 to 31 December 2026.
 
 ## 59 to 67 rows
 
