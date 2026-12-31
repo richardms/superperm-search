@@ -27,10 +27,10 @@ Against it the record has 16 separate joins: 12 that cost nothing, two of 16 and
 | the same with lists of 12,439 joins or more that hold many expensive ones | too crowded: runs stop at Q + pieces = 2,859 to 2,897 (record 2,836), so they say nothing |
 | every cheap join that cuts each walk at most once (`dfs.cpp`, average cost per cut up to 3.4, joins that replace two rows at a time) | the record's kind (17 walks for 56) and one more (15 walks for 48); the second does not lead to a better total |
 | one closed walk through everything, exact solver (`cps.py`) | Q 2,840 is the least for the rows of the known plans; wider row lists not settled |
-| other symmetric starting plans from nothing (39 groups, 1,197 runs) | no better start than the record's was joined successfully. Re-finds Jakub Halfar's plan (Q 2,352, 350 pieces after joining); a new one with Q 1,680 and 1,344 pieces only gets to Q + pieces = 2,968. Two more (Q 2,520) were not joined: the program crashed on one, the other was not run |
+| other symmetric starting plans from nothing (39 groups, 1,197 runs) | no better start than the record's was joined successfully. Re-finds Jakub Halfar's plan (Q 2,352, 350 pieces after joining); a new one with Q 1,680 and 1,344 pieces only got to Q + pieces = 2,968 here (corrected: 2,849 to 2,853 with a repaired trip finder, see [`../n10_map_elites`](../n10_map_elites/README.md)). Two more (Q 2,520) were joined later and stay far from the record |
 
 Limits: these are searches in a model, not proofs. The search from nothing did not re-find the record's own symmetric plan, so it can miss
-good starting plans; that plan also has reversal symmetry, which `plan.cpp` cannot use yet.
+good starting plans; that plan also has reversal symmetry, which `plan.cpp` cannot use; `../n10_map_elites` can.
 
 Control: at n = 8 `plan.cpp` finds the record's plan (Q 64, 16 pieces) from nothing in a few seconds.
 
