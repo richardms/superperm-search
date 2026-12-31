@@ -12,7 +12,7 @@ were learnt from the published strings of Andrei Teodorescu and Bruno Bucciotti,
 
 The model (rows, cost Q, pieces, J) is explained in [`../n10_swaps`](../n10_swaps/README.md): length = 4,032,007 + Q + J. The tie has Q 2,832, 4 pieces, J 3.
 
-**Ready to submit, not submitted.** `data/tie_4034842.detour` is the same string with its symbols renamed to start `0123456789`, in the Almanac's Detour format
+**Submitted on 31 December by Richard: [W-0505](https://superpermutations.com/w/W-0505), verified and listed as a tie.** `data/tie_4034842.detour` is the same string with its symbols renamed to start `0123456789`, in the Almanac's Detour format
 (letters' SHA-256 `534ddbeda2eca7b679d3f732dc6e5140297080bb29d2f19a2e8683552aca38ef`); `almanac_note_draft.md` is a draft note. `endetour.py` is our own encoder,
 written from the format page: it gives the same tokens as the site's own W-0483 file and as its 11 fixtures without literals, and `undetour.py` decodes our file back to the string.
 
