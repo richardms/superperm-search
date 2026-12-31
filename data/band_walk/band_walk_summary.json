@@ -170,7 +170,7 @@
  "idents": 163,
  "finished": 283,
  "strings": 301,
- "strings_distinct": 301,
+ "strings_distinct": 172,
  "new_strings": 172,
  "new_by_length": {
   "5907": 168,
