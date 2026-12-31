@@ -2,7 +2,7 @@
 
 Issue [#295](https://github.com/richardms/superperm-search/issues/295), 29 December 2026 (Claude). A redesign of the search of #286. The tables, the reversal, the short-interval bank and the test of forced loops follow its `escape.cpp`; `perm.dat` and `graph.txt` are its files.
 
-**Result.** From a single row, 3 of 217 starts reached known 5,905 main paths, 26 of the 28 known ones between them and no other. At 5,904, 703 starts found nothing.
+**Result.** From a single row, 3 of 217 starts reached known 5,905 main paths, 26 of the 28 known ones between them and no other. At 5,904, 1,303 starts found nothing, 600 of them at full length.
 
 ## What is different
 
@@ -39,6 +39,20 @@ The PC's summary lists 11 finishes and 11,170 candidates left at the step cap, a
 Two main paths count as the same here when they visit the same 1-cycles in the same order, read either way. Seed 200735 reached 24 of the 28 known classes, seed 200595 reached 14, together 25; with seed 42005 of the evening before, 26.
 
 **The two targets were not searched equally.** A start ends at 5 million edits unless it has a candidate at the step cap. No 5,904 start had one, so all 603 ended there, while the 5,905 starts with one went on to 20 million. The 5,904 result is therefore weaker than the number of starts suggests.
+
+## Last run, 30 to 31 December: equal length
+
+600 new starts at 5,904 (seeds 400000 to 400599), 20 million edits each whatever they found.
+
+| Where | Starts | Edits | Candidates | Dead |
+|---|---:|---:|---:|---:|
+| Richard's PC, one thread, until it was interrupted | 515 | 10.3 billion | 12,609 | 12,609 |
+| Cloud workspace | 85 | 1.7 billion | 2,116 | 2,116 |
+| Together | 600 | 12.0 billion | 14,725 | 14,725 |
+
+Candidates are counted per start, so the same main path can count more than once. None reached the step cap. The PC figures are counted from its part files.
+
+At 5,905 the search succeeds in about 1 start in 70 (3 of 217). If a 5,904 were as easy to reach, 600 starts would be expected to find it about 8 times. That speaks against a 5,904 of the build these axes favour (60 to 110 rows, three-letter joins and [4321]). It is not a proof, and says nothing about other builds.
 
 For the evening's runs alone: one success in 66 starts is too few to give a rate. The 5,904 effort is small, so it says little about whether a 5,904 exists.
 
