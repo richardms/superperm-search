@@ -8,7 +8,7 @@ from __future__ import annotations
 import numpy as np
 
 from .graph import overlap_graph
-from .perms import all_perms, parse, perm_index_table, unparse, window_codes
+from .perms import all_perms, parse, unparse, window_ranks
 
 
 def route_length(route, n: int = 7) -> int:
@@ -42,7 +42,7 @@ def string_to_route(string: str, n: int = 7) -> np.ndarray:
     characters than the overlap needs), the rebuilt string is shorter than s and
     still passes through the same permutations in the same order.
     """
-    idx = perm_index_table(n)[window_codes(parse(string, n), n)]
+    idx = window_ranks(parse(string, n), n)
     return idx[idx >= 0].astype(np.int32)
 
 
