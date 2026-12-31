@@ -39,6 +39,21 @@ import region_novel as N  # noqa: E402
 import stored_strings as SS  # noqa: E402
 
 SUMMARY = json.loads((DATA / "every_m_summary.json").read_text())
+# what data/ held beside this note's folder when the note was packed; later notes write folders of their own, and their
+# strings may be shorter
+EARLIER = """
+SOURCE.md band band_walk between_ends carry_finish chain_parts corpus cross_finish crossed_loops descent
+edge_assembly egan_150 egan_7_5906.txt egan_7_5906_kernel_666646664466646666_all9.txt egan_gap empty_middle
+every_hop every_path far_descent fold_map forced_hop gap_lengths gap_move_codex gap_moves gap_up gap_walk glue
+glue_5905 group_finish known letter_segments lift_from_six long_palindromes long_paths long_rings loop_counts
+loop_first low_m_loops menu message_passing mid_lengths mirror_finish mixed_finish
+n7_5905_rebuilt_from_teodorescu_kernel.txt near_5904 near_mirror near_palindromes never_hop open_pairs oscillation
+other_spelling pantone_glue pantone_menu path_pieces path_relink plateau_walk powers price_walk price_walk_harvest
+record_glue record_lengths record_range region_control region_walk ridge right_of_gap route_net route_training_set
+rows_of_two rule_finish sat_finish segments set_walk sideways sideways_5905 soft_loops structure_census sym_chains
+symbol_reinsert third_hop tokens tsp_chain two_regions walk_down wall wider_make wider_wall window_control
+works_or_dead
+""".split()
 SWEEPS = [json.loads(x) for x in lzma.open(DATA / "sweeps.jsonl.xz", "rt")]
 WALKS = [json.loads(x) for x in lzma.open(DATA / "walks.jsonl.xz", "rt")]
 NEW = lzma.open(DATA / "new_strings.txt.xz", "rt").read().split()
@@ -143,13 +158,13 @@ def outside_kept(route: list, free: set, s: str) -> bool:
 
 @functools.lru_cache(maxsize=None)
 def stored():
-    """Every word of 5,905 to 6,500 digits 1 to 7 in the data outside this note's folder (data/corpus too): the
-    shortest superpermutation at every M, and the words that read like a new string (length and gaps)."""
+    """Every word of 5,905 to 6,500 digits 1 to 7 in the EARLIER data (data/corpus too): the shortest superpermutation
+    at every M, and the words that read like a new string (length and gaps)."""
     want = {(len(w), invariant(w)) for w in NEW}
     lengths = {len(w) for w in NEW}
     best, like, seen = {}, [], set()
-    for p in sorted((ROOT / "data").rglob("*")):
-        if p.is_file() and DATA not in p.parents:
+    for p in sorted(q for name in EARLIER for q in [ROOT / "data" / name, *(ROOT / "data" / name).rglob("*")]):
+        if p.is_file():
             for t in SS.texts(p, DATA):
                 for w in RUN.findall(t):
                     key = hashlib.blake2b(w.encode(), digest_size=16).digest()
