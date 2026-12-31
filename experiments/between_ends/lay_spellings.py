@@ -14,7 +14,9 @@ count as laid (`lay_each.py` decides them).
         SECONDS OUT.jsonl
 
 STARTS.jsonl: one start a line ("route", "string"); starts FIRST .. LAST-1 are laid, and those whose summary line is in
-OUT already are skipped.  CLASSES.jsonl: stored classes, one a line ("string"; with "route", its census reading, the
+OUT already are skipped, after validating the complete receipt blocks.  A torn or inconsistent receipt is
+not appended to; preserve it and use a fresh file or a verified complete prefix.  Keep separate output files for
+different class inventories and search parameters.  CLASSES.jsonl: stored classes, one a line ("string"; with "route", its census reading, the
 lines whose reading has no start's `extend.ident` are passed over).  OUT gets the lines of `lay_other.py`, with
 "classes" (the classes of the start's main path) and "read_seconds" (to read them) in each summary line.
 """
@@ -27,20 +29,24 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import lay_other as LO  # noqa: E402
+from lay_each import completed_starts  # noqa: E402
 
 
 def spellings(route: str, strings) -> list:
     """The spellings of the route's main path that the strings and their reverses read as, other than the route and
     its mirror image, each once (a spelling and its mirror image count as one)."""
-    k = LO.E.ident(route)
+    import extend as E
+    import gather as G
+    from superperm.routes import mirror
+    k = E.ident(route)
     out = []
     for s in strings:
         for t in (s, s[::-1]):
-            got = LO.G.main_path_of(t)
-            if not got or LO.E.ident(got[0]) != k:
+            got = G.main_path_of(t)
+            if not got or E.ident(got[0]) != k:
                 continue
             g = got[0]
-            if g in (route, LO.mirror(route)) or g in out or LO.mirror(g) in out:
+            if g in (route, mirror(route)) or g in out or mirror(g) in out:
                 continue
             out.append(g)
     return out
@@ -64,25 +70,28 @@ def lay_spellings_start(route: str, strings, L: int, delta: int, codes, strip: i
 
 def main(argv):
     src, classes, first, last = argv[0], argv[1], int(argv[2]), int(argv[3])
-    L, delta, strip, codes = int(argv[4]), int(argv[5]), int(argv[6]), LO.join_codes(argv[7])
+    L, delta, strip = int(argv[4]), int(argv[5]), int(argv[6])
     cap, seconds, out = int(float(argv[8])), float(argv[9]), argv[10]
-    starts = [json.loads(x) for x in open(src) if x.strip()]
+    done = completed_starts(Path(out), extra=False, spellings=True)
+    import extend as E
+    from chains import join_codes
+    codes = join_codes(argv[7])
+    with open(src) as fh:
+        starts = [json.loads(x) for x in fh if x.strip()]
     last = min(last, len(starts))
-    want = {LO.E.ident(starts[i]["route"]): i for i in range(first, last)}
+    want = {E.ident(starts[i]["route"]): i for i in range(first, last)}
     strings = {}
-    for x in open(classes):
-        r = json.loads(x)
-        if r.get("route") and LO.E.ident(r["route"]) in want:
-            strings.setdefault(LO.E.ident(r["route"]), []).append(r["string"])
-    done = set()
-    if Path(out).exists():
-        done = {json.loads(x)["start"] for x in open(out) if '"summary"' in x}
+    with open(classes) as fh:
+        for x in fh:
+            r = json.loads(x)
+            if r.get("route") and E.ident(r["route"]) in want:
+                strings.setdefault(E.ident(r["route"]), []).append(r["string"])
     with open(out, "a") as fh:
         for i in range(first, last):
             if i in done:
                 continue
             route = starts[i]["route"]
-            rows, summ = lay_spellings_start(route, strings.get(LO.E.ident(route), [starts[i]["string"]]), L, delta,
+            rows, summ = lay_spellings_start(route, strings.get(E.ident(route), [starts[i]["string"]]), L, delta,
                                              codes, strip, cap, seconds, i)
             for row in rows:
                 fh.write(json.dumps(row) + "\n")
