@@ -1,7 +1,7 @@
 """Longer ends for known main paths (issue 50): does a family reach toward the Pantone end?
 
 Every given working main path is extended at its right end (and, through its mirror image, at its left
-end) by up to L more rows whose values sum to DELTA: 0 keeps the length of the string, -5 gives a string
+end) by one to L more rows whose values sum to DELTA: 0 keeps the length of the string, -5 gives a string
 one letter longer.  A row of d 1-cycles is worth d - 5 and a join of four letters costs 5.  Each extension
 that lays without meeting a 1-cycle twice is given to the exact loop solver `settle`.
 
@@ -9,13 +9,15 @@ One string can be written in more than one way when it has a join 132 or 213, so
 by the 1-cycles they visit in order.  Those that work are also counted once for a main path and its mirror
 image.
 
-usage: extend.py GOAL L DELTA JOINS CAP PROCS OUT.jsonl [STRIP]
+usage: extend.py GOAL L DELTA JOINS CAP PROCS OUT.jsonl [STRIP] [--include-empty]
   GOAL   take the working main paths of this length from data/route_training_set (5905), or a .jsonl
          file with a "route" on each line
   JOINS  all3 (the five joins of three letters) or all4 (these and the 23 joins of four letters)
   CAP    node cap of `settle` for each extension
   STRIP  first remove this many rows from the end and ask for their value back (a control: the known
          end must be found again)
+  --include-empty  after a positive STRIP, also keep the bare truncation if its replacement value is zero.
+                   L=0 with this flag tests just those truncations. Default is the historical nonempty search.
 OUT.jsonl gets every extension that is not dead.
 """
 from __future__ import annotations
@@ -56,8 +58,9 @@ def read_routes(src: str) -> list[str]:
     return [json.loads(line)["route"] for line in open(src)]
 
 
-def extensions(text: str, L: int, delta: int, codes, with_key: bool = False) -> list:
-    """Every text = `text` plus up to L rows of total value `delta` that lays without a collision.
+def extensions(text: str, L: int, delta: int, codes, with_key: bool = False, include_empty: bool = False) -> list:
+    """Every text = `text` plus 1 to L rows of total value `delta` that lays without a collision.
+    include_empty: also return `text` itself when delta is zero.
     with_key: pairs (text, key), where the key is a digest of the 1-cycles visited in order."""
     t = tables(N)
     cyc, w1i, w2 = t.cyc, t.w1_inv, t.w2
@@ -69,7 +72,7 @@ def extensions(text: str, L: int, delta: int, codes, with_key: bool = False) -> 
 
     def rec(x, seen, added, cycles, val, depth):
         # x: the permutation the last row is left at; added: (join, row) pairs so far
-        if depth and val == delta:
+        if (depth or include_empty) and val == delta:
             rows = [list(r) for r in base]
             for j, d in added:
                 rows[-1][1] = "" if j == "321" else j
@@ -108,8 +111,8 @@ def work(a):
     return text, r, int(nodes)
 
 
-def candidates(routes, L, delta, codes, strip, count):
-    """Each distinct extension once, as (text, cap) jobs; `count` collects the totals."""
+def candidates(routes, L, delta, codes, strip, count, include_empty=False):
+    """Each distinct extension once; `count` collects the totals. Empty replacements are opt-in after a cut."""
     seen = set()
     for route in routes:
         for side, text in (("right", route), ("left", mirror(route))):
@@ -120,7 +123,7 @@ def candidates(routes, L, delta, codes, strip, count):
                 rows = rows[:-strip]
                 rows[-1] = (rows[-1][0], "")
                 text = unparse(rows)
-            for e, key in extensions(text, L, want, codes, True):
+            for e, key in extensions(text, L, want, codes, True, include_empty=include_empty and strip > 0):
                 if key not in seen:
                     seen.add(key)
                     count["extensions"] += 1
@@ -134,9 +137,14 @@ def run(args):
 
 
 if __name__ == "__main__":
+    include_empty = sys.argv[-1] == "--include-empty"
+    if include_empty:
+        sys.argv.pop()
     routes = read_routes(sys.argv[1])
     L, delta, spec, cap, procs = int(sys.argv[2]), int(sys.argv[3]), sys.argv[4], int(float(sys.argv[5])), int(sys.argv[6])
     strip = int(sys.argv[8]) if len(sys.argv) > 8 else 0
+    if include_empty and strip <= 0:
+        raise ValueError("--include-empty requires a positive STRIP")
     codes = join_codes(spec)
     t0 = time.time()
     known = {ident(r) for r in routes}
@@ -144,7 +152,7 @@ if __name__ == "__main__":
     res = {"works": 0, "dead": 0, "open": 0}
     found = {}
     with Pool(procs) as p, open(sys.argv[7], "w") as f:
-        jobs = ((e, cap) for e in candidates(routes, L, delta, codes, strip, count))
+        jobs = ((e, cap) for e in candidates(routes, L, delta, codes, strip, count, include_empty=include_empty))
         for text, r, nodes in p.imap_unordered(run, jobs, chunksize=50):
             res[r] += 1
             if r == "dead":
