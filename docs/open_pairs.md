@@ -72,7 +72,7 @@ Only the left side depends on the set of seven. So one set of weights is compare
 | 40:217 | 16,037 | 2,156,333,222 | 102,624,099 | 10,163,747,943 | 0 |
 | 41:222 | 59,017 | 2,513,483,078 | 17,388,415 | 1,186,662,775 | 0 |
 
-37:201 took 5 hours and 47 minutes on 11 threads of the PC, the other two 1 hour and 31 minutes on 3 threads of a container. 24 mains of 37:201 were run on both machines with the same counts everywhere.
+37:201 took 5 hours and 47 minutes on 11 threads of the PC, the other two 1 hour and 31 minutes on 3 threads of a container. The first 24 mains of 37:201 were run on both machines. Both go through the same number of sets of seven in all 12 files and find nothing. The numbers of companion searches and rows differ in 11 of the 12 files, mostly by a few per cent, at most by 30% and 45%, because the two builds round the proposed weights differently and so leave different sets to the searches.
 
 38:206 and 39:212 are not finished yet, and the totals at the top of this note do not count this table yet.
 
