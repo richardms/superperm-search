@@ -44,3 +44,11 @@ Not complete: part 1735 of 2048 is missing, and of its 8000 pieces these five: 6
 | `split-x15-1735.zip` | part 1735 of that run (`SPLIT=1735/2048`), 8000 pieces | 7995 | `open_pairs14.exe` | `81e2ada549e562e391d0c0ffc797df6dd3dc601e2c4b4e2807d44e342855b476` |
 
 Targets: `59:318,60:323,61:328,61:329,62:333,62:334,63:338,63:339,64:343,64:344,65:348,65:349,66:353,66:354,67:358`.
+
+## Fast finish tests
+
+`finish_groups.exe` (`3daa072a2284f4af216b06479d1653eb9dba96a2258011bea6a721a2c6ac0c63`), built from commit `1e8410ee890b3618c37550243cacd9bafdbaf4b8`: `finish_groups.cpp` `a68a32447f5224b5d4373d7ca6792c4801194e5e8e2fa20a6c738ba85bd3fbb3`, `groups.hpp` `74d11399c80ede366bb4dfb4e145cc0d8cfb67ff37b497fe7b10144c7a5e2838`, `priced.hpp` `41b906801ae929166c87b2dadd5c77e9da1aab23c9e36fd44a014181e2b530e7`, `ring.hpp` `d2cc2ecd90140d534af145579fa7626e37e32330d459775facef910c99ecdced`, `open_pairs.cpp` `4cf4844dc208aacf09f55410abad43d5d67019f1d2fa0bd07768a009357ded41`, `options.txt` `a238ff958a909b02e74fba478b565d8013cbac1ca08c2c1d097786f3ba0963bd`, `chain.txt` `53afb3d4ff4e91d348744f6b1a308d40eb8ef46e504ded2aed958cb93f965d27`. Run as `finish_groups.exe MAINS THREADS OUT CHUNK options.txt chain.txt`. Each zip holds the result files and the list of mains (`mN.txt`). All runs here are complete.
+
+| Zip | Pair | Mains | Files | CHUNK | Run line | SHA-256 of the list | Leads | Open | SHA-256 of the zip |
+|---|---|---|---|---|---|---|---|---|---|
+| `fin37.zip` | 37:201 | 8,048 | 4024 | 2 | `f0a74e416e634f35` | `1c8e26137f21f2dcb6f57fee0c84c4bab5e4653cf48b939cbc71af21469e1eec` | 0 | 0 | `26aeafdfeb9f0cbe1e92b1bd3aace21fc1f3dc82c7d6d3d3afac8b9a79c31442` |
