@@ -1,5 +1,6 @@
 """The options of experiments/open_pairs, its programs on small cases, and the recorded totals."""
 import gzip
+import hashlib
 import shutil
 import subprocess
 from collections import Counter, defaultdict
@@ -81,14 +82,14 @@ def test_every_part_is_there_and_the_long_pairs_are_empty():
         parts[x["run"]].append(x)
     want = {"short": range(256), "middle": range(256), "long88": range(8192), "part5788": range(8000),
             "long81": [n for n in range(8192) if n != 5788],
-            "extra": [n for n in range(2048) if n != 1735], "part1735": [n for n in range(8000) if n not in (6024, 6298)]}
+            "extra": [n for n in range(2048) if n != 1735], "part1735": range(8000)}
     assert set(parts) == set(want)
     for run, numbers in want.items():
         assert [int(x["part"]) for x in parts[run]] == list(numbers)
     prefixes = {run: sum(int(x["prefixes"]) for x in v) for run, v in parts.items()}
     assert prefixes == {"short": 377_630_788, "middle": 2_472_629_576, "long81": 231_819_299_933,
                         "long88": 152_140_441_705, "part5788": 60_183_339_760,
-                        "extra": 346_550_684_410, "part1735": 82_196_472_673}
+                        "extra": 346_550_684_410, "part1735": 135_086_604_429}
     assert all(not x["ends_and_mains"] for run in ("long81", "long88", "part5788") for x in parts[run])
     assert all(word.endswith("/0") for run in ("extra", "part1735") for x in parts[run]
                for word in x["ends_and_mains"].split())
@@ -106,5 +107,28 @@ def test_every_listed_main_from_43_rows_was_tested():
     for x in table("finish.tsv.gz"):
         tested[x["pair"]] += int(x["mains"])
         assert x["leads"] == x["open"] == "0"
-    assert tested == {k: v for k, v in mains.items() if int(k.split(":")[0]) >= 43}
-    assert sum(tested.values()) == 2_447_865
+    assert tested == {k: v for k, v in mains.items() if int(k.split(":")[0]) >= 42}
+    assert sum(tested.values()) == 2_460_729
+
+
+def fnv(h, data):
+    for b in data:
+        h = (h ^ b) * 1099511628211 & (1 << 64) - 1
+    return h
+
+
+def test_the_ordered_lists_are_those_of_the_finish_test():
+    """The number in the first line of every result file is a hash of the settings and of the mains in order."""
+    chain = (HERE / "chain.txt").read_text().split()
+    chain = (chain + ["0"] * 600)[:600]
+    options = sorted(x.split()[:2] for x in (HERE / "options.txt").read_text().splitlines())
+    settings = " ".join([*chain, *(w for o in options for w in o), "5000000 0 0 2 5000"])
+    recorded = {x["pair"]: x for x in table("mains.tsv.gz")}
+    for name, pair, chunk, run in (("m42_ordered", "42:228", 4, 0x6d346e32dc376124),
+                                   ("m43_ordered", "43:233", 20, 0xb27aa29bb10d2160),
+                                   ("m44_ordered", "44:238", 20, 0x4142de919cf98a22)):
+        text = gzip.open(ROOT / "data" / "open_pairs" / f"{name}.txt.gz", "rb").read()
+        lines = text.decode().splitlines()
+        assert len(lines) == int(recorded[pair]["mains"]) and all(x.startswith(pair + " ") for x in lines)
+        assert hashlib.sha256("".join(x + "\n" for x in sorted(lines)).encode()).hexdigest() == recorded[pair]["sha256_of_sorted_lines"]
+        assert fnv(fnv(14695981039346656037, f"finish 6 chunk {chunk} {settings}".encode()), text) == run
