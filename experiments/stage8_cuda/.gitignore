@@ -1,0 +1,14 @@
+__pycache__/
+*.obj
+*.o
+*.exe
+*.log
+*.out
+*.err
+*.work
+*.zip
+Stage8Cuda
+CheckPack
+build-lock.json
+PAUSE
+runs/
