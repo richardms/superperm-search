@@ -43,6 +43,21 @@ def words(name):
     return tuple(r["route"] for r in STORED6 if lo <= r["M"] < hi)
 
 
+def test_low_m_hill_distinguishes_settle_open_from_sat_dead():
+    """The 30 December follow-up's hill subtotal is open after settle, not after SAT."""
+    counts = collections.Counter(
+        (g["length"], g["sat_result"]) for g in GLUED
+        if g["result"] == "open" and 165 <= sum(d for d, _ in parse(g["route"])) <= 205
+    )
+    assert counts == {
+        (5905, "dead"): 8, (5905, "open"): 3, (5905, None): 20,
+        (5906, "dead"): 101, (5906, "open"): 141, (5906, None): 508,
+        (5907, None): 1875, (5908, None): 1,
+    }
+    assert sum(counts.values()) == 2657
+    assert sum(n for (_, verdict), n in counts.items() if verdict != "dead") == 2548
+
+
 def test_the_words_are_built_again_from_the_data():
     assert {k: len(words(k)) for k in SUMMARY["words"]} == {k: v["count"] for k, v in SUMMARY["words"].items()}
     assert {k: v["count"] for k, v in SUMMARY["words"].items()} == {"record": 91, "pantone": 35, "egan": 272,

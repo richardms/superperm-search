@@ -4,11 +4,13 @@ GitHub issue 273 (29 December 2026, Claude, own container only). Tools: `experim
 
 The stored strings of 5,906 and 5,907 fall into three islands, by M (the 1-cycles on the main path) and by their distance in walked 2-cycles from the nearest published string of 5,905 (the measure of issue 77, best renaming and direction): Egan's kind and others, M below 200 and 62 or more apart; the record's side, M 300 to 449 and 0 to 22 apart; the Pantone side, M 600 and more and 45 to 61 apart. Nothing stored at any length up to 5,959 lies 23 to 44 apart, and of the stored strings of 5,906 and 5,907 that read as one main path with whole 2-cycles none has M from 200 to 299 or from 450 to 599 (`docs/band.md` has the second gap for 5,905 to 5,912; the tables are in [the issue](https://github.com/richardms/superperm-search/issues/273), measured with `experiments/structure_census` on 29 December). Can main paths that are part one island, part another, be finished?
 
-In short: no. Across islands no glued main path works. At 5,905 and 5,906 every glued main path of 43 rows or more is dead, and the 1,348 that stay open at 5,906 have at most 42 rows and M at most 230: short main paths of the wall's kind (issues 135 and 151). 150 of them, of 36 rows or more, have M from 200 to 230, inside the gap; the SAT finisher left them open within 30 seconds to 5 minutes. Inside the islands gluing gives 392 new working main paths of 5,906 and **428 new strings of 5,906** (in no other file of `data/`): 380 on the Pantone side, the same 2-cycles as a stored Pantone-side string, and 48 of the record's type, 1 walked 2-cycle from a published string. No new structure.
+In the tested glue runs no new structural hybrid was found. Some cross-island glued paths do work (see the table below), but their finished strings remain in the existing structural families. At 5,905 and 5,906 no archived undecided glued main path of 43 rows or more remains open; the 1,348 that stay open at 5,906 have at most 42 rows and M at most 230: short main paths of the wall's kind (issues 135 and 151). 150 of them, of 36 rows or more, have M from 200 to 230, inside the gap; the SAT finisher left them open within 30 seconds to 5 minutes. Inside the islands gluing gives 392 new working main paths of 5,906 and **428 new strings of 5,906** (in no other file of `data/`): 380 on the Pantone side, the same 2-cycles as a stored Pantone-side string, and 48 of the record's type, 1 walked 2-cycle from a published string. No new structure.
 
 ## The idea
 
-A main path is a word of rows (a row of d 1-cycles of one 2-cycle) and joins, and the word is relative: laid from any permutation it gives a main path. So the first i rows of a word A, a join, and the rows of a word B from row j on make a word again. It is a main path if it lays without meeting a 1-cycle twice; its value is the sum of its parts (a row of d 1-cycles is worth d - 5, a join of four letters -5), and a value of 15, 10, 5 or 0 means a string of 5,905, 5,906, 5,907 or 5,908 once loops finish it. `glue.py` lists every such main path of two lists of words (both readings of each word, every cut, the five joins of three letters as glue, at least 8 rows from each word) with a value from the least asked up to 15 that is a multiple of 5; `judge.py` takes each main path once (by the 1-cycles it visits in order, with its mirror image) and gives it to the exact loop solver `settle` with 100,000 nodes; the open ones of 36 rows or more went to the SAT finisher.
+A main path is a word of rows (a row of d 1-cycles of one 2-cycle) and joins, and the word is relative: laid from any permutation it gives a main path. So the first i rows of a word A, a join, and the rows of a word B from row j on make a word again. It is a main path if it lays without meeting a 1-cycle twice; its value is the sum of its parts (a row of d 1-cycles is worth d - 5, a join of four letters -5), and a value of 15, 10, 5 or 0 means a string of 5,905, 5,906, 5,907 or 5,908 once loops finish it. `glue.py` lists every such main path of two lists of words (both readings of each word, every cut, the five joins of three letters as glue, at least 8 rows from each word) with a value from the least asked up to 15 that is a multiple of 5; `judge.py` takes each main path once per value (by the 1-cycles it visits in order, with its mirror image) and gives it to the exact loop solver `settle` with 100,000 nodes; the open ones of 36 rows or more went to the SAT finisher.
+
+The archived runs used the original judge, which deduplicated by order alone, not by value. One order can occur at different values (the regression in `tests/test_glue.py` demonstrates this using actual glue outputs). The original author subsequently checked all nine original glue streams against both keys ([issue 273, 29 December](https://github.com/richardms/superperm-search/issues/273#issuecomment-8179837934)): every run has the same distinct count with either key, and the input counts agree with the archived summary (18,343,098 gluings, 20,820 distinct paths run by run). No paths were reported skipped, so the archived counts are unchanged. The corrected key is required for future mixed-value runs. Capped or untested paths are not exclusions.
 
 ## Words
 
@@ -46,6 +48,20 @@ Runs (`sat_list.py`, any finish with whole loops; each verdict counted once, in 
 | 5,908 | 36 or more | 2 | 0 | 0 | 2 |
 
 Open main paths under 36 rows are the short main paths that neither `settle` nor the SAT finisher decides (issues 135 and 151), and the SAT finisher was not given most of them; it was not given the 4,847 open ones worth 5,907 either. The 24 worth 5,905 that stay open all come from egan+egan. 8 of them are dead in stored data, as main paths of issue 151's wall (`data/wall`) or issue 155's wider make (`data/wider_wall`): 3 decided elsewhere, 2 by the group-size test, 2 by the SAT finisher within 5 seconds, 1 in the wall; 13 are open there too (9 in the wider make's 877 open groups, 4 in the wall), and 3 are in neither.
+
+### The low-M hill (30 December follow-up)
+
+For `165 <= M <= 205`, the [follow-up in issue 273](https://github.com/richardms/superperm-search/issues/273#issuecomment-8225189229) quotes 2,657 rows that were open **after settle**. Of these, the published archive already records 109 SAT-dead rows:
+
+| Length | Open after settle | SAT dead | SAT open | Not sent to SAT | Still open in this archive |
+|---|---:|---:|---:|---:|---:|
+| 5,905 | 31 | 8 | 3 | 20 | 23 |
+| 5,906 | 750 | 101 | 141 | 508 | 649 |
+| 5,907 | 1,875 | 0 | 0 | 1,875 | 1,875 |
+| 5,908 | 1 | 0 | 0 | 1 | 1 |
+| **Total** | **2,657** | **109** | **144** | **2,404** | **2,548** |
+
+These are archived route occurrences counted run by run, not distinct completion problems or a global unresolved count. The same follow-up reports a new sample of ten of the 1,875 previously untested 5,907 rows: two dead and eight still open. Those individual receipts are not in the archive, so this table describes only the published archive; no further exclusions are credited here.
 
 ## New main paths and strings of 5,906
 
