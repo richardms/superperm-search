@@ -1,5 +1,7 @@
 # Superpermutation n = 7 search
 
+<sub>[The corpus: every string found here](data/corpus/README.md)</sub>
+
 Goal of the project: a superpermutation of seven symbols shorter than 5,905
 characters. That is the shortest length known: Andrei Teodorescu reached it on
 17 August 2026, one character less than Greg Egan's 5,906 of 2019. The
