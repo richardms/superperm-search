@@ -52,3 +52,4 @@ Targets: `59:318,60:323,61:328,61:329,62:333,62:334,63:338,63:339,64:343,64:344,
 | Zip | Pair | Mains | Files | CHUNK | Run line | SHA-256 of the list | Leads | Open | SHA-256 of the zip |
 |---|---|---|---|---|---|---|---|---|---|
 | `fin37.zip` | 37:201 | 8,048 | 4024 | 2 | `f0a74e416e634f35` | `1c8e26137f21f2dcb6f57fee0c84c4bab5e4653cf48b939cbc71af21469e1eec` | 0 | 0 | `26aeafdfeb9f0cbe1e92b1bd3aace21fc1f3dc82c7d6d3d3afac8b9a79c31442` |
+| `fin39.zip` | 39:212 | 7,311 | 457 | 16 | `8e871417e3284b8b` | `8da0a9c2c960d2284dcec5ed7ca45b2cec2e56b632c6ce23fcad670894ade7be` | 0 | 0 | `8e772af140f1f1356a036179f441ea97f6d14ccb2d079d1544ae0c08141319a2` |
