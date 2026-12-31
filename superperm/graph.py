@@ -19,6 +19,8 @@ def overlap_graph(n: int = 7) -> np.ndarray:
 
     Each row holds exactly k! edges of weight k for k = 1..n-1 (1, 2, 6, 24, 120, 720
     for n = 7), and the rest are weight n.
+
+    The matrix takes (n!)**2 bytes: 25 MB for n = 7, 1.6 GB for n = 8, and too much from n = 9 on.
     """
     perms = all_perms(n).astype(np.int64)
     total = len(perms)
