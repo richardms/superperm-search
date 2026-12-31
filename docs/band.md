@@ -23,7 +23,7 @@ A string that holds some permutation twice has a second reading: its main path i
 - `loop_wall.py sweep START TARGET ...`: for each region grown from every EVERY-th 1-cycle, is there a string of at most TARGET letters whose loops lie in a window that leaves the start's own out (`resolve` with `sideways` and a slack)? "none" proves there is none that differs from the start only inside the region, with joins of at most four letters.
 - `loop_wall.py shed`: a walk that gives up one loop a step (with `--gain`, takes one on) at the least slack in letters: each step asks the regions, in an order drawn from the seed, at slack 0, then 1, then 2, and takes the first string found; with `--down` a pass at the true length that keeps the loops follows each step.
 
-Prices: a join of k letters costs D k + MU max(0, k - 2), so a string spelled tightly costs 5,765 D + D X + (D + MU) Y (Y: the letters of joins beyond two).
+Prices: a join of k letters costs D k + MU max(0, k - 2), so a string spelled tightly costs 5,765 D + D X + (D + MU) Y (Y: the letters of joins beyond two). In the strict walks with MU = 1 - D, giving up k loops allows at most (D - 1) k - 1 added letters in total: (D - 1) k would only tie the old price. In particular, giving up exactly one loop allows one extra letter at D 3 and two at D 4.
 
 ## Runs
 
@@ -32,10 +32,10 @@ All with `--card kmtotalizer`; regions grown with `lagrange_sweep.region_of`. Le
 | Run | What | Start | Regions | Found | "none" | Out of time | Ended at |
 |---|---|---|---:|---:|---:|---:|---|
 | `entry_letters_free` | walk, D 1, MU -1 (only loops cost), regions of 80 | published string 0 (5,905) | 1 | 1 | 0 | 0 | 6,087, M 440 (stopped after its first step: with letters free it went to 6,087 letters) |
-| `record_d3_k80` | walk, D 3, MU -2 (a loop given up pays up to 2 letters more), regions of 80 | published string 0 (5,905) | 2 | 0 | 0 | 2 | the start (stopped: regions of 80 ran out of time) |
-| `record_d4_k80` | walk, D 4, MU -3 (a loop given up pays up to 3 letters more), regions of 80 | published string 0 (5,905) | 1 | 0 | 0 | 1 | the start (stopped: regions of 80 ran out of time) |
-| `record_d3` | walk, D 3, MU -2 (a loop given up pays up to 2 letters more), regions of 40 | published string 0 (5,905) | 400 | 14 | 349 | 37 | 5,934, M 530 |
-| `record_d4` | walk, D 4, MU -3 (a loop given up pays up to 3 letters more), regions of 40 | published string 0 (5,905) | 30 | 4 | 16 | 10 | 5,918, M 445 (stopped after 30 regions; it took the same steps as record_d3 at first) |
+| `record_d3_k80` | walk, D 3, MU -2 (one loop given up allows at most 1 added letter), regions of 80 | published string 0 (5,905) | 2 | 0 | 0 | 2 | the start (stopped: regions of 80 ran out of time) |
+| `record_d4_k80` | walk, D 4, MU -3 (one loop given up allows at most 2 added letters), regions of 80 | published string 0 (5,905) | 1 | 0 | 0 | 1 | the start (stopped: regions of 80 ran out of time) |
+| `record_d3` | walk, D 3, MU -2 (one loop given up allows at most 1 added letter), regions of 40 | published string 0 (5,905) | 400 | 14 | 349 | 37 | 5,934, M 530 |
+| `record_d4` | walk, D 4, MU -3 (one loop given up allows at most 2 added letters), regions of 40 | published string 0 (5,905) | 30 | 4 | 16 | 10 | 5,918, M 445 (stopped after 30 regions; it took the same steps as record_d3 at first) |
 | `pantone_d1m2` | walk, D 1, MU 2 (a letter of heavy joins buys up to 2 loops), regions of 80 | `data/oscillation/new_strings.txt.xz` line 4 | 400 | 1 | 396 | 3 | 5,917, M 535 |
 | `pantone_d1m3` | walk, D 1, MU 3 (a letter of heavy joins buys up to 3 loops), regions of 80 | string 0 that `pantone_d1m2` took | 102 | 12 | 86 | 4 | 5,960, M 215 (stopped after 100 regions, below the band) |
 | `down_430` | walk, D 1, MU 0 (the true length), regions of 80, X 24 to 60 (M 420 to 600) | string 2 that `record_d3` took | 400 | 1 | 398 | 1 | 5,910, M 420 |
