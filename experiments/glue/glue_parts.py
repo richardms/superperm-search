@@ -68,7 +68,8 @@ def bind_manifest(path, config, existing):
 
 def read_records(path):
     """An interrupted last line (even valid JSON without newline) is not a receipt."""
-    with open(path) as fh:
+    # Keep CRLF visible so a truncated final CR cannot pass as a complete line.
+    with open(path, newline="") as fh:
         for i, line in enumerate(fh, 1):
             try:
                 r = json.loads(line)
