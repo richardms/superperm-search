@@ -38,6 +38,13 @@ when it is started again. A pause freezes any other job in memory, and a restart
 A checkpoint job that was stopped, or ended without saving, leaves a hold. `run` refuses
 to start it again until `resume ID`.
 
+A process identity that cannot be queried is shown as unverified, not ended.
+Its registration stays in the state and blocks a duplicate owner/name,
+a new GPU turn (if applicable), and restart readiness. A protected, reused PID can therefore
+keep an old entry until a reliable query confirms absence or a different
+creation time. Do not remove it merely because access was denied. This is
+not a substitute for checking from a host that can see the real processes.
+
 State is one JSON file in PCSHARE_DIR (default: D:/Projects/.pcshare on Windows,
 ~/.pcshare elsewhere). Python 3.10+, standard library only.
 """
@@ -85,25 +92,37 @@ if WINDOWS:
         _fields_ = [("basic", BasicLimits), ("io", ctypes.c_uint64 * 6), ("memory", ctypes.c_size_t * 4)]
 
 
+class ProcessIdentityUnknown(Exception):
+    """A process may exist, but we cannot establish its identity."""
+
+
 def started(pid):
-    """A value that changes if the process id is reused. None if it is not running."""
+    """Creation identity, None for an absent/ended process, or raise if unverified."""
     if WINDOWS:
         handle = k32.OpenProcess(0x1000, False, pid)  # query limited information
         if not handle:
-            return None
+            error = ctypes.get_last_error()
+            if error == 87:  # ERROR_INVALID_PARAMETER: no such PID
+                return None
+            raise ProcessIdentityUnknown(f"OpenProcess error {error}")
         try:
             code, times = wt.DWORD(), [wt.FILETIME() for _ in range(4)]
-            if not k32.GetExitCodeProcess(handle, ctypes.byref(code)) or code.value != 259:
+            if not k32.GetExitCodeProcess(handle, ctypes.byref(code)):
+                raise ProcessIdentityUnknown(f"GetExitCodeProcess error {ctypes.get_last_error()}")
+            if code.value != 259:
                 return None
-            k32.GetProcessTimes(handle, *map(ctypes.byref, times))
+            if not k32.GetProcessTimes(handle, *map(ctypes.byref, times)):
+                raise ProcessIdentityUnknown(f"GetProcessTimes error {ctypes.get_last_error()}")
             return times[0].dwHighDateTime << 32 | times[0].dwLowDateTime
         finally:
             k32.CloseHandle(handle)
     try:
         fields = Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[1].split()
-    except (OSError, IndexError):
+        return None if fields[0] == "Z" else int(fields[19])
+    except (FileNotFoundError, ProcessLookupError):
         return None
-    return None if fields[0] == "Z" else int(fields[19])
+    except (OSError, IndexError, ValueError) as exc:
+        raise ProcessIdentityUnknown(str(exc)) from exc
 
 
 def last_due(rule, now):
@@ -174,7 +193,16 @@ def state():
             apply_schedule(data, now)
             live = []
             for job in data["jobs"]:
-                if started(job["pid"]) == job["started"]:
+                try:
+                    identity = started(job["pid"])
+                except ProcessIdentityUnknown as exc:
+                    # Access denied is not proof of death or of matching identity. Keep the
+                    # old registration and reservations until a reliable query settles it.
+                    job["identity_error"] = str(exc)
+                    live.append(job)
+                    continue
+                if identity == job["started"]:
+                    job.pop("identity_error", None)
                     live.append(job)
                 elif job.get("checkpoint") and (job.get("running") or job.get("pause")):
                     remember(data, job, "Interrupted" if job.get("running") else "Paused")
@@ -217,7 +245,7 @@ def processors():
 
 def eligible(data, job):
     return not (data.get("restart") or job.get("pause") or job.get("paused")
-                or job.get("stop") or job.get("drain"))
+                or job.get("stop") or job.get("drain") or job.get("identity_error"))
 
 
 def remember(data, job, reason):
@@ -235,8 +263,9 @@ def blocked(data, owner, name):
     for h in data.get("holds", []):
         if (h["owner"], h["name"]) == (owner.lower(), name):
             return f"{h['reason']} (job {h['id']})"
-    for j in data["jobs"]:  # a second copy would get round a pause or a stop
-        if (j["owner"], j["name"]) == (owner.lower(), name) and any(j.get(k) for k in ("pause", "paused", "stop", "drain")):
+    for j in data["jobs"]:  # a second copy could bypass a pause, stop or unverified job
+        if (j["owner"], j["name"]) == (owner.lower(), name) and any(
+                j.get(k) for k in ("pause", "paused", "stop", "drain", "identity_error")):
             return f"{job_label(j)} (job {j['id']})"
     return ""
 
@@ -289,6 +318,8 @@ def restart(data, prepare, stop_ordinary=False):
 def job_label(job):
     if job.get("reason"):
         return job["reason"]
+    if job.get("identity_error"):
+        return "Process identity unverified · " + job["identity_error"]
     if job["claimed"]:
         return "External · owner controls"
     if job.get("problem"):
@@ -307,7 +338,10 @@ def restart_label(data):
         return "Normal scheduling"
     if data["jobs"]:
         external = sum(j["claimed"] for j in data["jobs"])
+        unknown = sum(bool(j.get("identity_error")) for j in data["jobs"])
         note = f" · {external} external, stop separately" if external else ""
+        if unknown:
+            note += f" · {unknown} process {'identity' if unknown == 1 else 'identities'} unverified"
         return f"Preparing for restart · {len(data['jobs'])} remaining{note}"
     if any(h["reason"] in ("Save failed", "Interrupted") for h in data["holds"]):
         return "Jobs stopped · check interrupted jobs before restarting"
@@ -352,7 +386,7 @@ class Output:
 def next_on_gpu(data):
     """The id of the waiting GPU job that may start now, or None."""
     jobs = [j for j in data["jobs"] if j["gpu"]]
-    if any(j["running"] for j in jobs) or not data["gpu_on"]:
+    if any(j["running"] or j.get("identity_error") for j in jobs) or not data["gpu_on"]:
         return None
     waiting = [j for j in jobs if eligible(data, j) and
                data["caps"].get(j["owner"], data["limit"]) >
@@ -510,7 +544,10 @@ class Confined:
 
 
 def add(data, owner, threads, name, pid, claimed, gpu):
-    start = started(pid)
+    try:
+        start = started(pid)
+    except ProcessIdentityUnknown as exc:
+        sys.exit(f"cannot verify process {pid}: {exc}")
     if start is None:
         sys.exit(f"process {pid} is not running")
     job = {"id": data["next"], "owner": owner.lower(), "threads": threads, "name": name, "pid": pid,
@@ -640,6 +677,8 @@ def run(args):
 
 
 def situation(job, shares):
+    if job.get("identity_error"):
+        return job_label(job)
     if job["claimed"]:
         return "outside the wrapper"
     if any(job.get(k) for k in ("pause", "paused", "drain", "problem")):
