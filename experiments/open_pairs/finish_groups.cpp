@@ -10,6 +10,7 @@
 // LEAD lines: a finish.  OPEN lines: a companion search that reached its cap (CAP, default 5e6 rows).
 // env for tests: SETS=1 leaves out the test of the main alone.  NOKILL=1 rules out nothing by weights.  BOTH=1 runs the plain companion search
 // (PRing) next to the fast one and stops if they differ.  ONLYB=b: only b loops.
+// A file named by PCSHARE_REQUEST (tools/pcshare.py, --checkpoint) ends the run after the files in work; the same command goes on later.
 // CERT=FILE writes the weights of every step for check_groups.py (one main).
 #define main walk_main
 #include "open_pairs.cpp"
@@ -68,8 +69,8 @@ int main(int c,char**v){
   vector<string> Ls; { ifstream f(v[1]); string s; while(getline(f,s))if(!s.empty())Ls.push_back(s); } string dir=v[3]; filesystem::create_directories(dir);
   { string z="finish_groups 2 chunk "+string(v[4]); for(int k:hmin)z+=" "+to_string(k); for(auto&[k,b]:OB)z+=" "+k+" "+to_string(b); z+=" "+to_string(capn)+" "+to_string(GROUP)+" "+to_string(SMALL)+" "+to_string(setsonly)+" "+to_string(getenv("NOKILL")!=nullptr)+" "+to_string(onlyb);
     u64 h=fnv(14695981039346656037ull,z); for(auto&l:Ls)h=fnv(h,l+"\n"); char b[64]; snprintf(b,64,"run %016llx\n",(unsigned long long)h); runline=b; }
-  size_t chunk=size_t(atoi(v[4])), n=(Ls.size()+chunk-1)/chunk; atomic<size_t> nx{0}; vector<thread> P; auto t0=chrono::steady_clock::now(); atomic<u64> leads{0},open{0},alive{0};
-  for(int k=0;k<atoi(v[2]);k++)P.emplace_back([&]{ for(;;){ size_t b=nx++; if(b>=n)break; string name=dir+"/f"+to_string(b)+".txt"; if(done_before(name))continue; string out; map<string,array<u64,9>> BL;
+  size_t chunk=size_t(atoi(v[4])), n=(Ls.size()+chunk-1)/chunk; atomic<size_t> nx{0}; atomic<bool> stopped{false}; vector<thread> P; auto t0=chrono::steady_clock::now(); atomic<u64> leads{0},open{0},alive{0};
+  for(int k=0;k<atoi(v[2]);k++)P.emplace_back([&]{ for(;;){ if(const char*ask=getenv("PCSHARE_REQUEST"))if(filesystem::exists(ask)){ stopped=true; break; } size_t b=nx++; if(b>=n)break; string name=dir+"/f"+to_string(b)+".txt"; if(done_before(name))continue; string out; map<string,array<u64,9>> BL;
     map<string,array<u64,7>> R;
     for(size_t i=b*chunk;i<min(Ls.size(),(b+1)*chunk);i++){ const string&s=Ls[i]; size_t sp=s.find(' '); string key=s.substr(0,sp), wd=s.substr(sp+1); auto it=OB.find(key); need(it!=OB.end(),"pair without options");
       auto w=make_unique<Walk>(); auto f=make_unique<F>(); int r=atoi(key.c_str()), row=0, cnt=0, p=0; B12 m{}; f->r=r; f->optB=it->second; if(getenv("CERT")){ f->ba.cert=fopen(getenv("CERT"),"w"); need(f->ba.cert&&Ls.size()==1,"CERT is for one main"); for(int a=0;a<504;a++){ fputs("SUPPORT",f->ba.cert); for(int y=0;y<30;y++)fprintf(f->ba.cert," %d",scl[a][y]); fputs("\n",f->ba.cert); } } if(onlyb>=0)f->optB&=1u<<onlyb;
@@ -82,6 +83,6 @@ int main(int c,char**v){
       auto&a=R[key]; u64 g[7]={1,f->sets,f->solves,f->tried,f->rows,f->leads,f->open}; for(int y=0;y<7;y++)a[size_t(y)]+=g[y]; leads+=f->leads; open+=f->open; auto&bl=BL[key]; for(int y=0;y<9;y++)bl[size_t(y)]+=f->byloops[y]; if(!f->lines.empty())out+="MAIN "+s+"\n"+f->lines; }
     string head; for(auto&[k2,a]:R){ head+=k2; const char*nm[7]={"mains","sets","solves","tried","rows","leads","open"}; for(int y=0;y<7;y++)head+=string(" ")+nm[y]+" "+to_string(a[size_t(y)]); head+="\n"+k2+" searches by loops"; for(int y=0;y<9;y++)head+=" "+to_string(BL[k2][size_t(y)]); head+="\n"; }
     save(name,head+out+"END\n"); } });
-  for(auto&t:P)t.join(); printf("%zu mains, %llu with room, leads %llu, open %llu, %.1f s\n",Ls.size(),(unsigned long long)alive,(unsigned long long)leads,(unsigned long long)open,chrono::duration<double>(chrono::steady_clock::now()-t0).count());
+  for(auto&t:P)t.join(); if(stopped)puts("stopped on request, finished files are kept"); printf("%zu mains, %llu with room, leads %llu, open %llu, %.1f s\n",Ls.size(),(unsigned long long)alive,(unsigned long long)leads,(unsigned long long)open,chrono::duration<double>(chrono::steady_clock::now()-t0).count());
 }
 #endif
