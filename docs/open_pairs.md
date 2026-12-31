@@ -1,16 +1,16 @@
 # Stage 8 at its open pairs only
 
-GitHub issue 246 (28 to 30 December 2026, Claude; Richard's PC and own container). Programs: `experiments/open_pairs/`. Data: `data/open_pairs/`. Tests: `tests/test_open_pairs.py`.
+GitHub issue 246 (28 to 31 December 2026, Claude; Richard's PC and own container). Programs: `experiments/open_pairs/`. Data: `data/open_pairs/`. Tests: `tests/test_open_pairs.py`.
 
 In Stage 8 the main path, seven complete closed pieces, one other closed piece (the companion) and B pure loops share the 720 1-cycles. After the finished searches, including those reported in issue 12, the [option table](n7_restrictions/mixed_current.md) leaves 286 options with an ordinary main. They lie in 87 pairs r:m, where r is the number of rows of the main and m its number of marks. These searches list every main at one of those pairs and nothing else, and try to finish it.
 
-**43 of the 87 pairs, with 76 options, have no finish at 5,904.** 44 pairs with 9 to 42 rows and 210 options are left, 79 of them with a four on the companion.
+**44 of the 87 pairs, with 79 options, have no finish at 5,904.** 43 pairs with 9 to 41 rows and 207 options are left, 79 of them with a four on the companion.
 
 | Rows of the main | Pairs | Options | Mains listed | Finishes |
 |---|---:|---:|---:|---:|
 | 81 to 96 | 17 | 34 | 0 (none has room) | - |
 | 50 to 76 | 19 | 28 | 1,915,157 | 0 |
-| 43 to 49 | 7 | 14 | 532,708 | 0 |
+| 42 to 49 | 8 | 17 | 545,572 | 0 |
 
 This is provisional. It rests on the option table with the searches reported in issue 12, on the published chain row and on the reductions in the [overview](n7_restrictions/README.md). No second program has repeated a whole run. `check_current.py` does not count these results yet.
 
@@ -32,6 +32,7 @@ The other tests on a prefix are older: the published chain row, the union of the
 
 | Pair | Mains | Sets of seven left by the weights | Companion searches | Rows |
 |---|---:|---:|---:|---:|
+| 42:228 | 12,864 | 374,387,470 | 1,123,060,383 | 2,029,863,708,419 |
 | 43:233 | 30,096 | 487,569,976 | 975,127,138 | 589,497,831,495 |
 | 44:238 | 110,306 | 934,086,803 | 934,086,803 | 202,169,157,117 |
 | 45:244 | 24,321 | 155,094,088 | 465,279,766 | 58,423,821,945 |
@@ -69,12 +70,12 @@ Without the companion searches reported in issue 12, 15 more pairs are open: 59:
 
 - The lists of mains, and all parts of the other searches except numbers 5788 and 1735, come from an earlier build. It compared floating-point sums with a margin of 0.01. The finish test and those two parts compare whole numbers. For mains of at most 76 rows that build listed every main that passes the two support tests. The current one also drops mains without room, so it gives shorter lists: at 43:233 it lists 29,295 of the 30,096, at 44:238 98,059 of the 110,306. To get the lists with the hashes of `mains.tsv.gz`, use the first version (commit 385ee3d).
 - The searches cover ordinary mains. The five options with a four on the main belong to Stage 7.
-- The 44 pairs of 9 to 42 rows. In a run of 64 mains of 42:228 a main took 21 seconds of one thread, or about 75 hours for all 12,864. Small samples have been wrong by a factor of 5 in both directions. From 41 rows down a single main takes from about 15 seconds on one thread to more than a minute. For mains of at most 34 rows, companions with a four would need a program of their own.
+- The 43 pairs of 9 to 41 rows. At 42:228 the PC tested 12,620 of the 12,864 mains in 10 hours and 25 minutes on 7 to 9 threads, about 25 seconds of one thread for a main. From 41 rows down a single main takes from about 15 seconds on one thread to more than a minute. For mains of at most 34 rows, companions with a four would need a program of their own.
 - Of the 7,021 result files of 43:233 and 44:238, 21 pairs with support sets to test have identical counts (found by Codex). The 42 groups of mains were run again from the ordered lists: all 21 pairs came out identical again, and none of them shares a main, so the files are no copies. In six of the 42 groups the Linux build tested one or two support sets more than the Windows build, because the two round the proposed weights differently. Each exclusion is compared in whole numbers in both.
 
 ## Data and replay
 
-`data/open_pairs/parts.tsv.gz` has a line for every part file: prefixes, prefixes dropped by the two support tests, and the ends and mains at each pair. The runs `short` and `middle` listed the mains of 70 pairs with at most 76 rows, `long81`, `long88` and `part5788` are the long pairs, `extra` and `part1735` the fifteen more. `finish.tsv.gz` has a line for every file and pair of the finish test, `mains.tsv.gz` the number of mains and a hash of the sorted list for each pair. `m43_ordered.txt.gz` and `m44_ordered.txt.gz` hold the mains of 43:233 and 44:238 in the order of the finish test, 20 for each file, so they fix which mains belong to which line.
+`data/open_pairs/parts.tsv.gz` has a line for every part file: prefixes, prefixes dropped by the two support tests, and the ends and mains at each pair. The runs `short` and `middle` listed the mains of 70 pairs with at most 76 rows, `long81`, `long88` and `part5788` are the long pairs, `extra` and `part1735` the fifteen more. `finish.tsv.gz` has a line for every file and pair of the finish test, `mains.tsv.gz` the number of mains and a hash of the sorted list for each pair. `m42_ordered.txt.gz`, `m43_ordered.txt.gz` and `m44_ordered.txt.gz` hold the mains of 42:228, 43:233 and 44:238 in the order of the finish test, 4, 20 and 20 for each file, so they fix which mains belong to which line.
 
 ```
 cd experiments/open_pairs

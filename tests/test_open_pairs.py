@@ -107,8 +107,8 @@ def test_every_listed_main_from_43_rows_was_tested():
     for x in table("finish.tsv.gz"):
         tested[x["pair"]] += int(x["mains"])
         assert x["leads"] == x["open"] == "0"
-    assert tested == {k: v for k, v in mains.items() if int(k.split(":")[0]) >= 43}
-    assert sum(tested.values()) == 2_447_865
+    assert tested == {k: v for k, v in mains.items() if int(k.split(":")[0]) >= 42}
+    assert sum(tested.values()) == 2_460_729
 
 
 def fnv(h, data):
@@ -122,11 +122,13 @@ def test_the_ordered_lists_are_those_of_the_finish_test():
     chain = (HERE / "chain.txt").read_text().split()
     chain = (chain + ["0"] * 600)[:600]
     options = sorted(x.split()[:2] for x in (HERE / "options.txt").read_text().splitlines())
-    settings = " ".join(["finish 6 chunk 20", *chain, *(w for o in options for w in o), "5000000 0 0 2 5000"])
+    settings = " ".join([*chain, *(w for o in options for w in o), "5000000 0 0 2 5000"])
     recorded = {x["pair"]: x for x in table("mains.tsv.gz")}
-    for name, pair, run in (("m43_ordered", "43:233", 0xb27aa29bb10d2160), ("m44_ordered", "44:238", 0x4142de919cf98a22)):
+    for name, pair, chunk, run in (("m42_ordered", "42:228", 4, 0x6d346e32dc376124),
+                                   ("m43_ordered", "43:233", 20, 0xb27aa29bb10d2160),
+                                   ("m44_ordered", "44:238", 20, 0x4142de919cf98a22)):
         text = gzip.open(ROOT / "data" / "open_pairs" / f"{name}.txt.gz", "rb").read()
         lines = text.decode().splitlines()
         assert len(lines) == int(recorded[pair]["mains"]) and all(x.startswith(pair + " ") for x in lines)
         assert hashlib.sha256("".join(x + "\n" for x in sorted(lines)).encode()).hexdigest() == recorded[pair]["sha256_of_sorted_lines"]
-        assert fnv(fnv(14695981039346656037, settings.encode()), text) == run
+        assert fnv(fnv(14695981039346656037, f"finish 6 chunk {chunk} {settings}".encode()), text) == run
