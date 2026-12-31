@@ -137,6 +137,31 @@ def test_the_ordered_lists_are_those_of_the_finish_test():
         assert fnv(fnv(14695981039346656037, f"finish 6 chunk {chunk} {settings}".encode()), text) == run
 
 
+GROUP_RUNS = {"37:201": (2, 2, 0xf0a74e416e634f35), "39:212": (2, 16, 0x8e871417e3284b8b),
+              "40:217": (2, 16, 0x4f9ecaaa9397f411), "41:222": (1, 16, 0xd3b9a7b32a543c49)}      # version, mains for each file, run
+
+
+def test_every_main_of_37_to_41_rows_was_tested():
+    recorded = {x["pair"]: x for x in table("mains.tsv.gz")}
+    chain = ((HERE / "chain.txt").read_text().split() + ["0"] * 600)[:600]
+    options = sorted(x.split()[:2] for x in (HERE / "options.txt").read_text().splitlines())
+    files = defaultdict(list)
+    for x in table("groups.tsv.gz"):
+        files[x["pair"]].append(x)
+    assert set(files) == set(GROUP_RUNS) == {k for k in recorded if 37 <= int(k.split(":")[0]) <= 41} - {"38:206"}
+    for pair, (version, chunk, run) in GROUP_RUNS.items():
+        text = gzip.open(ROOT / "data" / "open_pairs" / f"m{pair[:2]}_ordered.txt.gz", "rb").read()
+        lines = text.decode().splitlines()
+        assert len(lines) == int(recorded[pair]["mains"]) and all(x.startswith(pair + " ") for x in lines)
+        assert hashlib.sha256("".join(x + "\n" for x in sorted(lines)).encode()).hexdigest() == recorded[pair]["sha256_of_sorted_lines"]
+        settings = " ".join([f"finish_groups {version} chunk {chunk}", *chain, *(w for o in options for w in o), f"5000000 300000 {3000 if version == 1 else 8000} 0 0 -1"])
+        assert fnv(fnv(14695981039346656037, settings.encode()), text) == run
+        assert [int(x["file"]) for x in files[pair]] == list(range(-(-len(lines) // chunk)))
+        for n, x in enumerate(files[pair]):
+            assert int(x["chunk"]) == chunk and int(x["mains"]) == len(lines[n * chunk:(n + 1) * chunk])
+            assert x["leads"] == x["open"] == "0" and sum(map(int, x["by_loops"].split(","))) == int(x["searches"])
+
+
 SMALL_MAIN = "41:222 66664[312]466646664466646663[132]564666466646646666"
 
 
