@@ -45,11 +45,13 @@ struct Chain{                                             // rows allowed and th
 struct Tup{ int8_t s[7]; int8_t nk=0, no=0; int8_t grp[7+24]; uint16_t ov[7]; };   // supports, number of merged components, group of every support and node component, classes met twice
 #include "priced.hpp"
 struct Batch:Chain{
+  FILE*cert=nullptr;                                       // env CERT: every sweep is written out for check_groups.py
+  void write(const int*q,const int*v,const int*e){ if(!cert)return; fputs("SWEEP",cert); for(int c=0;c<720;c++)fprintf(cert," %d",q[c]); for(int p=0;p<NP;p++)fprintf(cert," %d",v[ct.out[p]]); for(int p=0;p<NP;p++)fprintf(cert," %d",e[p]); fputs("\n",cert); }
   FRing fq; PRing pr; vector<int64_t> rooms; alignas(64) float fw[736],fu[856],fh[N]; double fr=1e9;       // the best weights of the last solve; what each set left may waste
   vector<int> V; vector<Tup> Ts; vector<float> yT,f1,f2; int KK=0; u64 bits=0, killed=0;
   float sm[504],mn[504]; vector<double> r_; float th=.03f;
   // the solver works on at most NW sets, those with the most room; the others are only swept
-  vector<Tup> Wk; vector<float> yW; vector<int> ix; int NW=1000;
+  vector<Tup> Wk; vector<float> yW; vector<int> ix; int NW=300;
   void working(){ const size_t m=Ts.size(); ix.resize(m); for(size_t i=0;i<m;i++)ix[i]=int(i); if(m>size_t(NW)){ const int64_t top=1ll<<50; auto key=[&](int a){ return rooms[size_t(a)]+(yT[size_t(a)]>1e-4f?top:0); }; nth_element(ix.begin(),ix.begin()+NW,ix.end(),[&](int a,int c){ return key(a)>key(c); }); ix.resize(size_t(NW)); }
     Wk.clear(); yW.clear(); float s=0; for(int a:ix){ Wk.push_back(Ts[size_t(a)]); yW.push_back(max(yT[size_t(a)],1e-4f)); s+=yW.back(); } for(float&y:yW)y/=s; }
   void back(){ fill(yT.begin(),yT.end(),0.f); for(size_t i=0;i<ix.size();i++)yT[size_t(ix[i])]=yW[i]; }
@@ -59,6 +61,7 @@ struct Batch:Chain{
   // whole numbers: removes every T that is impossible; returns the largest room left
   static int qs(const int*q,int k){ const uint16_t*c=circ[k]; return q[c[0]]+q[c[1]]+q[c[2]]+q[c[3]]+q[c[4]]+q[c[5]]; }
   double sweep(const float*w,const float*u,const float*h,bool give=false){ int q[720],v[840],e[NP+1],vb[840]; e[NP]=0; for(int p=0;p<NP;p++)e[p]=int(lrintf(max(0.f,min(8.f,h[p]))*float(1<<20))); for(int c=0;c<720;c++)q[c]=int(lrintf(max(-8.f,min(8.f,w[c]))*float(1<<20))); for(int k=0;k<840;k++)v[k]=int(lrintf(max(-60.f,min(60.f,u[k]))*float(1<<20)));
+    write(q,v,e);
     for(int k=0;k<840;k++){ vb[k]=-v[k]; for(int j=0;j<6;j++)vb[k]+=e[ct.ip[k][j]]; } int Q=1; for(int p=0;p<np;p++){ int s=vb[in_[p]]-e[pl[p]]; for(int l=0;l<6&&lim[l][p]<1.5e9f;l++){ s+=q[rc[l][p]]; if(lim[l][p]<2)Q=max(Q,s+v[ou[l][p]]-e[pe[l][p]]); } }
     int64_t W=0; int m0=0; int64_t cv[24]{}; for(int c=0;c<720;c++){ m0=min(m0,q[c]); if(g[c]<0)W+=q[c]; else cv[g[c]]=q[c]; } int64_t base=int64_t(t)*Q-int64_t(m0)*b; int L=-(1<<30); if(b){ for(int k2:LP_)L=max(L,qs(q,k2)); base+=int64_t(b)*L; }
     int64_t S_[504],M_[504]; for(size_t a=0;a<V.size();a++){ int64_t s=0,m=1ll<<40; for(int k=0;k<30;k++){ int c=scl[V[a]][k]; m=min<int64_t>(m,q[c]); if(g[c]<0)s+=q[c]; } S_[a]=s; M_[a]=m; }

@@ -1,8 +1,11 @@
 """The options of experiments/open_pairs, its programs on small cases, and the recorded totals."""
 import gzip
 import hashlib
+import os
+import re
 import shutil
 import subprocess
+import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -132,3 +135,40 @@ def test_the_ordered_lists_are_those_of_the_finish_test():
         assert len(lines) == int(recorded[pair]["mains"]) and all(x.startswith(pair + " ") for x in lines)
         assert hashlib.sha256("".join(x + "\n" for x in sorted(lines)).encode()).hexdigest() == recorded[pair]["sha256_of_sorted_lines"]
         assert fnv(fnv(14695981039346656037, f"finish 6 chunk {chunk} {settings}".encode()), text) == run
+
+
+SMALL_MAIN = "41:222 66664[312]466646664466646663[132]564666466646646666"
+
+
+@needs_build
+def test_groups_find_what_is_planted(tmp_path):
+    plant = build(tmp_path, "plant_groups")
+    for loops in (0, 2):
+        r = subprocess.run([str(plant), "25", "3", "8", "16", str(loops), "60"], cwd=HERE, capture_output=True, text=True)
+        assert r.returncode == 0 and "LOST" not in r.stdout
+        found, long, lost = map(int, re.search(r"found (\d+), too long (\d+), lost (\d+);", r.stdout).groups())
+        assert found + long == 25 and found >= 20 and lost == 0
+
+
+@needs_build
+def test_groups_hold_every_set_and_the_weights_are_right(tmp_path):
+    """The number of sets equals that of finish.cpp, and check_groups.py, from the definitions, agrees with every step."""
+    (tmp_path / "main.txt").write_text(SMALL_MAIN + "\n")
+    counts = {}
+    for name in ("finish", "finish_groups"):
+        prog = build(tmp_path, name)
+        out = tmp_path / f"out_{name}"
+        env = {**os.environ, "SETS": "1", "BOTH": "1", "CERT": str(tmp_path / "cert")}
+        subprocess.run([str(prog), str(tmp_path / "main.txt"), "1", str(out), "1"], cwd=HERE, env=env, check=True, capture_output=True)
+        counts[name] = int((out / "f0.txt").read_text().split("\n")[1].split()[4])
+    assert counts["finish"] == counts["finish_groups"] == 528
+
+    def check(cert):
+        (tmp_path / "part").write_text("\n".join(cert))
+        return subprocess.run([sys.executable, str(HERE / "check_groups.py"), str(tmp_path / "main.txt"), str(tmp_path / "part")],
+                              capture_output=True, text=True)
+    lines = (tmp_path / "cert").read_text().split("\n")
+    good = check(lines)
+    assert good.returncode == 0 and "41:222: 528 sets for 1 numbers of loops, all accounted for" in good.stdout
+    last = max(i for i, x in enumerate(lines) if x.startswith("SWEEP"))
+    assert check(lines[:last] + lines[last + 1:]).returncode != 0

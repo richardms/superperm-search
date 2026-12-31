@@ -2,20 +2,21 @@
 //
 // The same question as finish.cpp: seven complete supports that form a forest with the main, B pure loops (B from options.txt) and one
 // ordinary closed companion of 97-r-B rows through all that is left.  First the main alone, as in finish.cpp.  Then the sets of seven are
-// taken in groups of up to GROUP; one set of weights (groups.hpp) rules out most of a group at once.  If more than SMALL sets are left when the
-// weights stop getting better, the group is split by a support, else the companion search with these weights (priced.hpp) takes every set.
+// taken in groups of up to GROUP; one set of weights (groups.hpp) rules out most of a group at once.  If many sets are left when the
+// weights stop getting better (more than SMALL, or fewer if they leave much room), the group is split by a support, else the companion search with these weights (priced.hpp) takes every set.
 // Companions with a four (y = 1) are NOT looked for; options.txt marks the pairs that have such options with "four".
 //
 // usage: finish_groups MAINS THREADS OUTDIR CHUNK [options.txt [chain.txt]]   as finish.cpp; files already there are skipped.
 // LEAD lines: a finish.  OPEN lines: a companion search that reached its cap (CAP, default 5e6 rows).
 // env for tests: SETS=1 leaves out the test of the main alone.  NOKILL=1 rules out nothing by weights.  BOTH=1 runs the plain companion search
 // (PRing) next to the fast one and stops if they differ.  ONLYB=b: only b loops.
+// CERT=FILE writes the weights of every step for check_groups.py (one main).
 #define main walk_main
 #include "open_pairs.cpp"
 #undef main
 struct B12{ u64 w[12]; };
 static B12 S[504], Ci[840];
-static u64 capn=5000000; static size_t GROUP=300000, SMALL=3000; static const int ROUNDS=1200; static bool setsonly=false, both=false; static int onlyb=-1;
+static u64 capn=5000000; static size_t GROUP=300000, SMALL=8000; static const int ROUNDS=1200; static bool setsonly=false, both=false; static int onlyb=-1;
 static int sh(const B12&a,const B12&b){int n=0;for(int i=0;i<12;i++)n+=__builtin_popcountll(a.w[i]&b.w[i]);return n;}
 #include "ring.hpp"
 #include <cmath>
@@ -42,9 +43,9 @@ struct F{
       if(!ok&&!fq.over)continue; string s; for(int j=0;j<7;j++)s+=" "+to_string(j<k?int(pre[size_t(j)]):V[size_t(T.s[j-k])]);
       if(fq.over){ open++; lines+="OPEN"+s+" B "+to_string(b)+"\n"; } else { leads++; lines+="LEAD"+s+" loops"; for(int q:fq.lps)lines+=" "+to_string(q); lines+=" ring"; for(auto[p,l]:fq.path)lines+=" "+to_string(p)+"/"+to_string(l); lines+="\n"; } } }
   // the sets A (weights y in the solver) below a node with k supports placed: one solve; a large rest is split and goes on from the state reached
-  void split(int k,vector<Set>&A,vector<float>&y,int b,const Batch::WS*from,int depth){ need(depth<400,"depth"); solves++; ba.Ts.clear(); vector<int> V; int at[504]; { bool in[504]{}; for(auto&q:A)for(int j=k;j<7;j++)in[q[size_t(j)]]=true; for(int s=0;s<504;s++)if(in[s]){ at[s]=int(V.size()); V.push_back(s); } } need(V.size()<128,"supports");
+  void split(int k,vector<Set>&A,vector<float>&y,int b,const Batch::WS*from,int depth){ need(depth<400,"depth"); const u64 me=solves++; if(ba.cert){ fprintf(ba.cert,"NODE %llu %d %d",(unsigned long long)me,k,b); for(auto&q:A)for(int x:q)fprintf(ba.cert," %d",x); fputs("\n",ba.cert); } ba.Ts.clear(); vector<int> V; int at[504]; { bool in[504]{}; for(auto&q:A)for(int j=k;j<7;j++)in[q[size_t(j)]]=true; for(int s=0;s<504;s++)if(in[s]){ at[s]=int(V.size()); V.push_back(s); } } need(V.size()<128,"supports");
     for(auto&q:A){ for(int j=k;j<7;j++)need(place(j,S[q[size_t(j)]]),"place"); ba.Ts.push_back(tuple(k,q,at)); } if(from)ba.yT=y; ba.V=V; ba.KK=7-k; if(!ba.solve(comp[k],nc[k],b,97-r-b,ROUNDS,false,from))return;
-    const Set pre=A[0]; if(ba.Ts.size()<=SMALL||k==7){ searches(k,pre,V,b); return; }
+    const Set pre=A[0]; if(ba.Ts.size()==1||k==7||double(ba.Ts.size())<=double(SMALL)*exp(-2*max(0.,ba.fr-.4))){ searches(k,pre,V,b); if(ba.cert)fprintf(ba.cert,"SEARCHED %zu\n",ba.Ts.size()); return; }
     A.clear(); for(auto&T:ba.Ts){ Set q=pre; for(int j=k;j<7;j++)q[size_t(j)]=int16_t(V[size_t(T.s[j-k])]); A.push_back(q); } y=ba.yT;
     auto w=make_unique<Batch::WS>(); ba.keepstate(*w); float ms[504]{}, tot=0; int nn[504]{}; for(size_t i=0;i<A.size();i++){ tot+=y[i]; for(int j=k;j<7;j++){ ms[A[i][size_t(j)]]+=y[i]; nn[A[i][size_t(j)]]++; } }
     int s=-1; float bs=-1; const float n=float(A.size()); for(int q:V)if(nn[q]&&nn[q]<int(A.size())){ float m=ms[q]/tot, f=float(nn[q])/n, v=.1f*min(m,1-m)+.9f*min(f,1-f); if(v>bs){ bs=v; s=q; } } need(s>=0,"split");
@@ -65,18 +66,19 @@ int main(int c,char**v){
   { ifstream f(c>6?v[6]:"chain.txt"); int k=0; while(k<600&&f>>hmin[k])k++; need(k>96,"no chain row"); }
   map<string,unsigned> OB; { ifstream f(c>5?v[5]:"options.txt"); string k,rest; unsigned b; while(f>>k>>b){ getline(f,rest); need(b>0&&b<512,"at most eight loops"); need(!OB.count(k),"pair twice"); OB[k]=b; } } need(!OB.empty(),"no options");
   vector<string> Ls; { ifstream f(v[1]); string s; while(getline(f,s))if(!s.empty())Ls.push_back(s); } string dir=v[3]; filesystem::create_directories(dir);
-  { string z="finish_groups 1 chunk "+string(v[4]); for(int k:hmin)z+=" "+to_string(k); for(auto&[k,b]:OB)z+=" "+k+" "+to_string(b); z+=" "+to_string(capn)+" "+to_string(GROUP)+" "+to_string(SMALL)+" "+to_string(setsonly)+" "+to_string(getenv("NOKILL")!=nullptr)+" "+to_string(onlyb);
+  { string z="finish_groups 2 chunk "+string(v[4]); for(int k:hmin)z+=" "+to_string(k); for(auto&[k,b]:OB)z+=" "+k+" "+to_string(b); z+=" "+to_string(capn)+" "+to_string(GROUP)+" "+to_string(SMALL)+" "+to_string(setsonly)+" "+to_string(getenv("NOKILL")!=nullptr)+" "+to_string(onlyb);
     u64 h=fnv(14695981039346656037ull,z); for(auto&l:Ls)h=fnv(h,l+"\n"); char b[64]; snprintf(b,64,"run %016llx\n",(unsigned long long)h); runline=b; }
   size_t chunk=size_t(atoi(v[4])), n=(Ls.size()+chunk-1)/chunk; atomic<size_t> nx{0}; vector<thread> P; auto t0=chrono::steady_clock::now(); atomic<u64> leads{0},open{0},alive{0};
   for(int k=0;k<atoi(v[2]);k++)P.emplace_back([&]{ for(;;){ size_t b=nx++; if(b>=n)break; string name=dir+"/f"+to_string(b)+".txt"; if(done_before(name))continue; string out; map<string,array<u64,9>> BL;
     map<string,array<u64,7>> R;
     for(size_t i=b*chunk;i<min(Ls.size(),(b+1)*chunk);i++){ const string&s=Ls[i]; size_t sp=s.find(' '); string key=s.substr(0,sp), wd=s.substr(sp+1); auto it=OB.find(key); need(it!=OB.end(),"pair without options");
-      auto w=make_unique<Walk>(); auto f=make_unique<F>(); int r=atoi(key.c_str()), row=0, cnt=0, p=0; B12 m{}; f->r=r; f->optB=it->second; if(onlyb>=0)f->optB&=1u<<onlyb;
+      auto w=make_unique<Walk>(); auto f=make_unique<F>(); int r=atoi(key.c_str()), row=0, cnt=0, p=0; B12 m{}; f->r=r; f->optB=it->second; if(getenv("CERT")){ f->ba.cert=fopen(getenv("CERT"),"w"); need(f->ba.cert&&Ls.size()==1,"CERT is for one main"); for(int a=0;a<504;a++){ fputs("SUPPORT",f->ba.cert); for(int y=0;y<30;y++)fprintf(f->ba.cert," %d",scl[a][y]); fputs("\n",f->ba.cert); } } if(onlyb>=0)f->optB&=1u<<onlyb;
       for(size_t j=0;j<wd.size();){ int l=wd[j++]-'0'; need(l>=1&&l<=6,"word"); row++; for(int x=0;x<l;x++){ int cc=RC[p][x]; need(!w->vis[cc],"class repeats"); w->mark(cc); m.w[cc>>6]|=1ull<<(cc&63); cnt++; }
         w->wp[row]=p; w->wl[row]=l; int q=RQ[p][l-1], jn=0; if(j<wd.size()&&wd[j]=='['){ for(int y=1;y<5;y++)if(wd.compare(j+1,3,jname[y])==0)jn=y; need(jn>0,"join"); j+=5; } if(j<wd.size())p=j3[jn][q]; }
       need(row==r&&key==to_string(r)+":"+to_string(cnt),"word and pair differ");
       f->comp[0][0]=m; f->nc[0]=1; w->valid=0; w->space(r); vector<int> U(w->V,w->V+w->nv);
       if(U.size()>=7&&(setsonly||(w->keep(r)&&f->room(97-r,U)))){ alive++; for(int b=0;b<9;b++)if(f->optB>>b&1)f->go(0,U,b); }
+      if(f->ba.cert){ fputs("END\n",f->ba.cert); fclose(f->ba.cert); }
       auto&a=R[key]; u64 g[7]={1,f->sets,f->solves,f->tried,f->rows,f->leads,f->open}; for(int y=0;y<7;y++)a[size_t(y)]+=g[y]; leads+=f->leads; open+=f->open; auto&bl=BL[key]; for(int y=0;y<9;y++)bl[size_t(y)]+=f->byloops[y]; if(!f->lines.empty())out+="MAIN "+s+"\n"+f->lines; }
     string head; for(auto&[k2,a]:R){ head+=k2; const char*nm[7]={"mains","sets","solves","tried","rows","leads","open"}; for(int y=0;y<7;y++)head+=string(" ")+nm[y]+" "+to_string(a[size_t(y)]); head+="\n"+k2+" searches by loops"; for(int y=0;y<9;y++)head+=" "+to_string(BL[k2][size_t(y)]); head+="\n"; }
     save(name,head+out+"END\n"); } });
