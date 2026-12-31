@@ -36,7 +36,7 @@ SHA-256 of the sources in `experiments/open_pairs` as git stores them (LF line e
 
 ## 59 to 67 rows
 
-Not complete: part 1735 of 2048 is missing, and of its 8000 pieces these five: 6024, 6271, 6296, 6298, 7827. State of 30 December 2026, 12:00. No main has room so far.
+The zips here lack five of the 8000 pieces of part 1735: 6024, 6271, 6296, 6298, 7827, which the PC had not finished on 30 December 2026, 12:00. They were done in the cloud afterwards, so the search is complete: all 8000 pieces are in `data/open_pairs/parts.tsv.gz` on `main` (run `part1735`). No main has room.
 
 | Zip | Run | Part files | Program | SHA-256 |
 |---|---|---|---|---|
