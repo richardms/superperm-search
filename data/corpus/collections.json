@@ -1,0 +1,963 @@
+{
+ "collections": [
+  {
+   "n": 7,
+   "technique": "flip_relatives",
+   "how": "Four loops of a mirror-pair finish swapped for four others, again and again (written out from the stored lists of loops)",
+   "issues": [
+    86
+   ],
+   "found": "2026-12-24",
+   "relation": "near relative",
+   "strings": "n7/flip_relatives.txt.lzma",
+   "list": "n7/flip_relatives.tsv.lzma",
+   "count": 44665,
+   "by_length": {
+    "5907": 44665
+   },
+   "sha256_unpacked": "a9955e70a9eafc0782815cae7c38b24eae875cddfbdac38c73c74749392f0288",
+   "loose": 0,
+   "published": 0,
+   "stored_before": {
+    "mirror_pairs_many_orders": 314,
+    "four_loop_flip": 10,
+    "mirror_pairs": 1
+   },
+   "sources": [
+    "loops:data/mirror_finish/islands_corpus_path.jsonl.xz",
+    "loops:data/mirror_finish/islands_one_3cycle.jsonl.xz",
+    "loops:data/mirror_finish/islands_three_3cycles.jsonl.xz"
+   ]
+  },
+  {
+   "n": 7,
+   "technique": "early_long",
+   "how": "Strings of 5,911 letters and more from the early experiments: symmetric chains, Pantone-type tests, the annealer from random starts, the starts of two controls",
+   "issues": [
+    48,
+    49,
+    182
+   ],
+   "found": "2026-12-26",
+   "relation": "new",
+   "strings": "n7/early_long.txt.lzma",
+   "list": "n7/early_long.tsv.lzma",
+   "count": 71,
+   "by_length": {
+    "5911": 6,
+    "5912": 9,
+    "5913": 16,
+    "5914": 11,
+    "5916": 7,
+    "5919": 2,
+    "5920": 5,
+    "5924": 2,
+    "5926": 1,
+    "5944": 1,
+    "5951": 1,
+    "5954": 1,
+    "5958": 1,
+    "6015": 1,
+    "6033": 1,
+    "6045": 2,
+    "6239": 1,
+    "6241": 1,
+    "6255": 1,
+    "6270": 1
+   },
+   "sha256_unpacked": "74c231ef56a9f829c958aa1e75438b4ff7cf5dde65aa1ddfe046956861e2ce3a",
+   "loose": 0,
+   "published": 0,
+   "stored_before": {
+    "symmetric_chains": 39,
+    "pantone": 25
+   },
+   "sources": [
+    "data/sym_chains/symmetric_strings.jsonl",
+    "project files: experiments/pantone7/results/fam7.jsonl",
+    "project files: experiments/pantone7/results/hk7_b-2.jsonl",
+    "project files: experiments/pantone7/results/hk7_b0.jsonl",
+    "data/tsp_chain/random_starts_n7.txt",
+    "project files: experiments/tsp_chain/out/n7_t1.best.txt",
+    "data/symbol_reinsert/control.jsonl.gz",
+    "project files: experiments/n7_restrictions_review/yes_1.txt",
+    "project files: experiments/n7_restrictions_review/yes_2.txt",
+    "project files: experiments/n7_restrictions_review/yes_3.txt"
+   ]
+  },
+  {
+   "n": 7,
+   "technique": "tight_forms",
+   "how": "Shorter strings that the annealer's loosely spelled ones give when written tightly",
+   "issues": [
+    49
+   ],
+   "found": "2026-12-28",
+   "relation": "near relative",
+   "strings": "n7/tight_forms.txt.lzma",
+   "list": "n7/tight_forms.tsv.lzma",
+   "count": 10,
+   "by_length": {
+    "5906": 1,
+    "5908": 3,
+    "5909": 6
+   },
+   "sha256_unpacked": "8444b2648e2933ca5f5162b6861dcf7517129d9a598d0ec26c870ef54c8d0a46",
+   "loose": 0,
+   "published": 0,
+   "stored_before": {},
+   "sources": [
+    "tight:gathered"
+   ]
+  },
+  {
+   "n": 7,
+   "technique": "price_walk_long",
+   "how": "Price walks' strings of 5,911 letters and more",
+   "issues": [
+    140,
+    226
+   ],
+   "found": "2026-12-28",
+   "relation": "new",
+   "strings": "n7/price_walk_long.txt.lzma",
+   "list": "n7/price_walk_long.tsv.lzma",
+   "count": 206,
+   "by_length": {
+    "5911": 106,
+    "5912": 69,
+    "5913": 18,
+    "5914": 5,
+    "5915": 1,
+    "5916": 2,
+    "5919": 1,
+    "5920": 1,
+    "5921": 3
+   },
+   "sha256_unpacked": "426480f01425788b89acd75e72c907f5c18dd1a80dfa4d6753c0e07ec35e3704",
+   "loose": 0,
+   "published": 0,
+   "stored_before": {
+    "price_walk": 806
+   },
+   "sources": [
+    "data/price_walk/new_strings.txt",
+    "data/price_walk_harvest/new_strings.txt.xz"
+   ]
+  },
+  {
+   "n": 7,
+   "technique": "third_hop",
+   "how": "Region re-solves in which a third symbol must hop",
+   "issues": [
+    251
+   ],
+   "found": "2026-12-28",
+   "relation": "near relative",
+   "strings": "n7/third_hop.txt.lzma",
+   "list": "n7/third_hop.tsv.lzma",
+   "count": 2,
+   "by_length": {
+    "5907": 2
+   },
+   "sha256_unpacked": "5495641a4693defb87604a2873523fd1a85ae9b0d86b5ae2e3fd625ab0d0017f",
+   "loose": 0,
+   "published": 0,
+   "stored_before": {},
+   "sources": [
+    "data/third_hop/new_strings.txt.xz"
+   ]
+  },
+  {
+   "n": 7,
+   "technique": "band_from_edge",
+   "how": "Price walks into the band of M 420 to 600 from strings at its edge",
+   "issues": [
+    257
+   ],
+   "found": "2026-12-28",
+   "relation": "new",
+   "strings": "n7/band_from_edge.txt.lzma",
+   "list": "n7/band_from_edge.tsv.lzma",
+   "count": 57,
+   "by_length": {
+    "5906": 1,
+    "5907": 6,
+    "5908": 9,
+    "5909": 1,
+    "5910": 3,
+    "5912": 3,
+    "5913": 1,
+    "5914": 1,
+    "5915": 2,
+    "5916": 3,
+    "5917": 4,
+    "5918": 3,
+    "5919": 1,
+    "5923": 3,
+    "5924": 1,
+    "5928": 2,
+    "5929": 2,
+    "5931": 2,
+    "5933": 1,
+    "5934": 1,
+    "5941": 1,
+    "5946": 1,
+    "5951": 1,
+    "5959": 1,
+    "5960": 2,
+    "6087": 1
+   },
+   "sha256_unpacked": "ffd95319341612f0639d89a26bfd3c33e72003e14e8278b9a73d0642271fa9d9",
+   "loose": 0,
+   "published": 0,
+   "stored_before": {},
+   "sources": [
+    "data/band/new_strings.txt.xz"
+   ]
+  },
+  {
+   "n": 7,
+   "technique": "menu_of_ends",
+   "how": "The record's main path with its ends laid one and two letters longer",
+   "issues": [
+    267
+   ],
+   "found": "2026-12-29",
+   "relation": "new",
+   "strings": "n7/menu_of_ends.txt.lzma",
+   "list": "n7/menu_of_ends.tsv.lzma",
+   "count": 6855,
+   "by_length": {
+    "5906": 2504,
+    "5907": 4351
+   },
+   "sha256_unpacked": "d272edbece4a08fa3912878a3aeb2e16441abb8625fe7a94fcbf8a43a7ccfc1e",
+   "loose": 1054,
+   "published": 0,
+   "stored_before": {},
+   "sources": [
+    "data/menu/new_strings.txt.xz"
+   ]
+  },
+  {
+   "n": 7,
+   "technique": "glued_paths",
+   "how": "First part of one main path joined to the last part of another",
+   "issues": [
+    273
+   ],
+   "found": "2026-12-29",
+   "relation": "new",
+   "strings": "n7/glued_paths.txt.lzma",
+   "list": "n7/glued_paths.tsv.lzma",
+   "count": 428,
+   "by_length": {
+    "5906": 428
+   },
+   "sha256_unpacked": "222275105dffebb1f5d916270d365adc9bc12fe11be27c725f334ee3df6f6471",
+   "loose": 0,
+   "published": 0,
+   "stored_before": {},
+   "sources": [
+    "data/glue/new_strings.txt.xz"
+   ]
+  },
+  {
+   "n": 7,
+   "technique": "pantone_menu",
+   "how": "Ends of the Pantone side's main paths laid anew",
+   "issues": [
+    274
+   ],
+   "found": "2026-12-29",
+   "relation": "new",
+   "strings": "n7/pantone_menu.txt.lzma",
+   "list": "n7/pantone_menu.tsv.lzma",
+   "count": 14518,
+   "by_length": {
+    "5906": 1040,
+    "5907": 13478
+   },
+   "sha256_unpacked": "03c0f229f67434211ecaf93c981060f3a4f8b67aa395ae083a0ee1c4fd66d806",
+   "loose": 1411,
+   "published": 0,
+   "stored_before": {},
+   "sources": [
+    "data/pantone_menu/new_strings.txt.xz"
+   ]
+  },
+  {
+   "n": 7,
+   "technique": "gap_walk",
+   "how": "Walk of main paths from the record's side into the gap in M (200 to 299)",
+   "issues": [
+    277
+   ],
+   "found": "2026-12-29",
+   "relation": "new",
+   "strings": "n7/gap_walk.txt.lzma",
+   "list": "n7/gap_walk.tsv.lzma",
+   "count": 5127,
+   "by_length": {
+    "5906": 87,
+    "5907": 5040
+   },
+   "sha256_unpacked": "809e04949af8d799b70c6256cc20f9ec3b8c5479ccc4fbac03a8f06f07121012",
+   "loose": 72,
+   "published": 0,
+   "stored_before": {},
+   "sources": [
+    "data/gap_walk/new_strings.txt.xz"
+   ]
+  },
+  {
+   "n": 7,
+   "technique": "segments",
+   "how": "Whole segments of the record's main path added, dropped or swapped",
+   "issues": [
+    281
+   ],
+   "found": "2026-12-29",
+   "relation": "new",
+   "strings": "n7/segments.txt.lzma",
+   "list": "n7/segments.tsv.lzma",
+   "count": 355,
+   "by_length": {
+    "5906": 79,
+    "5907": 276
+   },
+   "sha256_unpacked": "3f8eaae3dcd57bb9a13a43a24e9286a74dda0b5b09e0699e0d634bc36c37a968",
+   "loose": 8,
+   "published": 0,
+   "stored_before": {},
+   "sources": [
+    "data/segments/new_strings.txt.xz"
+   ]
+  },
+  {
+   "n": 7,
+   "technique": "gap_from_above",
+   "how": "Price walks' strings of 5,908 and 5,909 laid anew shorter, inside the gap in M",
+   "issues": [
+    283
+   ],
+   "found": "2026-12-29",
+   "relation": "new",
+   "strings": "n7/gap_from_above.txt.lzma",
+   "list": "n7/gap_from_above.tsv.lzma",
+   "count": 1298,
+   "by_length": {
+    "5907": 172,
+    "5908": 1126
+   },
+   "sha256_unpacked": "62cf8d5b0f7df786b9958256d352eca34d4569f4477fb7ffa4310246a3cc8bfb",
+   "loose": 0,
+   "published": 0,
+   "stored_before": {},
+   "sources": [
+    "data/gap_up/new_strings.txt.xz"
+   ]
+  },
+  {
+   "n": 7,
+   "technique": "ridge",
+   "how": "Price walks' strings of 5,910 and 5,911 laid anew one letter shorter",
+   "issues": [
+    289
+   ],
+   "found": "2026-12-29",
+   "relation": "new",
+   "strings": "n7/ridge.txt.lzma",
+   "list": "n7/ridge.tsv.lzma",
+   "count": 31018,
+   "by_length": {
+    "5909": 6048,
+    "5910": 24970
+   },
+   "sha256_unpacked": "de16b898810ea0f2e1a6a84e39175a1672e4b6c2970f23bcbb89074c3091395e",
+   "loose": 0,
+   "published": 0,
+   "stored_before": {},
+   "sources": [
+    "data/ridge/new_strings.txt.xz"
+   ]
+  },
+  {
+   "n": 7,
+   "technique": "other_spelling",
+   "how": "Ends laid anew from the reading of the reversed string",
+   "issues": [
+    292
+   ],
+   "found": "2026-12-30",
+   "relation": "new",
+   "strings": "n7/other_spelling.txt.lzma",
+   "list": "n7/other_spelling.tsv.lzma",
+   "count": 5795,
+   "by_length": {
+    "5908": 583,
+    "5909": 2606,
+    "5910": 2606
+   },
+   "sha256_unpacked": "35dc162ade648a47590a95cf9250cf25f789a0b09b034cf1b37b6d57299ee006",
+   "loose": 0,
+   "published": 0,
+   "stored_before": {},
+   "sources": [
+    "data/other_spelling/new_strings.txt.xz"
+   ]
+  },
+  {
+   "n": 7,
+   "technique": "right_of_gap",
+   "how": "Stored strings with M 300 to 399 laid one letter shorter",
+   "issues": [
+    299
+   ],
+   "found": "2026-12-30",
+   "relation": "new",
+   "strings": "n7/right_of_gap.txt.lzma",
+   "list": "n7/right_of_gap.tsv.lzma",
+   "count": 1036,
+   "by_length": {
+    "5907": 1036
+   },
+   "sha256_unpacked": "b03343eeebf558d0f4c722c7f67a831c395d9c87848b00fddd10331e18db214c",
+   "loose": 8,
+   "published": 0,
+   "stored_before": {},
+   "sources": [
+    "data/right_of_gap/new_strings.txt.xz"
+   ]
+  },
+  {
+   "n": 7,
+   "technique": "band_walk_up",
+   "how": "Walk up into the band of M 420 to 600 from the record's side",
+   "issues": [
+    303
+   ],
+   "found": "2026-12-30",
+   "relation": "new",
+   "strings": "n7/band_walk_up.txt.lzma",
+   "list": "n7/band_walk_up.tsv.lzma",
+   "count": 172,
+   "by_length": {
+    "5907": 168,
+    "5908": 1,
+    "5909": 2,
+    "5910": 1
+   },
+   "sha256_unpacked": "f4b3ef0b527dae54ceba789eff7e1a8149972b5e59175021d6a724e6516645b6",
+   "loose": 0,
+   "published": 0,
+   "stored_before": {},
+   "sources": [
+    "data/band_walk/new_strings.txt.xz"
+   ]
+  },
+  {
+   "n": 7,
+   "technique": "walk_down",
+   "how": "Walk down into the band of M 420 to 600 from the Pantone side",
+   "issues": [
+    308
+   ],
+   "found": "2026-12-30",
+   "relation": "new",
+   "strings": "n7/walk_down.txt.lzma",
+   "list": "n7/walk_down.tsv.lzma",
+   "count": 697,
+   "by_length": {
+    "5908": 697
+   },
+   "sha256_unpacked": "86b0e4ea751f815d516868dd1fe98adae768d7837f58151ed546a46c1c65b794",
+   "loose": 0,
+   "published": 0,
+   "stored_before": {},
+   "sources": [
+    "data/walk_down/new_strings.txt.xz"
+   ]
+  },
+  {
+   "n": 7,
+   "technique": "record_glue",
+   "how": "Main paths of the record's side glued with each other",
+   "issues": [
+    305
+   ],
+   "found": "2026-12-30",
+   "relation": "new",
+   "strings": "n7/record_glue.txt.lzma",
+   "list": "n7/record_glue.tsv.lzma",
+   "count": 9892,
+   "by_length": {
+    "5906": 9892
+   },
+   "sha256_unpacked": "3f79415269112323cd0978eb5f5c009bdb00794f7ef659c1156de0f47c30b11d",
+   "loose": 0,
+   "published": 0,
+   "stored_before": {},
+   "sources": [
+    "data/record_glue/new_strings.txt.xz",
+    "data/record_glue/part2_new_strings.txt.xz"
+   ]
+  },
+  {
+   "n": 7,
+   "technique": "pantone_glue",
+   "how": "Main paths of the Pantone side glued with each other",
+   "issues": [
+    309
+   ],
+   "found": "2026-12-30",
+   "relation": "new",
+   "strings": "n7/pantone_glue.txt.lzma",
+   "list": "n7/pantone_glue.tsv.lzma",
+   "count": 25909,
+   "by_length": {
+    "5906": 25909
+   },
+   "sha256_unpacked": "12b3ceb85ffef6dd1e49f046f06a2f5cc93f028fc79576caf8c7ade9ffa47751",
+   "loose": 0,
+   "published": 0,
+   "stored_before": {},
+   "sources": [
+    "data/pantone_glue/new_strings.txt.xz"
+   ]
+  },
+  {
+   "n": 7,
+   "technique": "record_climb",
+   "how": "Glued main paths of the record's side at 5,907, climbing in M",
+   "issues": [
+    320
+   ],
+   "found": "2026-12-30",
+   "relation": "new",
+   "strings": "n7/record_climb.txt.lzma",
+   "list": "n7/record_climb.tsv.lzma",
+   "count": 603,
+   "by_length": {
+    "5907": 603
+   },
+   "sha256_unpacked": "31e33aaab455aa3225309c86722603880f895c0561d3cf365ff19e1060e56a74",
+   "loose": 19,
+   "published": 0,
+   "stored_before": {},
+   "sources": [
+    "project files: new_strings_2026-12-30/record_climb_5907_issue320.txt"
+   ]
+  },
+  {
+   "n": 7,
+   "technique": "plateau_walk",
+   "how": "Walks at equal length at the top of the Pantone side",
+   "issues": [
+    324
+   ],
+   "found": "2026-12-30",
+   "relation": "near relative",
+   "strings": "n7/plateau_walk.txt.lzma",
+   "list": "n7/plateau_walk.tsv.lzma",
+   "count": 2346,
+   "by_length": {
+    "5906": 2346
+   },
+   "sha256_unpacked": "e2c6ad9c6d9ce437ecc7a17a1476ad46a6f63913b95fe4445130c185e9f17758",
+   "loose": 0,
+   "published": 0,
+   "stored_before": {},
+   "sources": [
+    "data/plateau_walk/new_strings.txt.xz"
+   ]
+  },
+  {
+   "n": 7,
+   "technique": "sideways_5905",
+   "how": "Price walks with sideways steps across the 98 older strings of 5,905",
+   "issues": [
+    327
+   ],
+   "found": "2026-12-30",
+   "relation": "near relative",
+   "strings": "n7/sideways_5905.txt.lzma",
+   "list": "n7/sideways_5905.tsv.lzma",
+   "count": 18,
+   "by_length": {
+    "5906": 18
+   },
+   "sha256_unpacked": "77e4f3a5177da48928e448ddf2f5fa22c9e5aa0853e3ad86eefe066d40c57bbd",
+   "loose": 0,
+   "published": 0,
+   "stored_before": {},
+   "sources": [
+    "data/sideways_5905/new_strings.txt.xz"
+   ]
+  },
+  {
+   "n": 7,
+   "technique": "low_m_loops",
+   "how": "One loop more or fewer at 5,906 from the strings with low M",
+   "issues": [
+    328
+   ],
+   "found": "2026-12-31",
+   "relation": "near relative",
+   "strings": "n7/low_m_loops.txt.lzma",
+   "list": "n7/low_m_loops.tsv.lzma",
+   "count": 65,
+   "by_length": {
+    "5906": 8,
+    "5907": 11,
+    "5908": 21,
+    "5909": 6,
+    "5910": 9,
+    "5911": 4,
+    "5912": 3,
+    "5913": 2,
+    "5914": 1
+   },
+   "sha256_unpacked": "8fb4e9c5588f830f69600f4f3ff27d573808e0adc366cb3bce063067a265051f",
+   "loose": 3,
+   "published": 4,
+   "stored_before": {},
+   "sources": [
+    "data/low_m_loops/new_strings.txt.xz"
+   ]
+  },
+  {
+   "n": 7,
+   "technique": "every_m",
+   "how": "Sweeps for a string at every M where none was stored",
+   "issues": [
+    330
+   ],
+   "found": "2026-12-31",
+   "relation": "new",
+   "strings": "n7/every_m.txt.lzma",
+   "list": "n7/every_m.tsv.lzma",
+   "count": 153,
+   "by_length": {
+    "5908": 8,
+    "5909": 12,
+    "5910": 7,
+    "5912": 2,
+    "5915": 6,
+    "5916": 7,
+    "5917": 17,
+    "5918": 8,
+    "5919": 2,
+    "5920": 1,
+    "5921": 1,
+    "5922": 3,
+    "5923": 9,
+    "5924": 4,
+    "5925": 8,
+    "5926": 7,
+    "5927": 3,
+    "5928": 10,
+    "5929": 2,
+    "5930": 6,
+    "5931": 6,
+    "5933": 5,
+    "5934": 2,
+    "5935": 2,
+    "5936": 3,
+    "5945": 1,
+    "5946": 5,
+    "5947": 2,
+    "5948": 4
+   },
+   "sha256_unpacked": "55a63594ff9ac6d877d8c767071dc89bed3eb3ac56edcc6ab72082e8a1f8adfa",
+   "loose": 22,
+   "published": 0,
+   "stored_before": {},
+   "sources": [
+    "data/every_m/new_strings.txt.xz"
+   ]
+  },
+  {
+   "n": 7,
+   "technique": "band_pieces",
+   "how": "Main paths built inside the band of M 455 to 600 by MAP-Elites, then pieces swapped at their four-letter joins",
+   "issues": [
+    333,
+    334
+   ],
+   "found": "2026-12-31",
+   "relation": "new",
+   "strings": "n7/band_pieces.txt.lzma",
+   "list": "n7/band_pieces.tsv.lzma",
+   "count": 66898,
+   "by_length": {
+    "5908": 4827,
+    "5909": 15875,
+    "5910": 27047,
+    "5911": 18454,
+    "5912": 682,
+    "5913": 6,
+    "5927": 7
+   },
+   "sha256_unpacked": "f15fbbe6e59d877f1fc083beb47f652e8c8be6b618be112b33fd0863eddad352",
+   "loose": 3,
+   "published": 0,
+   "stored_before": {},
+   "sources": [
+    "data/band_pieces/new_strings.txt.xz"
+   ]
+  },
+  {
+   "n": 7,
+   "technique": "edges_of_m",
+   "how": "Sweeps and splices at the edges of the stretches of M with equal shortest length",
+   "issues": [
+    335
+   ],
+   "found": "2026-12-31",
+   "relation": "new",
+   "strings": "n7/edges_of_m.txt.lzma",
+   "list": "n7/edges_of_m.tsv.lzma",
+   "count": 341,
+   "by_length": {
+    "5909": 43,
+    "5910": 144,
+    "5911": 154
+   },
+   "sha256_unpacked": "ae4309fb665303f5456ea953438701771871ae1f50b1687652ba137f61348a43",
+   "loose": 0,
+   "published": 0,
+   "stored_before": {},
+   "sources": [
+    "project files: new_strings_2026-12-31/edges_issue335.txt"
+   ]
+  },
+  {
+   "n": 7,
+   "technique": "hump_splices",
+   "how": "Main paths with M 195 to 300 spliced at equal joins",
+   "issues": [
+    339
+   ],
+   "found": "2026-12-31",
+   "relation": "new",
+   "strings": "n7/hump_splices.txt.lzma",
+   "list": "n7/hump_splices.tsv.lzma",
+   "count": 386,
+   "by_length": {
+    "5908": 3,
+    "5910": 383
+   },
+   "sha256_unpacked": "6bcf4df048f46e50d0ff9ea06f5c6bb7f3bb7ca82609db8a2a11fc3cee5caa92",
+   "loose": 0,
+   "published": 0,
+   "stored_before": {},
+   "sources": [
+    "project files: new_strings_2026-12-31/hump_issue339.txt"
+   ]
+  },
+  {
+   "n": 7,
+   "technique": "two_halves",
+   "how": "Two halves of known main paths of 5,906 joined by the five-letter join [54321]",
+   "issues": [
+    340
+   ],
+   "found": "2026-12-31",
+   "relation": "new",
+   "strings": "n7/two_halves.txt.lzma",
+   "list": "n7/two_halves.tsv.lzma",
+   "count": 32896,
+   "by_length": {
+    "5906": 32896
+   },
+   "sha256_unpacked": "0f9fc4574ce5a1d38314281d4960fc23f75639b5b3bb99a442c1eb52c3f47371",
+   "loose": 0,
+   "published": 0,
+   "stored_before": {},
+   "sources": [
+    "project files: new_strings_2026-12-31/halves_issue340.txt.xz"
+   ]
+  },
+  {
+   "n": 7,
+   "technique": "deep_exchange",
+   "how": "Exchange walk on whole strings: up to six steps out, cheaper ones in",
+   "issues": [
+    341
+   ],
+   "found": "2026-12-31",
+   "relation": "near relative",
+   "strings": "n7/deep_exchange.txt.lzma",
+   "list": "n7/deep_exchange.tsv.lzma",
+   "count": 27623,
+   "by_length": {
+    "5906": 10571,
+    "5907": 5410,
+    "5908": 3877,
+    "5909": 5328,
+    "5910": 1878,
+    "5911": 437,
+    "5912": 122
+   },
+   "sha256_unpacked": "5708eebd6c7eb6cb7fe30461462386789a1a6e20188ca16ebd6f48eac51ac1f2",
+   "loose": 3,
+   "published": 13,
+   "stored_before": {
+    "record_climb": 120
+   },
+   "sources": [
+    "project files: new_strings_2026-12-31/exchange_issue341.txt.xz"
+   ]
+  },
+  {
+   "n": 7,
+   "technique": "launay_family",
+   "how": "The family of Julien Launay's W-0500 (Superpermutation Almanac, CC BY 4.0): every finish of its 250 main paths, both walks of each whole 3-cycle, and exchange walks",
+   "issues": [
+    344
+   ],
+   "found": "2026-12-31",
+   "relation": "near relative",
+   "strings": "n7/launay_family.txt.lzma",
+   "list": "n7/launay_family.tsv.lzma",
+   "count": 21990,
+   "by_length": {
+    "5905": 21990
+   },
+   "sha256_unpacked": "de5b5f590e29424efafe6f018d6482525a6b5b7dcd95d6f11ec92ad22077af13",
+   "loose": 0,
+   "published": 2,
+   "stored_before": {},
+   "sources": [
+    "project files: new_strings_2026-12-31/launay_family_5905.txt.xz"
+   ]
+  },
+  {
+   "n": 8,
+   "technique": "symbol_reinsert_starts",
+   "how": "Strings of eight symbols on which the reinsertion of a symbol was tried",
+   "issues": [
+    182
+   ],
+   "found": "2026-12-26",
+   "relation": "near relative",
+   "strings": "n8/symbol_reinsert_starts.txt.lzma",
+   "list": "n8/symbol_reinsert_starts.tsv.lzma",
+   "count": 2,
+   "by_length": {
+    "46173": 1,
+    "46174": 1
+   },
+   "sha256_unpacked": "ebbf3269bc858233efbb2906d78807d6dd1cb356cb137a65e62b50bad5cdffda",
+   "loose": 0,
+   "published": 1,
+   "stored_before": {},
+   "sources": [
+    "data/symbol_reinsert/n8_46173.txt.gz",
+    "data/symbol_reinsert/n8_46174.txt.gz"
+   ]
+  },
+  {
+   "n": 8,
+   "technique": "deep_exchange",
+   "how": "Exchange walk on whole strings, from the pieces of the published record joined again",
+   "issues": [
+    343
+   ],
+   "found": "2026-12-31",
+   "relation": "near relative",
+   "strings": "n8/deep_exchange.txt.lzma",
+   "list": "n8/deep_exchange.tsv.lzma",
+   "count": 31589,
+   "by_length": {
+    "46173": 31589
+   },
+   "sha256_unpacked": "2933e56495e0c1bb35887ebd802a596ac3b078fd6f0142db4eac2a79b3a55309",
+   "loose": 0,
+   "published": 3,
+   "stored_before": {
+    "symbol_reinsert_starts": 1
+   },
+   "sources": [
+    "project files: new_strings_2026-12-31/n8_46173_issue343.txt.xz"
+   ]
+  },
+  {
+   "n": 8,
+   "technique": "path_evolution",
+   "how": "Evolution of main paths in which whole islands of 42 1-cycles come loose and are tied again, then an exact finish",
+   "issues": [
+    348
+   ],
+   "found": "2026-12-31",
+   "relation": "new",
+   "strings": "n8/path_evolution.txt.lzma",
+   "list": "n8/path_evolution.tsv.lzma",
+   "count": 7436,
+   "by_length": {
+    "46173": 7436
+   },
+   "sha256_unpacked": "a81418ad3e69903b64eb492bbdf105fcb095df5ab5fd057577f7eafddf4a7a01",
+   "loose": 0,
+   "published": 0,
+   "stored_before": {},
+   "sources": [
+    "project files: new_strings_2026-12-31/n8_46173_evolution.txt.xz"
+   ]
+  },
+  {
+   "n": 10,
+   "technique": "map_elites_plans",
+   "how": "MAP-Elites on plans of walks from a starting plan with the record's symmetry. Ties the record; published by Richard as W-0505 on the Superpermutation Almanac",
+   "issues": [
+    342,
+    345
+   ],
+   "found": "2026-12-31",
+   "relation": "new",
+   "strings": "n10/map_elites_plans.txt.lzma",
+   "list": "n10/map_elites_plans.tsv.lzma",
+   "count": 1,
+   "by_length": {
+    "4034842": 1
+   },
+   "sha256_unpacked": "d2d3f21798e652f967261304a5d2ce17755b1c48c1b42820bd11bde2738b45c5",
+   "loose": 0,
+   "published": 0,
+   "stored_before": {},
+   "sources": [
+    "project files: experiments/n10_map_elites/n10_4034842_tie.txt"
+   ]
+  },
+  {
+   "n": 7,
+   "technique": "tight_forms_packed",
+   "how": "Shorter strings that loosely spelled ones of the packed files give when written tightly",
+   "issues": [
+    330
+   ],
+   "found": "2026-12-31",
+   "relation": "near relative",
+   "strings": "n7/tight_forms_packed.txt.lzma",
+   "list": "n7/tight_forms_packed.tsv.lzma",
+   "count": 6,
+   "by_length": {
+    "5910": 1,
+    "5919": 1,
+    "5928": 1,
+    "5932": 1,
+    "5934": 1,
+    "5946": 1
+   },
+   "sha256_unpacked": "e4bb85930a8d2466ef0e541e067cb5c3b573ada5f7e77ca52b9186cdaacdfb7c",
+   "loose": 0,
+   "published": 0,
+   "stored_before": {},
+   "sources": [
+    "tight:packed"
+   ]
+  }
+ ]
+}
