@@ -61,15 +61,9 @@ def keyed(route: str, L: int, delta: int, codes, strip: int):
     """(extension, key) for every extension of a route, both ends, as `extend.candidates` lays them (the key: a digest
     of the 1-cycles in order)."""
     import extend as E
-    from superperm.routes import mirror, parse, unparse
+    from superperm.routes import mirror
     for text in (route, mirror(route)):
-        rows = parse(text)
-        want = delta
-        if strip:
-            want += sum(d - 5 for d, j in rows[-strip:]) - sum(5 for d, j in rows[-strip - 1:-1] if len(j) == 4)
-            rows = rows[:-strip]
-            rows[-1] = (rows[-1][0], "")
-            text = unparse(rows)
+        text, want = E.cut_end(text, strip, delta)
         yield from E.extensions(text, L, want, codes, True)
 
 
