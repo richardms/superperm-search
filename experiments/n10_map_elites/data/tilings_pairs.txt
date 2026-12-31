@@ -1,0 +1,25 @@
+g030_60 pairs 1843 {'uncoverable': 920, 'INFEASIBLE': 923} 2s
+g030_190 pairs 4681 {'uncoverable': 2198, 'INFEASIBLE': 2483} 9s
+g030_43 pairs 8643 {'uncoverable': 4225, 'INFEASIBLE': 4418} 21s
+g024_99 pairs 5088 {'uncoverable': 1846, 'INFEASIBLE': 3242} 32s
+g024_66 pairs 2067 {'uncoverable': 672, 'INFEASIBLE': 1395} 9s
+g024_193 pairs 125 {'uncoverable': 48, 'INFEASIBLE': 77} 0s
+g024_181 pairs 1000 {'uncoverable': 522, 'INFEASIBLE': 478} 3s
+g024_70 pairs 4805 {'uncoverable': 1585, 'INFEASIBLE': 3220} 59s
+g024_161 pairs 493 {'uncoverable': 473, 'INFEASIBLE': 20} 0s
+g024_180 pairs 2379 {'uncoverable': 845, 'INFEASIBLE': 1534} 14s
+g024_148 pairs 1147 {'uncoverable': 1055, 'INFEASIBLE': 92} 0s
+g024_144 pairs 413 {'uncoverable': 267, 'INFEASIBLE': 146} 1s
+g024_155 pairs 5088 {'uncoverable': 2128, 'INFEASIBLE': 2960} 20s
+g024_135 pairs 4785 {'uncoverable': 1193, 'INFEASIBLE': 3592} 52s
+  2833.6 g024_91 Q 2688 walks 52 {(63, 42): 16, (112, 56): 36}
+g024_91 pairs 9373 {'uncoverable': 966, 'INFEASIBLE': 8406, 'OPTIMAL': 1} 219s
+g020_170 pairs 7141 {'uncoverable': 2600, 'INFEASIBLE': 4541} 40s
+g024_67 pairs 8385 {'uncoverable': 1054, 'INFEASIBLE': 7307, 'not tried': 24} 280s
+g020_116 pairs 6210 {'uncoverable': 2103, 'INFEASIBLE': 4107} 63s
+g018_182 pairs 1353 {'uncoverable': 1277, 'INFEASIBLE': 76} 0s
+g018_115 pairs 1479 {'uncoverable': 949, 'INFEASIBLE': 530} 2s
+g018_97 pairs 4599 {'uncoverable': 1677, 'INFEASIBLE': 2922} 41s
+g018_113 pairs 3315 {'uncoverable': 1745, 'INFEASIBLE': 1570} 25s
+g021_42 pairs 11433 {'uncoverable': 1358, 'INFEASIBLE': 7230, 'not tried': 2845} 280s
+g020_141 pairs 13496 {'uncoverable': 2556, 'INFEASIBLE': 8233, 'not tried': 2707} 280s

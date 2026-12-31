@@ -7,7 +7,7 @@ struct El{int Q=1<<20,T=0,s7=0,rl=0;long use=0;float gain=0;int16_t a[L];int8_t 
 map<int,El> ar;int Q,T,rl,s7;int pr[L];char org_;string dir;int id;vector<P> H;
 int tb(int t){return t<=12?t:t<=60?12+(t-12)/4:24+(int)(8*log2(t/60.0));}int sb(int s){return s==0?0:1+(int)(1.5*log2((double)s));}
 int n5;int key(){n5=0;for(int l=0;l<L;l++)n5+=at[l]>=0&&val[l]<6;return tb(T)*2000+sb(s7+(rl+6)/7)*100+min(n5/3,30);}
-void walksinfo(){s7=0;for(int w=0;w<W;w++)if(wb[w+1]-wb[w]==7){bool e=true;for(int i=wb[w];i<wb[w+1];i++)if(val[atg[i]]!=8)e=false;s7+=e;}
+bool iw[L+1];void walksinfo(){s7=0;for(int w=0;w<W;w++)iw[w]=wT[w]==7;for(int i=0;i<nS;i++)iw[wk[atg[SP[i]]]]=false;for(int w=0;w<W;w++)s7+=iw[w]; // s7: untouched closed walks of any length, 7 small pieces each
  for(int l=0;l<L;l++)if(at[l]>=0)pr[LP[G[at[l]][val[l]]]]=l;}
 void rebuild(){build();walksinfo();}
 void full(){Q=0;for(int l=0;l<L;l++)if(at[l]>=0)Q+=8-val[l];T=stateT(&rl);rebuild();}
@@ -52,8 +52,8 @@ int main(int c,char**a){init("/dev/null",a[1]);{ifstream f(a[2]);string s;while(
   int bk=-1;long bu=1L<<60;for(int z=0;z<3;z++){auto it=ar.begin();advance(it,ri(ar.size()));if((burst&1)&&z<2&&fit(it->second.Q,it->second.rl+7*it->second.s7)+it->second.T>best+60){it=ar.begin();advance(it,ri(ar.size()));}if(it->second.use<bu){bu=it->second.use;bk=it->first;}}
   El&e=ar[bk];e.use++;load(e);burst++;double Tm=.25*pow(12.,ur()),A=.85+.4*ur();int len=20+ri(150),fail=0;double pt=.15+.4*ur(),pc=.15;
   for(int s=0;s<len&&fail<400;s++){double u=ur();int mv=u<pt?1:u<pt+pc?2:0;mvT[mv]++;n_=0;bool ok=mv==0?mswap():mv==1?mtrip(A):mcross();if(!ok||!n_){fail++;continue;}
-   int dr,dq=dcost(dr);double lim=-Tm*log(ur()+1e-300);int ts=0;{static int ws[L],wz=0;wz++;for(int i=0;i<n_;i++){int l=sl[i];if(oa[i]<0)continue;int w=wk[l];if(ws[w]!=wz&&wb[w+1]-wb[w]==7){ws[w]=wz;ts++;}}}
-   double f0=dq+PX*dr-PX*7*ts;if(f0+A*(1-T)>lim){und();fail++;continue;}int t=fastT(n_,sl,oa,ov);if(!(evs++&0x3ff)){int z,y=stateT(&z);if(y!=t||z!=rl+dr){printf("MISMATCH %d %d move %d\n",y,t,mv);return 1;}}
+   int dr,dq=dcost(dr);double lim=-Tm*log(ur()+1e-300);int ts=0,mv0sw=0;{static int ws[L],wz=0;wz++;for(int i=0;i<n_;i++){int l=sl[i];if(oa[i]<0)continue;int w=wk[l];if(ws[w]!=wz&&iw[w]){ws[w]=wz;ts++;}if(at[l]>=0){int q=LP[G[at[l]][0]];if(at[q]==G[at[l]][0]&&iw[wk[q]]&&ws[wk[q]]!=wz){ws[wk[q]]=wz;mv0sw++;}}}}
+   double f0=dq+PX*dr-PX*7*(ts+(ts?0:0))-PX*7*mv0sw;if(f0+A*(1-T)>lim){und();fail++;continue;}int t=fastT(n_,sl,oa,ov);if(!(evs++&0x3ff)){int z,y=stateT(&z);if(y!=t||z!=rl+dr){printf("MISMATCH %d %d move %d\n",y,t,mv);return 1;}}
    if(f0+A*(t-T)>lim){und();fail++;continue;}int s0_=s7;rebuild();if(dq+PX*dr+PX*7*(s7-s0_)+A*(t-T)>lim){und();rebuild();fail++;continue;}mvA[mv]++;acs++;Q+=dq;T=t;rl+=dr;fail=0;if(insert())mvI[mv]++;}
   if(el()>nextm){nextm+=20;dump();merge();}
   if(el()>nextp||el()>=sec){nextp+=60;printf("%4.0fs id %d cells %zu best %d (%d+%d) bursts %ld evals %ld accepted %ld new %ld improved %ld | swaps %ld/%ld/%ld trips %ld/%ld/%ld parts %ld/%ld/%ld\n",el(),id,ar.size(),best,bQ,bT,burst,evs,acs,ins,imp,mvT[0],mvA[0],mvI[0],mvT[1],mvA[1],mvI[1],mvT[2],mvA[2],mvI[2]);fflush(stdout);}}

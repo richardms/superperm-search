@@ -1,40 +1,50 @@
-# MAP-Elites and better starting plans at n = 10 (issues 345 and 342)
+# MAP-Elites and starting plans at n = 10 (issues 345 and 342)
 
-Goal: a string on 10 symbols shorter than 4,034,842 letters. **Not reached.** The model (rows, cost Q, pieces T) is explained in
-[`../n10_swaps`](../n10_swaps/README.md). With the cheapest possible joining the length is 4,032,007 + Q + T - 1, so the record is Q + T = 2,836
-and a new one needs 2,835.
+**Result: a new string of 4,034,842 letters, which ties the record** (W-0483, Bruno Bucciotti, 29 December 2026; still the shortest on
+superpermutations.com on 31 December). None shorter. The string is `data/tie_4034842_word.txt.xz`, its plan `data/tie_4034842_plan.sel`.
+Two separate programs (`verify.cpp` and a few lines of Python) find all 3,628,800 permutations in it. SHA-256 of the unpacked file:
+`a9f437dde6e1d1123ac84f4ef304b5504adff89ab7d258fbf7a684bd3141176c`.
+
+It is not the known string renamed: over all 40,320 renamings of the eight letters and the reversal, its plan shares at most about 4,213 of the
+5,040 rows with W-0483, and similar numbers with W-0482 and W-0479 (`same.py`; it tests a sample of rows first, so the maximum is approximate).
+It was found from a different symmetric plan, without the record as input. The kind of plan, the starting group of symmetries and the walk types
+were learnt from the published strings of Andrei Teodorescu and Bruno Bucciotti, and the model is Jay Pantone's construction.
+
+The model (rows, cost Q, pieces, J) is explained in [`../n10_swaps`](../n10_swaps/README.md): length = 4,032,007 + Q + J. The tie has Q 2,832, 4 pieces, J 3.
 
 ## MAP-Elites (`me.cpp`)
-The archive keeps the cheapest plan for each number of pieces, each number of untouched short walks and each number of rows shorter than 6.
-Moves: small swaps; round trips that join up to 120 walks, found afresh on the plan as it is; and connected parts of the difference to another
-plan of the archive, under a random relabelling. The piece count is compared with a full count every 1,024 evaluations.
+The archive keeps the cheapest plan for each number of pieces, each number of untouched walks and each number of rows shorter than 6.
+Moves: small swaps; round trips that join up to 120 walks, found afresh on the plan as it is; connected parts of the difference to another plan
+of the archive, under a random relabelling. The piece count is compared with a full count every 1,024 evaluations.
 
-An untouched 7-row walk gives 7 pieces and a loop without a row gives 1. These cost about 1.4 letters each to join instead of 1 (taken from
-Halfar's published plan: Q 2,352, 350 pieces, J 495), so the score adds 0.435 for each. A first run without this looked like a record and was not.
+| start (cost 2,688) | time | best | real string |
+|---|---|---|---|
+| `start_2688_3.sel` with `start_2688_0.sel` | 20 min, 2 cores (tie seen by minute 13) | Q 2,832, 4 pieces, both seeds the same plan | **4,034,842** |
+| `start_2688_2.sel`, the record's own base | 20 min, 2 cores | Q 2,832, 6 pieces | 4,034,847 |
+| `start_2688_0.sel` alone, older score | 100 s, 2 cores | Q 2,872, 16 pieces | not built |
+| the empty plan, older score | 105 s, 4 cores | far off | not built |
 
-| start | time | best score |
-|---|---|---|
-| the record's bare symmetric plan (Q 2,688), and two other plans of the same cost | 25 min, 3 cores, 29.9 million plans counted | 2,837 (Q 2,824, 13 pieces) |
-| the same archive with the three latest record plans added | 3 min, 2 cores | 2,836, the record's own level |
-| Halfar's plan and a tiled plan of the same cost | 25 min, 1 core, 16.2 million | about 2,848, where it started |
-| all good starting plans together (1,680, 2,016, 2,352, 2,688) | 4 min, 4 cores | 2,837, from the record's bare plan; plans grown from the 1,680 and 2,016 starts stay above 3,000 |
-| the empty plan | 105 s, 4 cores | 6,672 |
-
-What this says: the control gets within one letter of the record without being shown it, but not to the record. The older search with a hand-made
-list of joins (`../n10_swaps/units.cpp`) does reach 2,836. From nothing MAP-Elites gets nowhere in this time: it needs a good starting plan.
+**The score.** J is at least pieces - 1, but often more. A closed walk that nothing has touched leaves seven tiny pieces, and these cost about 1.4
+letters each. The first version charged this only for walks of 7 rows. It then reported Q 2,816 with 18 pieces as "2,834, below the record", and
+Q 2,824 with 13 pieces as one letter above it. Built for real, both give 4,034,853 (`build.py`; `join.cpp` shows that no path of 17 or 18 letters meets
+the 18 pieces). Always build the string before believing a score. `build.py` gives a valid string, not always the shortest from a plan.
 
 ## Starting plans
-- `plan2.cpp`, `exact.py`: symmetric plans that also keep the forwards-backwards symmetry. With the record's group and no walk shorter than 30 rows,
-  `exact.py` finds a plan with Q 2,688 and 52 walks from nothing in 90 seconds. It has the walk lengths of the record's plan but is a different plan,
-  and the same joining run ends at 2,929 instead of 2,836. Starting from the record's plan with less symmetry or more row lengths: nothing cheaper in
-  110 seconds a case. Other groups (orders 18 and up, not all of them, 40 to 75 seconds each): nothing near 2,688. Time limits, not proofs.
-- `tiles.cpp`, `cols.cpp`, `cover.py`: all closed walks of rows 6 and 8 made of a repeated unit of up to 28 rows with a cost per row of at most 0.6
-  (7,597 kinds, `data/closed_walks.txt.xz`), then exact tilings of the 5,040 loops, for groups of order 20 and up. Best: Q 1,680 with 192 walks and
-  Q 2,352 with 96 walks. 14 of the 60 groups ran out of time without a tiling.
-- `dfs3.cpp`, `iter.py`: round trips on a plan with more than 64 walks. The older `dfs2.cpp` marked walks in 64 bits and was wrong there, so the 2,968
-  reported earlier for the 1,680 plan was too high: it reaches Q 2,194 with 659 pieces (Q + T = 2,853). It then stalls, and 88 short walks are left.
+Every good plan so far is a tiling of the 5,040 loops by closed walks made of a repeated unit. `tiles.cpp` lists such walks of rows 6 and 8 (units of
+up to 22 rows with (cost + 3.5) / rows at most 0.75, up to 28 rows at most 0.60: 11,660 kinds), `cols.cpp` places them under a group.
+Score here: Q + 2.8 for each walk (10 for an untouched 7-row walk); the record's base has 2,834.
+
+- With the record's group and its two walk types (112 rows of cost 56, 63 of cost 42) there are **exactly 4** tilings (`tilenum.py`, search complete). One is
+  the record's base. All four are different under renaming and reversal. Two join well (2 and 3), two badly.
+- Groups of order 36 to 180: 31 of 32 solved to the end, none below 2,966 except where no tiling exists at all (`data/tilings_large_groups.txt`). Order 42 ran out of time.
+- 24 groups of order 18 to 30, every pair of walk types with 30 rows or more (`two.py`, limit 3,000): only the record's pair works. Three groups were not finished
+  (`data/tilings_pairs.txt`). Tilings with three or more walk types are open.
+- These statements hold for this list of walks, not for all plans. `exact.py` (no walk list) found nothing cheaper either, with time limits.
+
+Older results on the 1,680 and 2,352 plans: `dfs3.cpp`, `iter.py`, `cover.py`. The 1,680 plan gets to Q 2,194 with 659 pieces and stalls.
 
 ## Run it
-    g++ -std=c++17 -O3 -march=native -w -o me me.cpp ; xz -dk data/small_swaps.txt.xz ; mkdir out
-    ./me data/small_swaps.txt data/relabellings.txt out 0 40 100 data/start_record_base.sel      # id 0, seed 40, 100 seconds
-    python3 chk.py 10 out/best_0.sel
+    g++ -std=c++17 -O3 -march=native -w -o me me.cpp ; g++ -O2 -o verify verify.cpp ; xz -dk data/small_swaps.txt.xz ; mkdir out
+    ./me data/small_swaps.txt data/relabellings.txt out 0 290 1200 data/start_2688_3.sel data/start_2688_0.sel   # id, seed, seconds
+    python3 build.py out/best_0.sel word.txt 40 && ./verify word.txt
+Runs depend on the speed of the machine and on the other processes sharing `out`, so a seed does not repeat exactly.

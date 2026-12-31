@@ -110,7 +110,7 @@ the technique that made each one. Compared with the superpermutators collection 
 
 | Note | Result |
 |---|---|
-| [MAP-Elites at n = 10](experiments/n10_map_elites/README.md) | From the record's bare plan it gets within one letter of the record, never below. New starting plans, none that joins as well |
+| [MAP-Elites at n = 10](experiments/n10_map_elites/README.md) | A new string of 4,034,842 letters, which ties the record from a different symmetric plan. None shorter |
 | [Swap and re-join at n = 10](experiments/n10_swaps/README.md) | The 4,034,842 string is a symmetric plan plus 16 joins. Swapping small pieces and choosing the joins again gives the same length, never a shorter one. Not a proof |
 | [Restrictions at 5,904](docs/n7_restrictions/README.md) | What a string of 5,904 would have to look like, and which cases are left. This line of work has its own words and its own notes |
 | [Every main path of the record's make](docs/every_path.md) | No finish at the 5,904 level up to 58 rows. The 5,905 level is done in part |

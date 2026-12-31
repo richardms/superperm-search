@@ -1,0 +1,39 @@
+m_g180_32 empty.sel 4 hint covers 0 of 28 0.0 INFEASIBLE 
+m_g168_34 empty.sel 754 hint covers 28 of 30 6720.0 OPTIMAL -> 2966.4000000000005 bound 2966 Q 2352 {(105, 56): 24, (91, 42): 24, (7, 0): 48}
+m_g144_68 empty.sel 7 hint covers 0 of 35 0.0 OPTIMAL -> 7200.0 bound 7200 Q 0 {(7, 0): 720}
+m_g120_90 empty.sel 283 hint covers 7 of 42 1200.0 OPTIMAL -> 7200.0 bound 7200 Q 0 {(7, 0): 720}
+m_g120_48 empty.sel 112 hint covers 42 of 42 7200.0 OPTIMAL -> 3696.0 bound 3696 Q 3360 {(42, 28): 120}
+m_g120_31 empty.sel 18 hint covers 0 of 42 0.0 OPTIMAL -> 7200.0 bound 7200 Q 0 {(7, 0): 720}
+m_g120_177 empty.sel 66 hint covers 0 of 42 0.0 INFEASIBLE 
+m_g120_120 empty.sel 185 hint covers 0 of 42 0.0 INFEASIBLE 
+m_g120_100 empty.sel 50 hint covers 0 of 42 0.0 OPTIMAL -> 7200.0 bound 7200 Q 0 {(7, 0): 720}
+m_g072_96 empty.sel 361 hint covers 42 of 70 4320.0 OPTIMAL -> 7200.0 bound 7200 Q 0 {(7, 0): 720}
+m_g072_165 empty.sel 82 hint covers 14 of 70 1440.0 OPTIMAL -> 7200.0 bound 7200 Q 0 {(7, 0): 720}
+m_g072_146 empty.sel 45 hint covers 63 of 70 6480.0 OPTIMAL -> 7200.0 bound 7200 Q 0 {(7, 0): 720}
+m_g072_163 empty.sel 153 hint covers 42 of 70 4320.0 INFEASIBLE 
+m_g072_121 empty.sel 58 hint covers 42 of 70 4320.0 OPTIMAL -> 7200.0 bound 7200 Q 0 {(7, 0): 720}
+m_g060_41 empty.sel 3708 hint covers 42 of 84 3600.0 OPTIMAL -> 3081.6 bound 3082 Q 1680 {(7, 0): 120, (55, 20): 48, (65, 30): 24}
+m_g060_26 empty.sel 520 hint covers 0 of 84 0.0 OPTIMAL -> 3696.0 bound 3696 Q 3360 {(42, 28): 120}
+m_g060_169 empty.sel 2746 hint covers 63 of 84 5400.0 INFEASIBLE 
+m_g060_137 empty.sel 512 hint covers 28 of 84 2400.0 INFEASIBLE 
+m_g060_118 empty.sel 850 hint covers 56 of 84 4800.0 INFEASIBLE 
+m_g048_75 empty.sel 50 hint covers 0 of 105 0.0 OPTIMAL -> 4771.199999999999 bound 4771 Q 1344 {(7, 0): 336, (112, 56): 24}
+m_g048_189 empty.sel 1896 hint covers 63 of 105 4320.0 INFEASIBLE 
+m_g048_162 empty.sel 176 hint covers 14 of 105 960.0 OPTIMAL -> 5798.4 bound 5798 Q 1344 {(7, 0): 432, (42, 28): 48}
+m_g048_153 empty.sel 285 hint covers 98 of 105 6720.0 OPTIMAL -> 5318.4 bound 5318 Q 1344 {(51, 30): 32, (7, 0): 384, (45, 24): 16}
+m_g036_89 empty.sel 116 hint covers 0 of 140 0.0 OPTIMAL -> 7200.0 bound 7200 Q 0 {(7, 0): 720}
+m_g036_54 empty.sel 1446 hint covers 28 of 140 1440.0 OPTIMAL -> 3556.8 bound 3557 Q 2016 {(112, 56): 36, (7, 0): 144}
+m_g036_184 empty.sel 836 hint covers 0 of 140 0.0 OPTIMAL -> 6148.8 bound 6149 Q 1008 {(7, 0): 504, (42, 28): 36}
+m_g036_168 empty.sel 2012 hint covers 63 of 140 3240.0 OPTIMAL -> 7200.0 bound 7200 Q 0 {(7, 0): 720}
+m_g036_139 empty.sel 2978 hint covers 84 of 140 4320.0 OPTIMAL -> 6148.8 bound 6149 Q 1008 {(42, 28): 36, (7, 0): 504}
+m_g042_63 empty.sel 6691 hint covers 63 of 120 3780.0 FEASIBLE -> 5553.6 bound 1825 Q 1176 {(7, 0): 426, (51, 30): 28, (45, 24): 14}
+m_g036_129 empty.sel 106 hint covers 49 of 140 2520.0 INFEASIBLE 
+m_g036_111 empty.sel 4140 hint covers 112 of 140 5760.0 OPTIMAL -> 5378.4 bound 5378 Q 1008 {(7, 0): 432, (112, 56): 18}
+m_g036_103 empty.sel 1321 hint covers 84 of 140 4320.0 OPTIMAL -> 7200.0 bound 7200 Q 0 {(7, 0): 720}
+m_g030_60 empty.sel 2388 hint covers 0 of 168 0.0 INFEASIBLE 
+m_g030_190 empty.sel 5372 hint covers 91 of 168 3900.0 INFEASIBLE 
+m_g030_43 empty.sel 7628 hint covers 112 of 168 4800.0 UNKNOWN 
+m_g024_99 empty.sel 10980 hint covers 210 of 210 7200.0 FEASIBLE -> 5318.4 bound 1866 Q 1344 {(7, 0): 384, (51, 30): 16, (39, 18): 8, (45, 24): 16, (63, 42): 8}
+m_g024_91 empty.sel 32114 hint covers 119 of 210 4080.0 FEASIBLE -> 5318.4 bound 1711 Q 1344 {(7, 0): 384, (45, 24): 16, (51, 30): 32}
+m_g024_70 empty.sel 16412 hint covers 105 of 210 3600.0 FEASIBLE -> 7200.0 bound 1627 Q 0 {(7, 0): 720}
+m_g024_66 empty.sel 5712 hint covers 210 of 210 7200.0 OPTIMAL -> 3556.8 bound 3557 Q 2016 {(112, 56): 36, (7, 0): 144}
