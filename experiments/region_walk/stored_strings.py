@@ -6,7 +6,8 @@ Reads every file under data/ (gzip and xz unpacked; in `.npz` files each element
 a one-byte integer array, as a line of its own, other members as Latin-1 and UTF-32 text), takes every word of
 exactly LENGTH digits 1 to N, and writes the
 canonical forms (`region_novel.canon`) of those that are superpermutations of N symbols, one class a line, sorted by
-sha256 as `family_relink.family` numbers them.  The list is what `lagrange_sweep.py --known` excludes in a harvest of
+sha256 as `family_relink.family` numbers them.  The packed part of data/corpus (`.lzma` files, see
+`gather_corpus/bulk.py`) is read through its list, `collections.json`; `texts` and `contents` do not unpack it.  The list is what `lagrange_sweep.py --known` excludes in a harvest of
 other strings of that length.  Strings that the data holds only by name or by main path are not in it; check new
 strings by name as well (as `tests/test_family_relink.py` does).
 """
@@ -109,6 +110,12 @@ def stored(length: int, n: int = 7, root: Path = ROOT, skip=()) -> list:
             for t in texts(p):
                 words.update(pat.findall(t))
     keys = {N.canon(w) for w in words if len(set(w)) == n and N.is_superpermutation(w, n)}
+    listed = root / "data" / "corpus" / "collections.json"
+    for c in json.loads(listed.read_text())["collections"] if listed.exists() else ():
+        p = listed.parent / c["strings"]
+        if c["n"] == n and str(length) in c["by_length"] and p.resolve() not in skip:
+            with lzma.open(p, "rt") as fh:                          # checked and canonical when they were packed
+                keys.update(w for w in map(str.strip, fh) if len(w) == length)
     return sorted(keys, key=lambda k: hashlib.sha256(k.encode()).hexdigest())
 
 

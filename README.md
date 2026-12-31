@@ -55,9 +55,9 @@ lengths = route_lengths_torch(routes, Wt)   # routes: (chains, 5040) tensor -> (
 Most notes name their tools in `experiments/`, their data in `data/` and their
 tests. "New" means that a string was not in this repository before.
 
-All strings up to 5,910 characters are gathered in [`data/corpus`](data/corpus/README.md): 7,682 of them, with
-the technique that made each one. Compared with the superpermutators collection and the 98 published strings of
-5,905, 109 of the 4,806 gathered from the notes below had been published before.
+All strings we found are gathered in [`data/corpus`](data/corpus/README.md) with the technique that made each one:
+309,118 of seven symbols (21,997 of the record length 5,905), 39,027 of eight and one of ten. Its lists also say which
+of them other people had published before.
 
 ### Words that the notes share
 
