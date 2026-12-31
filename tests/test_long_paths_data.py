@@ -1,4 +1,4 @@
-"""The stored main paths of 59 to 70 rows and their verdicts (data/long_paths, docs/long_paths.md)."""
+"""The stored main paths of 59 to 72 rows and their verdicts (data/long_paths, docs/long_paths.md)."""
 from __future__ import annotations
 
 import gzip
@@ -22,6 +22,7 @@ RUNS = {
     "value20_59_to_66_rows": (66, 1024, 72818548327,
                               {59: 56785, 60: 81006, 61: 82677, 62: 105570, 63: 102552, 64: 119677, 65: 108964, 66: 117386}),
     "value20_67_to_70_rows": (70, 16384, 702182965248, {67: 99882, 68: 98927, 69: 79468, 70: 71690}),
+    "value20_71_to_72_rows": (72, 32768, 2083360729885, {71: 54543, 72: 45482}),
 }
 
 
@@ -86,7 +87,7 @@ def test_samples_pass_the_first_test_and_are_dead(stored):
 
 
 def test_the_two_lists_are_apart():
-    """59 to 66 rows and 67 to 70 rows: no main path twice, and together 1,124,584."""
+    """59 to 66, 67 to 70 and 71 to 72 rows: no main path twice, and together 1,224,609."""
     seen = set()
     for name in RUNS:
         with gzip.open(DATA / f"verdicts_{name}.jsonl.gz", "rt") as fh:
@@ -94,7 +95,7 @@ def test_the_two_lists_are_apart():
                 r = json.loads(x)
                 assert r["route"] not in seen and min(RUNS[name][3]) <= r["rows"] <= max(RUNS[name][3])
                 seen.add(r["route"])
-    assert len(seen) == 774617 + 349967
+    assert len(seen) == 774617 + 349967 + 100025
 
 
 def test_the_parts_of_the_run(stored):
