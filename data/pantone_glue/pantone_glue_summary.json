@@ -1,0 +1,406 @@
+{
+ "issue": 309,
+ "pantone_words": 1455,
+ "cap": 10000,
+ "codes": "all3",
+ "least": 8,
+ "size": 10,
+ "runs": {
+  "pantone": {
+   "first_words": 150,
+   "last_words": 1455,
+   "parts": 15,
+   "values": [
+    10
+   ],
+   "glued": 66006825,
+   "routes": 76459,
+   "main_paths": 14640,
+   "orders": 14640,
+   "settle": {
+    "works": 13968,
+    "open": 138,
+    "dead": 534
+   },
+   "working": 13968,
+   "M_range": [
+    140,
+    680
+   ],
+   "working_M": {
+    "635": 1,
+    "640": 16,
+    "645": 121,
+    "650": 574,
+    "655": 1911,
+    "660": 4113,
+    "665": 4334,
+    "670": 2440,
+    "675": 442,
+    "680": 16
+   },
+   "not_working_M_range": [
+    140,
+    385
+   ],
+   "sat": {
+    "open": 24,
+    "dead": 114
+   },
+   "strings": 13968,
+   "new": 12513,
+   "new_census_M": {
+    "650": 231,
+    "655": 1413,
+    "660": 3745,
+    "665": 4230,
+    "670": 2436,
+    "675": 442,
+    "680": 16
+   }
+  },
+  "climb1": {
+   "first_words": 458,
+   "last_words": 458,
+   "parts": 46,
+   "values": [
+    10
+   ],
+   "glued": 65186152,
+   "routes": 252510,
+   "main_paths": 15460,
+   "orders": 15460,
+   "settle": {
+    "works": 14692,
+    "open": 91,
+    "dead": 677
+   },
+   "working": 14692,
+   "M_range": [
+    140,
+    705
+   ],
+   "working_M": {
+    "645": 2,
+    "650": 22,
+    "655": 128,
+    "660": 636,
+    "665": 1760,
+    "670": 2688,
+    "675": 3824,
+    "680": 2964,
+    "685": 1958,
+    "690": 552,
+    "695": 146,
+    "700": 10,
+    "705": 2
+   },
+   "not_working_M_range": [
+    140,
+    395
+   ],
+   "sat": {
+    "open": 21,
+    "dead": 70
+   },
+   "strings": 14692,
+   "new": 9292,
+   "new_census_M": {
+    "670": 294,
+    "675": 3382,
+    "680": 2948,
+    "685": 1958,
+    "690": 552,
+    "695": 146,
+    "700": 10,
+    "705": 2
+   }
+  },
+  "climb2": {
+   "first_words": 144,
+   "last_words": 144,
+   "parts": 15,
+   "values": [
+    10
+   ],
+   "glued": 6614576,
+   "routes": 32413,
+   "main_paths": 4739,
+   "orders": 4739,
+   "settle": {
+    "works": 4388,
+    "open": 82,
+    "dead": 269
+   },
+   "working": 4388,
+   "M_range": [
+    140,
+    715
+   ],
+   "working_M": {
+    "680": 682,
+    "685": 1468,
+    "690": 1146,
+    "695": 656,
+    "700": 308,
+    "705": 110,
+    "710": 16,
+    "715": 2
+   },
+   "not_working_M_range": [
+    140,
+    405
+   ],
+   "sat": {
+    "open": 17,
+    "dead": 65
+   },
+   "strings": 4388,
+   "new": 2510,
+   "new_census_M": {
+    "680": 316,
+    "685": 468,
+    "690": 786,
+    "695": 516,
+    "700": 298,
+    "705": 108,
+    "710": 16,
+    "715": 2
+   }
+  },
+  "climb3": {
+   "first_words": 128,
+   "last_words": 128,
+   "parts": 13,
+   "values": [
+    10
+   ],
+   "glued": 5353496,
+   "routes": 25235,
+   "main_paths": 3281,
+   "orders": 3281,
+   "settle": {
+    "works": 3072,
+    "open": 32,
+    "dead": 177
+   },
+   "working": 3072,
+   "M_range": [
+    140,
+    715
+   ],
+   "working_M": {
+    "690": 970,
+    "695": 1240,
+    "700": 660,
+    "705": 172,
+    "710": 28,
+    "715": 2
+   },
+   "not_working_M_range": [
+    140,
+    405
+   ],
+   "sat": {
+    "open": 11,
+    "dead": 21
+   },
+   "strings": 3072,
+   "new": 1594,
+   "new_census_M": {
+    "690": 490,
+    "695": 676,
+    "700": 354,
+    "705": 62,
+    "710": 12
+   }
+  },
+  "higher": {
+   "first_words": 264,
+   "parts": 27,
+   "values": [
+    15,
+    20
+   ],
+   "glued": 0,
+   "routes": 0,
+   "main_paths": 0
+  }
+ },
+ "sat": {
+  "seconds": 120,
+  "main_paths": 174,
+  "results": {
+   "dead": 150,
+   "open": 24
+  }
+ },
+ "new_strings": 25909,
+ "walked_as_a_word": 25909,
+ "word_walked_sets": 1,
+ "new_census_M": {
+  "650": 231,
+  "655": 1413,
+  "660": 3745,
+  "665": 4230,
+  "670": 2730,
+  "675": 3824,
+  "680": 3280,
+  "685": 2426,
+  "690": 1828,
+  "695": 1338,
+  "700": 662,
+  "705": 172,
+  "710": 28,
+  "715": 2
+ },
+ "frontier_before": {
+  "605": 5908,
+  "610": 5908,
+  "615": 5908,
+  "620": 5907,
+  "625": 5907,
+  "630": 5907,
+  "635": 5906,
+  "640": 5906,
+  "645": 5906,
+  "650": 5906,
+  "655": 5906,
+  "660": 5906,
+  "665": 5906,
+  "670": 5906,
+  "675": 5907,
+  "680": 5908,
+  "685": 5907,
+  "690": 5907,
+  "695": 5907,
+  "700": 5907,
+  "705": 5907,
+  "710": 5908,
+  "715": 5908,
+  "720": 5908
+ },
+ "frontier_witness": {
+  "605": [
+   "data/walk_down/new_strings.txt.xz",
+   5908,
+   393
+  ],
+  "610": [
+   "data/walk_down/new_strings.txt.xz",
+   5908,
+   408
+  ],
+  "615": [
+   "data/walk_down/new_strings.txt.xz",
+   5908,
+   221
+  ],
+  "620": [
+   "data/corpus/gathered/strings_5907.txt",
+   5907,
+   2102
+  ],
+  "625": [
+   "data/pantone_menu/new_strings.txt.xz",
+   5907,
+   794
+  ],
+  "630": [
+   "data/pantone_menu/new_strings.txt.xz",
+   5907,
+   38
+  ],
+  "635": [
+   "data/corpus/gathered/strings_5906.txt",
+   5906,
+   864
+  ],
+  "640": [
+   "data/corpus/gathered/strings_5906.txt",
+   5906,
+   837
+  ],
+  "645": [
+   "data/glue/new_strings.txt.xz",
+   5906,
+   0
+  ],
+  "650": [
+   "data/pantone_menu/new_strings.txt.xz",
+   5906,
+   1
+  ],
+  "655": [
+   "data/pantone_menu/new_strings.txt.xz",
+   5906,
+   0
+  ],
+  "660": [
+   "data/pantone_menu/new_strings.txt.xz",
+   5906,
+   4
+  ],
+  "665": [
+   "data/pantone_menu/new_strings.txt.xz",
+   5906,
+   6
+  ],
+  "670": [
+   "data/pantone_menu/new_strings.txt.xz",
+   5906,
+   325
+  ],
+  "675": [
+   "data/corpus/gathered/strings_5907.txt",
+   5907,
+   2076
+  ],
+  "680": [
+   "data/corpus/gathered/strings_5908.txt",
+   5908,
+   454
+  ],
+  "685": [
+   "data/corpus/gathered/strings_5907.txt",
+   5907,
+   2082
+  ],
+  "690": [
+   "data/corpus/gathered/strings_5907.txt",
+   5907,
+   2084
+  ],
+  "695": [
+   "data/corpus/gathered/strings_5907.txt",
+   5907,
+   2088
+  ],
+  "700": [
+   "data/corpus/gathered/strings_5907.txt",
+   5907,
+   2098
+  ],
+  "705": [
+   "data/corpus/gathered/strings_5907.txt",
+   5907,
+   2091
+  ],
+  "710": [
+   "data/corpus/gathered/strings_5908.txt",
+   5908,
+   470
+  ],
+  "715": [
+   "data/corpus/gathered/strings_5908.txt",
+   5908,
+   456
+  ],
+  "720": [
+   "data/corpus/gathered/strings_5908.txt",
+   5908,
+   0
+  ]
+ },
+ "not_new_reason": "stored classes of 5,906 (stored_strings.stored), the words themselves among them"
+}
