@@ -2,7 +2,7 @@
 
 Every given working main path is extended at its right end (and, through its mirror image, at its left
 end) by one to L more rows whose values sum to DELTA: 0 keeps the length of the string, -5 gives a string
-one letter longer.  A row of d 1-cycles is worth d - 5 and a join of four letters costs 5.  Each extension
+one letter longer.  A row of d 1-cycles is worth d - 5 and a join of w letters costs 5 * (w - 3).  Each extension
 that lays without meeting a 1-cycle twice is given to the exact loop solver `settle`.
 
 One string can be written in more than one way when it has a join 132 or 213, so extensions are counted
@@ -58,6 +58,24 @@ def read_routes(src: str) -> list[str]:
     return [json.loads(line)["route"] for line in open(src)]
 
 
+def join_cost(j: str) -> int:
+    """Score penalty for a join at n=7 (no penalty at the open end)."""
+    return 5 * (len(j) - 3) if j else 0
+
+
+def cut_end(text: str, strip: int, delta: int) -> tuple[str, int]:
+    """Return the shortened route and score to lay back, including the join into the cut."""
+    if not strip:
+        return text, delta
+    rows = parse(text)
+    if not 0 < strip < len(rows):
+        raise ValueError("strip must leave at least one row")
+    want = delta + sum(d - 5 - join_cost(j) for d, j in rows[-strip:]) - join_cost(rows[-strip - 1][1])
+    rows = rows[:-strip]
+    rows[-1] = (rows[-1][0], "")
+    return unparse(rows), want
+
+
 def extensions(text: str, L: int, delta: int, codes, with_key: bool = False, include_empty: bool = False) -> list:
     """Every text = `text` plus 1 to L rows of total value `delta` that lays without a collision.
     include_empty: also return `text` itself when delta is zero.
@@ -82,7 +100,7 @@ def extensions(text: str, L: int, delta: int, codes, with_key: bool = False, inc
         if depth == L:
             return
         for j in codes:
-            cost = 5 if len(j) == 4 else 0
+            cost = join_cost(j)
             e = int(JT[j][x])
             new = []
             for d in range(1, N):
@@ -116,13 +134,7 @@ def candidates(routes, L, delta, codes, strip, count, include_empty=False):
     seen = set()
     for route in routes:
         for side, text in (("right", route), ("left", mirror(route))):
-            rows = parse(text)
-            want = delta
-            if strip:
-                want += sum(d - 5 for d, j in rows[-strip:]) - sum(5 for d, j in rows[-strip - 1:-1] if len(j) == 4)
-                rows = rows[:-strip]
-                rows[-1] = (rows[-1][0], "")
-                text = unparse(rows)
+            text, want = cut_end(text, strip, delta)
             for e, key in extensions(text, L, want, codes, True, include_empty=include_empty and strip > 0):
                 if key not in seen:
                     seen.add(key)
