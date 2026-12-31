@@ -17,7 +17,7 @@ import gather
                                     "removed_rediscovered"])
 def test_keep_discoveries(tmp_path, monkeypatch, source):
     word = (ROOT / "data/corpus/gathered/strings_5905.txt").read_text().split()[0]
-    old = dict(file="gathered/strings_5905.txt", source="results", length=len(word), string=word,
+    old = dict(file="gathered/strings_5905.txt", line=1, source="results", length=len(word), string=word,
                sha=gather.sha(word), technique="original", found="2026-12-01", also_found_by=["second"], main_path=None)
     monkeypatch.setattr(gather, "ROOT", tmp_path)
     monkeypatch.setattr(gather, "read_index", lambda: [old])
@@ -69,3 +69,35 @@ def test_failed_rebuild_cannot_reuse_previous_matrix(tmp_path, monkeypatch):
     assert not out.exists()
     for _ in range(2):
         assert families.shared_all(x, tmp_path).tolist() == [[840]]
+
+
+@pytest.mark.parametrize("mode", ["append_earlier", "source_reordered", "removed_source"])
+def test_existing_lines_stay_put_on_append(tmp_path, monkeypatch, mode):
+    a, b, c = (ROOT / "data/corpus/gathered/strings_5906.txt").read_text().split()[:3]
+
+    def entry(word, source, line):
+        return dict(file="gathered/strings_5906.txt", line=line, source=source, length=len(word),
+                    string=word, sha=gather.sha(word), technique="original", found="2026-12-01",
+                    main_path=None)
+    old = [entry(a, "early", 1), entry(b, "late", 2)]
+    monkeypatch.setattr(gather, "ROOT", tmp_path)
+    monkeypatch.setattr(gather, "read_index", lambda: old)
+    monkeypatch.setattr(gather, "first_corpus", lambda: [])
+    monkeypatch.setattr(gather, "ninety_eight", set)
+    monkeypatch.setattr(gather, "main_path_of", lambda _: None)
+    sources = ["early", "late"]
+    if mode == "append_earlier":
+        (tmp_path / "early").write_text(a + "\n" + c + "\n")
+        (tmp_path / "late").write_text(b + "\n")
+    elif mode == "source_reordered":
+        old[1]["source"] = "early"
+        (tmp_path / "early").write_text(b + "\n" + c + "\n" + a + "\n")
+        (tmp_path / "late").write_text("")
+    else:
+        sources = ["early"]
+        (tmp_path / "early").write_text(a + "\n" + c + "\n")
+    monkeypatch.setattr(gather, "SOURCES", [gather.S("original", "original", None, "2026-12-01", "new",
+                                                     sources)])
+    entries, _ = gather.gather(None, None)
+    assert [(gather.sha(e["string"]), e["line"]) for e in entries] == [
+        (gather.sha(w), i) for i, w in enumerate((a, b, c), 1)]

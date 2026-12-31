@@ -362,7 +362,14 @@ def gather(project_files, public) -> tuple[list[dict], collections.Counter]:
             e["published_as"] = old[c]["published_as"]
         elif e["sha"] in ninety_eight():
             e["published_as"] = "one of the 98 published strings of 5,905"
-    entries = sorted(new.values(), key=lambda e: e["length"])       # stable: order of discovery within a length
+    # Preserve the existing line order within a length, even when a source is
+    # re-read in a different order or gains more words. Only new words use
+    # discovery order; removing old entries via skip can still compact a file.
+    def line_order(e):
+        c = e["string"]
+        return e["length"], c not in old, old[c]["line"] if c in old else 0
+
+    entries = sorted(new.values(), key=line_order)
     at = collections.Counter()
     for e in entries:
         at[e["length"]] += 1
