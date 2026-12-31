@@ -1,0 +1,46 @@
+# first pass: every kind of walk at once, limit 2,850 (full.py)
+g024_70 orbits 210 columns 16412 classes 110 cap 2850.0 UNKNOWN 150s
+g024_91 orbits 210 columns 32114 classes 150 cap 2850.0 UNKNOWN 150s
+g024_66 orbits 210 columns 5712 classes 74 cap 2850.0 INFEASIBLE 7s
+g024_193 orbits 210 columns 592 classes 18 cap 2850.0 INFEASIBLE 0s
+g024_181 orbits 210 columns 3572 classes 54 cap 2850.0 INFEASIBLE 1s
+g024_180 orbits 210 columns 7654 classes 82 cap 2850.0 INFEASIBLE 28s
+g024_161 orbits 210 columns 694 classes 39 cap 2850.0 INFEASIBLE 0s
+g024_155 orbits 210 columns 8014 classes 113 cap 2850.0 INFEASIBLE 43s
+g024_148 orbits 210 columns 938 classes 54 cap 2850.0 INFEASIBLE 0s
+g024_144 orbits 210 columns 1404 classes 38 cap 2850.0 INFEASIBLE 0s
+g024_67 orbits 210 columns 39101 classes 142 cap 2850.0 UNKNOWN 151s
+g024_135 orbits 210 columns 15630 classes 107 cap 2850.0 UNKNOWN 150s
+g021_42 orbits 240 columns 46310 classes 164 cap 2850.0 UNKNOWN 156s
+g020_170 orbits 252 columns 11430 classes 135 cap 2850.0 UNKNOWN 150s
+g020_141 orbits 252 columns 43696 classes 178 cap 2850.0 UNKNOWN 151s
+g020_116 orbits 252 columns 14112 classes 126 cap 2850.0 UNKNOWN 150s
+g018_182 orbits 280 columns 2037 classes 59 cap 2850.0 INFEASIBLE 0s
+g018_115 orbits 280 columns 2272 classes 62 cap 2850.0 INFEASIBLE 0s
+g018_97 orbits 280 columns 14038 classes 106 cap 2850.0 UNKNOWN 150s
+g018_113 orbits 280 columns 10568 classes 92 cap 2850.0 UNKNOWN 150s
+g030_60 g030_190 g030_43 limit 2850 INFEASIBLE 0s 3s 6s; g024_99 limit 2850 UNKNOWN 40s
+# second pass, limit 2,840
+g024_99 orbits 210 columns 10980 classes 113 cap 2840.0 UNKNOWN 480s
+g024_91 orbits 210 columns 32114 classes 150 cap 2840.0 UNKNOWN 480s
+g024_70 orbits 210 columns 16412 classes 110 cap 2840.0 UNKNOWN 480s
+g024_67 orbits 210 columns 39101 classes 142 cap 2840.0 UNKNOWN 480s
+g024_135 orbits 210 columns 15630 classes 107 cap 2840.0 UNKNOWN 480s
+g021_42 orbits 240 columns 46310 classes 164 cap 2840.0 UNKNOWN 481s
+g020_170 orbits 252 columns 11430 classes 135 cap 2840.0 INFEASIBLE 130s
+g020_141 orbits 252 columns 43696 classes 178 cap 2840.0 UNKNOWN 481s
+g020_116 orbits 252 columns 14112 classes 126 cap 2840.0 UNKNOWN 480s
+g018_113 orbits 280 columns 10568 classes 92 cap 2840.0 INFEASIBLE 191s
+g018_97 orbits 280 columns 14038 classes 106 cap 2840.0 UNKNOWN 480s
+# random sets of 20 kinds, limit 2,900 (multi.py)
+g024_99 classes 111 size 20 {'INFEASIBLE': 1610} triples excluded 144989 of 221815 100s
+g024_70 classes 108 size 20 {'INFEASIBLE': 783} triples excluded 113420 of 204156 100s
+g024_135 classes 105 size 20 {'INFEASIBLE': 762} triples excluded 108549 of 187460 100s
+g024_67 classes 140 size 20 {'INFEASIBLE': 234} triples excluded 121973 of 447580 100s
+g020_170 classes 133 size 20 {'INFEASIBLE': 2538} triples excluded 240052 of 383306 100s
+g021_42 classes 162 size 20 {'INFEASIBLE': 152} triples excluded 116396 of 695520 102s
+g020_141 classes 176 size 20 {'INFEASIBLE': 278} triples excluded 182334 of 893200 100s
+g020_116 classes 124 size 20 {'INFEASIBLE': 1224} triples excluded 164281 of 310124 100s
+g018_97 classes 104 size 20 {'INFEASIBLE': 913} triples excluded 112187 of 182104 100s
+g018_113 classes 90 size 20 {'INFEASIBLE': 1422, 'uncoverable': 1} triples excluded 85273 of 117480 100s
+g024_91 size 5: 2545 sets, size 8: 1331, size 16: 308, size 32: 77, all INFEASIBLE

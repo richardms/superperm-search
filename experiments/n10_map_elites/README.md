@@ -26,12 +26,19 @@ of the archive, under a random relabelling. The piece count is compared with a f
 | `start_2688_3.sel` with `start_2688_0.sel` | 20 min, 2 cores (tie seen by minute 13) | Q 2,832, 4 pieces, both seeds the same plan | **4,034,842** |
 | `start_2688_2.sel`, the record's own base | 20 min, 2 cores | Q 2,832, 6 pieces | 4,034,847 |
 | `start_2688_0.sel` alone, older score | 100 s, 2 cores | Q 2,872, 16 pieces | not built |
+| `start_2688_3.sel` alone, later run | 55 min, 1 core | Q 2,832, 6 pieces | 4,034,845 |
+| `start_2688_2.sel`, later run | 55 min, 1 core | Q 2,832, 6 pieces | not built |
+| `start_2688_0.sel`, later run | 20 min, 1 core | Q 2,880, 3 pieces | not built |
+| `start_2688_1.sel`, later run | 20 min, 1 core | Q 2,888, 7 pieces | not built |
 | the empty plan, older score | 105 s, 4 cores | far off | not built |
 
 **The score.** J is at least pieces - 1, but often more. A closed walk that nothing has touched leaves seven tiny pieces, and these cost about 1.4
 letters each. The first version charged this only for walks of 7 rows. It then reported Q 2,816 with 18 pieces as "2,834, below the record", and
 Q 2,824 with 13 pieces as one letter above it. Built for real, both give 4,034,853 (`build.py`; `join.cpp` shows that no path of 17 or 18 letters meets
 the 18 pieces). Always build the string before believing a score. `build.py` gives a valid string, not always the shortest from a plan.
+
+**Exact test.** A record needs Q + pieces of at most 2,835. The final archives of the two 55-minute runs hold four such plans (Q 2,816 with 15, 17 and 18 pieces, 2,824 with 11).
+`join2.cpp` shows that none can be joined cheaply enough, by a path with or without closed cycles: 10 of the 14 needed joins at most. The first one, built, has 4,034,853 letters.
 
 ## Starting plans
 Every good plan so far is a tiling of the 5,040 loops by closed walks made of a repeated unit. `tiles.cpp` lists such walks of rows 6 and 8 (units of
@@ -42,7 +49,10 @@ Score here: Q + 2.8 for each walk (10 for an untouched 7-row walk); the record's
   the record's base. All four are different under renaming and reversal. Two join well (2 and 3), two badly.
 - Groups of order 36 to 180: 31 of 32 solved to the end, none below 2,966 except where no tiling exists at all (`data/tilings_large_groups.txt`). Order 42 ran out of time.
 - 24 groups of order 18 to 30, every pair of walk types with 30 rows or more (`two.py`, limit 3,000): only the record's pair works. Three groups were not finished
-  (`data/tilings_pairs.txt`). Tilings with three or more walk types are open.
+  (`data/tilings_pairs.txt`). 
+- **Every kind of walk at once** (`full.py`, any number of kinds, known pair excluded, 31 December evening): 15 of the 24 groups have no tiling with a score of 2,840 or less.
+  Nine were not settled in 8 minutes each: g024_91 (the record's group), g024_99, g024_70, g024_67, g024_135, g021_42, g020_141, g020_116, g018_97. In those, thousands of random sets of
+  5 to 32 kinds were each proved impossible up to 2,900 (`multi.py`). `data/tilings_all_kinds.txt`.
 - These statements hold for this list of walks, not for all plans. `exact.py` (no walk list) found nothing cheaper either, with time limits.
 
 Older results on the 1,680 and 2,352 plans: `dfs3.cpp`, `iter.py`, `cover.py`. The 1,680 plan gets to Q 2,194 with 659 pieces and stalls.
