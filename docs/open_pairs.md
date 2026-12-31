@@ -4,14 +4,14 @@ GitHub issue 246 (28 to 31 December 2026, Claude; Richard's PC and own container
 
 In Stage 8 the main path, seven complete closed pieces, one other closed piece (the companion) and B pure loops share the 720 1-cycles. After the finished searches, including those reported in issue 12, the [option table](n7_restrictions/mixed_current.md) leaves 286 options with an ordinary main. They lie in 87 pairs r:m, where r is the number of rows of the main and m its number of marks. These searches list every main at one of those pairs and nothing else, and try to finish it.
 
-**48 of the 87 pairs, with 87 options, have no finish at 5,904.** 39 pairs with 9 to 38 rows and 199 options are left, 79 of them with a four on the companion.
+**49 of the 87 pairs, with 88 options, have no finish at 5,904.** 38 pairs with 9 to 36 rows and 198 options are left, 79 of them with a four on the companion.
 
 | Rows of the main | Pairs | Options | Mains listed | Finishes |
 |---|---:|---:|---:|---:|
 | 81 to 96 | 17 | 34 | 0 (none has room) | - |
 | 50 to 76 | 19 | 28 | 1,915,157 | 0 |
 | 42 to 49 | 8 | 17 | 545,572 | 0 |
-| 37, 39, 40 and 41 | 4 | 8 | 90,413 | 0 |
+| 37 to 41 | 5 | 9 | 121,244 | 0 |
 
 This is provisional. It rests on the option table with the searches reported in issue 12, on the published chain row and on the reductions in the [overview](n7_restrictions/README.md). No second program has repeated a whole run. `check_current.py` does not count these results yet.
 
@@ -70,13 +70,12 @@ Only the left side depends on the set of seven. So one set of weights is compare
 | Pair | Mains | Sets of seven, over all numbers of loops | Companion searches | Rows | Leads or open |
 |---|---:|---:|---:|---:|---:|
 | 37:201 | 8,048 | 3,748,217,100 | 993,028,951 | 572,997,867,279 | 0 |
+| 38:206 | 30,831 | 4,472,574,156 | 315,196,513 | 67,885,339,964 | 0 |
 | 39:212 | 7,311 | 2,428,142,106 | 445,918,663 | 254,158,765,841 | 0 |
 | 40:217 | 16,037 | 2,156,333,222 | 102,624,099 | 10,163,747,943 | 0 |
 | 41:222 | 59,017 | 2,513,483,078 | 17,388,415 | 1,186,662,775 | 0 |
 
-37:201 took 5 hours and 47 minutes on 11 threads of the PC, 39:212 4 hours and 20 minutes on 11 threads and later 3 or 4, the other two 1 hour and 31 minutes on 3 threads of a container. The first 24 mains of 37:201 were run on both machines. Both go through the same number of sets of seven in all 12 files and find nothing. The numbers of companion searches and rows differ in 11 of the 12 files, mostly by a few per cent, at most by 30% and 45%, because the two builds round the proposed weights differently and so leave different sets to the searches.
-
-38:206 is running.
+37:201 took 5 hours and 47 minutes on 11 threads of the PC, 39:212 4 hours and 20 minutes on 11 threads and later 3 or 4, 38:206 an hour and a half on 10 or 11 threads after half an hour on one, the other two 1 hour and 31 minutes on 3 threads of a container. The first 24 mains of 37:201 were run on both machines. Both go through the same number of sets of seven in all 12 files and find nothing. The numbers of companion searches and rows differ in 11 of the 12 files, mostly by a few per cent, at most by 30% and 45%, because the two builds round the proposed weights differently and so leave different sets to the searches. The same comparison of 1,968 mains of 38:206 in 123 files gives the same mains, sets of seven and results in every file, and rows that differ by 0.4% in total.
 
 ## The long pairs
 

@@ -180,7 +180,7 @@ def test_the_ordered_lists_are_those_of_the_finish_test():
         assert fnv(fnv(14695981039346656037, f"finish 6 chunk {chunk} {settings}".encode()), text) == run
 
 
-GROUP_RUNS = {"37:201": (2, 2, 0xf0a74e416e634f35), "39:212": (2, 16, 0x8e871417e3284b8b),
+GROUP_RUNS = {"37:201": (2, 2, 0xf0a74e416e634f35), "38:206": (2, 16, 0x3c6a0219212f0207), "39:212": (2, 16, 0x8e871417e3284b8b),
               "40:217": (2, 16, 0x4f9ecaaa9397f411), "41:222": (1, 16, 0xd3b9a7b32a543c49)}      # version, mains for each file, run
 
 
@@ -191,7 +191,7 @@ def test_every_main_of_37_to_41_rows_was_tested():
     files = defaultdict(list)
     for x in table("groups.tsv.gz"):
         files[x["pair"]].append(x)
-    assert set(files) == set(GROUP_RUNS) == {k for k in recorded if 37 <= int(k.split(":")[0]) <= 41} - {"38:206"}
+    assert set(files) == set(GROUP_RUNS) == {k for k in recorded if 37 <= int(k.split(":")[0]) <= 41}
     for pair, (version, chunk, run) in GROUP_RUNS.items():
         text = gzip.open(ROOT / "data" / "open_pairs" / f"m{pair[:2]}_ordered.txt.gz", "rb").read()
         lines = text.decode().splitlines()
