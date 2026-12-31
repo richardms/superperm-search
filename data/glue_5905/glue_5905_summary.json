@@ -1,0 +1,117 @@
+{
+ "issues": [
+  309,
+  317
+ ],
+ "pantone_words": 1455,
+ "pantone_word_M": {
+  "635": 1,
+  "640": 16,
+  "645": 121,
+  "650": 343,
+  "655": 498,
+  "660": 368,
+  "665": 104,
+  "670": 4
+ },
+ "pantone_word_folders": [
+  "data/glue",
+  "data/oscillation",
+  "data/pantone_menu",
+  "data/sideways"
+ ],
+ "known_first_idents": 28,
+ "known_last_sources": {
+  "w6": 856,
+  "w7": 2362,
+  "glue1": 1208,
+  "glue2": 749
+ },
+ "runs": {
+  "pantone": {
+   "first_words": 1455,
+   "last_words": 1455,
+   "codes": "all3",
+   "values": [
+    15,
+    20
+   ],
+   "least": 8,
+   "size": 10,
+   "parts": 146,
+   "glued": 3361050,
+   "routes": 4014,
+   "orders": 26,
+   "main_paths": 26,
+   "by_value": {
+    "15": 26
+   },
+   "parts_with_main_paths": [
+    0
+   ],
+   "settle": {
+    "cap": 10000,
+    "dead": 26
+   },
+   "working": 0,
+   "known": 0,
+   "known_idents_met": 0,
+   "M_range": [
+    365,
+    380
+   ],
+   "rows_range": [
+    70,
+    73
+   ],
+   "dead_at_root": 26
+  },
+  "known": {
+   "first_words": 91,
+   "last_words": 5175,
+   "codes": "all3",
+   "values": [
+    15,
+    20
+   ],
+   "least": 8,
+   "size": 5,
+   "parts": 19,
+   "glued": 36420370,
+   "routes": 3180,
+   "orders": 192,
+   "main_paths": 192,
+   "by_value": {
+    "15": 185,
+    "20": 7
+   },
+   "parts_with_main_paths": [
+    0,
+    2,
+    3
+   ],
+   "settle": {
+    "cap": 100000,
+    "works": 28,
+    "dead": 159,
+    "open": 5
+   },
+   "sat": {
+    "limit": 60,
+    "dead": 5
+   },
+   "working": 28,
+   "known": 28,
+   "known_idents_met": 28,
+   "M_range": [
+    265,
+    445
+   ],
+   "rows_range": [
+    47,
+    80
+   ],
+   "dead_at_root": 149
+  }
+ }
+}
