@@ -1,15 +1,53 @@
-# Superpermutation n = 7 search
+# Superpermutation search
 
-Goal of the project: a superpermutation of seven symbols shorter than 5,905
-characters. That is the shortest length known: Andrei Teodorescu reached it on
-17 August 2026, one character less than Greg Egan's 5,906 of 2019. The
-[Superpermutation Almanac](https://superpermutations.com/) gives 5,900 as the
-best lower bound (26 December 2026).
+A *superpermutation* of n symbols is a string that contains every order of those
+symbols somewhere in it, letter after letter. For three symbols, `123121321` holds
+all six orders in nine letters. How short can such a string be? The answer is
+known up to n = 6 and open from n = 7 on.
 
-**No shorter string has been found here so far.** The search has given new
-strings of 5,906 and 5,907 characters, an account of how the best strings are
-built, and long lists of cases that are proved to lead nowhere. The
-[notes](#notes) are listed below.
+This repository holds programs that check, build and search for short
+superpermutations, the strings they found, and notes on what each search showed,
+including the many that found nothing. Most of the work is on **n = 7**, where
+the goal is a string shorter than 5,905 letters. There is also work on n = 5 and 6 (as
+tests with a known answer), 8, 9 and 10.
+
+## Where things stand
+
+Records and bounds from the [Superpermutation Almanac](https://superpermutations.com/),
+31 December 2026. **No string shorter than a record has been found here.**
+
+| n | Shortest known | Proved lower bound | What this project has |
+|---:|---:|---:|---|
+| 1 to 5 | 1, 3, 9, 33, 153 | the same | used as tests |
+| 6 | 872 | 872 | used as a test: the 45,116 known strings of 872 are stored |
+| 7 | 5,905 | 5,900 | new strings of 5,906 and more, an account of how the best strings are built, and long lists of cases proved to lead nowhere |
+| 8 | 46,173 | 46,135 | the plan behind a string of 46,173 found again from nothing, and [31,590 strings of that length](https://github.com/richardms/superperm-search/issues/343) made from the published one |
+| 9 | 408,689 | 408,470 | [one short search](https://github.com/richardms/superperm-search/issues/343) from the published strings, nothing shorter |
+| 10 | 4,034,842 | 4,033,380 | a new string that ties the record, [W-0505](https://superpermutations.com/w/W-0505) ([issue 345](https://github.com/richardms/superperm-search/issues/345)) |
+
+The record at n = 7 is by Andrei Teodorescu (17 August 2026), one letter less than
+Greg Egan's 5,906 of 2019.
+
+## What is where
+
+| Folder | Holds |
+|---|---|
+| [`superperm/`](superperm) | the Python package: evaluator, overlap graph, routes, main paths and exact finishers |
+| [`experiments/`](experiments) | one folder for each search, most with a README or a note |
+| [`docs/`](docs) | the notes, listed [below](#notes) |
+| [`data/`](data) | strings, lists and results; the collected strings are in [`data/corpus`](data/corpus/README.md) |
+| [`tests/`](tests) | tests of the programs and of the stored data |
+| [`tools/`](tools) | sharing one PC between several agents |
+
+**Which n the code takes.** The evaluator (`evaluate`, `python -m superperm`) and the
+functions between strings and permutation numbers take n from 1 to 10, with the
+tenth symbol written `0`. The overlap matrix needs (n!)² bytes: 25 MB at n = 7,
+1.6 GB at n = 8, and too much from n = 9 on. The exact finisher `superperm.forest`
+is for n = 6 and 7. Functions use n = 7 unless told otherwise. Most folders in
+`experiments/` are written for n = 7 only. The table [Other values of
+n](#other-values-of-n) names the rest.
+
+## How the work on seven symbols began
 
 The project began with a [plan](docs/Superpermutation_n7_Search_Plan.md) in
 stages. Stage 1 is a trusted evaluator, the baseline string, the overlap graph,
@@ -23,7 +61,7 @@ the [annealer](#stage-3-annealing). Everything after that is in the notes.
 
 ```
 pip install -r requirements.txt
-python -m superperm data/egan_7_5906.txt     # verify a file, one candidate per line
+python -m superperm data/egan_7_5906.txt     # verify a file, one candidate per line; n is read from each line
 python -m superperm.analysis data/egan_7_5906.txt   # cycles, jumps and where the waste is
 ```
 
@@ -43,6 +81,7 @@ from superperm import (evaluate, overlap_graph, overlap_graph_torch, route_lengt
                        string_to_route, route_to_string, hamiltonian_route, route_length)
 
 ev = evaluate(s)                  # ev.valid, ev.length, ev.found, ev.missing
+ev = evaluate(s10, 10)            # any n from 1 to 10; the default is 7
 W = overlap_graph(7)              # (5040, 5040) uint8, W[a, b] = characters added going a -> b
 route = string_to_route(s)        # permutation indices in order of appearance
 s2 = route_to_string(route)       # back to a string
@@ -60,6 +99,8 @@ the technique that made each one. Compared with the superpermutators collection 
 5,905, 109 of the 4,806 gathered from the notes below had been published before.
 
 ### Words that the notes share
+
+The numbers are those of n = 7. For n symbols there are (n-1)! 1-cycles and n(n-2)! 2-cycles.
 
 - **1-cycle**: the seven rotations of a permutation, in other words a cyclic order
   of the symbols. There are 720.
@@ -178,7 +219,6 @@ the technique that made each one. Compared with the superpermutators collection 
 | [Training set for networks](docs/route_training_set.md), [a first network](docs/route_net.md) | 203,725 routes with proved labels, and a small network trained on six symbols only |
 | [Works or dead outside the record's family](docs/works_or_dead_n7.md) | The first network carries over in part to main paths of 5,907. Retraining on these did not help it on families kept out |
 | [Cycle rank as a guide](docs/n7_restrictions/rank_pilot.md), [a weighted bound on it](docs/n7_restrictions/weighted_rank.md) | A proved lower bound on the cycles that every completion of a main path closes, where a string has none. A low bound alone says little about how good a route is |
-| [First tests at eight symbols](docs/n8_plans.md) | A fast search finds the plan behind the record of 46,173 again, but nothing shorter in 28,740 runs. The same move on whole strings of seven symbols reaches 5,908 from nothing when a symmetry is imposed |
 | [Whole-string annealer](experiments/tsp_chain/README.md) | From random starts it reaches 873 at six symbols, but only 5,944 at seven |
 | [Edge assembly crossover](docs/edge_assembly.md) | A genetic algorithm that crosses whole strings: the optimum at five symbols, 882 at six, and seeded with the known strings of seven no child was shorter than the parent it replaced |
 | [MAP-Elites for long main paths](experiments/map_elites_long/README.md) | An archive by length and build, started from a single row: 3 of 217 starts reached the known 5,905 main paths (26 of 28), 1,303 starts at 5,904 found nothing |
@@ -189,6 +229,20 @@ the technique that made each one. Compared with the superpermutators collection 
 | [One symbol taken out and put back](docs/symbol_reinsert.md), [the gaps for two symbols](docs/two_symbol_gap_domain.md) | An exact move on the whole string. Every symbol of the best strings tested already sits in its fewest places, but so do most symbols of random greedy strings 3 to 8% longer: the move is too small to search with. One copy more and back gives 90 new strings of 5,906 from the record, none shorter. For two symbols taken out together, seven words are enough to fill each gap (proved) |
 | [Counting each symbol's loops](docs/loop_counts.md) | A symbol with at most one loop is about as cheap to rule out as a barred one, but the pigeonhole on loops per symbol does not get through the short main paths |
 | [Soft loops](docs/soft_loops.md) | Weights from a weighted count of spanning trees rank the loops of the known finishes a little better than simple rules, but as an order for the exact finisher they do worse than a random order |
+
+### Other values of n
+
+The notes above are about n = 7 unless they say otherwise. These are about other n, or test a method where the answer is known.
+
+| n | Note | Result |
+|---:|---|---|
+| 5, 6 | [A control for region re-solves](docs/region_control.md), [a walk at equal length](docs/region_walk.md) | Whether re-solving a part exactly can shorten a string that is one letter above the shortest |
+| 6 | [Between the ends](docs/between_ends.md) | Each of the 45,116 known strings of 872 is a main path with loops |
+| 6 | [Words and models](experiments/word_model_n6/README.md) | Models that write strings of six symbols from left to right, or choose their loops |
+| 6 | [Main paths on six symbols](docs/lift_from_six.md) | No known string of 872 lifts to a 5,907 in the plain way |
+| 8 | [First tests at eight symbols](docs/n8_plans.md) | A fast search finds the plan behind the record of 46,173 again, but nothing shorter in 28,740 runs. The same move on whole strings of seven symbols reaches 5,908 from nothing when a symmetry is imposed |
+| 8, 9 | [Issue 343](https://github.com/richardms/superperm-search/issues/343) | Exchanges on whole strings: many strings of 46,173, nothing shorter at either n. Not in `main` yet |
+| 10 | [Issue 342](https://github.com/richardms/superperm-search/issues/342), [issue 345](https://github.com/richardms/superperm-search/issues/345) | Swaps between the best strings, and an archive search (MAP-Elites) over starting plans: a new string of 4,034,842 letters ties the record. Programs and data are on the branch [`claude/n10-swaps`](https://github.com/richardms/superperm-search/tree/claude/n10-swaps/experiments) |
 
 ## Stage 3: annealing
 
@@ -210,13 +264,14 @@ needs 139 or less.
 
 ## Conventions
 
-- Symbols are the characters `1`..`7`. Permutations are numbered 0..5039 in
-  lexicographic order, so 0 is `1234567` and 5039 is `7654321`.
-- `W[a, b]` is the smallest k in 1..7 with the last 7-k symbols of a equal to the
-  first 7-k of b. The diagonal is 7. Every node has exactly k! out-edges (and
-  in-edges) of weight k for k = 1..6.
+- Symbols are the characters `1`..`n`, and the tenth is `0`. Permutations are
+  numbered 0..n!-1 in lexicographic order, so for n = 7 number 0 is `1234567` and
+  5039 is `7654321`.
+- `W[a, b]` is the smallest k in 1..n with the last n-k symbols of a equal to the
+  first n-k of b. The diagonal is n. Every node has exactly k! out-edges (and
+  in-edges) of weight k for k = 1..n-1.
 - A route's string is its first permutation plus the last `W[a, b]` symbols of
-  each next permutation, so its length is 7 + the sum of its edge weights.
+  each next permutation, so its length is n + the sum of its edge weights.
 - `string_to_route` lists every permutation window, repeats included.
   `hamiltonian_route` drops repeats, which never lengthens the string because
   the weights obey the triangle inequality.
@@ -237,7 +292,9 @@ The fast evaluator is cross-checked in the tests against a plain substring
 search that shares no code with it, on the baseline, on 200 damaged copies of
 it, and on the known minimal strings for n = 1..5. The graph is checked entry
 by entry against a brute-force definition for n = 3, 4, 5 and on 3,000 random
-pairs for n = 7.
+pairs for n = 7. For n = 8 to 10 the evaluator ranks permutations by counting
+inversions. That way is compared with the lookup table for n = 1..7, and tested on
+the classic strings of 8, 9 and 10 symbols.
 
 ## GPU setup
 

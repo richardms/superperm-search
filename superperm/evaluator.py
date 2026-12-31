@@ -8,7 +8,7 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-from .perms import parse, perm_index_table, perm_to_str, window_codes
+from .perms import parse, perm_to_str, window_ranks
 
 
 @dataclass(frozen=True)
@@ -39,9 +39,10 @@ def evaluate(string: str, n: int = 7) -> Evaluation:
     """Check a candidate string and report its length and coverage.
 
     Raises ValueError if the string holds characters outside "1".."n" (whitespace is ignored).
+    n runs to 10; the tenth symbol is "0".
     """
     symbols = parse(string, n)
-    idx = perm_index_table(n)[window_codes(symbols, n)]
+    idx = window_ranks(symbols, n)
     hits = idx[idx >= 0]
     seen = np.zeros(math.factorial(n), dtype=bool)
     seen[hits] = True
@@ -61,15 +62,24 @@ def is_superpermutation(string: str, n: int = 7) -> bool:
     return evaluate(string, n).valid
 
 
+def symbols_in(string: str) -> int:
+    """The n a string is written for: its highest symbol, or 10 if it uses "0"."""
+    used = set("".join(string.split()))
+    if not used or not used <= set("0123456789"):
+        raise ValueError(f"not a string of digits: {sorted(used)[:12]}")
+    return 10 if "0" in used else int(max(used))
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Verify a candidate superpermutation.")
     ap.add_argument("file", help="text file; each non-empty line is one candidate ('-' for stdin)")
-    ap.add_argument("-n", type=int, default=7)
+    ap.add_argument("-n", type=int, default=None,
+                    help="number of symbols, 1 to 10 (default: read from each line; the tenth symbol is written 0)")
     args = ap.parse_args(argv)
     text = sys.stdin.read() if args.file == "-" else open(args.file).read()
     ok = True
     for line in filter(None, (l.strip() for l in text.splitlines())):
-        ev = evaluate(line, args.n)
+        ev = evaluate(line, args.n or symbols_in(line))
         print(ev.summary())
         ok &= ev.valid
     return 0 if ok else 1

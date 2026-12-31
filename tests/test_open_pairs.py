@@ -101,7 +101,7 @@ def test_duplicate_finish_chunk_stops_run(tmp_path):
     words = [x.split()[3] for x in archive.read_text().splitlines() if x.split()[1] == "73:394"][:2]
     assert len(words) == 2
     listing.write_text("".join(f"73:394 {w}\n" for w in words))
-    out = tmp_path / "out"        # not "finish": that is the program
+    out = tmp_path / "parts"            # not "finish": the program itself has that name here
 
     def run():
         return subprocess.run([str(prog), str(listing), "1", str(out), "1"], cwd=HERE,
