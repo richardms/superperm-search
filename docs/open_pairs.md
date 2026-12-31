@@ -48,6 +48,31 @@ The other tests on a prefix are older: the published chain row, the union of the
 
 At 73:394 and 76:410 no main has room. From 54 rows on the weights of the main alone decide every case, so those pairs do not need the searches of short companions.
 
+## A faster finish test for 41 rows and fewer
+
+The number of sets of seven and the work for each companion both grow as the main gets shorter. `finish_groups.cpp` answers the same question as `finish.cpp` with a stronger bound, and with one set of weights for many sets at once.
+
+The new rows follow on from each other, and everything is covered exactly once. Take
+
+- a weight w for every missing 1-cycle and one for every component (the main with the complete pieces joined to it, or a piece not yet joined),
+- a number u for each of the 840 join blocks. A block holds six ends and six starts, and a join leads from an end to a start of its block,
+- a number h of at least 0 for every end and start of one 1-cycle in the same block, because a row may not start in the 1-cycle where the last one ended.
+
+Round the closed companion the u cancel. The companion and the B loops together with the missing 1-cycles and the components form a tree, so they meet them (number of missing 1-cycles + number of components + B) times. With t = 97 - r - B rows, Q the largest value of a row, L the largest loop and m the smallest weight or 0, a finish needs
+
+    sum of w over the missing 1-cycles + the least w on each component + m B  <=  t Q + B L.
+
+The value of a row is the sum of its w, plus u at its end, minus u at its start, plus what the h of its first block allow. The header of `groups.hpp` gives it in full. Any values give a valid test. A primal-dual method proposes them in floating point, and whole numbers decide.
+
+Only the left side depends on the set of seven. So one set of weights is compared with up to 300,000 sets, and the solver works on the 300 with the most room. A row that wastes more than any set left can afford is dropped for good. When the weights stop getting better, a large rest is split by one of its supports. A small rest goes to the companion search, where every row costs what it wastes under the same weights (`priced.hpp`).
+
+| Pair | Mains | Sets of seven, over all numbers of loops | Companion searches | Rows | Leads or open |
+|---|---:|---:|---:|---:|---:|
+| 40:217 | 16,037 | 2,156,333,222 | 102,624,099 | 10,163,747,943 | 0 |
+| 41:222 | 59,017 | 2,513,483,078 | 17,388,415 | 1,186,662,775 | 0 |
+
+37:201, 38:206 and 39:212 are not finished yet, and the totals at the top of this note do not count this table yet.
+
 ## The long pairs
 
 At 81 to 96 rows not one main has room: the searches never reached the last row of any target. The eight pairs of 81 to 87 rows took 292 billion prefixes and the nine of 88 to 96 rows 152 billion. The work is very uneven. One of the 8,192 parts of the first run, number 5788, took 60 billion prefixes. It was cut into 8,000 pieces (`SPLIT` in `open_pairs.cpp`), of which the largest took 10 billion.
