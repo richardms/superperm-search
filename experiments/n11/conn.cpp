@@ -1,0 +1,8 @@
+// cheapest connection of all parts by joins: randomised greedy with removal and repair. conn JOINS SECONDS [K = print the joins]
+#include <bits/stdc++.h>
+using namespace std;int main(int c,char**a){ifstream f(a[1]);string l;int n=0;vector<int> C;vector<vector<int>> S;while(getline(f,l)){istringstream z(l);if(l[0]=='#'){string s;z>>s>>s>>n;continue;}int q,x;z>>q;vector<int> v;while(z>>x)v.push_back(x);C.push_back(q);S.push_back(v);}
+ int m=C.size();mt19937 g(1);auto ur=[&]{return (g()+.5)/4294967296.0;};vector<int> p(n),cur,best;int bc=1e9,cc=1e9;auto fd=[&](int i){while(p[i]!=i)i=p[i]=p[p[i]];return i;};auto t0=chrono::steady_clock::now();long it=0;
+ while(chrono::duration<double>(chrono::steady_clock::now()-t0).count()<atof(a[2])){it++;vector<int> u;double keep=it%400==0?0:.5+.45*ur();for(int i:cur)if(ur()<keep)u.push_back(i);iota(p.begin(),p.end(),0);int left=n,cost=0;vector<int> v;for(int i:u){int k=0;for(int q:S[i])if(fd(q)!=fd(S[i][0])){p[fd(q)]=fd(S[i][0]);k++;}if(k){v.push_back(i);cost+=C[i];left-=k;}}
+  double nz=.05+.4*ur();while(left>1){int b=-1;double bv=1e9;for(int i=0;i<m;i++){int r[40],k=0;for(int q:S[i]){int x=fd(q);bool d=true;for(int j=0;j<k;j++)d&=r[j]!=x;if(d&&k<40)r[k++]=x;}if(k<2)continue;double w=(C[i]+.05)/(k-1);if(C[i]>0)w*=1+nz*ur();if(w<bv){bv=w;b=i;}}if(b<0)break;int k=0;for(int q:S[b])if(fd(q)!=fd(S[b][0])){p[fd(q)]=fd(S[b][0]);k++;}left-=k;cost+=C[b];v.push_back(b);}
+  if(left==1&&cost<=cc+(ur()<.05?3:0)){cc=cost;cur=v;if(cost<bc){bc=cost;best=v;}}}
+ printf("%s parts %d sets %d tries %ld connection %d :",a[1],n,m,it,bc);for(int i:best){printf(" %d(%zu)",C[i],S[i].size());}puts("");if(c>3)for(int i:best){printf("%d",C[i]);for(int q:S[i])printf(" %d",q);puts("");}}
