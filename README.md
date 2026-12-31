@@ -110,6 +110,7 @@ the technique that made each one. Compared with the superpermutators collection 
 
 | Note | Result |
 |---|---|
+| [Swap and re-join at n = 10](experiments/n10_swaps/README.md) | The 4,034,842 string is a symmetric plan plus 16 joins. Swapping small pieces and choosing the joins again gives the same length, never a shorter one. Not a proof |
 | [Restrictions at 5,904](docs/n7_restrictions/README.md) | What a string of 5,904 would have to look like, and which cases are left. This line of work has its own words and its own notes |
 | [Every main path of the record's make](docs/every_path.md) | No finish at the 5,904 level up to 58 rows. The 5,905 level is done in part |
 | [Longer main paths, listed faster](docs/long_paths.md) | Three tests on every partial main path make the same list about 17 times cheaper. No finish at the 5,904 level up to 72 rows of the record's make, past the 70 rows of the record's own main path; the cost still grows about 1.72 times a row |
