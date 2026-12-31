@@ -47,9 +47,15 @@ def gathered_from(folder: Path, root: Path = ROOT) -> frozenset:
     return frozenset(out)
 
 
+AUDIT_LISTS = frozenset({"pantone_upper_replay/prior_audit_hashes.txt.xz"})
+
+
 def contents(path: Path, but: Path | None = None) -> bytes:
     """The bytes of a data file; with `but`, a folder of data/, without the lines of data/corpus gathered from it.
-    An experiment whose strings were new keeps that check after they are gathered: every other line still counts."""
+    An experiment whose strings were new keeps that check after they are gathered: every other line still counts.
+    The lists in AUDIT_LISTS then count as empty: they name every string stored before some check, whoever found it."""
+    if but and "/".join(path.parts[-2:]) in AUDIT_LISTS:
+        return lzma.compress(b"")
     raw = path.read_bytes()
     drop = {i for p, i in gathered_from(but) if p == path} if but else ()
     if drop:
