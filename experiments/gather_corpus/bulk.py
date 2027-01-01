@@ -119,8 +119,8 @@ COLLECTIONS = [
     C(8, "path_evolution", "Evolution of main paths in which whole islands of 42 1-cycles come loose and are tied "
       "again, then an exact finish", [348], "2026-12-31", "new",
       ["pf:new_strings_2026-12-31/n8_46173_evolution.txt.xz"]),
-    C(10, "map_elites_plans", "MAP-Elites on plans of walks from a starting plan with the record's symmetry. Ties the "
-      "record; published by Richard as W-0505 on the Superpermutation Almanac", [342, 345], "2026-12-31", "new",
+    C(10, "map_elites_plans", "MAP-Elites on plans of walks from a starting plan with the record's symmetry. Tied the "
+      "record until W-0512 of 31 December 2026; published by Richard as W-0505 on the Superpermutation Almanac", [342, 345], "2026-12-31", "new",
       ["pf:experiments/n10_map_elites/n10_4034842_tie.txt"]),
     C(7, "tight_forms_packed", "Shorter strings that loosely spelled ones of the packed files give when written tightly",
       [330], "2026-12-31", "near relative", ["tight:packed"]),

@@ -25,10 +25,13 @@ Records and bounds from the [Superpermutation Almanac](https://superpermutations
 | 7 | 5,905 | 5,900 | new strings of 5,906 and more, an account of how the best strings are built, and long lists of cases proved to lead nowhere |
 | 8 | 46,173 | 46,135 | the plan behind a string of 46,173 found again from nothing, and [31,590 strings of that length](https://github.com/richardms/superperm-search/issues/343) made from the published one |
 | 9 | 408,689 | 408,470 | [one short search](https://github.com/richardms/superperm-search/issues/343) from the published strings, nothing shorter |
-| 10 | 4,034,842 | 4,033,380 | a new string that ties the record, [W-0505](https://superpermutations.com/w/W-0505) ([issue 345](https://github.com/richardms/superperm-search/issues/345)) |
+| 10 | 4,034,841 | 4,033,380 | a string of 4,034,842, which tied the record until Andrei Teodorescu's [W-0512](https://superpermutations.com/w/W-0512) the same evening, [W-0505](https://superpermutations.com/w/W-0505) ([issue 345](https://github.com/richardms/superperm-search/issues/345)) |
 
 The record at n = 7 is by Andrei Teodorescu (17 August 2026), one letter less than
 Greg Egan's 5,906 of 2019.
+
+This work builds on strings, constructions and proofs that many people have shared. They
+are named in [CREDITS.md](CREDITS.md).
 
 ## What is where
 
@@ -245,7 +248,7 @@ The notes above are about n = 7 unless they say otherwise. These are about other
 | 8 | [First tests at eight symbols](docs/n8_plans.md) | A fast search finds the plan behind the record of 46,173 again, but nothing shorter in 28,740 runs. The same move on whole strings of seven symbols reaches 5,908 from nothing when a symmetry is imposed |
 | 8, 9 | [Issue 343](https://github.com/richardms/superperm-search/issues/343) | Exchanges on whole strings: many strings of 46,173, nothing shorter at either n. Not in `main` yet |
 | 7, 8, 9 | [Plans and their joining](docs/nine_symbols.md) | The best strings of Pantone's construction come from nothing in less than a minute: 5,907, 46,173 and 408,689 letters. 27 new strings tie the record of nine symbols, none is shorter. The cheapest plans leave 48 single loops that cost too much to join |
-| 10 | [Issue 342](https://github.com/richardms/superperm-search/issues/342), [issue 345](https://github.com/richardms/superperm-search/issues/345) | Swaps between the best strings, and an archive search (MAP-Elites) over starting plans: a new string of 4,034,842 letters ties the record. Programs and data are on the branch [`claude/n10-swaps`](https://github.com/richardms/superperm-search/tree/claude/n10-swaps/experiments) |
+| 10 | [Issue 342](https://github.com/richardms/superperm-search/issues/342), [issue 345](https://github.com/richardms/superperm-search/issues/345) | Swaps between the best strings, and an archive search (MAP-Elites) over starting plans: a new string of 4,034,842 letters, which tied the record until W-0512. Programs and data are on the branch [`claude/n10-swaps`](https://github.com/richardms/superperm-search/tree/claude/n10-swaps/experiments) |
 
 ## Stage 3: annealing
 
@@ -328,3 +331,9 @@ while they run, and jobs on the GPU take turns. Jobs can be paused, and
 are allowed again. `tools/pcshare_window.py` shows the jobs, their output and the
 limits in a window. The PC runs an installed copy. The rules for agents are in
 [AGENTS.md](AGENTS.md).
+
+## Licence and credits
+
+The code, the notes and the strings found here are under the [MIT licence](LICENSE). Strings and
+tables by other people keep their own licences (AGPL-3.0, Apache-2.0 and CC BY 4.0).
+[CREDITS.md](CREDITS.md) lists them, and thanks the people whose work this project is built on.

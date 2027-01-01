@@ -42,3 +42,11 @@ It equals the record length and is not a new record.
   from https://github.com/jhalfar/superpermutations `words/n6/minimal-6-872.txt.xz` (Apache-2.0).
 - `tokens/n7_known_tokens.tsv`: every distinct known n = 7 string of 5,905 to 5,913 letters in the
   next-letter token form of `superperm/tokens.py`, one per line.
+
+## Licences
+
+The files on this page that come from other repositories keep the licences named above, not the
+MIT licence of this repository. Strings from the superpermutators repository are under
+[AGPL-3.0](../LICENSES/AGPL-3.0.txt). Those of its pull request 57 came with no licence of their own and were
+offered to that repository, so we treat them the same way. Those from jhalfar/superpermutations are
+under [Apache-2.0](../LICENSES/Apache-2.0.txt). [CREDITS.md](../CREDITS.md) has the whole list.
