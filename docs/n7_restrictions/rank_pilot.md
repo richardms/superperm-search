@@ -92,7 +92,7 @@ For the 39 readings in [#33](https://github.com/richardms/superperm-search/pull/
 
 The certified bounds range from 18 to 23 and the achieved ranks from 21 to 33. With nine loops, lower bound 21 gives achieved rank 33 while 23 gives 24. This small sample was selected for low support-only minima. The pairs share cases and are not independent.
 
-The first [5,905-letter corpus string](../../data/corpus/strings_5905.txt) gives a loop-only control with 390 marks, 70 rows, excess 5 and 66 loops. Its actual loops attain rank zero. The greedy builder scores **14** on the very same main. Uniform outside weights with $D=1,L=0$ give a raw bound of $-66$, or zero after clipping. This control exposes the risk of rejecting a good kernel on a heuristic score.
+The first [5,905-letter corpus string](../../data/corpus/first_corpus/strings_5905.txt) gives a loop-only control with 390 marks, 70 rows, excess 5 and 66 loops. Its actual loops attain rank zero. The greedy builder scores **14** on the very same main. Uniform outside weights with $D=1,L=0$ give a raw bound of $-66$, or zero after clipping. This control exposes the risk of rejecting a good kernel on a heuristic score.
 
 Before training, try several deterministic tie orders and single-loop replacements on held-out live and failed kernels, grouping equivalent readings together. Measure recovery of known trees and exact-referee calls per live result at matched compute. Reward the builder for low achieved rank and the certifier for high verified lower bounds on the same path. A gap alone rewards neither objective reliably. The first pilot predated the publication of the score-20 sample.
 

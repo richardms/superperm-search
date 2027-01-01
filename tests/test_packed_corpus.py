@@ -27,7 +27,7 @@ def smaller(s, n):
     out = []
     for t in (s, s[::-1]):
         names = {}
-        out.append("".join(names.setdefault(ch, "123456789A"[len(names)]) for ch in t))
+        out.append("".join(names.setdefault(ch, "123456789AB"[len(names)]) for ch in t))
     return min(out)
 
 
@@ -61,7 +61,7 @@ def test_the_names_are_different_and_not_in_the_index():
         assert len(names) == len(rows) and not names & seen
         seen |= names
         count[c["n"]] += len(rows)
-    assert dict(count) == {7: 301_436, 8: 39_027, 9: 27, 10: 24}
+    assert dict(count) == {7: 301_436, 8: 39_027, 9: 27, 10: 24, 11: 30}
 
 
 @pytest.mark.parametrize("c", [c for c in SEVEN if c["count"] < 8000], ids=lambda c: c["technique"])
@@ -96,11 +96,46 @@ def test_the_strings_of_ten_symbols(technique, count, length):
         assert bulk.is_whole(s, 10) and bulk.canonical(s, 10) == s
 
 
+def test_the_strings_of_eleven_symbols():
+    """Stored as steps.  All of them are read, and the first one is checked for completeness."""
+    c = next(c for c in LISTED if c["technique"] == "one_long_chain")
+    names, digest, k = [r["name"] for r in bulk.rows(c)], hashlib.sha256(), 0
+    for k, (_, s) in enumerate(bulk.strings(11), 1):
+        line = s.encode()
+        assert len(line) == 43_929_494 and hashlib.sha256(line).hexdigest()[:16] == names[k - 1]
+        digest.update(line + b"\n")
+        if k == 1:
+            assert set(s) == set("123456789AB") and bulk.canonical(s, 11) == s and bulk.is_whole(s, 11)
+    assert k == len(names) == 30 and digest.hexdigest() == c["sha256_unpacked"]
+
+
+def test_steps_written_by_hand():
+    """The classic string of four symbols in the Detour format: by the rule alone, and step by step."""
+    s = "123412314231243121342132413214321"
+    word = s.translate(str.maketrans("1234", "abcd")).encode()
+    head, end = b"Detour\x01\x04abcd\x00\x01abcd", b"\x00" + hashlib.sha256(word).digest()
+    rule = head + bytes([23]) + end
+    lengths = [1, 1, 1, 2, 1, 1, 1, 2, 1, 1, 1, 3, 1, 1, 1, 2, 1, 1, 1, 2, 1, 1, 1]
+    steps = head + b"".join(bytes([0, {1: 3, 2: 4, 3: 6}[k]]) for k in lengths) + b"\x00" + end
+    assert bulk.undetour(rule) == (s, len(rule)) and bulk.undetour(rule + steps, len(rule)) == (s, len(rule + steps))
+    with pytest.raises(AssertionError):
+        bulk.undetour(rule[:-1] + bytes([rule[-1] ^ 1]))
+
+
+def test_every_string_of_one_length():
+    """Both parts of the corpus together give as many strings as the readme says."""
+    got = list(bulk.of_length(5905))
+    assert len(got) == len(set(got)) == 21_997 and {len(s) for s in got} == {5905}
+    assert all(bulk.canonical(s, 7) == s for s in got[:200])
+    assert [len(s) for s in bulk.of_length(46_174)] == [46_174]
+
+
 def test_the_reader_and_the_checks_of_the_tool():
     names = {t for t, _ in bulk.strings(7, ["third_hop", "sideways_5905"])}
     assert names == {"third_hop", "sideways_5905"}
     s = next(bulk.strings(7, ["third_hop"]))[1]
     assert bulk.is_whole(s, 7) and not bulk.is_whole(s[:-1], 7) and not bulk.is_loose(s, 7)
+    assert not bulk.is_whole(s[:-1] + "8", 7) and not bulk.is_whole("1234568", 7)       # a letter that is no symbol
     turned = s[::-1].translate(str.maketrans("1234567", "3456712"))
     assert bulk.canonical(turned, 7) == s
     # the index says which gathered strings are longer than the order of their permutations needs

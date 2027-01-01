@@ -79,7 +79,7 @@ So the family stops where the known list stops. Ends that are long and not a lon
 
 The same extension with total value -5 gives strings one letter longer. With up to 5 more rows and the five joins of three letters there are 57,605 extensions, and 70 work. With up to 4 more rows and all 28 joins there are 37,973, and the same 70 work. Their strings were written out and checked (`build_strings.py`): 70 different strings of 5,906, on main paths of 68 to 76 rows.
 
-Each of these 70 strings extends a known 5,905 main path with a short tail that loses 5. Their paths are longer than Egan's seven main paths of 18 to 26 rows. Similar step profiles already occur in the annealer data. The 116 strings of length 5,906 in `harvest_from_5905.txt.gz` have 64 to 68 three-letter shifts and five four-letter shifts. Step counts alone do not establish how a string was constructed. None of the 70 new strings is among the 86 strings of `data/corpus/strings_5906.txt` or the 120 strings of 5,906 in `data/tsp_chain/`.
+Each of these 70 strings extends a known 5,905 main path with a short tail that loses 5. Their paths are longer than Egan's seven main paths of 18 to 26 rows. Similar step profiles already occur in the annealer data. The 116 strings of length 5,906 in `harvest_from_5905.txt.gz` have 64 to 68 three-letter shifts and five four-letter shifts. Step counts alone do not establish how a string was constructed. None of the 70 new strings is among the 86 strings of `data/corpus/first_corpus/strings_5906.txt` or the 120 strings of 5,906 in `data/tsp_chain/`.
 
 The original `walk.py` run tried 1,169 value-neutral extensions of the 60 longest paths, adding up to four rows with three-letter joins. None worked.
 

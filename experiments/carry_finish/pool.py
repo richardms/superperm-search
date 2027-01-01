@@ -12,7 +12,7 @@ sys.path.insert(0, str(ROOT))
 from cross import read  # noqa: E402
 from superperm.routes import lay  # noqa: E402
 
-SOURCES = ("data/known/egan_7_5906_all83.txt", "data/corpus/strings_5906.txt",
+SOURCES = ("data/known/egan_7_5906_all83.txt", "data/corpus/first_corpus/strings_5906.txt",
            "data/mirror_finish/strings_mirror.jsonl", "data/cross_finish/strings_new.jsonl.gz")
 
 

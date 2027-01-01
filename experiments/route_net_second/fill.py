@@ -57,7 +57,7 @@ LEVELS, PER = {"old": (3, 4), "old_long": (5,)}, {"old": 24, "old_long": 40}
 
 
 def gaps(source):
-    if not source.startswith("old"):
+    if source not in LEVELS:
         return [json.loads(x) for x in open(source)]
     got = collections.defaultdict(list)                # the choice of experiments/route_net/evaluate.py
     for g in R.read(D / "route_gaps.jsonl.gz"):

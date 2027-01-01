@@ -1027,6 +1027,29 @@
    "sources": [
     "project files: new_strings_2027-01-01/n10_4034841_known_plans_issue357.txt.xz"
    ]
+  },
+  {
+   "n": 11,
+   "technique": "one_long_chain",
+   "how": "One long closed chain of links through eleven large groups of walks of a regular plan of Pantone's construction, small exchanges after it and hundreds of free ones, then an exact search for the joining. Ties the record. The regular plan is the one under Andrei Teodorescu's W-0394 (Superpermutation Almanac, CC BY 4.0), the record W-0439 is built in the same way. Each of these plans differs from that of W-0394 in more than 2,000 of 40,320 rows",
+   "issues": [
+    357
+   ],
+   "found": "2027-01-01",
+   "relation": "new",
+   "strings": "n11/one_long_chain.detour.lzma",
+   "list": "n11/one_long_chain.tsv.lzma",
+   "count": 30,
+   "by_length": {
+    "43929494": 30
+   },
+   "sha256_unpacked": "bb14915d2943cd8b4f12c1feae7f3416d03e9cce436028413d5641d74de096b0",
+   "loose": 0,
+   "published": 0,
+   "stored_before": {},
+   "sources": [
+    "project files: new_strings_2027-01-01/n11_43929494_corpus_issue357.tar"
+   ]
   }
  ]
 }

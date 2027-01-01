@@ -242,7 +242,7 @@ def test_each_structure_once():
 def test_closing_a_stored_string():
     for name, heaviest, back in (("strings_5905.txt", 4, 6), ("strings_5906.txt", 3, 6),
                                  ("strings_5907.txt", 4, 4), ("strings_5908.txt", 2, 3)):
-        with open(ROOT / "data" / "corpus" / name) as fh:
+        with open(ROOT / "data" / "corpus" / "first_corpus" / name) as fh:
             assert closed_chains.closing_weight(fh.readline().strip()) == (heaviest, back)
 
 

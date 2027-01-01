@@ -7,7 +7,7 @@ that g(X) and Y share, over the 5,040 renamings g and the two directions.
 
 usage: relatives.py [STRINGS.jsonl]      default data/mirror_finish/strings_mirror.jsonl
        5,906 strings are compared with the 83 of data/known/egan_7_5906_all83.txt, 5,907 strings with the
-       strings of data/corpus/strings_5907.txt (all on the main path 66666[4321]66666[4321]66666[4321]66666).
+       strings of data/corpus/first_corpus/strings_5907.txt (all on the main path 66666[4321]66666[4321]66666[4321]66666).
 """
 from __future__ import annotations
 
@@ -64,7 +64,7 @@ def published(length: int) -> list[tuple[str, list[int]]]:
     if length == 5906:
         strings = [line.split()[0] for line in open(ROOT / "data/known/egan_7_5906_all83.txt") if line.strip()]
     else:
-        strings = [line.split()[0] for line in open(ROOT / f"data/corpus/strings_{length}.txt") if line.strip()]
+        strings = [line.split()[0] for line in open(ROOT / f"data/corpus/first_corpus/strings_{length}.txt") if line.strip()]
     out = []
     for s in strings:
         if len(s) != length:

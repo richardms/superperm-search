@@ -279,25 +279,25 @@ def lines(path) -> list[str]:
 
 
 def first_corpus() -> list[dict]:
-    """Index entries for data/corpus/strings_<length>.txt, whose main paths stand in corpus.jsonl."""
+    """Index entries for data/corpus/first_corpus/strings_<length>.txt, whose main paths stand in corpus.jsonl."""
     egan = {canonical(w) for f in ("egan_7_5906_all83.txt", "5907-jupiter.txt", "5908-egan.txt",
                                    "5912-derived-from-872.txt") for w in lines(ROOT / "data/known" / f)}
     egan |= {canonical(w) for f in (ROOT / "data/known/5905").glob("*.txt") for w in lines(f)}
     late = ninety_eight()
     records = collections.defaultdict(list)
-    for x in open(CORPUS / "corpus.jsonl"):
+    for x in open(CORPUS / "first_corpus/corpus.jsonl"):
         r = json.loads(x)
         records[r["length"]].append(r)
     out = []
-    for f in sorted(CORPUS.glob("strings_*.txt")):
+    for f in sorted(CORPUS.glob("first_corpus/strings_*.txt")):
         ws = lines(f)
         rs = records[len(ws[0])]
         assert len(ws) == len(rs)                                   # written together, in the same order
         for i, (w, r) in enumerate(zip(ws, rs), 1):
             c = canonical(w)
             tech, words_ = KNOWN if r.get("source") == "known" or c in egan else BUILDER
-            out.append(dict(sha=sha(c), length=len(w), file=f.name, line=i, technique=tech, how=words_, issue=None,
-                            found="2026-12-07",
+            out.append(dict(sha=sha(c), length=len(w), file=f"first_corpus/{f.name}", line=i, technique=tech,
+                            how=words_, issue=None, found="2026-12-07",
                             relation="published" if tech == KNOWN[0] else "near relative",
                             **({"published_as": "one of the 98 published strings of 5,905"} if sha(c) in late else
                                {"published_as": "data/known"} if c in egan else {}), main_path=r["kernel"].replace("-", "[4321]"), string=c))

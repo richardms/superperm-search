@@ -29,7 +29,7 @@ def wit(n,r,loops,src,L):
 if len(sys.argv)>1:
     for k,l,_ in json.load(open("dec6.json")): wit(6,R.from_marks(k),l,"best_n6_strings",872)
     for f,s,(k,l),_ in json.load(open("dec7.json")): wit(7,R.from_marks(k),l,"known_5905",5905)
-    for l in open(REPO+"/data/corpus/corpus.jsonl"):
+    for l in open(REPO+"/data/corpus/first_corpus/corpus.jsonl"):
         d=json.loads(l)
         if d["length"]!=5905: wit(7,R.from_marks(d["kernel"]),d["two_cycles"],f"corpus_{d['length']}",d["length"])
     print("solutions",len(sol),"distinct",len({s[:3] for s in sol}),"kernels not settled before",dict(miss))

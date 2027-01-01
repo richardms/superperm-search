@@ -220,11 +220,11 @@
    "sha256": "88d6a43d0ad72ec5c4b341f16166d9fb6fea2688a47ad6dc771e11d14dcd33a0"
   },
   {
-   "path": "data/corpus/strings_5906.txt",
+   "path": "data/corpus/first_corpus/strings_5906.txt",
    "sha256": "3807332a2b9ecd30a9a677c418914ca30dca2f02248a461cdb9188129262d358"
   },
   {
-   "path": "data/corpus/strings_5908.txt",
+   "path": "data/corpus/first_corpus/strings_5908.txt",
    "sha256": "275c768c0986a0045997bd600584f39b6531cd65e56b2c13e0f6f755b519e271"
   },
   {

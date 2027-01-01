@@ -28,7 +28,7 @@ def test_loops_of_another_symbol_take_two_of_one_block_and_one_of_four():
 
 def test_counting_on_the_corpus():
     n = 0
-    for line in open(ROOT / "data" / "corpus" / "corpus.jsonl"):
+    for line in open(ROOT / "data" / "corpus" / "first_corpus" / "corpus.jsonl"):
         r = json.loads(line)
         if r.get("length") == 5907 and r.get("kernel") == "66666-66666-66666-66666":
             c = bl.counts(CORPUS, r["two_cycles"])
@@ -52,7 +52,7 @@ def test_a_whole_3_cycle_can_be_walked_the_other_way():
     others = bl.rewalks(CORPUS)
     assert len(others) == 7 and "66666[4312]66666[4312]66666[4312]66666" in others
     assert set(bl.rows_hop("66666[4312]66666")) == {5, 6}
-    for line in open(ROOT / "data" / "corpus" / "corpus.jsonl"):
+    for line in open(ROOT / "data" / "corpus" / "first_corpus" / "corpus.jsonl"):
         r = json.loads(line)
         if r.get("length") == 5907 and r.get("kernel") == "66666-66666-66666-66666":
             strings = {build_string(text, r["two_cycles"], 7, 0) for text in [CORPUS] + others}

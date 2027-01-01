@@ -65,7 +65,8 @@ def build(kM, walks, loops):
 
 
 def finish(text, threes, holes, seconds=60.0, every=False):
-    """-> dict(result "works" | "dead" | "open", string, parts, ...). every=True: lists all finishes as sets of parts"""
+    """-> dict(result "works" | "dead" | "open", string, parts, ...). every=True: lists all finishes as sets of parts;
+    "open" then means that the time ran out and `answers` may not be all"""
     t0, kM = time.time(), lay(text, 7)
     answers = []
     done = lambda r, **kw: dict(result=r, seconds=round(time.time() - t0, 2), answers=answers, **kw)  # noqa: E731
@@ -139,6 +140,8 @@ def finish(text, threes, holes, seconds=60.0, every=False):
     with Solver(name="cadical195", bootstrap_with=cls) as s:
         cuts = solves = 0
         while True:
+            if time.time() - t0 > seconds:                    # also between answers that break the tree condition
+                return done("open", cuts=cuts, solves=solves)
             while True:
                 s.conf_budget(5_000)
                 r = s.solve_limited()

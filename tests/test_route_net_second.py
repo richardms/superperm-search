@@ -2,6 +2,8 @@
 import gzip
 import importlib.util
 import json
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -47,6 +49,7 @@ def test_finish_and_reading():
 
 def test_dead_fill():
     finish = load("finish")
+    assert finish.finish(json.load(open(DATA / "main_paths.json"))[0]["route"], 2, 1, 0)["result"] == "open"
     with gzip.open(DATA / "second.jsonl.gz", "rt") as f:
         dead = next(t for x in map(json.loads, f) for m in x["methods"].values() for t, v in zip(m["fills"], m["verdicts"]) if v == "dead")
     assert finish.finish(dead, 2, 1, 60)["result"] == "dead"
@@ -59,3 +62,30 @@ def test_refill():
     got = {m: [x["methods"][m] for x in rows] for m in ("net", "habit_4096")}
     assert {m: (sum(x["passed"] for x in q), sum(x["passed"] > 0 for x in q), sum(len(x["checked"]) for x in q)) for m, q in got.items()} == {"net": (42, 10, 42), "habit_4096": (232, 21, 192)}
     assert {c["verdict"] for q in got.values() for x in q for c in x["checked"].values()} == {"dead"}
+
+
+def test_scripts(tmp_path):
+    """The table reads the stored files, and judge.py saves, skips what is settled and tries open ones again."""
+    here = ROOT / "experiments/route_net_second"
+    run = lambda *a: subprocess.run([sys.executable, *map(str, a)], capture_output=True, text=True, check=True).stdout  # noqa: E731
+    assert "4 to 15 rows, fixed and open together: 200 gaps" in run(here / "table.py", DATA / "second.jsonl.gz")
+    with gzip.open(DATA / "old.jsonl.gz", "rt") as f:
+        rec = json.loads(f.readline())
+    (tmp_path / "old_gaps.jsonl").write_text(json.dumps(rec) + "\n")
+    want = {t: v for m in rec["methods"].values() for t, v in zip(m["fills"], m["verdicts"])}
+    texts, out = sorted(want), tmp_path / "v.json"
+    out.write_text(json.dumps({texts[0]: {"verdict": "open"}, "kept": {"verdict": "dead"}}))
+    run(here / "judge.py", tmp_path / "old_gaps.jsonl", out)
+    assert {t: v["verdict"] for t, v in json.loads(out.read_text()).items()} == {**want, "kept": "dead"}
+    out.write_text(json.dumps({t: {"verdict": "dead", "mark": 1} for t in texts}))
+    run(here / "judge.py", tmp_path / "old_gaps.jsonl", out)
+    assert all("mark" in v for v in json.loads(out.read_text()).values())
+
+
+def test_gap_file_named_old(tmp_path):
+    pytest.importorskip("torch")
+    code = "import sys; sys.path.insert(0, %r); import fill; print(len(fill.gaps(%r)), len(fill.gaps('old')))"
+    path = tmp_path / "old_gaps.jsonl"
+    path.write_text('{"text": "66"}\n')
+    out = subprocess.run([sys.executable, "-c", code % (str(ROOT / "experiments/route_net_second"), str(path))], capture_output=True, text=True, check=True)
+    assert out.stdout.split() == ["1", "73"]
