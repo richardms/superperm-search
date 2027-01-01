@@ -27,7 +27,7 @@ def smaller(s, n):
     out = []
     for t in (s, s[::-1]):
         names = {}
-        out.append("".join(names.setdefault(ch, "123456789A"[len(names)]) for ch in t))
+        out.append("".join(names.setdefault(ch, "123456789AB"[len(names)]) for ch in t))
     return min(out)
 
 
@@ -61,7 +61,7 @@ def test_the_names_are_different_and_not_in_the_index():
         assert len(names) == len(rows) and not names & seen
         seen |= names
         count[c["n"]] += len(rows)
-    assert dict(count) == {7: 301_436, 8: 39_027, 9: 27, 10: 24}
+    assert dict(count) == {7: 301_436, 8: 39_027, 9: 27, 10: 24, 11: 30}
 
 
 @pytest.mark.parametrize("c", [c for c in SEVEN if c["count"] < 8000], ids=lambda c: c["technique"])
@@ -94,6 +94,28 @@ def test_the_strings_of_ten_symbols(technique, count, length):
     assert [hashlib.sha256(s.encode()).hexdigest()[:16] for s in got] == names
     for s in got[::7]:
         assert bulk.is_whole(s, 10) and bulk.canonical(s, 10) == s
+
+
+def test_the_first_string_of_eleven_symbols():
+    """Stored as steps.  The reader checks the SHA-256 of each string, this test its content."""
+    names = [r["name"] for r in bulk.rows(next(c for c in LISTED if c["technique"] == "one_long_chain"))]
+    s = next(bulk.strings(11))[1]
+    assert len(names) == 30 and len(s) == 43_929_494 and set(s) == set("123456789AB")
+    assert hashlib.sha256(s.encode()).hexdigest()[:16] == names[0]
+    assert bulk.canonical(s, 11) == s and bulk.is_whole(s, 11)
+
+
+def test_steps_written_by_hand():
+    """The classic string of four symbols in the Detour format: by the rule alone, and step by step."""
+    s = "123412314231243121342132413214321"
+    word = s.translate(str.maketrans("1234", "abcd")).encode()
+    head, end = b"Detour\x01\x04abcd\x00\x01abcd", b"\x00" + hashlib.sha256(word).digest()
+    rule = head + bytes([23]) + end
+    lengths = [1, 1, 1, 2, 1, 1, 1, 2, 1, 1, 1, 3, 1, 1, 1, 2, 1, 1, 1, 2, 1, 1, 1]
+    steps = head + b"".join(bytes([0, {1: 3, 2: 4, 3: 6}[k]]) for k in lengths) + b"\x00" + end
+    assert bulk.undetour(rule) == (s, len(rule)) and bulk.undetour(rule + steps, len(rule)) == (s, len(rule + steps))
+    with pytest.raises(AssertionError):
+        bulk.undetour(rule[:-1] + bytes([rule[-1] ^ 1]))
 
 
 def test_the_reader_and_the_checks_of_the_tool():
