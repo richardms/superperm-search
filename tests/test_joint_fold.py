@@ -32,6 +32,21 @@ class JointFold(unittest.TestCase):
         with self.assertRaises(AssertionError):
             trial.validate(info,plan)
 
+    def test_stop_before_recording_slice(self):
+        for tag, marker in [('U', 'unresolved.json'), ('W', 'record.json')]:
+            with self.subTest(tag=tag), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                text = tag + ' candidate\n'
+                with patch.object(trial, 'HERE', root), patch.object(trial, 'folder', return_value=root), \
+                     patch.object(subprocess, 'check_output', return_value=text) as call:
+                    if trial.stopped():
+                        self.skipTest('Paused')
+                    with self.assertRaisesRegex(RuntimeError, marker):
+                        trial.run([[0,5,20,16,1], [5,5,20,16,1]])
+                    call.assert_called_once()
+                self.assertEqual(json.loads((root/marker).read_bytes())['text'], text)
+                self.assertFalse(list(root.glob('0-*.json')))
+
     def test_checkpoint_signal(self):
         with tempfile.TemporaryDirectory() as tmp:
             signal=Path(tmp)/'request'

@@ -46,8 +46,7 @@ def check(folder):
         if line.startswith(('W ', 'U ')):
             p = HERE/('record.json' if line.startswith('W ') else 'unresolved.json')
             p.write_text(json.dumps(dict(result=line)))
-            print('Inspect',p)
-            return
+            raise RuntimeError(f'Inspect {p}')
     geometry = [line for line in rows if line.startswith('B ')]
     print('bridge test', geometry)
     assert geometry == ['B 4 4 0 0 1 0 895']
@@ -87,7 +86,8 @@ if __name__=='__main__':
     sys.path.insert(0, str(HERE))
     import joint_fold
     if joint_fold.stopped():
-        raise SystemExit('Replay paused')
+        print('Replay paused')
+        raise SystemExit(0)
     if any((HERE/f).exists() for f in ('record.json', 'unresolved.json')):
         raise RuntimeError('Inspect the earlier result')
     if args.build:

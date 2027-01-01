@@ -73,6 +73,9 @@ class CoverageFirst(unittest.TestCase):
             check = subprocess.check_output([str(longer)],cwd=tmp,input=flagged+'\n',
                                             text=True, timeout=60)
             self.assertEqual(check.strip(), '1954938 1 120 0 0')
+            positive = subprocess.check_output([str(longer), '--control'], cwd=tmp,
+                                               text=True, timeout=60)
+            self.assertEqual(positive.strip(), '1 5 600 1 0')
 
     @unittest.skipUnless(toolchain(), 'requires a C++17 toolchain')
     def test_edited_and_original_starts(self):

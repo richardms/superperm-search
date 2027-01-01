@@ -60,8 +60,7 @@ def run(plans):
             for prefix,name in [('W ','record.json'),('U ','unresolved.json')]:
                 if any(x.startswith(prefix) for x in text.splitlines()):
                     (HERE/name).write_text(json.dumps(data))
-                    print('Inspect',name,flush=True)
-                    return
+                    raise RuntimeError(f'Inspect {name}')
             tmp=path.with_suffix('.pending')
             tmp.write_text(json.dumps(data))
             validate(json.loads(tmp.read_bytes()),plan)

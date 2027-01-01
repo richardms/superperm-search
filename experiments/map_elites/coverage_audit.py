@@ -168,11 +168,10 @@ def scan_lists(folder, paths):
             for line in lines:
                 a = line.split()
                 word = a[0]=='W'
-                if word or (a[2:4]!=['0','0'] if extra else a[1]!='0' or (score!=20 and a[6]!='0')):
+                if word or a[0] == 'U' or (a[2:4]!=['0','0'] if extra else a[1]!='0' or (score!=20 and a[6]!='0')):
                     name = 'record.json' if word else 'unresolved.json'
                     (HERE/name).write_text(json.dumps(dict(group=group,line=line)))
-                    print('Inspect',name,flush=True)
-                    return
+                    raise RuntimeError(f'Inspect {name}')
                 if extra:
                     assert len(a)==10 and int(a[0])==score
                 num = int(a[6 if extra else 3])
@@ -209,7 +208,8 @@ if __name__ == '__main__':
     if any((HERE/f).exists() for f in ('record.json','unresolved.json')):
         raise RuntimeError('Inspect the earlier result')
     if trial.paused():
-        raise SystemExit('Replay paused')
+        print('Replay paused')
+        raise SystemExit(0)
     stamp = hashlib.sha256(b''.join(hashlib.sha256(f.read_bytes()).digest() for f in
                 [trial.EXE,*[HERE/name for name in trial.FILES]])).hexdigest()
     folder = HERE/'coverage_replay'/stamp
