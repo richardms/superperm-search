@@ -54,6 +54,9 @@ def run(plans):
             return
         t=time.monotonic()
         path=cache/('-'.join(map(str,plan))+'.json')
+        tmp = path.with_suffix('.pending')
+        if tmp.exists():
+            raise RuntimeError(f'Inspect pending receipt {tmp}')
         if not path.exists():
             text=subprocess.check_output([str(EXE),*map(str,plan)],cwd=HERE,text=True,timeout=160)
             data=dict(plan=plan,text=text,sha256=sha256(text.encode()).hexdigest())
@@ -61,7 +64,6 @@ def run(plans):
                 if any(x.startswith(prefix) for x in text.splitlines()):
                     (HERE/name).write_text(json.dumps(data))
                     raise RuntimeError(f'Inspect {name}')
-            tmp=path.with_suffix('.pending')
             tmp.write_text(json.dumps(data))
             validate(json.loads(tmp.read_bytes()),plan)
             tmp.replace(path)

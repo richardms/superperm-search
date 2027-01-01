@@ -86,11 +86,13 @@ if __name__=='__main__':
     sys.path.insert(0, str(HERE))
     import joint_fold
     if joint_fold.stopped():
-        print('Replay paused')
+        print('Incomplete, resume after release.')
         raise SystemExit(0)
     if any((HERE/f).exists() for f in ('record.json', 'unresolved.json')):
         raise RuntimeError('Inspect the earlier result')
     if args.build:
         subprocess.run([sys.executable,'-I','-B','build.py','--joint'],cwd=HERE,check=True)
-    if not joint_fold.stopped():
-        check(args.folder)
+    if joint_fold.stopped():
+        print('Incomplete, resume after release.')
+        raise SystemExit(0)
+    check(args.folder)

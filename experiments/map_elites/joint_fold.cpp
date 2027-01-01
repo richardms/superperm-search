@@ -95,7 +95,7 @@ void explain(State st, const vector<int> &pool) {
         }
         best = max(best, int(seen.count()));
         mostSingles = max(mostSingles, singles);
-        if (int(seen.count()) == unhit) {
+        if (int(seen.count()) == unhit + int(!touched[C])) {
             ++all;
             valid += st.fits(q);
         }

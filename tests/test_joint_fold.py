@@ -26,7 +26,7 @@ def toolchain():
 
 class JointFold(unittest.TestCase):
     def test_both_directions_required(self):
-        raw='D 0 0 1 20 16 70 40 35 12 34 600\nR 0 0\n'
+        raw='D 0 0 1 20 16 70 40 0 12 34 600\nR 0 0\n'
         plan=[0,1,20,16,1]
         info=dict(plan=plan,text=raw,sha256=trial.sha256(raw.encode()).hexdigest())
         with self.assertRaises(AssertionError):
@@ -46,6 +46,34 @@ class JointFold(unittest.TestCase):
                     call.assert_called_once()
                 self.assertEqual(json.loads((root/marker).read_bytes())['text'], text)
                 self.assertFalse(list(root.glob('0-*.json')))
+
+    def test_preserve_pending(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            receipt = root/'0-5-20-16-1.pending'
+            receipt.write_text('partial output')
+            with patch.object(trial, 'HERE', root), patch.object(trial, 'folder', return_value=root), \
+                 patch.object(subprocess, 'check_output') as launch:
+                if trial.stopped():
+                    self.skipTest('Paused')
+                with self.assertRaisesRegex(RuntimeError, 'pending'):
+                    trial.run([[0,5,20,16,1]])
+                launch.assert_not_called()
+            self.assertEqual(receipt.read_text(), 'partial output')
+
+    def test_diagnostic_pause(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for f in ('joint_fold.py', 'joint_diag.py'):
+                shutil.copyfile(LAB/f,root/f)
+            (root/'build.py').write_text("from pathlib import Path\nPath('PAUSE').touch()\n")
+            for pre in (True, False):
+                if pre:
+                    (root/'PAUSE').touch()
+                cmd = [sys.executable, '-I', '-B', 'joint_diag.py', 'unused', '--build']
+                out = subprocess.check_output(cmd, cwd=root, text=True, timeout=20)
+                self.assertEqual(out.strip(), 'Incomplete, resume after release.')
+                (root/'PAUSE').unlink()
 
     def test_checkpoint_signal(self):
         with tempfile.TemporaryDirectory() as tmp:
