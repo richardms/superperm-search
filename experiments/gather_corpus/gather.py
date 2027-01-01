@@ -25,6 +25,7 @@ import lzma
 import re
 import subprocess
 import sys
+import zipfile
 from pathlib import Path
 
 import numpy as np
@@ -260,6 +261,11 @@ def published(clone: Path) -> dict[str, str]:
     for p in sorted((clone / "superpermutations" / "7").rglob("*.txt")):
         for w, _ in words(p.read_text()):
             out.setdefault(canonical(w), str(p.relative_to(clone)))
+    for p in sorted((clone / "superpermutations" / "7").rglob("*.zip")):    # most of the published 5,907s
+        with zipfile.ZipFile(p) as z:
+            for member in sorted(z.namelist()):
+                for w, _ in words(z.read(member).decode("latin-1")):
+                    out.setdefault(canonical(w), str(p.relative_to(clone)))
     return out
 
 

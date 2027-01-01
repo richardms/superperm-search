@@ -93,8 +93,12 @@ def test_stored_strings_lists_each_class_written_out_once(tmp_path):
     keys = stored_strings.stored(len(rec), root=tmp_path)
     assert keys == [sweep.N.canon(rec)]
     assert stored_strings.stored(len(rec), root=tmp_path, skip=[data / "a" / "x.txt", data / "a" / "y.jsonl.gz"]) == []
-    # the repository's own data: every published class of 5,905 is written out somewhere
-    assert set(stored_strings.stored(5905)) == set(sweep.RL.published())
+    # the repository's own data: the 98 older published classes of 5,905 and the family of W-0500, packed in the corpus
+    family = ROOT / "data" / "corpus" / "n7" / "launay_family.txt.lzma"
+    everything = set(stored_strings.stored(5905))
+    published = set(sweep.RL.published())
+    assert published < everything and len(everything) == 98 + 21990
+    assert set(stored_strings.stored(5905, skip=[family])) == published
 
 
 def test_stored_strings_reads_each_element_of_an_npz_array(tmp_path):
