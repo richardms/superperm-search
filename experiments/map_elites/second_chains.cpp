@@ -86,7 +86,9 @@ struct Probe {
         assert(main.score == 23 || main.score == 20 || main.score == 21);
         minimum = 26 - main.score;
         rows = n ? n : (C + 1 - main.count - minimum) / 5;
-        assert(rows >= 5 && rows <= 60);
+        // A closed walk with positive value uses at least 5*rows+1
+        // distinct rings. Some shorter main paths allow over 60 rows.
+        assert(rows >= 5 && rows <= (C - 1) / 5);
         for (origin = 0; origin < N && !capped; ++origin)
             visit(origin, 0, 0, 0);
         // Cross-check the usual 3-cycle pool and handle any other walk as
