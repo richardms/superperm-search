@@ -1,13 +1,18 @@
 """The whole test suite, each test file in a process of its own, several at a time.
 
-    python tools/run_tests.py [-j 4] [--out DIR] [--again] [--free GB] [FILE ...]
+    python tools/run_tests.py [-j 4] [--out DIR] [--again] [--free GB] [--all] [FILE ...]
 
 One process a file keeps the memory of a big data test from adding up, and a new file waits while less than GB (4) of
 memory is free.  The files that take longest start first, so that none of them is left to run alone at the end: their
 times come from the last run in DIR, or from SLOWEST below.  DIR (default: test_results, which git ignores) gets the
 output of each file and `results.jsonl`, a line a file: file, exit code, passed, skipped, failed, seconds, cpu, gb.
 A file that passed in DIR is not run again while the repository's files, the Python and its packages are the same
-(`--again` runs all of them), so a run that was stopped goes on.  The exit code is 0 when every file passed.
+(`--again` runs all of them), so a run that was stopped goes on.
+
+The slow tests of finished work (WHEN_CHANGED below) are left out unless the files they check differ from origin/main,
+in commits or in the working files.  `--all` runs them too, and so does naming one.
+
+The exit code is 0 when every file passed.
 """
 from __future__ import annotations
 
@@ -28,13 +33,48 @@ SLOWEST = """
 test_record_range_data.py test_price_walk.py test_price_walk_harvest.py test_short_companions.py
 test_ridge_data.py test_menu_data.py test_gap_up_data.py test_gap_walk_data.py test_family_relink.py
 test_lagrange.py test_map_elites.py test_segments_data.py test_pantone_menu_data.py test_plateau_walk_data.py
-test_price_walk_loops.py test_band_pieces_data.py test_record_glue_part2_data.py test_nine_symbols.py
+test_price_walk_shed.py test_band_pieces_data.py test_record_glue_part2_data.py test_nine_symbols.py
 test_sideways_5905_data.py test_long_paths_data.py test_other_spelling_data.py test_pantone_glue_data.py
 test_every_hop_data.py test_band_data.py test_region_relink.py test_glue_5905_data.py test_harvest.py
 test_empty_middle_data.py test_region_walk_data.py test_glue_data.py test_right_of_gap_data.py
 test_third_hop_data.py test_record_glue_data.py test_sideways_data.py test_set_walk.py test_loop_first.py
 test_band_walk_data.py test_price_walk_sideways.py test_gathered_corpus.py test_open_pairs.py
 """.split()
+
+# Slow tests of finished work or of techniques no longer used (Richard's choice, issue 373): about a quarter of the
+# whole run.  Each runs only when something it checks has changed; a name that ends in / is a folder.
+WHEN_CHANGED = {
+    "tests/test_stage3.py": ["superperm/"],
+    "tests/test_map_elites.py": ["experiments/map_elites/", "data/every_path/", "data/long_paths/"],
+    "tests/test_short_companions.py": ["docs/n7_restrictions/"],
+    "tests/test_long_companions.py": ["docs/n7_restrictions/"],
+    "tests/test_open_pairs.py": ["experiments/open_pairs/", "data/open_pairs/", "docs/n7_restrictions/"],
+    "tests/test_loop_first.py": ["experiments/loop_first/", "experiments/every_path/", "experiments/powers/",
+                                 "data/loop_first/", "data/cross_finish/", "superperm/"],
+    "tests/test_price_walk_shed.py": ["experiments/price_walk/", "experiments/region_control/",
+                                      "experiments/region_walk/", "tests/test_price_walk_loops.py"],
+}
+
+
+def changed() -> set | None:
+    """The files that differ from where this branch left origin/main, or None when git cannot tell."""
+    def git(*a):
+        return subprocess.run(["git", *a], cwd=ROOT, capture_output=True, check=True, text=True).stdout
+    try:
+        base = git("merge-base", "HEAD", "origin/main").strip()
+        names = git("diff", "--name-only", "--no-renames", "-z", base)
+        names += git("ls-files", "-o", "--exclude-standard", "-z")
+    except (OSError, subprocess.CalledProcessError):
+        return None
+    return {x for x in names.split("\0") if x}
+
+
+def left_out(files: list, names: set | None) -> list:
+    """The files of WHEN_CHANGED that need no run when `names` have changed."""
+    if names is None:
+        return []
+    return [f for f in files if f in WHEN_CHANGED and not any(
+        x == w or w.endswith("/") and x.startswith(w) for x in names for w in [f, *WHEN_CHANGED[f]])]
 
 
 def state(out: Path) -> str:
@@ -145,6 +185,7 @@ def main(argv=None) -> int:
     ap.add_argument("-j", type=workers, default=min(4, os.cpu_count() or 1), help="files at a time")
     ap.add_argument("--out", type=Path, default=ROOT / "test_results")
     ap.add_argument("--again", action="store_true")
+    ap.add_argument("--all", action="store_true", help="also the slow tests of finished work (WHEN_CHANGED)")
     ap.add_argument("--free", type=float, default=4.0, help="GB of memory to keep free before a file starts")
     ap.add_argument("files", nargs="*", help="test files (default: all)")
     a = ap.parse_args(argv)
@@ -158,6 +199,10 @@ def main(argv=None) -> int:
     files = sorted({name_of(f) for f in a.files} or {p.relative_to(ROOT).as_posix() for p in
                     [*(ROOT / "tests").glob("test_*.py"), *(ROOT / "experiments").rglob("test_*.py")]})
     slowest = {f"tests/{f}": i for i, f in enumerate(SLOWEST)}
+    skip = [] if a.all or a.files else left_out(files, changed())
+    files = [f for f in files if f not in skip]
+    if skip:
+        print(f"left out, nothing they check has changed (--all runs them): {' '.join(skip)}", flush=True)
     done = [] if a.again else [f for f in files if f in last and last[f]["state"] == now and last[f]["ok"]]
     order = {f: -last[f]["cpu"] if f in last else slowest[f] - 1e6 if f in slowest else 0 for f in files}
     todo = sorted((f for f in files if f not in done), key=lambda f: (order[f], f))
@@ -204,7 +249,7 @@ def main(argv=None) -> int:
     bad = [r["file"] for r in rows if not r["ok"]]
     print(f"{sum(r['passed'] for r in rows)} passed, {sum(r['skipped'] for r in rows)} skipped in "
           f"{time.time() - start:.0f} s ({len(files)} files, {sum(r['cpu'] for r in rows):.0f} s of processor time)")
-    print("failed: " + " ".join(bad) if bad else "every file passed")
+    print("failed: " + " ".join(bad) if bad else "every file passed" + (f"; {len(skip)} left out" if skip else ""))
     return 1 if bad else 0
 
 

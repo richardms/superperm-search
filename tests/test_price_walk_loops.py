@@ -216,8 +216,7 @@ def test_loop_wall_takes_a_start_inside_its_window_when_the_target_is_shorter():
     assert min(seen["found"], seen["none"]) >= 3, seen
 
 
-@pytest.mark.parametrize("gain", [False, True])
-def test_shed_walk_gives_up_a_loop_a_step(tmp_path, gain):
+def shed_walk(tmp_path, gain):
     """`loop_wall.py shed` from a published string of 5,905: each step taken has at least one loop fewer (with
     `--gain`, more) and at most the slack in letters more; the pass at the true length after it keeps the loops (at
     most, with `--gain` at least, the new string's) and only shortens."""
@@ -244,3 +243,8 @@ def test_shed_walk_gives_up_a_loop_a_step(tmp_path, gain):
                 assert (r["X"] >= cur[1] if gain else r["X"] <= cur[1]) and r["L"] < cur[0]
             cur = (r["L"], r["X"])
     assert taken >= 1
+
+
+def test_shed_walk_gains_a_loop_a_step(tmp_path):
+    """The walk that gives up loops takes far longer: test_price_walk_shed.py."""
+    shed_walk(tmp_path, True)

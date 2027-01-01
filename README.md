@@ -75,11 +75,12 @@ The tools behind the newer notes also need numba, OR-Tools and PySAT:
 
 ```
 pip install numba ortools python-sat
-python tools/run_tests.py     # the whole suite, four test files at a time; about half an hour on four cores
+python tools/run_tests.py     # the whole suite, four test files at a time; about 20 minutes on four cores
 ```
 
 Each test file runs in a process of its own, the longest first, and a stopped run
-goes on where it was. `python -m pytest -q tests/test_routes.py` runs one file.
+goes on where it was. Seven slow test files of finished work run only when what
+they check differs from `origin/main`; `--all` runs them too. `python -m pytest -q tests/test_routes.py` runs one file.
 
 New tests that read the strings in `data/` should use `Runs`, `texts` and `named` of
 `experiments/region_walk/stored_strings.py`, `canon` and `is_superpermutation` of
