@@ -61,7 +61,7 @@ def test_the_names_are_different_and_not_in_the_index():
         assert len(names) == len(rows) and not names & seen
         seen |= names
         count[c["n"]] += len(rows)
-    assert dict(count) == {7: 301_436, 8: 39_027, 9: 27, 10: 1}
+    assert dict(count) == {7: 301_436, 8: 39_027, 9: 27, 10: 24}
 
 
 @pytest.mark.parametrize("c", [c for c in SEVEN if c["count"] < 8000], ids=lambda c: c["technique"])
@@ -84,9 +84,16 @@ def test_the_strings_of_nine_symbols():
         assert whole(s, 9) and smaller(s, 9) == s
 
 
-def test_the_string_of_ten_symbols():
-    (_, s), = bulk.strings(10)
-    assert len(s) == 4_034_842 and bulk.is_whole(s, 10) and bulk.canonical(s, 10) == s
+@pytest.mark.parametrize("technique, count, length", [
+    ("map_elites_plans", 1, 4_034_842), ("two_long_exchanges", 20, 4_034_841),
+    ("known_plans_with_a_hook", 3, 4_034_841)])
+def test_the_strings_of_ten_symbols(technique, count, length):
+    names = [r["name"] for r in bulk.rows(next(c for c in LISTED if c["technique"] == technique))]
+    got = [s for _, s in bulk.strings(10, [technique])]
+    assert len(set(got)) == count and {len(s) for s in got} == {length}
+    assert [hashlib.sha256(s.encode()).hexdigest()[:16] for s in got] == names
+    for s in got[::7]:
+        assert bulk.is_whole(s, 10) and bulk.canonical(s, 10) == s
 
 
 def test_the_reader_and_the_checks_of_the_tool():
