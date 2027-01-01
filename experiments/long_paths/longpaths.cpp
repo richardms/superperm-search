@@ -22,7 +22,11 @@
 // Environment: TESTS (bit 1 reach, 2 window, 4 direction; default 7; 0 is the tree of allpaths.py), SLACK (2),
 // W (6), WSLACK (window test only when the plain bound leaves at most this much room; default 99), REACH (file
 // that keeps the reach table; the window bounds are shared between parts in REACH.window, or in the file WINDOW),
-// STATS.  Needs TABLE.names (the joins' names) beside TABLE. Legacy or incompatible cache files are rebuilt.
+// STATS.  For experiments with the price bound (weights.py, docs/price_bound.md; all off by default): PRE (only what
+// begins with this text), PRICE (weights that hold below the first rows of PRE), PLIM (cost limit, 140 = 5,904
+// letters), DUMP with DUMPD and DUMPMOD (write every DUMPMOD-th partial main path of DUMPD rows; with DUMPONLY do not
+// go below them).  A list made with PRICE has fewer main paths: the ones cut are proved dead.
+// Needs TABLE.names (the joins' names) beside TABLE. Legacy or incompatible cache files are rebuilt.
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
@@ -48,6 +52,13 @@ static int16_t laidAt[160][6]; static int nlAt[160];
 static long long nodes = 0, listed = 0, passed = 0, splitc = 0, nested = 0, cut_reach = 0, cut_win = 0, cut_dir = 0, lookups = 0;
 static long long hist_l[160][2], hist_p[160][2];
 static FILE *outf = nullptr;
+// the price bound: zat[d] is a lower bound on the cost of any finished string below the first d + 1 rows
+static int prej[160], pred[160], npre = 0, pstart = 0, rowq[8192];
+static bool priced = false;
+static double lam[1024], mu[2048], endv[8192], kap = 0, zat[160], plim = 140.000001;
+static FILE *dumpf = nullptr;
+static int dumpd = -1; static bool dumponly = false;
+static long long dumpn = 0, dumpmod = 1, cut_price = 0;
 static vector<string> jname;
 
 static int16_t whead[2048], wnext[1024], wprev[1024];     // for each 2-cycle the left-over 1-cycles that rely on it
@@ -222,6 +233,42 @@ static void window_merge(bool save) {
     if (fclose(w) == 0 && ok) put_in_place(tmp, wfile); else remove(tmp.c_str());
 }
 
+static void put_text(FILE *f, int depth) {
+    for (int i = 0; i <= depth; i++) {
+        if (i && jname[jsel[i]] != "321") fprintf(f, "[%s]", jname[jsel[i]].c_str());
+        fputc('0' + dsel[i], f);
+    }
+}
+static void read_pre(const char *t) {
+    int plain = -1, j;
+    for (int i = 0; i < NJ; i++) if (jname[ji[i]] == "321") plain = ji[i];
+    for (j = plain; *t; t++) {
+        if (*t == '[') {
+            string nm;
+            for (t++; *t && *t != ']'; t++) nm += *t;
+            for (int i = 0; i < NJ; i++) if (jname[ji[i]] == nm) j = ji[i];
+        } else { prej[npre] = j; pred[npre++] = *t - '0'; j = plain; }
+    }
+}
+static bool read_price(const char *name) {                // written by weights.py
+    FILE *g = fopen(name, "rb");
+    double a[3];
+    if (!g || fread(a, 8, 3, g) != 3) return false;
+    pstart = (int)a[0]; zat[pstart - 1] = a[1]; kap = a[2];
+    bool ok = fread(lam, 8, NC, g) == (size_t)NC && fread(endv, 8, NP, g) == (size_t)NP && fread(mu, 8, NQ, g) == (size_t)NQ;
+    fclose(g);
+    for (int e = 0; e < NP; e++) {                         // the 2-cycle a row that starts at e lies in
+        rowq[e] = -1;
+        for (int i = 0; i < 7; i++) {
+            int q = thr[rowc[(size_t)e * 6] * 7 + i], k = 0;
+            for (int b = 0; b < 6; b++) for (int c = 0; c < 6; c++) k += mem[q * 6 + b] == rowc[(size_t)e * 6 + c];
+            if (k == 6) rowq[e] = q;
+        }
+        if (rowq[e] < 0) return false;
+    }
+    return ok && pstart >= 1 && pstart <= npre;
+}
+
 // ---- the main search -----------------------------------------------------------------------------------------------
 static void rec(int depth, int x, int v, int p) {
     pv[depth] = v;
@@ -241,6 +288,7 @@ static void rec(int depth, int x, int v, int p) {
             bool clear = true;
             for (int i = q; i < d; i++) if (seen[rc[i]]) { clear = false; break; }
             if (!clear) break;
+            if (depth < npre && (d != pred[depth] || (depth && j != prej[depth]))) continue;
             if (vv + gain[left] < vmin) continue;          // too little value: a longer row may still do
             // the tests that need no bookkeeping come first: a row they cut is never laid
             int xx = endx[(size_t)e * 6 + d - 1];
@@ -259,6 +307,12 @@ static void rec(int depth, int x, int v, int p) {
                 } else rs = rstar[depth - 1];
                 rstar[depth] = rs;
                 if (rs < K || vv + gain[rs - K] < vmin) { cut_dir++; continue; }
+            }
+            if (priced && depth >= pstart) {
+                double z = zat[depth - 1] - endv[x] + 1 + cj / 5 - kap - mu[rowq[e]] * (d > 3 ? 1. : .5) + endv[xx];
+                for (int i = 0; i < d; i++) z -= lam[rc[i]];
+                zat[depth] = z;
+                if (z > plim) { cut_price++; continue; }
             }
             nlAt[depth] = d; for (int i = 0; i < d; i++) laidAt[depth][i] = rc[i];
             wcode[depth] = (uint32_t)(((depth ? (long long)wcode[depth - 1] : 0) * wbase + 1 + a * NR + b) % wmod);
@@ -318,16 +372,18 @@ static void rec(int depth, int x, int v, int p) {
                         if (((tests & 1) ? nstrAt[depth] == 0 : true) && first_test()) {
                             passed++; hist_p[K][w]++;
                             if (outf) {
-                                for (int i = 0; i <= depth; i++) {
-                                    if (i && jname[jsel[i]] != "321") fprintf(outf, "[%s]", jname[jsel[i]].c_str());
-                                    fputc('0' + dsel[i], outf);
-                                }
+                                put_text(outf, depth);
                                 fprintf(outf, " %d %d\n", K, vv);
                             }
                         }
                     }
                 }
-                if (left) rec(depth + 1, xx, vv, pp);
+                bool below = left > 0;
+                if (dumpf && K == dumpd) {
+                    if (dumpn++ % dumpmod == 0) { put_text(dumpf, depth); fputc('\n', dumpf); }
+                    if (dumponly) below = false;
+                }
+                if (below) rec(depth + 1, xx, vv, pp);
             }
             while (ncand > nc0) { int c = cand[--ncand]; if (witness[c] >= 0) wunlink(c); iscand[c] = 0; }
         }
@@ -409,7 +465,19 @@ int main(int argc, char **argv) {
     for (int i = 0; i < NC * 7; i++) thr16[i] = thr[i];
     for (int i = 0; i < NQ * 6; i++) mem16[i] = mem[i];
     for (int i = 0; i < 2048; i++) whead[i] = -1;
+    if (getenv("PRE")) read_pre(getenv("PRE"));
+    if (getenv("PLIM")) plim = atof(getenv("PLIM"));
+    if (getenv("PRICE")) {
+        if (!read_price(getenv("PRICE"))) { fprintf(stderr, "weights not readable, or made below other rows than PRE\n"); return 2; }
+        priced = true;
+    }
+    if (getenv("DUMP")) {
+        dumpf = fopen(getenv("DUMP"), "w"); dumpd = atoi(getenv("DUMPD")); dumponly = getenv("DUMPONLY") != nullptr;
+        if (getenv("DUMPMOD")) dumpmod = atoll(getenv("DUMPMOD"));
+    }
     rec(0, 0, 0, 0);
+    if (dumpf) fclose(dumpf);
+    if (priced) printf("cut by the price bound %lld\n", cut_price);
     double s = double(clock() - t0) / CLOCKS_PER_SEC;
     if (outf) fclose(outf);
     if (tests & 2) window_merge(true);

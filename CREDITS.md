@@ -129,6 +129,8 @@ general one in 2011, which Robin Houston, Jay Pantone and Vince Vatter
 [wrote up](https://oeis.org/A180632/a180632.pdf). After it came Uku Raudvere, Zach Hunter,
 Xiaolong Liu, Marin Kisic, Jaehun Jung and Jakub Halfar for every n, Jakub Halfar at seven symbols,
 William Echols, Jakub Halfar and Osman Kaan Cesur at eight, and Stefan Djokovic at ten.
+The idea of the [price bound](docs/price_bound.md) comes from slippylolo's Lean proof of 5,902 for seven
+symbols ([superpermutation-seven](https://github.com/slippylolo/superpermutation-seven)). No code was copied.
 
 ## The collections and the community
 
