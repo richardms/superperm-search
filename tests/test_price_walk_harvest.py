@@ -7,7 +7,6 @@ import gzip
 import json
 import lzma
 import random
-import re
 import sys
 from pathlib import Path
 
@@ -67,18 +66,6 @@ def summary():
 @pytest.fixture(scope="module")
 def new_lines():
     return [x.split() for x in lzma.decompress((DATA / "new_strings.txt.xz").read_bytes()).decode().splitlines()]
-
-
-HEX = re.compile("[0-9a-f]{16,}")
-
-
-def names_in(t, names):
-    """The names that occur in t (as `name in t` would find them, but in one pass over t)."""
-    out = {n for n in names if n.isdigit() and n in t}
-    for m in HEX.findall(t):
-        if not m.isdigit():  # a run of digits holds no name with a letter in it
-            out.update(m[j:j + 16] for j in range(len(m) - 15) if m[j:j + 16] in names)
-    return out
 
 
 def taken(steps):
@@ -172,24 +159,17 @@ def test_the_string_of_issue_140s_walks_met_again_is_listed_as_stored_before(run
     assert all("data/price_walk/new_strings.txt" in known[name]["files"] for name in again)
 
 
-def test_names_are_found_as_a_plain_search_finds_them():
-    names = {"0123456789abcdef", "1234123412341234", "abcdefabcdefabcd"}
-    for t in ("x0123456789abcdefx", "ff0123456789abcdef00", "1234123412341234", "7" * 40, "abcdefabcdefabcdef",
-              "0123456789abcde", "1111234123412341234", "a1234123412341234"):
-        assert names_in(t, names) == {n for n in names if n in t}
-
-
 def test_the_new_strings_are_in_no_other_data_file_and_the_known_ones_are(summary, new_lines):
     new = {x[4] for x in new_lines}
     names = {x[1] for x in new_lines} | {e["name"] for e in summary["known_met"]}
     lengths = {len(s) for s in new} | {e["length"] for e in summary["known_met"]}
-    pat = re.compile("(?<![0-9])[1-7]{%d,%d}(?![0-9])" % (min(lengths), max(lengths)))
+    pat = SS.Runs(min(lengths), max(lengths))
     words, seen = set(), set()
     for p in sorted((ROOT / "data").rglob("*")):
         if p.is_file() and not p.is_relative_to(DATA):
             for t in SS.texts(p, DATA):  # but for the corpus's copies of this folder's
                 words.update(w for w in pat.findall(t) if len(w) in lengths)
-                seen |= names_in(t, names)
+                seen |= SS.names_in(t.encode("utf-8", "surrogatepass"), names)
     stored = {RL.sha(N.canon(w)) for w in words if len(set(w)) == 7 and N.is_superpermutation(w, 7)}
     assert not (stored | seen) & {x[1] for x in new_lines}
     for e in summary["known_met"]:

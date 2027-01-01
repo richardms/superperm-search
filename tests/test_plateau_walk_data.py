@@ -42,7 +42,7 @@ NEW_SET = frozenset(NEW)
 NB = R.neighbours(7)
 CYCLES = sorted(NB)
 TOKEN = re.compile(r"\d|\[\d+\]")
-WORD = re.compile(r"(?<![0-9])[1-7]{5906}(?![0-9])")
+WORD = SS.Runs(5906)
 BY_NAME = {w["walk"]: w for w in WALKS}
 
 

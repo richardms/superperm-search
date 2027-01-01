@@ -74,9 +74,18 @@ python -m superperm.analysis data/egan_7_5906.txt   # cycles, jumps and where th
 The tools behind the newer notes also need numba, OR-Tools and PySAT:
 
 ```
-pip install numba ortools python-sat pytest-xdist
-python -m pytest -q -n 4 --dist loadfile     # about 570 tests; one process took 11 to 12 minutes on a busy machine
+pip install numba ortools python-sat
+python tools/run_tests.py     # the whole suite, four test files at a time; about 20 minutes on four cores
 ```
+
+Each test file runs in a process of its own, the longest first, and a stopped run
+goes on where it was. Seven slow test files of finished work run only when what
+they check differs from `origin/main`; `--all` runs them too. `python -m pytest -q tests/test_routes.py` runs one file.
+
+New tests that read the strings in `data/` should use `Runs`, `texts` and `named` of
+`experiments/region_walk/stored_strings.py`, `canon` and `is_superpermutation` of
+`region_novel.py` and `reading` of `readings.py`: they give the same answers as the
+plain definitions many times faster (`tests/test_fast_checks.py`).
 
 Without these packages `python -m pytest -q` works as well. It skips every test
 that needs a missing package or compiler. The 200 or so that remain take about six

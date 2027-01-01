@@ -67,13 +67,13 @@ def keyed(route: str, L: int, delta: int, codes, strip: int):
         yield from E.extensions(text, L, want, codes, True)
 
 
-def loops_digest(route: str) -> bytes:
+def loops_digest(route: str, k=None) -> bytes:
     """A digest of the pure loops a finish of the route may use: those with at most one 1-cycle on the main path,
-    less the ones its joins rule out (`Laid.forbidden`)."""
+    less the ones its joins rule out (`Laid.forbidden`).  `k`: the route laid already."""
     import numpy as np
     from superperm.kernel import tables
     from superperm.routes import lay
-    k = lay(route, 7)
+    k = k or lay(route, 7)
     on = np.zeros(720, bool)
     on[k.cycles] = True
     ok = on[tables(7).tc_cycles].sum(axis=1) <= 1

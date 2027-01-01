@@ -45,7 +45,7 @@ def profile(route):
     image."""
     k, m = lay(route, 7), lay(mirror(route), 7)
     a, b = tuple(k.cycles), tuple(m.cycles)
-    return k.score, min(a, b), LO.loops_digest(route if a <= b else mirror(route))
+    return k.score, min(a, b), LO.loops_digest(route, k) if a <= b else LO.loops_digest(mirror(route), m)
 
 
 def digest(value):

@@ -15,7 +15,6 @@ import functools
 import json
 import lzma
 import random
-import re
 import sys
 from pathlib import Path
 
@@ -40,7 +39,7 @@ WALKS = [json.loads(x) for x in lzma.open(DATA / "walks.jsonl.xz", "rt")]
 NEW = lzma.open(DATA / "new_strings.txt.xz", "rt").read().split()
 NB = R.neighbours(7)
 CYCLES = sorted(NB)
-WORD = re.compile(r"(?<![0-9])[1-7]{5906}(?![0-9])")
+WORD = SS.Runs(5906)
 BY_NAME = {w["walk"]: w for w in WALKS}
 RECORD_M = [325, 330, 335, 340, 345, 355, 365, 370, 380, 390, 400, 415]
 
@@ -48,7 +47,7 @@ RECORD_M = [325, 330, 335, 340, 345, 355, 365, 370, 380, 390, 400, 415]
 @functools.lru_cache(maxsize=None)
 def words_of(f, n):
     """The words of exactly n digits 1 to 7 in the texts of a data file, in order."""
-    pat = re.compile(r"(?<![0-9])[1-7]{%d}(?![0-9])" % n)
+    pat = SS.Runs(n)
     return tuple(w for t in SS.texts(ROOT / f) for w in pat.findall(t))
 
 

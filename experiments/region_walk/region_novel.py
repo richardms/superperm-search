@@ -26,6 +26,7 @@ skipped, so a run can be stopped and started again; OUT must hold rows of the sa
 from __future__ import annotations
 
 import argparse
+import functools
 import hashlib
 import itertools
 import json
@@ -48,14 +49,34 @@ SYM = '123456789'
 
 
 def canon(t: str) -> str:
+    """The string up to renaming the symbols and reading backwards: rename by first appearance, take the smaller."""
     out = []
     for u in (t, t[::-1]):
-        m = {}
-        out.append(''.join(m.setdefault(c, str(len(m) + 1)) for c in u))
+        first = sorted(set(u), key=u.index)
+        out.append(u.translate({ord(c): str(i) for i, c in enumerate(first, 1)}))
     return min(out)
 
 
+@functools.lru_cache(maxsize=None)
+def window_numbers(n: int) -> np.ndarray:
+    """For n up to 7: the number of a window from its code (three bits a symbol), n! where it is no permutation."""
+    table = np.full(8 ** n, math.factorial(n), dtype=np.int16)
+    for i, p in enumerate(itertools.permutations(range(1, n + 1))):
+        table[sum(c << 3 * (n - 1 - j) for j, c in enumerate(p))] = i
+    return table
+
+
 def is_superpermutation(w: str, n: int) -> bool:
+    if n <= 7 and len(w) >= n and set(w) <= set(SYM[:n]):
+        a = np.frombuffer(w.encode(), dtype=np.uint8).astype(np.int32) - 48
+        m = len(a) - n + 1
+        code = a[:m].copy()
+        for i in range(1, n):
+            code <<= 3
+            code |= a[i:i + m]
+        seen = np.zeros(math.factorial(n) + 1, dtype=bool)
+        seen[window_numbers(n)[code]] = True
+        return bool(seen[:-1].all())
     return len({w[i:i + n] for i in range(len(w) - n + 1) if len(set(w[i:i + n])) == n}) == math.factorial(n)
 
 
@@ -94,6 +115,23 @@ class Perms:
         return self.order[np.searchsorted(self.sorted_codes, codes)]
 
 
+def by_step(succ: list) -> np.ndarray:
+    """The successor lists as one table, a row a string, kept so that reading the columns of some steps is fast."""
+    SUCC = np.asfortranarray(np.stack(succ))
+    return SUCC.astype(np.int16, order="F") if SUCC.shape[1] < 1 << 15 else SUCC
+
+
+def broken_steps(SUCC: np.ndarray, frm: np.ndarray, to: np.ndarray, limit: int) -> tuple:
+    """-> (rows of SUCC that break at most `limit` of the steps frm -> to, which steps each of these breaks).  Most rows
+    break far more: part of the steps, spread over all of them, already shows that, and only the others are read whole."""
+    to = to.astype(SUCC.dtype)
+    part = slice(None, None, max(1, len(frm) // (7 * limit + 64)))
+    rows = np.flatnonzero((SUCC[:, frm[part]] != to[part]).sum(1) <= limit)
+    bad = SUCC[np.ix_(rows, frm)] != to
+    keep = bad.sum(1) <= limit
+    return rows[keep], bad[keep]
+
+
 def near(route: list, stored: list, P: Perms, limit: int) -> list:
     """Every renaming and direction of each stored string that breaks at most `limit` steps of `route` (a step is
     two permutations next to each other in the order of first occurrence) -> [(indices of the broken steps,
@@ -103,7 +141,7 @@ def near(route: list, stored: list, P: Perms, limit: int) -> list:
         return []
     r = np.array([P.index[p] for p in route])
     a, b = r[:-1], r[1:]
-    texts, succ = [], []  # int32 successors: 22,560 classes of 872 in both directions take 130 MB
+    texts, succ = [], []  # 22,560 classes of 872 in both directions take 130 MB as int32
     for s in stored:
         for u in (s, s[::-1]):
             idx = [P.index[p] for p in R.route_of(u, n)]
@@ -111,18 +149,16 @@ def near(route: list, stored: list, P: Perms, limit: int) -> list:
             sa[idx[:-1]] = idx[1:]
             texts.append(u)
             succ.append(sa)
-    SUCC = np.stack(succ)
+    SUCC = by_step(succ)
     out, seen = [], set()
     for pi in itertools.permutations(range(n)):
         # perm x -> pi^-1(x): S = pi(T) takes the step x -> y exactly when T takes pi^-1 x -> pi^-1 y
         A = P.apply(np.argsort(pi))
-        match = SUCC[:, A[a]] == A[b][None, :]
-        broken = (~match).sum(1)
-        for j in np.nonzero(broken <= limit)[0]:
+        for j, bad in zip(*broken_steps(SUCC, A[a], A[b], limit)):
             lab = ''.join(SYM[pi[int(c) - 1]] for c in texts[j])
             if lab not in seen:
                 seen.add(lab)
-                out.append((np.nonzero(~match[j])[0], lab))
+                out.append((np.nonzero(bad)[0], lab))
     return out
 
 

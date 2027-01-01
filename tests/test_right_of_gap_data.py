@@ -77,7 +77,7 @@ def sha(s):
 @functools.lru_cache(maxsize=None)
 def words_of(f, L):
     """The words of L letters 1 to 7 in the texts of a data file, in order."""
-    pat = re.compile(r"(?<![0-9])[1-7]{%d}(?![0-9])" % L)
+    pat = SS.Runs(L)
     return tuple(w for t in SS.texts(ROOT / f) for w in pat.findall(t))
 
 
@@ -91,7 +91,7 @@ def class_of(at):
 def words():
     """The words of 5,905 to 5,916 letters in every other file of data/, read once (`SS.texts(p, DATA)`: lines of
     data/corpus gathered from data/right_of_gap do not count)."""
-    pat = re.compile(r"(?<![0-9])[1-7]{5905,5916}(?![0-9])")
+    pat = SS.Runs(5905, 5916)
     out = collections.defaultdict(set)
     for p in sorted((ROOT / "data").rglob("*")):
         if p.is_file() and DATA not in p.parents:
@@ -153,7 +153,7 @@ def test_no_stored_main_path_in_the_range_is_left_out():
     assert folders and not any(f.startswith("data/corpus") for f in folders)
     idents = {L: {extend.ident(r["route"]) for r in STARTS if r["run"] in STORED and r["L"] == L} for L in (5907, 5908)}
     top = {5907: 315, 5908: 399}     # 5,907: every main path up to M 315 laid, some at 320
-    pat = re.compile(r"(?<![0-9])[1-7]{5907,5908}(?![0-9])")
+    pat = SS.Runs(5907, 5908)
     seen = collections.Counter()
     for f in folders:
         for p in sorted((ROOT / f).rglob("*")):
@@ -319,6 +319,7 @@ def test_the_working_main_paths_stored_elsewhere_are_marked():
         if "stored_in" in p:
             assert all((ROOT / f).is_file() for f in p["stored_in"]), p["route"]
     mine = {extend.ident(p["route"]): p.get("stored_in", []) for p in PATHS}
+    ms = {M_of(p["route"]) for p in PATHS}
     seen = 0
     files = [ROOT / f for f in scan["main_path_files"]]
     assert files and all(f.is_file() and DATA not in f.parents for f in files)
@@ -328,6 +329,9 @@ def test_the_working_main_paths_stored_elsewhere_are_marked():
             r = json.loads(x)
             if isinstance(r, dict) and isinstance(r.get("route"), str) and "[" in r["route"]:
                 try:
+                    if M_of(r["route"]) not in ms:  # another number of 1-cycles: none of mine, without laying it
+                        seen += 1
+                        continue
                     k = extend.ident(r["route"])
                 except Exception:  # not a main path of seven symbols
                     continue

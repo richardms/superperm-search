@@ -3,7 +3,6 @@ import collections
 import functools
 import json
 import lzma
-import re
 import sys
 from pathlib import Path
 
@@ -132,7 +131,7 @@ def test_every_finish_builds_its_string():
 
 @functools.lru_cache(maxsize=None)
 def held(name, L):
-    pat = re.compile("(?<![0-9])[1-7]{%d}(?![0-9])" % L)
+    pat = SS.Runs(L)
     return {N.canon(w) for t in SS.texts(ROOT / name, DATA) for w in set(pat.findall(t)) if len(set(w)) == 7}
 
 

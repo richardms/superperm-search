@@ -124,9 +124,21 @@ class Laid:
         return {int(tc[p]) for p in [*self.exits2, *self.joins, self.end]}
 
 
+@lru_cache(maxsize=None)
+def _steps(n: int) -> tuple:
+    """1-cycles and successors as plain lists: reading one entry is several times faster than from an array."""
+    t = tables(n)
+    return tuple(np.asarray(x).tolist() for x in (t.cyc, t.w1_inv, t.w2))
+
+
+@lru_cache(maxsize=None)
+def _join_list(n: int, code: str) -> list:
+    return join_table(n, code).tolist()
+
+
 def lay(text: str, n: int = 7, start: int | str = 0) -> Laid | None:
     """Place a route on the graph. None if it visits a 1-cycle twice."""
-    t = tables(n)
+    cyc, w1_inv, w2 = _steps(n)
     e = perm_id(start, n) if isinstance(start, str) else int(start)
     first, seen = e, set()
     rows, entries, cycles, exits2, joins, extra = [], [], [], [], {}, 0
@@ -136,22 +148,22 @@ def lay(text: str, n: int = 7, start: int | str = 0) -> Laid | None:
         entries.append(e)
         row = []
         for q in range(d):
-            c = int(t.cyc[e])
+            c = cyc[e]
             if c in seen:
                 return None
             seen.add(c)
             row.append(c)
-            x = int(t.w1_inv[e])
+            x = w1_inv[e]
             if q < d - 1:
                 exits2.append(x)
-                e = int(t.w2[x])
+                e = w2[x]
         rows.append(row)
         cycles += row
         if j:
-            e = int(join_table(n, j)[x])
+            e = _join_list(n, j)[x]
             joins[x] = e
             extra += len(j) - 3
-    closes = int(join_table(n, "321")[x]) == first if not parsed[-1][1] else e == first
+    closes = _join_list(n, "321")[x] == first if not parsed[-1][1] else e == first
     return Laid(n, first, x, rows, entries, cycles, exits2, joins, len(cycles) - (n - 2) * (len(rows) + extra), closes)
 
 
@@ -167,13 +179,14 @@ def build_string(text: str, loops, n: int = 7, start: int | str = 0) -> str | No
     nxt[k.exits2] = t.w2[k.exits2]
     for a, b in k.joins.items():
         nxt[a] = b
-    route, seen, cur = [], np.zeros(t.n_perms, bool), k.start
+    nxt = nxt.tolist()
+    route, seen, cur = [], bytearray(t.n_perms), k.start
     while not seen[cur]:
-        seen[cur] = True
+        seen[cur] = 1
         route.append(cur)
         if cur == k.end:
             break
-        cur = int(nxt[cur])
+        cur = nxt[cur]
     if len(route) != t.n_perms:
         return None
     s = route_to_string(np.array(route), n)

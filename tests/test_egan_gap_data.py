@@ -7,7 +7,6 @@ import collections
 import gzip
 import json
 import random
-import re
 import sys
 from pathlib import Path
 
@@ -31,7 +30,7 @@ import stored_strings as SS  # noqa: E402
 DATA = ROOT / "data" / "egan_gap"
 STARTS = DATA / "starts_m180.txt"
 D, MU = 3, -1
-WORD = re.compile("(?<![0-9])[1-7]{5906}(?![0-9])")
+WORD = SS.Runs(5906)
 
 
 @pytest.fixture(scope="module")

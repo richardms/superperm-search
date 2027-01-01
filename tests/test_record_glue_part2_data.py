@@ -102,7 +102,7 @@ def place(p):
 @functools.lru_cache(maxsize=None)
 def words_of(f, n):
     """The words of n letters 1 to 7 in the texts of a data file, in order."""
-    pat = re.compile(r"(?<![0-9])[1-7]{%d}(?![0-9])" % n)
+    pat = SS.Runs(n)
     return tuple(w for t in SS.texts(ROOT / f) for w in pat.findall(t))
 
 
@@ -115,7 +115,7 @@ def class_of(at):
 def stored():
     """The classes of 5,906 letters in every file of data/ outside data/record_glue (`SS.texts(p, DATA)`: lines of
     data/corpus gathered from data/record_glue do not count)."""
-    pat = re.compile(r"(?<![0-9])[1-7]{%d}(?![0-9])" % L)
+    pat = SS.Runs(L)
     out = set()
     for p in sorted((ROOT / "data").rglob("*")):
         if p.is_file() and DATA not in p.parents:
@@ -189,7 +189,7 @@ def test_no_stored_main_path_of_5907_of_the_record_side_is_left_out():
     assert folders and not any(f.startswith("data/corpus") for f in folders)
     assert {"/".join(f.split("/")[:2]) for w in WORDS7 for f in w["held_in"]} == set(folders)
     idents = {extend.ident(w["route"]) for w in WORDS7}
-    pat = re.compile(r"(?<![0-9])[1-7]{5907}(?![0-9])")
+    pat = SS.Runs(5907)
     seen = 0
     for f in folders:
         for p in sorted((ROOT / f).rglob("*")):

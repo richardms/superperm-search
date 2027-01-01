@@ -13,7 +13,6 @@ import gzip
 import hashlib
 import json
 import lzma
-import re
 import sys
 from pathlib import Path
 
@@ -128,7 +127,7 @@ def test_found_strings(data):
             start = starts[run][r["a"]]
             if "found" not in r:  # stored in another data file: check it is there
                 key, path = r["found_key"], ROOT / r["found_stored_in"]
-                ks = {N.canon(w) for t in SS.texts(path) for w in re.findall(r"(?<![0-9])[1-7]{5905,5912}(?![0-9])", t)}
+                ks = {N.canon(w) for t in SS.texts(path) for w in SS.Runs(5905, 5912).findall(t)}
                 assert any(hashlib.sha256((k + "|251").encode()).hexdigest()[:16] == key for k in ks), run
                 continue
             t = r["found"]
@@ -166,7 +165,7 @@ def test_the_census_of_hopping_symbols(data):
     stored string of 5,906 has three or four hopping symbols; those of the middle have two."""
     _, summary, _, _ = data
     C = summary["census"]
-    pat = re.compile("(?<![0-9])[1-7]{5905,5912}(?![0-9])")
+    pat = SS.Runs(5905, 5912)
     got, complete = set(), True
     for s in C["sources"]:
         p = ROOT / s["path"]

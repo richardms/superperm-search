@@ -5,7 +5,6 @@ from __future__ import annotations
 import functools
 import json
 import lzma
-import re
 import sys
 from pathlib import Path
 
@@ -44,7 +43,7 @@ SPELLING_RUNS = ("a7_6", "a8_7")
 @functools.lru_cache(maxsize=None)
 def words_of(f, L):
     """The words of L letters 1 to 7 in the texts of a data file, in order."""
-    pat = re.compile(r"(?<![0-9])[1-7]{%d}(?![0-9])" % L)
+    pat = SS.Runs(L)
     return tuple(w for t in SS.texts(ROOT / f) for w in pat.findall(t))
 
 

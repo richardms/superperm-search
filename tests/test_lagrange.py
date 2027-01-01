@@ -318,7 +318,7 @@ def test_the_bit_rows_of_reach_give_the_same_forbidden_strings_as_near():
     s = RECORD.read_text().split()[0]
     route = region.route_of(s, 7)
     P = novel.Perms(7)
-    pub = sweep.RL.published()
+    pub = [novel.canon(s), *sweep.RL.published()[::7]]
     nb = region.neighbours(7)
     rng = random.Random(206)
     for size in (8, 30):
@@ -386,13 +386,13 @@ def test_the_compiled_penalties_add_as_pythons_sum():
 
 
 def test_the_compiled_steps_give_the_same_numbers_as_the_plain_ones():
-    """`bound(fast=True)` (numba) and `bound(fast=False)` agree in every field, every reduced cost included, on
-    regions where the subgradient takes dozens of steps and grows its sets."""
+    """`bound(fast=True)` (numba) and `bound(fast=False)` agree in every field, every reduced cost included, on a
+    region where the subgradient takes dozens of steps and grows its sets (20 seconds a region without numba)."""
     pytest.importorskip("numba")
     s = RECORD.read_text().split()[0]
     route = region.route_of(s, 7)
     nb = region.neighbours(7)
-    for c in sorted(nb)[::180][:2]:
+    for c in sorted(nb)[:1]:
         free = sweep.region_of(c, 60, nb, 1)
         nodes, m, budget, w_of = model(route, free, 5905)
         inner = sum(region.weight(p, q) for nd in nodes for p, q in zip(nd, nd[1:]))

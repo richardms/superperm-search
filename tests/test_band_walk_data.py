@@ -85,7 +85,7 @@ def length(route):
 @functools.lru_cache(maxsize=None)
 def words_of(f, n):
     """The words of n letters 1 to 7 in the texts of a data file, in order."""
-    pat = re.compile(r"(?<![0-9])[1-7]{%d}(?![0-9])" % n)
+    pat = SS.Runs(n)
     return tuple(w for t in SS.texts(ROOT / f) for w in pat.findall(t))
 
 
@@ -99,7 +99,7 @@ def class_of(at):
 def stored_all():
     """The classes of 5,905 to 5,916 letters in every other file of data/, by length (`SS.texts(p, DATA)`: lines of
     data/corpus gathered from data/band_walk do not count)."""
-    pat = re.compile(r"(?<![0-9])[1-7]{5905,5916}(?![0-9])")
+    pat = SS.Runs(5905, 5916)
     out = set()
     for p in sorted((ROOT / "data").rglob("*")):
         if p.is_file() and DATA not in p.parents:
@@ -154,7 +154,7 @@ def test_no_stored_main_path_at_the_edge_is_left_out():
     for n in (5905, 5906, 5907):
         sets = [(name, lo, hi) for name, (m, lo, hi) in EDGE.items() if m == n]
         idents = {name: {extend.ident(s["route"]) for s in starts_of(name)} for name, _, _ in sets}
-        pat = re.compile(r"(?<![0-9])[1-7]{%d}(?![0-9])" % n)
+        pat = SS.Runs(n)
         for f in folders:
             for p in sorted((ROOT / f).rglob("*")):
                 if not p.is_file():
@@ -324,7 +324,7 @@ def test_issue_257s_strings_and_the_new_ones_by_first_occurrences():
     """Issue 257's strings of 5,905 to 5,916 letters (data/band) read by the census and by first occurrences both ways,
     as the summary says; none is in the band by the census.  A sample of the new strings reads by first occurrences at
     its census M both ways."""
-    pat = re.compile(r"(?<![0-9])[1-7]{5905,5916}(?![0-9])")
+    pat = SS.Runs(5905, 5916)
     b257 = {N.canon(w) for t in SS.texts(ROOT / "data" / "band" / "new_strings.txt.xz") for w in pat.findall(t)
             if len(set(w)) == 7 and N.is_superpermutation(w, 7)}
     got = SUMMARY["issue257"]

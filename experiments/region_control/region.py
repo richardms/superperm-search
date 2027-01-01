@@ -32,6 +32,7 @@ already in OUT are skipped, so a run can be stopped and started again; OUT must 
 """
 from __future__ import annotations
 
+import functools
 import itertools
 import json
 import math
@@ -66,27 +67,34 @@ def weight(p: str, q: str) -> int:
     return n
 
 
+@functools.lru_cache(maxsize=None)
+def permutation_set(n: int) -> frozenset:
+    return frozenset(map("".join, itertools.permutations("123456789"[:n])))
+
+
 def route_of(s: str, n: int) -> list:
     """The permutations in the order the string first shows them."""
-    seen, route = set(), []
-    for i in range(len(s) - n + 1):
-        w = s[i:i + n]
-        if len(set(w)) == n and w not in seen:
-            seen.add(w)
-            route.append(w)
+    windows = dict.fromkeys(s[i:i + n] for i in range(len(s) - n + 1))  # in the order of their first showing
+    if set(s) <= set("123456789"[:n]):
+        perms = permutation_set(n)
+        route = [w for w in windows if w in perms]
+    else:
+        route = [w for w in windows if len(set(w)) == n]
     assert len(route) == math.factorial(n), "not a superpermutation"
     return route
 
 
+def weights(route: list) -> list:
+    """Letters appended at every step of a route (most steps append one)."""
+    return [1 if p[1:] == q[:-1] else weight(p, q) for p, q in zip(route, route[1:])]
+
+
 def length_of(route: list) -> int:
-    return len(route[0]) + sum(weight(p, q) for p, q in zip(route, route[1:]))
+    return len(route[0]) + sum(weights(route))
 
 
 def string_of(route: list) -> str:
-    s = route[0]
-    for p, q in zip(route, route[1:]):
-        s += q[len(q) - weight(p, q):]
-    return s
+    return route[0] + "".join(q[-k:] for q, k in zip(route[1:], weights(route)))
 
 
 def one_cycle(p: str) -> str:

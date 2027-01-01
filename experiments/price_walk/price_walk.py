@@ -81,13 +81,13 @@ def price(k: int, d: int, mu: int) -> int:
 
 
 def cost_of(route: list, d: int, mu: int) -> int:
-    return d * len(route[0]) + sum(price(R.weight(p, q), d, mu) for p, q in zip(route, route[1:]))
+    return d * len(route[0]) + sum(price(k, d, mu) for k in R.weights(route))
 
 
 def counts(route: list) -> dict:
     """Letters, loops X, letters of joins beyond two Y and joins by length, from the route (issue 50's convention:
     X is the visits to 1-cycles beyond one each, 720 of them at seven symbols)."""
-    w = [R.weight(p, q) for p, q in zip(route, route[1:])]
+    w = R.weights(route)
     cycles = math.factorial(len(route[0]) - 1)
     return dict(L=len(route[0]) + sum(w), X=1 + sum(1 for k in w if k >= 2) - cycles,
                 Y=sum(max(0, k - 2) for k in w), w3=w.count(3), w4=w.count(4), more=sum(1 for k in w if k > 4))
@@ -279,9 +279,12 @@ def start_string(start: str) -> str:
 
 def settle(s: str, n: int = 7) -> list:
     """The route of a string, taken again from the string it spells until that no longer changes."""
-    while R.string_of(R.route_of(s, n)) != s:
-        s = R.string_of(R.route_of(s, n))
-    return R.route_of(s, n)
+    while True:
+        route = R.route_of(s, n)
+        t = R.string_of(route)
+        if t == s:
+            return route
+        s = t
 
 
 def walk(start: str, d: int, mu: int, size: int, seconds: float, steps: int, seed: int, out: str,

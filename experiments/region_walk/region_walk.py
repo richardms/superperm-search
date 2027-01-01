@@ -24,7 +24,6 @@ route), `time` (re-solves that ran out of time).  Each re-solve gets SECONDS; jo
 from __future__ import annotations
 
 import json
-import math
 import random
 import sys
 from pathlib import Path
@@ -34,19 +33,7 @@ sys.path.insert(0, str(HERE.parent / "region_control"))
 sys.path.insert(0, str(HERE))
 import region as R  # noqa: E402
 import region_plateau as P  # noqa: E402
-
-
-def canon(t: str) -> str:
-    """The string up to renaming the symbols and reading backwards: rename by first appearance, take the smaller."""
-    out = []
-    for u in (t, t[::-1]):
-        m = {}
-        out.append("".join(m.setdefault(c, str(len(m) + 1)) for c in u))
-    return min(out)
-
-
-def is_superpermutation(t: str, n: int) -> bool:
-    return len({t[i:i + n] for i in range(len(t) - n + 1) if len(set(t[i:i + n])) == n}) == math.factorial(n)
+from region_novel import canon, is_superpermutation  # noqa: E402,F401
 
 
 def walk(s: str, n: int, size: int, steps: int, seconds: float, seed: int, focus: float, out, log=None):

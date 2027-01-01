@@ -65,6 +65,47 @@ def contents(path: Path, but: Path | None = None) -> bytes:
     return raw
 
 
+DIGITS = re.compile("[0-9]*")
+
+
+class Runs:
+    """The words of `shortest` to `longest` digits 1 to n that stand alone (no digit beside them): `findall(t)` gives
+    what `re.findall("(?<![0-9])[1-n]{shortest,longest}(?![0-9])", t)` gives, in the same order.  It looks only at
+    every `shortest`-th character, since a run that long cannot lie between two of them, so reading all of data/ takes
+    a fraction of a second where the pattern takes many."""
+
+    def __init__(self, shortest: int, longest: int | None = None, n: int = 7):
+        if shortest < 1 or not 1 <= n <= 9:
+            raise ValueError(f"shortest {shortest}, n {n}")
+        self.shortest, self.longest = shortest, shortest if longest is None else longest
+        self.letters = b"123456789"[:n]
+
+    @staticmethod
+    def whole(t: str) -> bool:
+        return not t.encode("utf-8", "surrogatepass").translate(None, b"0123456789")
+
+    def around(self, t: str, i: int, done: int) -> tuple:
+        """Where the digits around place i begin (`done` or later) and end.  Most long words have a line to
+        themselves or stand in quotes: try those two first."""
+        for stop in "\n\"":
+            a, b = t.rfind(stop, done, i) + 1, t.find(stop, i, i + self.longest + 1)
+            if b >= 0 and a >= done and i - a < self.shortest and self.whole(t[a:b]):
+                return a, b
+        before = t[max(done, i - self.shortest + 1):i]  # `shortest` back is no digit, or is read already
+        return i - len(before) + len(before.rstrip("0123456789")), DIGITS.match(t, i).end()
+
+    def findall(self, t: str) -> list:
+        out, step, i, done = [], self.shortest, self.shortest - 1, 0
+        while i < len(t):
+            if t[i] in "0123456789":
+                a, b = self.around(t, i, done)
+                if step <= b - a <= self.longest and not t[a:b].encode().translate(None, self.letters):
+                    out.append(t[a:b])
+                done, i = b, b
+            i += step
+        return out
+
+
 def texts(path: Path, but: Path | None = None):
     """The text of a data file, or of each member of an archive (`but` as in `contents`)."""
     raw = contents(path, but)
@@ -92,6 +133,72 @@ def texts(path: Path, but: Path | None = None):
     yield raw.decode("latin-1")
 
 
+def names_in(raw: bytes, names) -> set:
+    """Which of these short names (hex digits, one length) stand somewhere in some bytes, as plain text or as UTF-32:
+    `{n for n in names if n.encode() in raw or n.encode("utf-32-le") in raw}`, in one pass."""
+    names = set(names)
+    if not names:
+        return set()
+    size = len(next(iter(names)))
+    assert all(len(n) == size and not n.strip("0123456789abcdef") for n in names)
+    out = {n for n in names if (n.isdigit() or n.isalpha()) and n.encode() in raw}
+    # every other name has a letter next to a digit, which is rare in this data: look for these pairs
+    wanted = np.zeros(1 << 16, dtype=bool)
+    for n in names:
+        for a, b in zip(n, n[1:]):
+            if a.isdigit() != b.isdigit():
+                wanted[int.from_bytes((a + b).encode(), sys.byteorder)] = True
+                break
+    found = [wanted[np.frombuffer(raw, dtype=np.uint16, offset=o, count=(len(raw) - o) // 2)] for o in (0, 1)
+             if len(raw) > o + 1]
+    places = sum(int(np.count_nonzero(f)) for f in found)
+    if not places:
+        parts = []
+    elif places * 200 < len(raw):  # read only what lies around them
+        at = np.sort(np.concatenate([2 * np.flatnonzero(f) + o for o, f in enumerate(found)]))
+        starts = at[np.diff(at, prepend=-4 * size) >= 2 * size]
+        ends = at[np.diff(at, append=at[-1] + 4 * size) >= 2 * size]
+        parts = [raw[max(0, a - size):b + size + 1] for a, b in zip(starts.tolist(), ends.tolist())]
+    else:
+        parts = [raw]
+    longer = []
+    for m in re.findall(b"[0-9a-f]{%d,}" % size, b"\n".join(parts)):
+        if len(m) == size:
+            if (n := m.decode()) in names:
+                out.add(n)
+        elif not m.isdigit():  # a run of digits holds no name with a letter in it
+            longer.append(m)
+    longer = b" ".join(longer)
+    out |= {n for n in names - out if n.encode() in longer}
+    if b"\0\0\0" in raw:
+        packed = raw.replace(b"\0", b"")
+        out |= {n for n in names - out if n.encode() in packed and n.encode("utf-32-le") in raw}
+    return out
+
+
+def named(names, folder: Path | None = None, root: Path = ROOT, skip=()) -> set:
+    """Which of these short names a file of data/ holds (gzip, xz and npz unpacked), but for the files in `skip` and,
+    with a note's own `folder`, for its files and the lines of data/corpus gathered from it."""
+    seen = set()
+    for p in sorted((root / "data").rglob("*")):
+        if p.is_file() and p not in skip and folder not in p.parents:
+            for raw in unpacked(p, contents(p, folder)):
+                seen |= names_in(raw, names)
+    return seen
+
+
+def unpacked(path: Path, raw: bytes) -> list:
+    """The bytes of a data file unpacked, or of each member of an archive."""
+    if path.suffix == ".gz":
+        return [gzip.decompress(raw)]
+    if path.suffix == ".xz":
+        return [lzma.decompress(raw)]
+    if path.suffix == ".npz":
+        with zipfile.ZipFile(path) as z:
+            return [z.read(m) for m in z.namelist()]
+    return [raw]
+
+
 def readable(a: np.ndarray) -> bool:
     """Arrays read element by element: strings, and one-byte integers (a row a word)."""
     return a.dtype.kind in "US" or (a.dtype.kind in "iu" and a.dtype.itemsize == 1)
@@ -108,8 +215,19 @@ def array_text(a: np.ndarray) -> str:
     return ""
 
 
+def packed(length: int, n: int = 7, root: Path = ROOT, skip=()):
+    """The strings of this length in each packed collection of the corpus that has some, a set a collection (`skip`:
+    resolved paths).  They were checked and made canonical when they were packed."""
+    listed = root / "data" / "corpus" / "collections.json"
+    for c in json.loads(listed.read_text())["collections"] if listed.exists() else ():
+        p = listed.parent / c["strings"]
+        if c["n"] == n and str(length) in c["by_length"] and p.resolve() not in skip:
+            with lzma.open(p, "rt") as fh:
+                yield {w for w in map(str.strip, fh) if len(w) == length}
+
+
 def stored(length: int, n: int = 7, root: Path = ROOT, skip=()) -> list:
-    pat = re.compile("(?<![0-9])[1-%d]{%d}(?![0-9])" % (n, length))
+    pat = Runs(length, n=n)
     skip = {Path(p).resolve() for p in skip}
     words = set()
     for p in sorted((root / "data").rglob("*")):
@@ -117,12 +235,8 @@ def stored(length: int, n: int = 7, root: Path = ROOT, skip=()) -> list:
             for t in texts(p):
                 words.update(pat.findall(t))
     keys = {N.canon(w) for w in words if len(set(w)) == n and N.is_superpermutation(w, n)}
-    listed = root / "data" / "corpus" / "collections.json"
-    for c in json.loads(listed.read_text())["collections"] if listed.exists() else ():
-        p = listed.parent / c["strings"]
-        if c["n"] == n and str(length) in c["by_length"] and p.resolve() not in skip:
-            with lzma.open(p, "rt") as fh:                          # checked and canonical when they were packed
-                keys.update(w for w in map(str.strip, fh) if len(w) == length)
+    for words in packed(length, n, root, skip):
+        keys.update(words)
     return sorted(keys, key=lambda k: hashlib.sha256(k.encode()).hexdigest())
 
 

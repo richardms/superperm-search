@@ -61,7 +61,7 @@ def census(s):
 @functools.lru_cache(maxsize=None)
 def held_by_the_price_walks(L):
     """The classes of L letters in data/price_walk and data/price_walk_harvest."""
-    pat = re.compile(r"(?<![0-9])[1-7]{%d}(?![0-9])" % L)
+    pat = SS.Runs(L)
     out = set()
     for folder in ("price_walk", "price_walk_harvest"):
         for p in sorted((ROOT / "data" / folder).rglob("*")):
@@ -157,7 +157,7 @@ def test_every_finish_builds_its_string():
 
 @functools.lru_cache(maxsize=None)
 def held(name, L):
-    pat = re.compile("(?<![0-9])[1-7]{%d}(?![0-9])" % L)
+    pat = SS.Runs(L)
     return {N.canon(w) for t in SS.texts(ROOT / name, DATA) for w in set(pat.findall(t)) if len(set(w)) == 7}
 
 
@@ -173,6 +173,7 @@ def test_no_working_main_path_is_in_a_file_of_main_paths():
     """The files of main paths of other issues (the packer reads every route of every data file)."""
     assert SUMMARY["route_scan"]["stored"] == 0 and SUMMARY["route_scan"]["read"] <= SUMMARY["route_scan"]["routes"]
     mine = {extend.ident(p["route"]) for p in PATHS}
+    ms = {M_of(p["route"]) for p in PATHS}
     seen = 0
     for f in sorted((ROOT / "data").rglob("*main_paths*")):
         if DATA in f.parents or not f.is_file() or ".jsonl" not in f.name:
@@ -182,6 +183,9 @@ def test_no_working_main_path_is_in_a_file_of_main_paths():
             r = json.loads(x)
             if isinstance(r, dict) and isinstance(r.get("route"), str) and "[" in r["route"]:
                 try:
+                    if M_of(r["route"]) not in ms:  # another number of 1-cycles: none of mine, without laying it
+                        seen += 1
+                        continue
                     k = extend.ident(r["route"])
                 except Exception:  # not a main path of seven symbols
                     continue

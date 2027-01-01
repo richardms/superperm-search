@@ -74,17 +74,13 @@ def test_the_readme_table_is_the_index():
 
 def test_loose_spellings_name_the_shorter_string():
     """A string longer than the order of its permutations needs (read from either end) says so, and is never "new"."""
+    from superperm.route import hamiltonian_route, route_to_string
+
     loose = 0
     for e in GATHERED:
         s, best = WORDS[e["file"]][e["line"] - 1], None
         for t in (s, s[::-1]):
-            seen, text = set(), ""
-            for i in range(len(t) - 6):
-                p = t[i:i + 7]
-                if len(set(p)) == 7 and p not in seen:
-                    seen.add(p)
-                    k = next(k for k in range(7, -1, -1) if text.endswith(p[:k]))
-                    text += p[k:]
+            text = route_to_string(hamiltonian_route(t))
             best = text if best is None or len(text) < len(best) else best
         name = hashlib.sha256(smaller(best).encode()).hexdigest()[:16] if len(best) < len(s) else None
         assert e.get("loose_form_of") == name, e["sha"]

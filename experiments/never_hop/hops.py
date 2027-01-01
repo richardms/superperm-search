@@ -22,8 +22,15 @@ SYMBOLS = "123456789"
 
 def windows(s: str, n: int) -> list[int]:
     """Start positions of the windows of s that are permutations of its n symbols."""
-    full = set(SYMBOLS[:n])
-    return [i for i in range(len(s) - n + 1) if set(s[i:i + n]) == full]
+    full = frozenset(SYMBOLS[:n])
+    out, last = [], {}
+    start = 0  # the longest stretch of different symbols of the n that ends at place i begins here
+    for i, c in enumerate(s):
+        start = max(start, last.get(c, -1) + 1) if c in full else i + 1
+        last[c] = i
+        if i - start >= n - 1:
+            out.append(i - n + 1)
+    return out
 
 
 def steps(s: str, n: int) -> collections.Counter:

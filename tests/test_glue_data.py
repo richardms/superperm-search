@@ -3,7 +3,6 @@ import collections
 import functools
 import json
 import lzma
-import re
 import sys
 from pathlib import Path
 
@@ -153,7 +152,7 @@ def test_every_finish_of_the_new_main_paths_is_a_new_string_of_5906():
 
 
 def test_the_new_strings_are_in_no_other_data_file():
-    pat = re.compile("(?<![0-9])[1-7]{5906}(?![0-9])")
+    pat = SS.Runs(5906)
     mine = set(NEW)
     for p in sorted((ROOT / "data").rglob("*")):
         if p.is_file() and DATA not in p.parents:
