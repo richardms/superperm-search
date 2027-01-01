@@ -39,7 +39,7 @@ CORPUS = ROOT / "data" / "corpus"
 LIST = CORPUS / "collections.json"
 FIELDS = ("name", "length", "M", "loose_form_of", "published_as")
 # n = 8 compresses well only when a string can refer to one far back
-DICTIONARY = {7: 64 << 20, 8: 256 << 20, 10: 64 << 20}
+DICTIONARY = {7: 64 << 20, 8: 256 << 20, 9: 64 << 20, 10: 64 << 20}
 
 C = collections.namedtuple("C", "n id how issues found relation files")
 # relation as in gather.py: "new" = a search made the string; "near relative" = made by small changes to known strings
@@ -124,6 +124,10 @@ COLLECTIONS = [
       ["pf:experiments/n10_map_elites/n10_4034842_tie.txt"]),
     C(7, "tight_forms_packed", "Shorter strings that loosely spelled ones of the packed files give when written tightly",
       [330], "2026-12-31", "near relative", ["tight:packed"]),
+    C(9, "plan_sampler", "Annealing over plans of Pantone's construction with the joining inside. Ties the record. "
+      "The two plans are those of the published strings of this length (W-0270 and others on the Superpermutation "
+      "Almanac, CC BY 4.0), the joinings are ours", [355], "2026-12-31", "near relative",
+      ["pf:new_strings_2027-01-01/n9_408689_issue355.txt.xz"]),
 ]
 
 
@@ -234,7 +238,7 @@ def source(where: str, n: int, files: Path):
                 yield from ((w, None) for w in ws)
         return
     path = files / where[3:] if where.startswith("pf:") else ROOT / where
-    word = re.compile("(?<![0-9])[0-9]{%d,}(?![0-9])" % {7: 5900, 8: 46000, 10: 4_030_000}[n])
+    word = re.compile("(?<![0-9])[0-9]{%d,}(?![0-9])" % {7: 5900, 8: 46000, 9: 408_000, 10: 4_030_000}[n])
     with opened(path) as fh:
         for line in fh:
             for w in word.findall(line):
