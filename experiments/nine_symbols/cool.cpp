@@ -17,7 +17,7 @@ int main(int argc, char **argv) {
   setvbuf(stdout, nullptr, _IOLBF, 1 << 14);
   Options option(argc, argv, 1,
                  "cool OUT [--plans FILE] [--group WORDS] [--cycles N] [--seconds S] [--hot T] [--cold T] ...");
-  std::ofstream out(option.plain[0], std::ios::app);
+  Results out(option.plain[0]);
   std::vector<Plan> plans;
   if (const std::string file = option.text("plans", ""); !file.empty()) plans = readPlans(file);
   const Orbits map(option.text("group", ""));
@@ -32,9 +32,10 @@ int main(int argc, char **argv) {
   const bool fill = option.number("fill", 0) > 0;
   for (int i = 0; i < cycles * lines; i++) {
     const int line = first + i / cycles;
-    if (plans.empty())
+    if (plans.empty()) {
+      x.thaw();
       x.scramble(rnd);
-    else if (line >= int(plans.size()))
+    } else if (line >= int(plans.size()))
       break;
     else if (!x.set(plans[line])) {
       printf("line %d is not the same under the group\n", line);
@@ -44,8 +45,8 @@ int main(int argc, char **argv) {
     if (fill) x.scramble(rnd);
     x.shake(rnd, 8192);
     const double start = x.guess, begin = seconds();
-    double temperature = hot, best = 1e9;
-    Plan found;
+    double temperature = hot, best = start;
+    Plan found = x.plan();
     long steps = 0, idle = 0;
     for (;; steps++) {
       if (!(steps & 63)) {
@@ -70,6 +71,6 @@ int main(int argc, char **argv) {
     if (x.guess >= below) continue;
     char head[120];
     snprintf(head, sizeof head, "%.1f %d %d %d ", x.guess, x.Q, x.trail, x.rings);
-    out << head << (plans.empty() ? "nothing" : std::to_string(line)) << " " << found.text() << std::endl;
+    out.line(head + (plans.empty() ? "nothing" : std::to_string(line)) + " " + found.text());
   }
 }

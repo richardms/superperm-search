@@ -106,7 +106,7 @@ int main(int argc, char **argv) {
     now = then;
     price = x.Q + now.price;
     lowest = std::min(lowest, price);
-    if (!again && price <= below) collector.add(rnd, x, price);
+    if (price <= below) collector.add(rnd, x, price); // does nothing for a plan that it has
   }
   printf("%ld plans tried, %zu different, %ld taken; lowest price %.1f; %zu joined, Q + J:", tried, priced.size(),
          taken, lowest, collector.plans());

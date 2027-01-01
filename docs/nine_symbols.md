@@ -87,7 +87,8 @@ The quick guess of the record's plans is 454.2 and 456.6, so a plan that could b
 
 Everything is a string of letters: the pieces, closed rounds of 6, 7 or 8 letters, and one open string. Two strings can be crossed over where they
 share letters (the head of `joiner.hpp` lists the places). A program changes the rounds one at a time and cools; the open string for the
-parts that are left is then found exactly. Every result is built as a string and all its permutations are counted.
+parts that are left is then found by trying nearly all strings (at seven symbols 599 of 600 were as short as an exhaustive search finds). Every
+result is built as a string and all its permutations are counted.
 
 - A round of seven letters ties at most seven pieces, one of eight letters at most eight. With 44 pieces J cannot be far below 50, and the record
   needs 57.

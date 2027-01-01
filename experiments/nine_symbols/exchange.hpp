@@ -178,7 +178,7 @@ public:
         fresh(orbits.count, RING_DOORS) {
     wobble.fill(0);
     for (char h : map.half) halves = halves || h;
-    for (int o = 0; o < map.count; o++) frozen[o] = map.turned(o);
+    thaw();
     count();
   }
 
@@ -209,8 +209,13 @@ public:
       for (int o = 0; o < map.count; o++) some = some || (!ring(o) && !frozen[o]);
     }
   }
-  // keeps the doors of all closed walks with this many rows; 0: of all walks
+  // nothing keeps its doors any more, but for the loops that the group turns
+  void thaw() {
+    for (int o = 0; o < map.count; o++) frozen[o] = map.turned(o);
+  }
+  // keeps the doors of all closed walks with this many rows; 0: of all walks. Nothing else
   void freeze(int rows) {
+    thaw();
     const Plan p = plan();
     for (int o = 0; o < map.count; o++) {
       if (ring(o)) continue;

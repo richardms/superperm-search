@@ -11,8 +11,9 @@
 //   K+1 letters in the cyclic order of a one-cycle that the slice walks.
 // A closed walk of rows, and a ring, can also be read with S and Z exchanged.
 //
-// The rounds (K-1, K or K+1 letters) are found by annealing. For the parts that they leave, the open string is then
-// found exactly.
+// The rounds (K-1, K or K+1 letters) are found by annealing. The open string then ties the parts that they leave. All
+// strings are tried that hold a word of one of these parts and tie at most one new part with every letter. This misses
+// the shortest string now and then (check.cpp counts how often).
 #pragma once
 #include "plan.hpp"
 
@@ -786,7 +787,7 @@ private:
     }
     s.loose = all & ~any;
     s.parts = n + useless + __builtin_popcountll(s.loose);
-    s.price = s.letters + open[s.parts];
+    s.price = s.parts > MOST ? 1e9 : s.letters + open[s.parts];
   }
   State fresh(Random &rnd) const {
     State s;
@@ -883,9 +884,10 @@ private:
   }
 
   // ---- the shortest open string
-  struct Node { // a string that has grown from a word to one side
-    int word;   // at its end
-    int before; // node with one letter less
+  struct Node {    // a string that has grown from a word to one side
+    uint32_t last; // K-1 letters at its end
+    int word;      // the same as a word, -1 if a letter is there twice
+    int before;    // node with one letter less
     uint8_t letter;
     uint8_t touched; // parts
     int8_t first;    // letter next to the first word, -1: none
@@ -922,23 +924,27 @@ private:
   void growSide(const State &s, int word, unsigned touched, bool forward, int most, Side &side) {
     std::vector<Node> &v = side.nodes;
     const int n = int(part.size());
-    v.assign(1, {word, -1, 0, uint8_t(touched), -1});
+    v.assign(1, {code(wordLetters[word].data(), K - 1), word, -1, 0, uint8_t(touched), -1});
     side.level.assign({0, 1});
     for (int letters = 1; letters <= most; letters++) {
       for (int i = side.level[letters - 1]; i < side.level[letters]; i++)
         for (int x = 0; x < N; x++) {
           const Node here = v[i];
-          const int to = forward ? graph[here.word].next[x] : graph[here.word].previous[x];
-          if (to < 0) continue;
-          unsigned have = here.touched | touches(s, graph[to].place);
-          const int last = wordLetters[here.word][K - 2];
-          have |= touches(s, forward ? graph[here.word].seam[x].data() : graph[to].seam[last].data());
+          const int end = int(here.last % N);
+          if (x == (forward ? end : int(here.last / (WORDS / N)))) continue;
+          const uint32_t last = forward ? here.last % (WORDS / N) * N + x : x * (WORDS / N) + here.last / N;
+          const int to = wordOf[last];
+          unsigned have = here.touched;
+          if (to >= 0) have |= touches(s, graph[to].place);
+          if (const int from = forward ? here.word : to; from >= 0)
+            have |= touches(s, graph[from].seam[forward ? x : end].data());
           if (here.before >= 0) {
-            const int two = v[here.before].word;
-            have |= forward ? touchesCycle(s, two, here.letter, x) : touchesCycle(s, to, last, wordLetters[two][K - 2]);
+            const Node &two = v[here.before];
+            if (const int from = forward ? two.word : to; from >= 0)
+              have |= forward ? touchesCycle(s, from, here.letter, x) : touchesCycle(s, from, end, int(two.last % N));
           }
           if (n - __builtin_popcount(have) > most - letters) continue;
-          v.push_back({to, i, uint8_t(x), uint8_t(have), int8_t(here.first < 0 ? x : here.first)});
+          v.push_back({last, to, i, uint8_t(x), uint8_t(have), int8_t(here.first < 0 ? x : here.first)});
         }
       side.level.push_back(int(v.size()));
     }
@@ -952,7 +958,7 @@ private:
         }
   }
   // Returns the letters after the first word, NONE if more than `most` are needed. The string grows to both sides from
-  // the words of the part that has the fewest.
+  // the words of the part that has the fewest. A letter may come back before K-1 others; such places tie nothing.
   int openString(const State &s, int most, Word &string) {
     tests++;
     if (!wordsListed) listWords();
@@ -994,8 +1000,8 @@ private:
             if (a + b > most || a + b >= found) break;
             const Node &p = ahead.nodes[i], &q = behind.nodes[j];
             unsigned have = p.touched | q.touched;
-            if (have != full && a && b) // K+1 letters may lie on both sides
-              have |= touchesCycle(s, graph[w].previous[q.first], wordLetters[w][K - 2], p.first);
+            if (const int from = a && b ? graph[w].previous[q.first] : -1; from >= 0) // K+1 letters on both sides
+              have |= touchesCycle(s, from, wordLetters[w][K - 2], p.first);
             if (have != full) continue;
             found = a + b;
             string.clear();

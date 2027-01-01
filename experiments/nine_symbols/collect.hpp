@@ -9,8 +9,7 @@ public:
   int best = 1 << 20;        // lowest Q + J
 
   // moves: annealing moves in a run of the joiner; plans with Q + J up to `better` are tried much longer
-  Collector(const std::string &file, long moves_, int better_)
-      : out(file, std::ios::app), moves(moves_), better(better_) {}
+  Collector(const std::string &file, long moves_, int better_) : out(file), moves(moves_), better(better_) {}
 
   size_t plans() const { return known.size(); }
   // Q + J, or 0 if the plan was here before with a price as low, or cannot be joined
@@ -31,12 +30,12 @@ public:
     best = std::min(best, total);
     char head[100];
     snprintf(head, sizeof head, "%d %.1f %.1f %d %d %d ", total, price, x.guess, x.Q, x.trail, x.rings);
-    out << head << p.text() << std::endl;
+    out.line(head + p.text());
     return total;
   }
 
 private:
-  std::ofstream out;
+  Results out;
   long moves;
   int better;
   Joiner joiner;

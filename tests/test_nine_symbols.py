@@ -36,10 +36,10 @@ def tool(tmp_path_factory):
     with ThreadPoolExecutor(4) as pool:
         list(pool.map(make, BUILT))
 
-    def run(name, n, *args):
+    def run(name, n, *args, fails=False):
         done = subprocess.run([str(folder / f"{name}{n}"), *map(str, args)], capture_output=True, text=True)
-        assert done.returncode == 0, done.stdout + done.stderr
-        return done.stdout
+        assert done.returncode == (2 if fails else 0), done.stdout + done.stderr
+        return done.stderr if fails else done.stdout
     return run
 
 
@@ -82,21 +82,25 @@ class Plan:
                 return False
         return True
 
-    def walks(self):
-        """Number of rows of every closed walk, longest first."""
+    def closed_walks(self):
+        """The rows of every closed walk."""
         left, out = dict(self.rows), []
         while left:
-            x, n = next(iter(left)), 0
+            x, rows = next(iter(left)), set()
             while x in left:
                 y, cost = left.pop(x)
-                n += 1
+                rows.add((y, cost))
                 b = (1 - cost) % self.k
                 z = y[b:] + y[:b]
                 z = (*z[:-2], z[-1], z[-2])
                 at = z.index(0)
                 x = z[at:] + z[:at]
-            out.append(n)
-        return sorted(out, reverse=True)
+            out.append(frozenset(rows))
+        return out
+
+    def walks(self):
+        """Number of rows of every closed walk, longest first."""
+        return sorted(map(len, self.closed_walks()), reverse=True)
 
 
 def lines(file):
@@ -163,7 +167,45 @@ def test_two_ways_of_counting_agree(tool, n, args):
     words = tool("check", n, *args).split()
     assert int(words[0]) > 20 and int(words[2]) >= 50                 # exchanges made, plans compared
     if "--joins" in args:
-        assert int(words[-5]) >= 4                                   # strings built, each with all permutations
+        assert int(words[-7]) >= 4                                   # strings built, each with all permutations
+
+
+def test_open_strings_are_nearly_always_the_shortest(tool):
+    """Against a search that tries all letters, from places that are read from the slices themselves. Without strings in
+    which a letter comes back soon six of these would be longer."""
+    words = tool("check", 7, "--steps", 4000, "--every", 2000, "--hot", 1, "--joins", 150, "--moves", 300,
+                 "--seed", 3).split()
+    assert int(words[-7]) == 150 and int(words[-2]) <= 1
+
+
+def test_cycles_do_not_keep_walks_of_others(tool, tmp_path):
+    """Every cycle from nothing freezes the walks of its own random plan only."""
+    tool("cool", 7, tmp_path / "plans.txt", "--freeze", 4, "--cycles", 8, "--steps", 1, "--below", 1000000)
+    plans = [Plan(f[5], 7) for f in lines(tmp_path / "plans.txt")]
+    frozen = [{w for w in p.closed_walks() if len(w) == 4} for p in plans]
+    assert len(plans) == 8 and sum(map(bool, frozen)) > 3
+    assert not any(a and a <= b for a, b in zip(frozen, frozen[1:]))
+
+
+def test_plans_without_a_way_on_are_not_lost(tool, tmp_path):
+    """In a plan without rings --fill 1 freezes everything: cool writes the plan itself. join has a line for every plan
+    with more than 64 pieces too."""
+    stored = lines(PLANS)
+    line = next(i for i, f in enumerate(stored) if f[0] == "simple396")
+    tool("cool", 9, tmp_path / "plans.txt", "--plans", PLANS, "--line", line, "--fill", 1, "--steps", 1000)
+    (found,) = lines(tmp_path / "plans.txt")
+    assert found[1:] == ["396", "72", "0", str(line), stored[line][5]]
+    rows = [x.split() for x in tool("join", 9, PLANS, "--times", 0).splitlines()]
+    assert rows == [["-", q, "-", str(n) if (n := int(walks) + int(rings)) <= 64 else ">64", str(i)]
+                    for i, (_, q, walks, rings, *_) in enumerate(stored)]
+
+
+@pytest.mark.parametrize("name, n, args", [
+    ("cool", 7, ["OUT"]), ("sample", 9, [PLANS, "OUT"]), ("flood", 9, [PLANS, "OUT"]),
+    ("join", 9, [PLANS, "--part", 2, "--of", 8, "--times", 1, "--moves", 1000, "--save", 1000, "--strings", "OUT"])])
+def test_results_that_cannot_be_written_stop_the_program(tool, tmp_path, name, n, args):
+    out = tmp_path / "missing" / "out"
+    assert "cannot write" in tool(name, n, *[out if x == "OUT" else x for x in args], fails=True)
 
 
 def test_sevenfold_symmetry_gives_the_cheapest_cover(tool, tmp_path):

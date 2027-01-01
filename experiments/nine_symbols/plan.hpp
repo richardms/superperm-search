@@ -218,6 +218,27 @@ inline std::vector<Plan> readPlans(const std::string &file) {
   return plans;
 }
 
+// A file that gets results line by line. The program stops if it cannot be written, so that nothing is lost unseen.
+class Results {
+public:
+  explicit Results(const std::string &file, std::ios::openmode mode = std::ios::app) : name(file), out(file, mode) {
+    check();
+  }
+  void line(const std::string &text) {
+    out << text << std::endl;
+    check();
+  }
+
+private:
+  std::string name;
+  std::ofstream out;
+  void check() const {
+    if (out) return;
+    fprintf(stderr, "cannot write %s\n", name.c_str());
+    exit(2);
+  }
+};
+
 // The same for plans whose closed walks have the same costs in the same order, forwards or backwards. Plans that differ
 // by a renaming of the letters are the same in this sense.
 inline uint64_t likeness(const Plan &p) {
