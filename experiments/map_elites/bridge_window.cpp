@@ -176,6 +176,7 @@ struct Fill {
             if (contacts == 1) {
                 ++hits;
                 cout << "H " << q << " " << show(word) << endl;
+                return;
             }
         }
     }
@@ -185,7 +186,7 @@ struct Fill {
             return;
         }
         int take[6], n = 0;
-        for (int d = 1; d <= 6 && d <= left && !capped; ++d) {
+        for (int d = 1; d <= 6 && d <= left && !capped && !hits; ++d) {
             int last = endWord[e][d-1], c = cls[last], root = f.cell[c];
             if (root < 0 || used[root])
                 break;
@@ -208,11 +209,13 @@ struct Fill {
                 if (left == d) {
                     if (y == seg.target && !remaining)
                         test(d,k,fresh);
+                    if (hits)
+                        break;
                 } else if (f.cell[cls[y]] >= 0 && !used[f.cell[cls[y]]]) {
                     current += row(d,k);
                     visit(y,left-d,remaining,fresh);
                     current.pop_back();
-                    if (capped)
+                    if (capped || hits)
                         break;
                 }
             }
@@ -250,6 +253,8 @@ void solve(const vector<pair<string,Stall>> &cases, int pad, int drop) {
     if (!drop)
         fill.backwardTable();
     fill.visit(ref.start,int(ref.rings.count()),ref.budget,0);
+    if (fill.hits)
+        return;
     // The relaxed search ignores all earlier pieces and forbids only
     // exterior rings common to all paths. Replay every survivor against
     // each actual exterior, then solve its ordinary tree from scratch.

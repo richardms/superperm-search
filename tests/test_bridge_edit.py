@@ -11,6 +11,7 @@ from unittest.mock import patch
 
 LAB = Path(__file__).resolve().parents[1]/'experiments/map_elites'
 sys.path.insert(0,str(LAB))
+import bridge_verify as verify
 import bridge_edit as trial
 import bridge_window as window
 
@@ -32,7 +33,7 @@ class BridgeEdit(unittest.TestCase):
             signal = root/'request'
             signal.touch()
             with patch.dict(os.environ, {'PCSHARE_REQUEST':str(signal)}), \
-                 patch.object(trial, 'folder', return_value=root), \
+                 patch.object(trial, 'HERE', root), patch.object(trial, 'folder', return_value=root), \
                  patch.object(subprocess,'check_output') as launch:
                 trial.run([SOURCE],'trace')
                 signal.unlink()
@@ -58,6 +59,31 @@ class BridgeEdit(unittest.TestCase):
                 self.assertEqual(json.loads((root/name).read_bytes())['output'],out)
                 self.assertFalse(list(root.glob('trace-*.json')))
 
+    def test_nested_pending_blocks_scan(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(verify, 'scan_lists') as scan:
+            root = Path(tmp)
+            p = root/'chains'/'part.pending'
+            p.parent.mkdir()
+            p.write_text('partial')
+            with self.assertRaisesRegex(RuntimeError, 'pending'):
+                verify.checked_scan(root, {})
+            scan.assert_not_called()
+            self.assertEqual(p.read_text(), 'partial')
+
+    def test_inputs_bind_receipts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            with patch.object(window, 'HERE', root), patch.object(window, 'EXE', root/'exe'):
+                files = [root/n for n in (*window.RUNTIME, 'exe')]
+                for f in files:
+                    f.write_text('a')
+                key = window.cache_key(SOURCE)
+                self.assertNotEqual(key, window.cache_key(REROUTED))
+                for f in files:
+                    f.write_text('b')
+                    self.assertNotEqual(key, window.cache_key(SOURCE))
+                    f.write_text('a')
+
     def test_window_validation(self):
         line = 'F 895 12 468 166 32 171 176 58 0 4847033 1 0 0 1 0 0'
         window.validate(line,12,468)
@@ -77,6 +103,8 @@ class BridgeEdit(unittest.TestCase):
                 subprocess.run([sys.executable,'-I','-B','build.py',target],check=True,
                                cwd=tmp,timeout=180)
             def native(name,*args):
+                if trial.stopped():
+                    self.skipTest("Paused")
                 return subprocess.check_output([str(Path(tmp)/name),*args],text=True,
                                                input=SOURCE+'\n',cwd=tmp,timeout=60).splitlines()
             trace = native(trial.EXE.name,'trace')

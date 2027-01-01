@@ -13,6 +13,17 @@ from bridge_edit import load_paths, stopped
 EXE = HERE/('bridge_window.exe' if os.name=='nt' else 'bridge_window')
 
 
+RUNTIME = ('graph.txt', 'perm.dat', 'coverage_seeds.txt', 'second_seeds.txt')
+
+
+def cache_key(raw):
+    h = sha256()
+    for p in (EXE, *(HERE/f for f in RUNTIME)):
+        h.update(sha256(p.read_bytes()).digest())
+    h.update(raw.encode())
+    return h.hexdigest()
+
+
 def validate(out, pad, drop):
     lines = out.splitlines()
     assert lines[-1].startswith('F ')
@@ -31,7 +42,7 @@ def validate(out, pad, drop):
 
 def run(paths, pad):
     raw = '\n'.join(paths)+'\n'
-    key = sha256(EXE.read_bytes()+raw.encode()).hexdigest()
+    key = cache_key(raw)
     dest = HERE/'bridge_replay'/key
     dest.mkdir(exist_ok=True,parents=True)
     for drop in (0,468,670,712):

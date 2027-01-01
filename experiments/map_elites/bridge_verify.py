@@ -41,6 +41,13 @@ def canonical(z):
     return min(z,''.join(rows[i][0]+(reverse(rows[i-1][1]) if i else '') for i in reversed(range(len(rows)))))
 
 
+def checked_scan(cache, paths):
+    pending = next(cache.rglob('*.pending'), None)
+    if pending:
+        raise RuntimeError(f'Inspect {pending}')
+    return scan_lists(cache, paths)
+
+
 def audit(previous):
     paths = sorted(set.union(*load_paths(previous)))
     cache = folder()
@@ -79,7 +86,7 @@ def audit(previous):
     assert Counter(passed.values()) == {34:795,54:192}
     del counts['best']
     print('pivots',counts,swaps,len(passed),flush=True)
-    key = sha256(bridge_window.EXE.read_bytes()+('\n'.join(paths)+'\n').encode()).hexdigest()
+    key = bridge_window.cache_key('\n'.join(paths)+'\n')
     alternate = {}
     for drop,digest in (
         (0, '27d6e346b7e69fa63ddb3377b4150a3e8e4dd22f00aab861e67944abcf82185b'),
@@ -97,12 +104,12 @@ def audit(previous):
                 assert fresh == '55' and cycles == '2' and 26 <= int(missing) <= 31
                 alternate[z] = 21
     assert len(alternate) == 18 and not alternate.keys() & passed.keys()
-    extra = scan_lists(cache,alternate)
+    extra = checked_scan(cache,alternate)
     if extra is None or stopped():
         return
     assert extra[0][21] == 'ce9ce98adbd27923f71741259827b8e3f5574046a5fea8f8ae06db33ae7da8d2'
     print('rerouting',extra[0][21],flush=True)
-    result = scan_lists(cache,{z:21 for z in passed})
+    result = checked_scan(cache,{z:21 for z in passed})
     if result is not None:
         assert result[0][21] == '6ab44ca4d3395889f7369bf6ed806bdddca6c795e042da39ef3596b069e50a5c'
         print('verified', result[0][21], flush=True)
