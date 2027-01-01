@@ -308,6 +308,8 @@ def main():
     ap.add_argument("--witnesses",type=Path,help="write exact price records for this bounded pilot")
     ap.add_argument("--verify",type=Path,help="check recorded price vectors without SciPy")
     args = ap.parse_args()
+    if args.witnesses is not None and not args.lp:
+        ap.error("--witnesses requires --lp")
     if args.index:
         index_check(args.index)
     # A strict synthetic boundary: one 30-class attached support must
