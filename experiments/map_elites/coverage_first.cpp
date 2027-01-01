@@ -162,7 +162,8 @@ struct Trial {
         }
         return true;
     }
-    bool run() {
+    using Refine = void (*)(vector<Node> &, int, int, int);
+    bool run(Refine refine = nullptr) {
         string z = turn ? flip({0, starts[seed]}).z : starts[seed];
         assert(trim > 0 && int(z.size()) > trim);
         z.resize(z.size() - trim);
@@ -207,10 +208,14 @@ struct Trial {
                         next.push_back(move(n));
                     }
                 }
-            int count = min(width, int(next.size()));
-            partial_sort(next.begin(), next.begin() + count, next.end(),
+            int shortlist = min(refine ? 2 * width : width, int(next.size()));
+            partial_sort(next.begin(), next.begin() + shortlist, next.end(),
                          [&](const Node &a, const Node &b) { return rank(a) > rank(b); });
-            next.resize(count);
+            next.resize(shortlist);
+            if (refine && shortlist > width)
+                refine(next, depth, limit, policy);
+            if (shortlist > width)
+                next.resize(width);
             beam.swap(next);
             for (auto &n : beam)
                 if (!examine(n))
@@ -223,6 +228,7 @@ struct Trial {
     }
 };
 } // namespace
+#ifndef COVERAGE_LIBRARY
 int main(int argc, char **argv) {
     assert(argc == 5);
     int first = stoi(argv[1]), count = stoi(argv[2]), trim = stoi(argv[3]), width = stoi(argv[4]);
@@ -236,3 +242,4 @@ int main(int argc, char **argv) {
                     return 0;
             }
 }
+#endif
