@@ -50,3 +50,12 @@ def test_dead_fill():
     with gzip.open(DATA / "second.jsonl.gz", "rt") as f:
         dead = next(t for x in map(json.loads, f) for m in x["methods"].values() for t, v in zip(m["fills"], m["verdicts"]) if v == "dead")
     assert finish.finish(dead, 2, 1, 60)["result"] == "dead"
+
+
+def test_refill():
+    with gzip.open(DATA / "refill.jsonl.gz", "rt") as f:
+        rows = [x for x in map(json.loads, f) if x["goal"] == 20]
+    assert len(rows) == 104
+    got = {m: [x["methods"][m] for x in rows] for m in ("net", "habit_4096")}
+    assert {m: (sum(x["passed"] for x in q), sum(x["passed"] > 0 for x in q), sum(len(x["checked"]) for x in q)) for m, q in got.items()} == {"net": (42, 10, 42), "habit_4096": (232, 21, 192)}
+    assert {c["verdict"] for q in got.values() for x in q for c in x["checked"].values()} == {"dead"}

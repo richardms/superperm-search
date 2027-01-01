@@ -23,6 +23,23 @@ One of the first ten fills works, in % of gaps. The two figures for the network 
 - The gain is not only on the pieces that both families share (rows joined by 321 and 4321). On the 75 long gaps with a 312, 132 or 213 among the joins cut out it is 35% / 36% against 13%.
 - In the first family the network's whole lead over the wide beam at 4 to 15 rows comes from open ends of 8 to 15 rows (75% against 0% of 16 gaps). With both sides fixed the wide beam wins there too.
 
+## Refilling long gaps for 5,904: no advantage, stopped
+
+`refill.py` cut 16 to 31 rows out of random main paths of both families and asked for a value that would give 5,904 (with loops, or with whole 3-cycles and a loop with a hole where the value leaves room). Half of the gaps reached an end of the path. The network and the habit table (beam 4,096) got about the same time. One job in three asked for 5,905 as a control.
+
+| 104 jobs at 5,904 | Network | Habit, beam 4,096 |
+|---|---:|---:|
+| search time | 522 s | 487 s |
+| jobs with a main path that passes the first test | 10 | 21 |
+| main paths that pass | 42 | 232 |
+| of these checked exactly | 42 | 192 |
+| finished as 5,904 | 0 | 0 |
+
+- "Passes" means that not more 1-cycles are out of reach of every loop than 3-cycles and holes could take. All the main paths checked, 221 different ones, are dead.
+- With both ends fixed, or in the first family, the network found no main path at all at a 5,904 value.
+- The 50 control jobs gave 3 working fills by the network and 4 by habit, two of them the same. All are second readings of known 5,905 strings.
+- So being good at restoring known rows did not help at values no known path has. The run was short (7 minutes on 4 cores), and it says nothing about whether a 5,904 exists.
+
 ## How it was done
 
 - **Main paths.** All 21,990 strings read back to 250 main paths of value 23 with 90 to 97 rows, the number given in issue #344. Some strings have two readings of equal value. The stored list holds one of them, and `family.py`, which has since got a fixed rule for such ties, can give the other.
@@ -40,7 +57,7 @@ One of the first ten fills works, in % of gaps. The two figures for the network 
 
 ## Files
 
-`experiments/route_net_second/`: `family.py` (strings to main paths), `gaps.py`, `fill.py` (all methods), `finish.py` and `judge.py` (exact check), `table.py`, `known.py` (are the working fills new). `data/route_net_second/`: the 250 main paths (from W-0500 by Julien Launay, CC BY 4.0, and the strings made from it), and every gap with its fills, verdicts and times. Needs torch, numba and python-sat.
+`experiments/route_net_second/`: `family.py` (strings to main paths), `gaps.py`, `fill.py` (all methods), `finish.py` and `judge.py` (exact check), `table.py`, `known.py` (are the working fills new), `refill.py` and `refill_table.py` (the 5,904 run). `data/route_net_second/`: the 250 main paths (from W-0500 by Julien Launay, CC BY 4.0, and the strings made from it), and every gap with its fills, verdicts and times. Needs torch, numba and python-sat.
 
 ```sh
 cd experiments/route_net_second
