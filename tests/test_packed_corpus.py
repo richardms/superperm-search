@@ -118,6 +118,14 @@ def test_steps_written_by_hand():
         bulk.undetour(rule[:-1] + bytes([rule[-1] ^ 1]))
 
 
+def test_every_string_of_one_length():
+    """Both parts of the corpus together give as many strings as the readme says."""
+    got = list(bulk.of_length(5905))
+    assert len(got) == len(set(got)) == 21_997 and {len(s) for s in got} == {5905}
+    assert all(bulk.canonical(s, 7) == s for s in got[:200])
+    assert [len(s) for s in bulk.of_length(46_174)] == [46_174]
+
+
 def test_the_reader_and_the_checks_of_the_tool():
     names = {t for t, _ in bulk.strings(7, ["third_hop", "sideways_5905"])}
     assert names == {"third_hop", "sideways_5905"}

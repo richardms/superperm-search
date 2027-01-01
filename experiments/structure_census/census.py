@@ -57,7 +57,7 @@ def gather(extra=()) -> list[dict]:
         add(x.split()[0], "Egan 5,906")
     add(open(ROOT / "data/known/5907-jupiter.txt").read().split()[0], "published 5,907 (Jupiter)")
     for name in ("5905", "5906", "5907"):
-        for x in lines(ROOT / f"data/corpus/strings_{name}.txt"):
+        for x in lines(ROOT / f"data/corpus/first_corpus/strings_{name}.txt"):
             add(x.split()[0], "corpus")
     for x in lines(ROOT / "data/sym_chains/symmetric_strings.jsonl"):
         r = json.loads(x)
@@ -94,7 +94,7 @@ def known_routes() -> dict:
         r = json.loads(x)
         for fp in r["strings"]:
             out.setdefault(fp, r["route"])
-    for name in ("data/known/egan_7_5906_all83.txt", "data/corpus/strings_5906.txt", "data/corpus/strings_5907.txt",
+    for name in ("data/known/egan_7_5906_all83.txt", "data/corpus/first_corpus/strings_5906.txt", "data/corpus/first_corpus/strings_5907.txt",
                  "data/known/5907-jupiter.txt", "data/sym_chains/symmetric_strings.jsonl"):
         try:
             found = read(str(ROOT / name))

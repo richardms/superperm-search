@@ -80,7 +80,7 @@ leads to a fifth (each of the 23 meets a 1-cycle twice).
 
 So every finish of the corpus's main path is also a finish of its seven other spellings (each of the three
 joins `[4321]` or `[4312]`): checked initially on 60 corpus finishes.
-A replay using `decode` on all 1,410 entries in `data/corpus/strings_5907.txt` and `build_string`
+A replay using `decode` on all 1,410 entries in `data/corpus/first_corpus/strings_5907.txt` and `build_string`
 on each spelling gave 11,280 valid strings of 5,907, all distinct even up to renaming and reversal. They are near relatives (the same loops; 5, 10 or 15
 of the 20 walked rows differ), so they are not stored; `blocks.rewalks(main path)` lists the spellings and
 `superperm.routes.build_string` builds the strings. The record's main paths have no whole 3-cycle, so nothing

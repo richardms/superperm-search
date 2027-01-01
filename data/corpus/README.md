@@ -31,17 +31,24 @@ another string of Teodorescu's, [W-0394](https://superpermutations.com/w/W-0394)
 
 There are two parts:
 
-- **The first part**: 7,682 strings of seven symbols up to 5,912 letters, as text, gathered until 28 December.
-  `index.jsonl` has one line for each of them.
+- **The [first part](#the-first-part)**: 7,682 strings of seven symbols up to 5,912 letters, as text, gathered until
+  28 December 2026 and closed since. They are in `first_corpus/` and `gathered/`, and `index.jsonl` has one line for each.
 - **The [packed part](#the-packed-part)**: everything since, and the longer strings and the swap variants left out before.
   One packed file for each technique in `n7/`, `n8/`, `n9/`, `n10/` and `n11/`, listed in `collections.json`.
+
+So no file `strings_<length>.txt` here holds all strings of its length: as text those of 5,906 letters alone would take
+512 MB, and GitHub refuses files over 100 MB. This writes out every string of one length, from both parts:
+
+```
+python experiments/gather_corpus/bulk.py length 5905 > strings_5905.txt
+```
 
 # The first part
 
 | Files | Strings | What |
 |---|---|---|
-| `strings_<length>.txt`, `corpus.jsonl`, `kernels.jsonl` | 2,876 | The first corpus, made by `superperm/corpus.py` on 6 and 7 December 2026 from published strings. Older tools and tests read these files as they are, so nothing was added to them |
-| `gathered/strings_<length>.txt` | 4,806 | Every string our later experiments found, up to 5,910 characters: 3,402 gathered on 26 December 2026 and 1,404 on 28 December by `experiments/gather_corpus/gather.py`. New ones go at the end of a file, so line numbers stay good |
+| `first_corpus/strings_<length>.txt`, `first_corpus/corpus.jsonl`, `first_corpus/kernels.jsonl` | 2,876 | The first corpus, made by `superperm/corpus.py` on 6 and 7 December 2026 from published strings. Older tools and tests read these files as they are, so nothing was added to them |
+| `gathered/strings_<length>.txt` | 4,806 | Every string our later experiments found, up to 5,910 characters: 3,402 gathered on 26 December 2026 and 1,404 on 28 December by `experiments/gather_corpus/gather.py`. New strings go into the packed part, so line numbers stay good |
 
 The five gathered strings of 5,905 are published ones that the annealer
 came back to.

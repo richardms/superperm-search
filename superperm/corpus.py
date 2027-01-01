@@ -212,7 +212,7 @@ def build(out: str | Path, kernels, hours: float, processes: int = 4, workers: i
         for line in f.read_text().split():
             seen.add(canonical(line))
             counts[len(line)] = counts.get(len(line), 0) + 1
-    for f in (out / "gathered").glob("strings_*.txt"):       # strings of other experiments: known, not counted
+    for f in (out.parent / "gathered").glob("strings_*.txt"):    # strings of other experiments: known, not counted
         seen.update(canonical(line) for line in f.read_text().split())
     if (out / "corpus.jsonl").exists():
         for x in (out / "corpus.jsonl").read_text().splitlines():
@@ -313,7 +313,7 @@ if __name__ == "__main__":
     import argparse
 
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--out", default="data/corpus")
+    ap.add_argument("--out", default="data/corpus/first_corpus")
     ap.add_argument("--kernels", help="file of kernel texts, one per line, tried in order")
     ap.add_argument("--known", nargs="*", default=[], help="files or folders of known strings to start from")
     ap.add_argument("--variants", action="store_true", help="also try kernels one change away from the known ones")

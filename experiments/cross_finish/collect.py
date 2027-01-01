@@ -36,8 +36,8 @@ from superperm.corpus import canonical, relabel_from_start  # noqa: E402
 from superperm.routes import lay  # noqa: E402
 
 OUT = ROOT / "data" / "cross_finish"
-SMALL = ["data/known/egan_7_5906_all83.txt", "data/corpus/strings_5906.txt", "data/mirror_finish/strings_mirror.jsonl"]
-BIG = ["data/corpus/strings_5907.txt", "data/corpus/strings_5908.txt"]
+SMALL = ["data/known/egan_7_5906_all83.txt", "data/corpus/first_corpus/strings_5906.txt", "data/mirror_finish/strings_mirror.jsonl"]
+BIG = ["data/corpus/first_corpus/strings_5907.txt", "data/corpus/first_corpus/strings_5908.txt"]
 
 
 def stored(extra=()) -> set:

@@ -14,6 +14,7 @@ their strings are stored nowhere else; 300,000 more strings would add hours to t
 read:   from bulk import strings            for each (technique, string) of n symbols: strings(7), strings(8, ["..."])
 usage:  bulk.py list                        what is there
         bulk.py show N TECHNIQUE            the strings on standard output
+        bulk.py length L                    every string of L letters in the whole corpus, the first part included
         bulk.py check [N]                   check every string again (all permutations, canonical, named, no doubles)
         bulk.py build --files DIR [--public TSV]
                                             pack what stands in COLLECTIONS and is not packed yet
@@ -373,6 +374,15 @@ def strings(n: int, techniques=None):
                 yield c["technique"], s
 
 
+def of_length(length: int):
+    """Every string of this many letters in the whole corpus, in canonical form: the first part, then the packed one."""
+    from gather import read_index
+    yield from (e["string"] for e in read_index() if e["length"] == length)
+    for c in catalogue():
+        if str(length) in c["by_length"]:
+            yield from (s for _, s in strings(c["n"], [c["technique"]]) if len(s) == length)
+
+
 def rows(c: dict):
     """The lines of a collection's list as dictionaries."""
     with lzma.open(CORPUS / c["list"], "rt") as fh:
@@ -475,7 +485,7 @@ if __name__ == "__main__":
     sys.path.insert(0, str(ROOT))
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("what", choices=("list", "show", "check", "build"))
+    ap.add_argument("what", choices=("list", "show", "length", "check", "build"))
     ap.add_argument("args", nargs="*")
     ap.add_argument("--files", type=Path)
     ap.add_argument("--public", type=Path)
@@ -485,6 +495,9 @@ if __name__ == "__main__":
             print(c["n"], c["technique"], c["count"], c["by_length"] if len(c["by_length"]) < 9 else "", c["how"], sep="\t")
     elif a.what == "show":
         for _, w in strings(int(a.args[0]), a.args[1:]):
+            print(w)
+    elif a.what == "length":
+        for w in of_length(int(a.args[0])):
             print(w)
     elif a.what == "check":
         check(int(a.args[0]) if a.args else None)
