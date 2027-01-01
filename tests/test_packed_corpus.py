@@ -61,7 +61,7 @@ def test_the_names_are_different_and_not_in_the_index():
         assert len(names) == len(rows) and not names & seen
         seen |= names
         count[c["n"]] += len(rows)
-    assert dict(count) == {7: 301_436, 8: 39_027, 10: 1}
+    assert dict(count) == {7: 301_436, 8: 39_027, 9: 27, 10: 1}
 
 
 @pytest.mark.parametrize("c", [c for c in SEVEN if c["count"] < 8000], ids=lambda c: c["technique"])
@@ -75,6 +75,13 @@ def test_the_strings_of_the_small_files(c):
         s, r = lines[i], rows[i]
         assert whole(s, 7) and smaller(s, 7) == s and set(s) == set("1234567")
         assert len(s) == int(r["length"]) and hashlib.sha256(s.encode()).hexdigest()[:16] == r["name"]
+
+
+def test_the_strings_of_nine_symbols():
+    got = [s for _, s in bulk.strings(9)]
+    assert len(set(got)) == 27 and {len(s) for s in got} == {408_689}
+    for s in got[::9]:
+        assert whole(s, 9) and smaller(s, 9) == s
 
 
 def test_the_string_of_ten_symbols():

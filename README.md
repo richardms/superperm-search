@@ -244,6 +244,7 @@ The notes above are about n = 7 unless they say otherwise. These are about other
 | 6 | [Main paths on six symbols](docs/lift_from_six.md) | No known string of 872 lifts to a 5,907 in the plain way |
 | 8 | [First tests at eight symbols](docs/n8_plans.md) | A fast search finds the plan behind the record of 46,173 again, but nothing shorter in 28,740 runs. The same move on whole strings of seven symbols reaches 5,908 from nothing when a symmetry is imposed |
 | 8, 9 | [Issue 343](https://github.com/richardms/superperm-search/issues/343) | Exchanges on whole strings: many strings of 46,173, nothing shorter at either n. Not in `main` yet |
+| 7, 8, 9 | [Plans and their joining](docs/nine_symbols.md) | The best strings of Pantone's construction come from nothing in less than a minute: 5,907, 46,173 and 408,689 letters. 27 new strings tie the record of nine symbols, none is shorter. The cheapest plans leave 48 single loops that cost too much to join |
 | 10 | [Issue 342](https://github.com/richardms/superperm-search/issues/342), [issue 345](https://github.com/richardms/superperm-search/issues/345) | Swaps between the best strings, and an archive search (MAP-Elites) over starting plans: a new string of 4,034,842 letters ties the record. Programs and data are on the branch [`claude/n10-swaps`](https://github.com/richardms/superperm-search/tree/claude/n10-swaps/experiments) |
 
 ## Stage 3: annealing

@@ -958,6 +958,29 @@
    "sources": [
     "tight:packed"
    ]
+  },
+  {
+   "n": 9,
+   "technique": "plan_sampler",
+   "how": "Annealing over plans of Pantone's construction with the joining inside. Ties the record. The two plans are those of the published strings of this length (W-0270 and others on the Superpermutation Almanac, CC BY 4.0), the joinings are ours",
+   "issues": [
+    355
+   ],
+   "found": "2026-12-31",
+   "relation": "near relative",
+   "strings": "n9/plan_sampler.txt.lzma",
+   "list": "n9/plan_sampler.tsv.lzma",
+   "count": 27,
+   "by_length": {
+    "408689": 27
+   },
+   "sha256_unpacked": "5b691c69087f3cd3bc14d30972ecfa26153f87e0c28dabe006b4d27f3d389f09",
+   "loose": 0,
+   "published": 0,
+   "stored_before": {},
+   "sources": [
+    "project files: new_strings_2027-01-01/n9_408689_issue355.txt.xz"
+   ]
   }
  ]
 }

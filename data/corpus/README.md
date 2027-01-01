@@ -1,8 +1,8 @@
 # Corpus of superpermutations
 
 Every superpermutation our experiments found and wrote down, for training models and for comparison, with the
-technique that made it: 309,118 different ones of seven symbols, 39,027 of eight and one of ten, up to 31 December
-2026. "Different" is up to renaming the symbols and reading backwards.
+technique that made it: 309,118 different ones of seven symbols, 39,027 of eight, 27 of nine and one of ten, up to
+1 January 2027. "Different" is up to renaming the symbols and reading backwards.
 
 | Symbols | Letters | Strings |
 |---|---|---:|
@@ -17,6 +17,7 @@ technique that made it: 309,118 different ones of seven symbols, 39,027 of eight
 | 7 | 5,913 to 6,270 | 266 |
 | 8 | 46,173, the record length | 39,026 |
 | 8 | 46,174 | 1 |
+| 9 | 408,689, ties the record | 27 |
 | 10 | 4,034,842, ties the record | 1 |
 
 None is shorter than a record. Of the strings of 5,905, seven are among the 98 older published ones, of which the
@@ -28,7 +29,7 @@ There are two parts:
 - **The first part**: 7,682 strings of seven symbols up to 5,912 letters, as text, gathered until 28 December.
   `index.jsonl` has one line for each of them.
 - **The [packed part](#the-packed-part)**: everything since, and the longer strings and the swap variants left out before.
-  One packed file for each technique in `n7/`, `n8/` and `n10/`, listed in `collections.json`.
+  One packed file for each technique in `n7/`, `n8/`, `n9/` and `n10/`, listed in `collections.json`.
 
 # The first part
 
@@ -135,7 +136,7 @@ What was gathered before is kept, also when its source is out of reach. New expe
 
 # The packed part
 
-301,436 strings of seven symbols, 39,027 of eight and one of ten. None of them is in the first part. A string that
+301,436 strings of seven symbols, 39,027 of eight, 27 of nine and one of ten. None of them is in the first part. A string that
 several techniques found is in the file of the first one in this order. "Published" counts the strings that stand in the superpermutators collection or
 in the [Superpermutation Almanac](https://superpermutations.com) (both read on 31 December 2026).
 
@@ -176,6 +177,7 @@ in the [Superpermutation Almanac](https://superpermutations.com) (both read on 3
 | 8 | `path_evolution` | Evolution of main paths in which whole islands of 42 1-cycles come loose and are tied again, then an exact finish | [348](https://github.com/richardms/superperm-search/issues/348) | 46,173 | 7,436 |  | new |
 | 10 | `map_elites_plans` | MAP-Elites on plans of walks from a starting plan with the record's symmetry. Ties the record; published by Richard as W-0505 on the Superpermutation Almanac | [342](https://github.com/richardms/superperm-search/issues/342), [345](https://github.com/richardms/superperm-search/issues/345) | 4,034,842 | 1 |  | new |
 | 7 | `tight_forms_packed` | Shorter strings that loosely spelled ones of the packed files give when written tightly | [330](https://github.com/richardms/superperm-search/issues/330) | 5,910 to 5,946 | 6 |  | near relative |
+| 9 | `plan_sampler` | Annealing over plans of Pantone's construction with the joining inside. Ties the record. The two plans are those of the published strings of this length (W-0270 and others on the Superpermutation Almanac, CC BY 4.0), the joinings are ours | [355](https://github.com/richardms/superperm-search/issues/355) | 408,689 | 27 |  | near relative |
 
 The packed files:
 
