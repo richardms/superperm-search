@@ -125,8 +125,14 @@ def test_weights_are_refused_outside_their_scope(made):
     good = (d / "s").read_bytes()
     for at, value, word in ((16, 1, "table"), (40, 0, "other rows"), (40, -5, "other rows"), (40, 10 ** 15, "other rows"),
                             (56, 10 ** 18, "range")):
-        (d / "bad").write_bytes(good[:at] + struct.pack("<q", value) + good[at + 8:])
+        body = good[:at] + struct.pack("<q", value) + good[at + 8:-8]
+        (d / "bad").write_bytes(body + struct.pack("<Q", weights.fnv(body)))
         assert word in refused(run, 70, 15, PRE=KNOWN, PRICE=d / "bad")
+    for at in (1, 9, 48, 64 + 16 * 68 + 8 * 719, len(good) - 1):    # head, seed, a weight, the checksum itself
+        b = bytearray(good)
+        b[at] ^= 1
+        (d / "bad").write_bytes(b)
+        refused(run, 70, 15, PRE=KNOWN, PRICE=d / "bad", PLIM=141)
     for part in (b"", good[:20], good[:-8]):
         (d / "bad").write_bytes(part)
         refused(run, 70, 15, PRE=KNOWN, PRICE=d / "bad")
@@ -143,10 +149,35 @@ def test_a_trial_leaves_no_ordinary_receipt(made, monkeypatch):
     d, T, run = made
     import run_parts
     o = d / "p0.txt"
-    (d / "p0.txt.json").write_text('{"passed": 0}')         # left by an earlier run
     run(70, 15, o, PRE=KNOWN, DUMP=d / "x", DUMPD=20, DUMPONLY=1)
     assert (d / "p0.txt.trial.json").exists() and not run_parts.finished(d, 0)
     monkeypatch.setenv("PRE", KNOWN)
     with pytest.raises(SystemExit):
         run_parts.main("x", "y", "70", "15", "1", "1", str(d / "out"), "1")
     assert not (d / "out").exists()
+
+
+def test_a_refused_or_trial_run_leaves_ordinary_output_alone(made):
+    d, T, run = made
+    top, w = by_hand(T)
+    weights.write(T, w, top, 70, d / "r")
+    o, j = d / "p7.txt", d / "p7.txt.json"
+    o.write_text(KNOWN + " 70 15\n")
+    for receipt in (False, True):
+        if receipt:
+            j.write_text('{"passed": 1}')
+        for env in (dict(PRE=first(KNOWN, 60), PRICE=d / "r"), dict(PRE=KNOWN, PRICE=d / "r"), dict(PRE=KNOWN)):
+            refused(run, 70, 15, o, DUMP=d / "never", DUMPD=5, **env)
+            assert o.read_text() == KNOWN + " 70 15\n" and j.exists() == receipt
+    assert j.read_text() == '{"passed": 1}'
+    assert not (d / "p7.txt.trial.json").exists() and not (d / "never").exists()
+
+
+def test_fractions_are_not_written(made):
+    d, T, _ = made
+    top, w = by_hand(T)
+    w["lam"] = w["lam"] + np.where(top.free, 0.5, 0)
+    w["kap"] -= 3
+    with pytest.raises(ValueError, match="whole numbers"):
+        weights.write(T, w, top, 70, d / "f")
+    assert not (d / "f").exists()

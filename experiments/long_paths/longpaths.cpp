@@ -27,7 +27,8 @@
 // with this text; the direction test still lists one of the two mirror images only), PRICE (whole-number weights that
 // hold below the first rows of PRE), PLIM (cost limit, 140 = 5,904 letters), DUMP with DUMPD and DUMPMOD (write every
 // DUMPMOD-th partial main path of DUMPD rows; with DUMPONLY do not go below them).  Such a run is not a full list: its
-// receipt is OUT.trial.json, never OUT.json, so that run_parts and collect.py cannot take it for a finished part.
+// receipt is OUT.trial.json, never OUT.json, so that run_parts and collect.py cannot take it for a finished part,
+// and it refuses to write over the OUT of an ordinary run.
 // Needs TABLE.names (the joins' names) beside TABLE. Legacy or incompatible cache files are rebuilt.
 #include <cerrno>
 #include <cmath>
@@ -285,14 +286,16 @@ static vector<char> file_bytes(const string &name) {
     fclose(g);
     return b;
 }
-// written by weights.py, all 64-bit: PRICE1, PD, hash of TABLE, hash of TABLE.names, MMAX, rows of the prefix, bound
-// there, kap, a join and a length for each row, lam[NC], endv[NP], mu[NQ]
+// written by weights.py, all 64-bit: PRICE2, PD, hash of TABLE, hash of TABLE.names, MMAX, rows of the prefix, bound
+// there, kap, a join and a length for each row, lam[NC], endv[NP], mu[NQ], hash of everything before it
 static void read_price(const char *name, const string &table) {
     vector<char> b = file_bytes(name);
     vector<long long> a(b.size() / 8);
     if (b.size() % 8 || a.size() < 8) refuse("PRICE: not a file of weights");
     memcpy(a.data(), b.data(), b.size());
-    if (memcmp(b.data(), "PRICE1\0\0", 8) || a[1] != PD) refuse("PRICE: not a file of weights");
+    if (memcmp(b.data(), "PRICE2\0\0", 8) || a[1] != PD) refuse("PRICE: not a file of weights");
+    if ((uint64_t)a.back() != fnv(vector<char>(b.begin(), b.end() - 8))) refuse("PRICE: the file is damaged");
+    a.pop_back();
     if ((uint64_t)a[2] != fnv(file_bytes(table)) || (uint64_t)a[3] != fnv(file_bytes(table + ".names")))
         refuse("PRICE: made with another table");
     if (a[4] != mmax) refuse("PRICE: made for another MMAX");
@@ -507,7 +510,6 @@ int main(int argc, char **argv) {
         else if (getenv("REACH")) { wfile = getenv("REACH"); wfile += ".window"; }
         window_merge(false);
     }
-    if (strcmp(argv[5], "-")) outf = fopen(argv[5], "w");
     for (int i = 0; i < NC * 7; i++) thr16[i] = thr[i];
     for (int i = 0; i < NQ * 6; i++) mem16[i] = mem[i];
     for (int i = 0; i < 2048; i++) whead[i] = -1;
@@ -519,11 +521,20 @@ int main(int argc, char **argv) {
         plim = llround(v * PD);
     }
     if (getenv("PRICE")) { read_price(getenv("PRICE"), argv[1]); priced = true; }
+    if (trial && strcmp(argv[5], "-")) {                   // never over the file of an ordinary run
+        auto there = [](const string &n) { FILE *g = fopen(n.c_str(), "rb"); if (g) fclose(g); return g != nullptr; };
+        string o = argv[5];
+        if (there(o + ".json") || (there(o) && !there(o + ".trial.json"))) refuse("OUT: a trial may not replace an ordinary run");
+    }
     if (getenv("DUMP")) {
         dumpd = (int)whole("DUMPD", 1, mmax); dumponly = getenv("DUMPONLY") != nullptr;
         if (getenv("DUMPMOD")) dumpmod = whole("DUMPMOD", 1, 1LL << 60);
         if (!(dumpf = fopen(getenv("DUMP"), "w"))) refuse("DUMP: the file cannot be written");
     } else if (getenv("DUMPONLY")) refuse("DUMPONLY needs DUMP and DUMPD");
+    if (strcmp(argv[5], "-")) {                            // opened only now: a refused run leaves every file as it was
+        outf = fopen(argv[5], "w");
+        if (trial && !outf) refuse("OUT: the file cannot be written");
+    }
     rec(0, 0, 0, 0);
     if (dumpf) { bool bad = ferror(dumpf); if (fclose(dumpf) || bad) refuse("DUMP: writing failed"); }
     if (priced) printf("cut by the price bound %lld\n", cut_price);
@@ -536,7 +547,7 @@ int main(int argc, char **argv) {
     if (getenv("STATS")) printf("reach lookups %lld\n", lookups);
     if (strcmp(argv[5], "-")) {
         string jn = string(argv[5]) + ".json";
-        if (trial) { remove(jn.c_str()); jn = string(argv[5]) + ".trial.json"; }    // OUT is new: an older receipt is void
+        if (trial) jn = string(argv[5]) + ".trial.json";
         FILE *o = fopen(jn.c_str(), "w");
         fprintf(o, "{\"mmax\": %d, \"vmin\": %d, \"tests\": %d, \"slack\": %d, \"window\": %d, \"part\": %d, \"nparts\": %d, \"split\": %d, "
                    "\"steps\": %lld, \"window_steps\": %lld, \"table_steps\": %lld, \"listed\": %lld, \"passed\": %lld, \"seconds\": %.1f, \"counts\": [",

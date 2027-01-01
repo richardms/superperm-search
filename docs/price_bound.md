@@ -4,7 +4,7 @@
 
 ## 1 What carries over from the proof
 
-A string of 5,764 + C letters is a main path with whole 2-cycles ("loops") hung on it, and C = rows + letters of joins beyond three + loops. The proof fixes C at 137 (5,901 letters). Its starts, its budgets and its 1,564,281 cases all use that number, so none of them says anything about 5,902, 5,903 or 5,904. Only the method carries over.
+The model of both searches is a main path with whole 2-cycles ("loops") hung on it. Such a string has 5,764 + C letters, where C = rows + letters of joins beyond three + loops. The proof fixes C at 137 (5,901 letters). Its starts, its budgets and its 1,564,281 cases all use that number, so none of them says anything about 5,902, 5,903 or 5,904. Only the method carries over.
 
 ## 2 The bound
 
@@ -13,7 +13,7 @@ Below a partial main path every free 1-cycle must still be covered by a row or a
 - Prices that are valid for one partial main path are valid for everything below it.
 - From one row to the next the bound changes by a few table reads (`zat` in `longpaths.cpp`).
 
-`experiments/long_paths/weights.py` solves the program with HiGHS, chooses prices that are best on average at a sample of partial main paths further down, and turns them into whole numbers that meet every inequality exactly. `longpaths` reads them with `PRE` and `PRICE`, adds and compares in whole numbers, and cuts where the bound is above 140 (5,904 letters). It refuses prices made for another table, another beginning or another row limit. These options are off by default, and the search without them takes exactly the same steps as before. A run that uses them leaves `OUT.trial.json` and never an ordinary receipt, so it cannot be collected as part of a full list.
+`experiments/long_paths/weights.py` solves the program with HiGHS, chooses prices that are best on average at a sample of partial main paths further down, and turns them into whole numbers that meet every inequality exactly. `longpaths` reads them with `PRE` and `PRICE`, adds and compares in whole numbers, and cuts where the bound is above 140 (5,904 letters). It refuses prices made for another table, another beginning or another row limit, and a damaged file. These options are off by default, and the search without them takes exactly the same steps as before. A run that uses them leaves `OUT.trial.json` and never an ordinary receipt, so it cannot be collected as part of a full list. It refuses to write over the output of an ordinary run.
 
 ## 3 Controls
 

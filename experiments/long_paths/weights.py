@@ -17,7 +17,8 @@ beyond three + loops.  The weights are a dual solution of a linear program over 
 They hold for everything below PRE, and they are chosen to be best on average at SAMPLES (each counted up to CAP).
 The program is solved in floating point.  `exact` then turns the solution into whole numbers (in units of 1/D) that
 meet every inequality exactly, `check` recomputes them all, and the bound is compared in whole numbers from there on.
-The file names its table, its prefix and its MMAX, and `longpaths` refuses it for any other.
+The file names its table, its prefix and its MMAX and ends with a checksum; `longpaths` refuses it for any other and
+when it is damaged.  It does not recompute the inequalities.
 (The repair in `exact` was proposed by Codex in the review of this program.)
 """
 from __future__ import annotations
@@ -215,17 +216,17 @@ def bound(w, s, mmax):
 
 
 def write(T, w, top, mmax, out):
+    if not all(np.issubdtype(np.asarray(w[k]).dtype, np.signedinteger) for k in ("lam", "pi", "end", "mu", "kap")):
+        raise ValueError("weights must be whole numbers")
     bad = check(T, top, w)
     if bad:
         raise ValueError(f"weights break an inequality by {bad / D}")
     head = [bound(w, top, mmax), int(w["kap"])]
     if max(map(abs, head + [int(np.abs(w[k]).max()) for k in ("lam", "end", "mu")])) > MOST:
         raise ValueError("a weight is out of range")
-    with open(out, "wb") as fh:
-        fh.write(b"PRICE1\0\0" + struct.pack("<q2Q4q", D, *T["key"], mmax, top.rows, *head))
-        fh.write(np.array(top.steps, "<i8").tobytes())
-        for a in (w["lam"], w["end"], w["mu"]):
-            fh.write(np.asarray(a, "<i8").tobytes())
+    data = b"PRICE2\0\0" + struct.pack("<q2Q4q", D, *T["key"], mmax, top.rows, *head)
+    data += b"".join(np.asarray(a, "<i8").tobytes() for a in (top.steps, w["lam"], w["end"], w["mu"]))
+    Path(out).write_bytes(data + struct.pack("<Q", fnv(data)))
 
 
 def make(T, pre, texts, out, mmax=74, cap=140.6):
