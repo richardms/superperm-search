@@ -65,6 +65,16 @@ def test_cutting_rows_gives_their_value():
     assert lay(core, 7).score == lay(RECORD, 7).score - val
 
 
+def test_cutting_rows_charges_long_joins():
+    text = "4[54321]6[654321]5"
+    full = lay(text, 7)
+    assert full is not None
+    for strip, expected in ((1, -15), (2, -24)):
+        core, val = two_ends.cut(text, strip)
+        assert val == expected
+        assert lay(core, 7).score == full.score - val
+
+
 def test_both_ends_laid_anew_at_5905_give_the_known_main_paths_only(tmp_path):
     routes = extend.known_routes(5905)
     count = {"extensions": 0}

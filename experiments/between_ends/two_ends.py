@@ -20,16 +20,15 @@ from multiprocessing import Pool
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from extend import extensions, ident, join_codes, mirror, parse, read_routes, settle, unparse  # noqa: E402
+from extend import extensions, ident, join_codes, join_cost, mirror, parse, read_routes, settle, unparse  # noqa: E402
 
 N = 7
 
 
 def cut(text: str, strip: int):
-    """text without its last STRIP rows, and their value (rows of d 1-cycles d - 5, four-letter joins before them
-    -5)."""
+    """Text without its last STRIP rows, and their value including all removed join penalties."""
     rows = parse(text)
-    val = sum(d - 5 for d, j in rows[-strip:]) - sum(5 for d, j in rows[-strip - 1:-1] if len(j) == 4)
+    val = sum(d - 5 for d, j in rows[-strip:]) - sum(join_cost(j) for d, j in rows[-strip - 1:-1])
     rows = rows[:-strip]
     rows[-1] = (rows[-1][0], "")
     return unparse(rows), val
