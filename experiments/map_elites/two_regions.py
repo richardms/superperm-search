@@ -52,6 +52,13 @@ def load():
 def cases(family, groups):
     # id, source, left offset, width, right padding (-1 for fixed),
     # left score change, budget units moved left, total score change, visit limit
+    if family.startswith('deep-'):
+        base=family[5:]
+        if base.startswith('deep-') or base=='pilot':
+            raise ValueError(family)
+        for plan in cases(base,groups):
+            yield [*plan[:-1],40000000]
+        return
     if family=='pilot':
         yield from PILOT
         return
@@ -80,6 +87,40 @@ def settings(family):
     elif family=='paired':
         for offset in range(23):
             yield offset,29,12,0,0,0
+    elif family=='focus':
+        # Separate intervals keep the global score and length. A gain on
+        # the left requires surrendering exactly as many rings on the right.
+        for shift in (-1,1,-2,2,-3,3):
+            for offset in (20,21,19,22):
+                yield offset,29,12,shift,0,0
+    elif family=='near':
+        for delta in (-1,1,2):
+            for shift in (delta,0,1 if delta<0 else -1):
+                for offset in (20,21,19,22):
+                    yield offset,29,12,shift,0,delta
+    elif family=='slide':
+        # Vary the boundary between the regions as well as the earlier length.
+        for width in (27,28,30,31,25,26):
+            for end in (49,50,48,51):
+                for shift in (0,-1,1):
+                    yield end-width,width,12,shift,0,0
+    elif family=='units':
+        for u in (-1,1,-2,2):
+            for shift in (0,-1,1):
+                for offset in (20,21,19,22):
+                    yield offset,29,12,shift,u,0
+    elif family=='interior':
+        for pad in (11,10,9,8,7,6):
+            for shift in (0,-1,1):
+                for end in (49,50,51,52):
+                    yield end-29,29,pad,shift,0,0
+    elif family=='joint':
+        for delta in (-1,0,1):
+            for pad in (12,11,10,9):
+                for width in (27,29,31):
+                    for end in (49,50,51):
+                        for shift in (-2,2,-1,1):
+                            yield end-width,width,pad,shift,0,delta
     elif family=='exchange':
         for shift in (-1,1,-2,2):
             for offset in (0,4,8,12,16,20,22):

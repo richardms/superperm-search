@@ -189,7 +189,9 @@ struct Search {
                 ways.emplace_back(move(w),visited);
             }
         }
-        int comparisons=0;
+        // A deeper replay raises the pairing cap as well as the walk cap.
+        const long long maxPairs = p.limit>=40000000 ? 500000000 : 2000000;
+        long long comparisons=0;
         bool stop=false;
         for (auto &l : x) {
             if (stop)
@@ -218,7 +220,7 @@ struct Search {
                     }
                 }
                 for (auto &item : ways) {
-                    if (++comparisons>2000000 || passed>=500 || pairs>=25000) {
+                    if (++comparisons>maxPairs || passed>=500 || pairs>=25000) {
                         stop=true;
                         ++truncated;
                         break;

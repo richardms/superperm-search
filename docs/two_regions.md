@@ -38,7 +38,20 @@ First grow the left interval against the exterior of **both** intervals. With up
 
 A legal pair passes the screen if every remaining ring has an individually available cover and the number of available whole cycles and remaining rings suffice for the score. Run the ordinary exact completion solver on every pass. Save its best remaining component count as a diagnostic. A positive word or an unresolved solver case interrupts that worker for inspection. A limited interval search counts as a sample only.
 
-The simultaneous comparison is in progress. No exclusion follows from the fixed-rerouting result for a different boundary, ring count or closing model.
+### Baseline results
+
+The 20,585 cases gave 9,341,610 earlier alternatives and 40,147 legal pairs including repeats. Of those pairs 39,124 transferred rings and all 40,147 changed the set of main rings. None passed the ordinary coverage screen. The smallest number of gaps seen was 18. This is a sample because 964 cases encountered a limit. The ordered output digest is `868d9f1c2505f36b88d512788fc32ce1906ad04a59e898394ca30966a85a4a95`.
+
+| Earlier offset | Cases | Limited cases | Legal pairs | Pairs transferring rings | Fewest gaps |
+|---:|---:|---:|---:|---:|---:|
+| 19 | 895 | 8 | 1,080 | 934 | 18 |
+| 20 | 895 | 88 | 9,342 | 9,190 | 18 |
+| 21 | 895 | 259 | 14,391 | 14,307 | 19 |
+| 22 | 895 | 537 | 14,198 | 14,193 | 24 |
+
+These four offsets account for 39,011 of the 40,147 observed pairs. Their limits also matter most. Consider case 18,148, source 158 at offset 20. The reference search found 46 legal pairs and 18 gaps in its best pair. Its two-million-comparison cap prevented testing the remaining pairs. Increasing the comparison cap to 500 million and visit cap to 40 million completed this case. The walk counts stayed unchanged, the legal pair count rose to 78 and the best gap count fell to **17**. All 78 pairs transferred rings. This is a useful ranking measure for this experiment. A gap count is not a distance in letters to a shorter superpermutation.
+
+The follow-up family `focus` tries each of the four offsets on all 895 sources with 1, 2 or 3 rings transferred in either direction in the target counts. It keeps the two budgets fixed. The other settings in the driver support adjusting one of the budgets against the other, changing the interval boundaries and varying the total score. A `deep-` prefix extends the search limits for a specified case. Keep deep results separate from the original samples.
 
 ## Offline reproduction
 
@@ -50,6 +63,8 @@ python two_regions.py --inputs PIVOT_DIR WINDOW_DIR
 python two_regions.py pilot
 python two_regions.py fixed --count 446
 python two_regions.py paired --count 20585
+python two_regions.py deep-paired --first 18148 --count 1
+python two_regions.py focus --count 21480
 ```
 
 For the gap intersection run the compiled program with no arguments and feed it `changed.txt` on standard input. For a smaller slice add `--first` and reduce `--count`. The local driver saves each case in a directory keyed by the executable, driver and runtime files. Check for a partial receipt before proceeding. The two input files are rebuilt from sorted path spellings with pinned digests. The first ten reference cases gave identical output on Windows and Linux. Three overlap the fixed search and one overlaps the first paired search. They finished below their lower pilot limits and were counted only once in each family.
