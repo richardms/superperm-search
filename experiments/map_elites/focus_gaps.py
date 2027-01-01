@@ -56,41 +56,115 @@ EXPECTED=(30,190,232,334,477,552,592,608,669,693,695)
 DIGEST='f617928c7462441348035786176a9a9068e59d2c8ca0a72c7f658e8133d756b7'
 
 
-def check_focus(cache):
+DEEP_DIGEST='632578895b8eb3e8ae56291f85324fe36f6dbeaf8856826b643d3caebe94ab43'
+COMBINED='f6d50dfb55c569bf0e308b24452e2d9faa7db5dd6986c41b6ed5572e532f7449'
+
+
+def release_windows(z,ring,readings):
+    """Smallest row intervals restoring individual coverage of the original gaps.
+
+    Keep every other entry fixed. A covering piece may retain at most one
+    main contact and its reading must not use that entry. For each possible
+    retained contact, find the span containing all other contact rows.
+    """
+    owner={}
+    entry='1234567'
+    rows=re.findall(r'\d(?:\[\d+\])?',z)
+    for i,row in enumerate(rows):
+        group,entry=visit(row,entry)
+        for e in group:
+            assert ring[e] not in owner
+            owner[ring[e]]=i,e
+    required={x:set() for x in EXPECTED}
+    assert not set(owner).intersection(required)
+    for labels,ways in readings.items():
+        targets=set(required).intersection(labels)
+        if not targets:
+            continue
+        contacts=[owner[c] for c in labels if c in owner]
+        # Removing all contacts is always an option. If a reading can
+        # avoid a contact, we can leave that one occupied instead.
+        choices=[None]+[e for _,e in contacts if any(e not in w for w in ways)]
+        for keep in choices:
+            cuts=[i for i,e in contacts if e!=keep]
+            assert cuts
+            for c in targets:
+                required[c].add((min(cuts),max(cuts)+1))
+    # For a fixed start, every gap needs one of its deletion spans
+    # enclosed. Take the largest of their earliest possible ends.
+    candidates=[]
+    for i in range(len(rows)):
+        end=max(min((b for a,b in spans if a>=i),default=len(rows)+1)
+                for spans in required.values())
+        if end<=len(rows):
+            candidates.append((end-i,i,end))
+    best=min(candidates)[0]
+    return [(a,b) for width,a,b in candidates if width==best]
+
+
+def checked_row(cache, family, p, groups):
+    import two_regions as trial
+    path=cache/f'{family}-{p[0]}.json'
+    if path.with_suffix('.pending').exists():
+        raise RuntimeError(f'Inspect pending output for {path}')
+    saved=json.loads(path.read_bytes())
+    raw=saved['output'].encode()
+    assert saved['input']==trial.encode([p],groups)
+    assert saved['digest']==sha256(raw).hexdigest()
+    return raw,trial.check([p],raw.decode())[0]
+
+
+def check_focus(cache,extended=False):
     import two_regions as trial
     results=Counter()
-    h=sha256()
+    h,deep,combined=sha256(),sha256(),sha256()
     groups=trial.load()
-    for p in trial.cases('focus',groups):
+    base_plans=trial.cases('focus',groups)
+    deeper=trial.cases('deep-focus',groups)
+    for p,q in zip(base_plans,deeper,strict=True):
         if trial.stopped():
             print('Paused')
             return
-        path=cache/f'focus-{p[0]}.json'
-        if path.with_suffix('.pending').exists():
-            raise RuntimeError(f'Inspect pending output for {path}')
-        saved=json.loads(path.read_bytes())
-        raw=saved['output'].encode()
-        assert saved['input']==trial.encode([p],groups)
-        assert saved['digest']==sha256(raw).hexdigest()
+        raw,row=checked_row(cache,'focus',p,groups)
         h.update(raw)
-        row=trial.check([p],raw.decode())[0]
+        if extended and row['limited']:
+            assert p[:-1]==q[:-1]
+            raw,row=checked_row(cache,'deep-focus',q,groups)
+            deep.update(raw)
+        combined.update(raw)
         if row['gap']==11:
             assert p[5]==3 and p[2] in (21,22) and not row['limited']
-            results[saved['output'].splitlines()[-1].split()[-1]]+=1
+            results[raw.decode().splitlines()[-1].split()[-1]]+=1
     assert h.hexdigest()==DIGEST
-    assert len(results)==81 and sum(results.values())==165
+    if extended:
+        assert deep.hexdigest()==DEEP_DIGEST and combined.hexdigest()==COMBINED
+        assert len(results)==88 and sum(results.values())==186
+    else:
+        assert len(results)==81 and sum(results.values())==165
     ring=read_rings(trial.HERE)
     readings=available(ring)
+    widths=Counter()
     for z in results:
         if trial.stopped():
             print('Paused')
             return
         assert gaps(z,ring,readings)==EXPECTED
-    print('Verified 81 best spellings across 165 cases. Common gaps',EXPECTED)
+        spans=release_windows(z,ring,readings)
+        (i,j),=spans
+        assert j==len(re.findall(r'\d(?:\[\d+\])?',z))-1
+        widths[j-i]+=1
+    assert widths==({25:8,26:30,27:50} if extended else {25:8,26:28,27:45})
+    print('Verified',len(results),'best spellings across',sum(results.values()),'cases')
+    print('Common gaps',EXPECTED,'minimum release widths',sorted(widths.items()))
 
 
 if __name__=='__main__':
+    import argparse
     if not __debug__:
         raise RuntimeError('Keep assertions enabled')
     sys.path.insert(0,str(Path(__file__).resolve().parent))
-    check_focus(Path(sys.argv[1]))
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('cache',type=Path)
+    parser.add_argument('--extended',action='store_true')
+    args=parser.parse_args()
+    check_focus(args.cache,args.extended)

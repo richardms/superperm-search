@@ -82,6 +82,30 @@ The independent check in `focus_gaps.py` starts from the permutation strings in 
 
 The `three` experiment retains the +3 balance. Move the left endpoint of the right interval later by up to three rows, reducing padding symmetrically, and extend the earlier interval to the latest end safe for every source. Vary the earlier start over six positions per padding, omitting the already tested offset 22 with 12 rows of padding. The 24 settings give 21,480 new cases.
 
+### Extending the limited focus cases
+
+The extended search revisited only the 6,545 cases that hit a limit. It produced 72,788 legal pairs, with 1,630 cases still limited. The digest for the extended rows alone is `632578895b8eb3e8ae56291f85324fe36f6dbeaf8856826b643d3caebe94ab43`.
+
+Replacing the 6,545 original rows with the deeper results gives 91,315 legal pairs across the 21,480 cases. No pair passed the individual coverage screen. Another 21 cases achieved 11 gaps, all at offset 22 with a three-ring shift left. The 186 best cases now give 88 distinct saved spellings. They still have exactly the same eleven missing rings. The combined digest is `f6d50dfb55c569bf0e308b24452e2d9faa7db5dd6986c41b6ed5572e532f7449`.
+
+### Where can one interval restore coverage?
+
+For each of the 88 saved spellings, remove one interval of consecutive rows. Keep the other entries fixed. Ask only whether each of the eleven missing rings can now be reached by some individual closing piece. This calculation leaves out the replacement itself. It is a necessary test for a replacement that **leaves all eleven rings off the main path**. A replacement that visits some of the eleven directly has fewer rings to cover in this way.
+
+For a piece to become available, at most one of its old contacts with the main can remain. If one remains, a reading of the piece must avoid the occupied entry there. For every permissible choice of retained contact, including none, take the interval spanning all rows with the other contacts. Removing this span releases the piece. If the same row contains the optional contact, losing that contact as well is harmless.
+
+For a fixed left boundary, each gap needs at least one such span contained in the removal. For each gap take the earliest feasible right boundary, then take the maximum across all eleven. Minimise the width over all left boundaries, allowing the removal to include the first or last row.
+
+| Minimum consecutive rows removed | Original representatives | After extending limited cases |
+|---:|---:|---:|
+| 25 | 8 | 8 |
+| 26 | 28 | 30 |
+| 27 | 45 | 50 |
+
+**All 88 representatives have a unique shortest interval, and each ends immediately before the final row.** In the positive control below, the zero-based interval is [66, 92) in a 93-row path. A separate regression test checks every 25- and 26-row removal for that path by replaying exterior coverage directly.
+
+This points to moving the right edit towards the free end and retaining the final row. Individual availability does not imply that the pieces coexist, that a replacement can reach the boundary, or that the lower bound holds for a different main path.
+
 ### Positive control for transferring three rings
 
 In the focused comparison, case 18,908 uses source 238 at offset 21. Give the earlier interval three extra rings, requiring three fewer on the right. Exactly one left alternative survives, and two new right spellings compose with it. Both change the ring set and transfer rings across intervals. The better pair leaves **11 uncovered rings**. This case finished without a limit. It was reproduced independently on Windows. It is a useful test case for the method and is still short of the necessary coverage.
@@ -102,7 +126,7 @@ python two_regions.py focus --count 21480
 python focus_gaps.py FOCUS_CACHE_DIR
 ```
 
-Use the output directory printed by the full focused replay as `FOCUS_CACHE_DIR`. To reproduce the extended baseline, run `deep-paired --first I --count 1` with the same driver for each index I whose baseline row reports a limit. For the gap intersection run the compiled program with no arguments and feed it `changed.txt` on standard input. For a smaller slice add `--first` and reduce `--count`. The local driver saves each case in a directory keyed by the executable, driver and runtime files. Check for a partial receipt before proceeding. The two input files are rebuilt from sorted path spellings with pinned digests. The first ten reference cases gave identical output on Windows and Linux. Three overlap the fixed search and one overlaps the first paired search. They finished below their lower pilot limits and were counted only once in each family.
+Use the output directory printed by the full focused replay as `FOCUS_CACHE_DIR`. For each index I whose focused row reports a limit, run `python two_regions.py deep-focus --first I --count 1` with the same build. Then run `python focus_gaps.py FOCUS_CACHE_DIR --extended` to check the extended rows, combined digest and shortest intervals. To test the shifted boundaries run `python two_regions.py three --count 21480`. To reproduce the extended baseline, run `deep-paired --first I --count 1` with the same driver for each index I whose baseline row reports a limit. For the gap intersection run the compiled program with no arguments and feed it `changed.txt` on standard input. For a smaller slice add `--first` and reduce `--count`. The local driver saves each case in a directory keyed by the executable, driver and runtime files. Check for a partial receipt before proceeding. The two input files are rebuilt from sorted path spellings with pinned digests. The first ten reference cases gave identical output on Windows and Linux. Three overlap the fixed search and one overlaps the first paired search. They finished below their lower pilot limits and were counted only once in each family.
 
 A case is identified by its family and zero-based index. The parameter list specifies index, input index, earlier offset, width, later padding on both sides of the five core rows, score moved to the left, budget units moved to the left, total score change and per-direction visit cap. A padding of −1 keeps the rerouting fixed. Each changed unit adjusts the target by five rings before applying the score change. Forward and reverse enumeration, combinations and reported passes have independent limits.
 

@@ -61,6 +61,33 @@ class TwoRegions(unittest.TestCase):
         self.assertEqual(focus_gaps.gaps(FOCUS_OUT.split()[-1],ring,readings),focus_gaps.EXPECTED)
         self.assertEqual(len(focus_gaps.gaps(DEEP_OUT.split()[-1],ring,readings)),17)
 
+    def test_shortest_release_by_direct_replay(self):
+        # Check the optimized span calculation by direct exterior coverage.
+        # A shorter success could always be enlarged to 25 rows.
+        z=FOCUS_OUT.split()[-1]
+        ring=focus_gaps.read_rings(LAB)
+        readings=focus_gaps.available(ring)
+        windows=focus_gaps.release_windows(z,ring,readings)
+        self.assertEqual(windows,[(66,92)])
+        rows=[]
+        entry='1234567'
+        for row in re.findall(r'\d(?:\[\d+\])?',z):
+            group,entry=focus_gaps.visit(row,entry)
+            rows.append(group)
+        for size in (25,26):
+            feasible=[]
+            for lo in range(len(rows)-size+1):
+                hi=lo+size
+                occupied=set().union(*rows[:lo],*rows[hi:])
+                labels={ring[e] for e in occupied}
+                missing=set(focus_gaps.EXPECTED)
+                for piece,ways in readings.items():
+                    if len(labels & piece)<=1 and any(occupied.isdisjoint(w) for w in ways):
+                        missing.difference_update(piece)
+                if not missing:
+                    feasible.append((lo,hi))
+            self.assertEqual(feasible,windows if size==26 else [])
+
     def test_three_ring_boundaries(self):
         new=set(trial.settings('three'))
         self.assertEqual(len(new),24)
