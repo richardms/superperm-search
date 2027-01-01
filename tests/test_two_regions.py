@@ -14,6 +14,7 @@ LAB = Path(__file__).resolve().parents[1]/'experiments/map_elites'
 sys.path.insert(0,str(LAB))
 import two_regions as trial
 import bridge_edit
+import focus_gaps
 from bridge_verify import main_rings
 
 FIXED="1 0 16 29 -1 0 0 0 3000000 64666446666[4321]66664664[312]6[312]366646663[312]6[312]466466626663[213]65[213]46663[312]6[312]46666[4321]666646646666[4321]666646646666[4321]6666446664666\n"
@@ -47,12 +48,27 @@ class TwoRegions(unittest.TestCase):
         self.assertEqual({p[1] for p in seeds[:895]},set(range(895)))
         self.assertEqual(len({tuple(p[1:]) for p in seeds}),len(seeds))
         for family in ('paired','exchange','budget','scores','asymmetric',
-                       'focus','near','slide','units','interior','joint'):
+                       'focus','three','near','slide','units','interior','joint'):
             settings=list(trial.settings(family))
             self.assertEqual(len(settings),len(set(settings)))
             for i,width,pad,exchange,shift,delta in settings:
                 self.assertLessEqual(i+width,51+12-pad)
                 self.assertTrue(-1<=delta<=2)
+
+    def test_independent_gaps(self):
+        ring=focus_gaps.read_rings(LAB)
+        readings=focus_gaps.available(ring)
+        self.assertEqual(focus_gaps.gaps(FOCUS_OUT.split()[-1],ring,readings),focus_gaps.EXPECTED)
+        self.assertEqual(len(focus_gaps.gaps(DEEP_OUT.split()[-1],ring,readings)),17)
+
+    def test_three_ring_boundaries(self):
+        new=set(trial.settings('three'))
+        self.assertEqual(len(new),24)
+        self.assertTrue(new.isdisjoint(trial.settings('focus')))
+        for offset,width,pad,shift,units,delta in new:
+            self.assertEqual((shift,units,delta),(3,0,0))
+            self.assertEqual(offset+width,51+(12-pad))
+        self.assertEqual(sum(1 for p in trial.cases('three',None)),21480)
 
     def test_extended_plan(self):
         a=list(trial.cases('paired',None))[18148]

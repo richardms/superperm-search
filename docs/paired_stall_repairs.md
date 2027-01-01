@@ -53,9 +53,38 @@ These four offsets account for 39,011 of the 40,147 observed pairs. Their limits
 
 The follow-up family `focus` tries each of the four offsets on all 895 sources with 1, 2 or 3 rings transferred in either direction in the target counts. It keeps the two budgets fixed. The other settings in the driver support adjusting one of the budgets against the other, changing the interval boundaries and varying the total score. A `deep-` prefix extends the search limits for a specified case. Keep deep results separate from the original samples.
 
+We then extended all 964 limited baseline cases, including this control. Of these, 962 finished within the new bounds. Cases 18,134 and 19,924 still reached a limit. The deeper search found 141,402 pairs, including 140,448 that transferred rings. None passed the ordinary coverage test. The best gap count was 14, attained in cases 17,239, 18,134 and 19,029. These counts **replace** the earlier observations on these cases. The digest over just these 964 extended cases, sorted by original index, is `bfc18df1df3bd0af4c152a02b444e9a7bdbd5553ae526289a1fd1ee540f1122f`.
+
+### Shifting the two target counts
+
+Across 21,480 cases, 1,433 produced at least one legal pair. The 31,824 legal pairs include repeats. Every pair exchanged rings and changed the main ring set. None passed the individual coverage screen. Of the 21,480 cases, 6,545 reached a search limit. The ordered output digest is `f617928c7462441348035786176a9a9068e59d2c8ca0a72c7f658e8133d756b7`.
+
+| Change in left ring count | Cases | Limited | Cases giving a pair | Legal pairs | Fewest gaps |
+|---:|---:|---:|---:|---:|---:|
+| −3 | 3,580 | 1,872 | 6 | 14 | 38 |
+| −2 | 3,580 | 979 | 0 | 0 | — |
+| −1 | 3,580 | 549 | 21 | 105 | 45 |
+| +1 | 3,580 | 909 | 1,116 | 30,531 | 16 |
+| +2 | 3,580 | 1,692 | 25 | 644 | 29 |
+| +3 | 3,580 | 544 | 265 | 530 | 11 |
+
+The +1 group supplied most pairs. The best coverage came from +3, with three fewer rings on the right. All **165 cases reaching 11 gaps** finished without hitting a limit. They used 157 starting paths. Of these cases, 67 started the left interval at offset 21 and 98 at offset 22. Taking one least-gap spelling per case and identifying reversals gives 81 distinct representatives. These results motivate varying the nearby boundaries while keeping the +3 balance. The capped comparisons leave the other shifts open.
+
+### The same eleven gaps
+
+The 81 representatives all leave the same eleven rings uncovered in the original orientation.
+
+```
+30 190 232 334 477 552 592 608 669 693 695
+```
+
+The independent check in `focus_gaps.py` starts from the permutation strings in `perm.dat`. It generates every six-ring loop and whole 30-ring cycle by rotating and joining actual letters from all 5,040 starting entries. Grouping by ring sets gives 840 loops and 504 whole cycles. A piece can cover a gap individually if it meets the main at most once and has a reading avoiding the occupied entries. Removing all individually covered rings and the main gives precisely the set above for every saved representative. This tests one best spelling per case. It does not establish the same property for all tied alternatives or a wider closing model.
+
+The `three` experiment retains the +3 balance. Move the left endpoint of the right interval later by up to three rows, reducing padding symmetrically, and extend the earlier interval to the latest end safe for every source. Vary the earlier start over six positions per padding, omitting the already tested offset 22 with 12 rows of padding. The 24 settings give 21,480 new cases.
+
 ### Positive control for transferring three rings
 
-In the ongoing focused comparison, case 18,908 uses source 238 at offset 21. Give the earlier interval three extra rings, requiring three fewer on the right. Exactly one left alternative survives, and two new right spellings compose with it. Both change the ring set and transfer rings across intervals. The better pair leaves **11 uncovered rings**. This case finished without a limit. It was reproduced independently on Windows. It is a useful test case for the method and is still short of the necessary coverage.
+In the focused comparison, case 18,908 uses source 238 at offset 21. Give the earlier interval three extra rings, requiring three fewer on the right. Exactly one left alternative survives, and two new right spellings compose with it. Both change the ring set and transfer rings across intervals. The better pair leaves **11 uncovered rings**. This case finished without a limit. It was reproduced independently on Windows. It is a useful test case for the method and is still short of the necessary coverage.
 
 ## Offline reproduction
 
@@ -70,9 +99,10 @@ python two_regions.py paired --count 20585
 python two_regions.py deep-paired --first 18148 --count 1
 python two_regions.py focus --first 18908 --count 1
 python two_regions.py focus --count 21480
+python focus_gaps.py FOCUS_CACHE_DIR
 ```
 
-For the gap intersection run the compiled program with no arguments and feed it `changed.txt` on standard input. For a smaller slice add `--first` and reduce `--count`. The local driver saves each case in a directory keyed by the executable, driver and runtime files. Check for a partial receipt before proceeding. The two input files are rebuilt from sorted path spellings with pinned digests. The first ten reference cases gave identical output on Windows and Linux. Three overlap the fixed search and one overlaps the first paired search. They finished below their lower pilot limits and were counted only once in each family.
+Use the output directory printed by the full focused replay as `FOCUS_CACHE_DIR`. To reproduce the extended baseline, run `deep-paired --first I --count 1` with the same driver for each index I whose baseline row reports a limit. For the gap intersection run the compiled program with no arguments and feed it `changed.txt` on standard input. For a smaller slice add `--first` and reduce `--count`. The local driver saves each case in a directory keyed by the executable, driver and runtime files. Check for a partial receipt before proceeding. The two input files are rebuilt from sorted path spellings with pinned digests. The first ten reference cases gave identical output on Windows and Linux. Three overlap the fixed search and one overlaps the first paired search. They finished below their lower pilot limits and were counted only once in each family.
 
 A case is identified by its family and zero-based index. The parameter list specifies index, input index, earlier offset, width, later padding on both sides of the five core rows, score moved to the left, budget units moved to the left, total score change and per-direction visit cap. A padding of −1 keeps the rerouting fixed. Each changed unit adjusts the target by five rings before applying the score change. Forward and reverse enumeration, combinations and reported passes have independent limits.
 

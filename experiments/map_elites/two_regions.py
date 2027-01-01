@@ -93,6 +93,13 @@ def settings(family):
         for shift in (-1,1,-2,2,-3,3):
             for offset in (20,21,19,22):
                 yield offset,29,12,shift,0,0
+    elif family=='three':
+        # The best focused pairs all moved three rings to the left.
+        # Starting the right interval one row later frees one earlier row.
+        for pad in (12,11,10,9):
+            end=51+(12-pad)
+            for start in (21,20,19,18,17,16 if pad==12 else 22):
+                yield start,end-start,pad,3,0,0
     elif family=='near':
         for delta in (-1,1,2):
             for shift in (delta,0,1 if delta<0 else -1):
