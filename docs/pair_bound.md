@@ -39,6 +39,8 @@ A negative right side minus W excludes that fixed configuration. The comparison 
 | 4 | 186 | 0 | 3 | 3 |
 | 6 | 160 | 4 | 4 | 4 |
 
+The two proposal runs maximise the same surrogate, W minus the top 7 − i **full** support masses, under unit caps on legal rows or unrestricted circles respectively. Neither proposal optimises the parent subtraction or the option-specific loop term. Those enter only in the integer evaluation. Equal rejection counts therefore compare these proposal methods and do not establish equal strength at optimal weights.
+
 The C++ program proposes weights by alternating price and weight updates with 2,500 steps per attempt. Python recomputes the inequality using integers. The final column proposes weights separately with unrestricted circles. No negative margin was found for a four-letter option. One cannot extrapolate the observed rates to all mains.
 
 For the 36:196 example with four supports fixed there are five individually compatible remaining supports and seven compatible triples. The saved weights give W = 76,898,667, A = 14,996,975 and Q = L = 1,000,001. All three loop counts fail by 901,631. The separately tuned simpler test also fails by 900,631. This rejects just the illustrated branch. It leaves other choices of four supports and other paths untouched.

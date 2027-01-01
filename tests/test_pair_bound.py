@@ -23,6 +23,36 @@ class FixedPairs(unittest.TestCase):
             r = probe.evaluate(q, 36, [(0, 1)], full, full, [], loops, 0)
             self.assertEqual(r['loop'], expected)
 
+    def test_parent_debit_for_untouched_and_projected_support(self):
+        q = list(range(2, 32))
+        circles = [list(range(i, i+6)) for i in range(0, 30, 6)]
+        for n, debit in ((30, 2), (29, 0)):
+            result = probe.evaluate(q, 36, [(0, 0)], circles, circles, [range(n)], [], 1)
+            self.assertEqual(result['old'], sum(q[:n]))
+            self.assertEqual(result['new'], sum(q[:n]) - debit)
+
+    def test_row_masks_match_all_contiguous_runs(self):
+        circles = [list(range(i, i+6)) for i in range(0, 720, 6)]
+        for components in (({0, 3},), ({1, 2}, {4, 5}), ({1}, {5}), ({0, 4}, {3})):
+            fixed = set.union(*components)
+            free, _, rows, _, _ = probe.masks(fixed, circles, [], components)
+            # Restrict the comparison to the first circle. Enumerate even
+            # short rows, including those crossing the end of the array.
+            actual = {frozenset(free[i] for i in row) for row in rows
+                      if row and all(free[i] < 6 for i in row)}
+            longest = set()
+            for start in range(6):
+                legal = []
+                for length in range(1, 7):
+                    run = {(start+j) % 6 for j in range(length)}
+                    if all(len(run & c) <= 1 for c in components):
+                        legal.append(frozenset(run - fixed))
+                if legal[-1]:
+                    longest.add(legal[-1])
+                for run in legal:
+                    self.assertTrue(any(run <= mask for mask in actual))
+            self.assertEqual(actual, longest)
+
     def test_distinct_contracted_components(self):
         circles = [list(range(i, i+6)) for i in range(0,720,6)]
         joined = [frozenset((0, 3))]
