@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import os
 import shutil
+import struct
 import subprocess
 import sys
 from pathlib import Path
@@ -18,6 +19,8 @@ pytest.importorskip("highspy")
 pytest.importorskip("scipy")
 if shutil.which("g++") is None:
     pytest.skip("needs g++", allow_module_level=True)
+
+import numpy as np  # noqa: E402
 
 import tables  # noqa: E402
 import weights  # noqa: E402
@@ -51,31 +54,99 @@ def test_known_path_is_never_cut_at_its_own_cost(made, k):
     texts = [first(KNOWN, i) for i in range(k, 71, 2)]
     w, zs = weights.make(T, first(KNOWN, k), texts, d / "w", mmax=70, cap=150.0)
     assert weights.State(T, KNOWN).rows == 70
-    assert max(zs) == pytest.approx(141, abs=1e-6)         # as strong as it can be, and not stronger
-    # the lister carries the same number from row to row: kept at 141, cut just below the largest bound on the way
+    assert 141 - 1e-5 < max(zs) <= 141                      # as strong as it can be, and not stronger
     env = dict(PRE=KNOWN, PRICE=d / "w")
-    run(70, 15, d / "kept", PLIM=141.00001, **env)
-    assert KNOWN + " " in (d / "kept").read_text()
-    assert "cut by the price bound 0" in run(70, 15, d / "kept", PLIM=141.00001, **env)
-    run(70, 15, d / "gone", PLIM=max(zs) - 0.001, **env)
-    assert KNOWN + " " not in (d / "gone").read_text()    # only shorter main paths, met before the cut
+    assert "cut by the price bound 0" in run(70, 15, d / "kept", PLIM=141, **env)
+    assert (d / "kept").read_text() == KNOWN + " 70 15\n"
+    run(70, 15, d / "gone", PLIM=f"{max(zs) - 1e-6:.9f}", **env)
+    assert (d / "gone").read_text() == ""
+
+
+def by_hand(T, rows=68):
+    """Weights that reach the cost of the known path exactly (found by Codex: in floating point they cut it)."""
+    top = weights.State(T, first(KNOWN, rows))
+    lam = np.where(top.free, weights.D // 5, 0).astype(np.int64)
+    zero = np.zeros(T["NP"], np.int64)
+    return top, dict(lam=lam, pi=zero, end=zero, mu=np.zeros(T["NQ"], np.int64), kap=weights.D - 6 * weights.D // 5)
+
+
+def test_exactly_at_the_limit(made):
+    d, T, run = made
+    top, w = by_hand(T)
+    assert weights.check(T, top, w) == 0
+    assert weights.bound(w, weights.State(T, KNOWN), 70) == 141 * weights.D
+    weights.write(T, w, top, 70, d / "h")
+    run(70, 15, d / "kept", PRE=KNOWN, PRICE=d / "h", PLIM=141)
+    assert (d / "kept").read_text() == KNOWN + " 70 15\n"
+    w["lam"][top.free] += 1
+    with pytest.raises(ValueError):
+        weights.write(T, w, top, 70, d / "h2")
 
 
 def test_lister_agrees_with_python_row_by_row(made):
     d, T, run = made
     pre = first(KNOWN, 20)
-    w, _ = weights.make(T, pre, [first(KNOWN, i) for i in (30, 40)], d / "w2", mmax=70)
+    w, _ = weights.make(T, pre, [first(KNOWN, i) for i in range(20, 71, 5)], d / "w2", mmax=70)
     for k in range(21, 71, 7):
         most = max(weights.bound(w, weights.State(T, first(KNOWN, i)), 70) for i in range(21, k + 1))
-        for limit, cut in ((most + 1e-6, False), (most - 1e-6, True)):
-            run(70, 15, PRE=KNOWN, PRICE=d / "w2", PLIM=limit, DUMP=d / "seen", DUMPD=k)
+        for limit, cut in ((most, False), (most - 1, True)):    # one unit of 1e-9 decides
+            run(70, 15, PRE=KNOWN, PRICE=d / "w2", PLIM=f"{limit // weights.D}.{limit % weights.D:09d}", DUMP=d / "seen", DUMPD=k)
             assert ((d / "seen").read_text() == "") == cut
 
 
-def test_bad_weights_are_noticed(made):
+def test_rounding_is_repaired_and_bad_weights_are_noticed(made):
     d, T, _ = made
     top = weights.State(T, first(KNOWN, 20))
-    w = weights.solve(T, top, [weights.State(T, first(KNOWN, 30))], 70, 140.6)
-    assert weights.check(T, top, w) < weights.TOL
-    w["lam"][top.free] += 0.01
-    assert weights.check(T, top, w) > 0.005
+    y = weights.solve(T, top, [weights.State(T, first(KNOWN, 30))], 70, 140.6)
+    y[:T["NC"]] += 1e-4                                     # far worse than any solver
+    w = weights.exact(T, top, y)
+    assert weights.check(T, top, w) == 0
+    w["lam"][top.free] += weights.D // 100
+    assert weights.check(T, top, w) > weights.D // 200
+    assert weights.make(T, first(KNOWN, 20), [], d / "none") is None
+
+
+def refused(run, *a, **env):
+    with pytest.raises(subprocess.CalledProcessError) as e:
+        run(*a, **env)
+    assert e.value.returncode == 2
+    return e.value.stderr
+
+
+def test_weights_are_refused_outside_their_scope(made):
+    d, T, run = made
+    top, w = by_hand(T)
+    weights.write(T, w, top, 69, d / "s")
+    assert "MMAX" in refused(run, 70, 15, PRE=KNOWN, PRICE=d / "s")
+    weights.write(T, w, top, 70, d / "s")
+    assert "other rows" in refused(run, 70, 15, PRE="66" + KNOWN[2:], PRICE=d / "s")
+    assert "other rows" in refused(run, 70, 15, PRE=first(KNOWN, 60), PRICE=d / "s")
+    assert "other rows" in refused(run, 70, 15, PRICE=d / "s")
+    good = (d / "s").read_bytes()
+    for at, value, word in ((16, 1, "table"), (40, 0, "other rows"), (40, -5, "other rows"), (40, 10 ** 15, "other rows"),
+                            (56, 10 ** 18, "range")):
+        (d / "bad").write_bytes(good[:at] + struct.pack("<q", value) + good[at + 8:])
+        assert word in refused(run, 70, 15, PRE=KNOWN, PRICE=d / "bad")
+    for part in (b"", good[:20], good[:-8]):
+        (d / "bad").write_bytes(part)
+        refused(run, 70, 15, PRE=KNOWN, PRICE=d / "bad")
+
+
+@pytest.mark.parametrize("env", [dict(PRE="66[4321"), dict(PRE="66[999]6"), dict(PRE="65"), dict(PRE="6x6"), dict(PRE=""),
+                                 dict(PRE="[4321]66"), dict(PRE="6" * 31), dict(DUMP="x"), dict(DUMPONLY=1),
+                                 dict(DUMP="/nowhere/x", DUMPD=5), dict(DUMP="x", DUMPD=5, DUMPMOD=0), dict(PLIM="nan", PRE="6")])
+def test_bad_options_are_refused(made, env):
+    refused(made[2], 30, 15, **env)
+
+
+def test_a_trial_leaves_no_ordinary_receipt(made, monkeypatch):
+    d, T, run = made
+    import run_parts
+    o = d / "p0.txt"
+    (d / "p0.txt.json").write_text('{"passed": 0}')         # left by an earlier run
+    run(70, 15, o, PRE=KNOWN, DUMP=d / "x", DUMPD=20, DUMPONLY=1)
+    assert (d / "p0.txt.trial.json").exists() and not run_parts.finished(d, 0)
+    monkeypatch.setenv("PRE", KNOWN)
+    with pytest.raises(SystemExit):
+        run_parts.main("x", "y", "70", "15", "1", "1", str(d / "out"), "1")
+    assert not (d / "out").exists()

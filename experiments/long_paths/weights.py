@@ -14,8 +14,11 @@ beyond three + loops.  The weights are a dual solution of a linear program over 
     mu[q]    <= 0, room in 2-cycle q     (a loop, a row of 6 or 4, or two rows of 3)
     kap      worth of one more row       (at most MMAX rows), <= 0
 
-They hold for everything below PRE, and they are chosen to be best on average at SAMPLES (each counted up to TOP).
-`check` recomputes every inequality they rest on.  Only then is the file written.
+They hold for everything below PRE, and they are chosen to be best on average at SAMPLES (each counted up to CAP).
+The program is solved in floating point.  `exact` then turns the solution into whole numbers (in units of 1/D) that
+meet every inequality exactly, `check` recomputes them all, and the bound is compared in whole numbers from there on.
+The file names its table, its prefix and its MMAX, and `longpaths` refuses it for any other.
+(The repair in `exact` was proposed by Codex in the review of this program.)
 """
 from __future__ import annotations
 
@@ -29,7 +32,15 @@ import numpy as np
 import scipy.sparse as sp
 
 LENS = (6, 4, 3)
-TOL = 1e-9
+D = 10 ** 9                  # must be PD of longpaths.cpp
+MOST = 10 ** 4 * D           # no weight may be larger: every sum stays far inside 64 bits
+
+
+def fnv(data):
+    h = 1469598103934665603
+    for b in data:
+        h = (h ^ b) * 1099511628211 & (1 << 64) - 1
+    return h
 
 
 def load(path):
@@ -42,6 +53,7 @@ def load(path):
         cyc, w1i, w2, thr, mem, jt = rd(NP), rd(NP), rd(NP), rd(NC, 7), rd(NQ, 6), rd(NN, NP)
         cost, ji, rows = rd(NN), rd(NJ), rd(NR)
     assert set(rows) <= set(LENS), "rows of 6, 4 and 3 only"
+    assert (cost % 5 == 0).all()
     rc, end, e = np.zeros((NP, 6), int), np.zeros((NP, 6), int), np.arange(NP)
     for q in range(6):
         rc[:, q] = cyc[e]
@@ -50,12 +62,17 @@ def load(path):
     number = {tuple(sorted(m)): i for i, m in enumerate(mem)}
     line = np.array([number[tuple(sorted(r))] for r in rc])
     names = Path(str(path) + ".names").read_text().split()
-    return dict(NP=NP, NC=NC, NQ=NQ, mem=mem, jt=jt, extra=cost // 5, ji=[int(j) for j in ji], names=names,
+    key = [fnv(Path(str(path) + s).read_bytes()) for s in ("", ".names")]
+    return dict(key=key, NP=NP, NC=NC, NQ=NQ, mem=mem, jt=jt, extra=cost // 5, ji=[int(j) for j in ji], names=names,
                 rows=[int(r) for r in rows], rc=rc, end=end, line=line)
 
 
 def room(d):
     return 1.0 if d > 3 else 0.5
+
+
+def halves(d):
+    return 2 if d > 3 else 1
 
 
 class State:
@@ -65,9 +82,13 @@ class State:
         self.free = np.ones(T["NC"], bool)
         self.room = np.ones(T["NQ"])
         self.cost = self.rows = 0
-        x = None
+        x, self.text, self.steps = None, text, []
+        if not re.fullmatch(r"\d(?:(?:\[\d+\])?\d)*", text):
+            raise ValueError(f"not a partial main path: {text}")
         for join, d in re.findall(r"(?:\[(\d+)\])?(\d)", text):
-            j, d = T["names"].index(join or "321"), int(d)
+            d, j = int(d), T["names"].index(join or "321") if self.rows else 0
+            if d not in T["rows"] or (self.rows and j not in T["ji"]):
+                raise ValueError("a row or a join this table does not have")
             e = T["jt"][j, x] if self.rows else 0
             cs = T["rc"][e, :d]
             assert self.free[cs].all(), "a 1-cycle twice"
@@ -75,6 +96,7 @@ class State:
             self.room[T["line"][e]] -= room(d)
             self.cost += 1 + (int(T["extra"][j]) if self.rows else 0)
             self.rows += 1
+            self.steps.append((j, d))
             x = T["end"][e, d - 1]
         self.x = x
 
@@ -147,55 +169,81 @@ def solve(T, top, samples, mmax, cap, time_limit=100):
     if h.getModelStatus() != highspy.HighsModelStatus.kOptimal:
         return None
     y = np.array(h.getSolution().row_dual)
-    pi = y[F:Q]
-    end = np.minimum(0, np.min([T["extra"][j] + pi[T["jt"][j]] for j in T["ji"]], axis=0))
-    return dict(lam=np.where(top.free, y[:NC], 0), pi=pi, mu=np.minimum(y[Q:MORE], 0), kap=float(min(y[MORE], 0)), end=end)
+    return y if np.isfinite(y).all() else None
+
+
+def excess(T, top, w):
+    """For every row and every loop that may still come: by how much it is worth more than it costs, and how many
+    1-cycles it covers.  Whole numbers in units of 1/D."""
+    rows, loops = options(T, top)
+    for d, es in rows:
+        yield d, (w["lam"][T["rc"][es, :d]].sum(1) + w["pi"][es] + w["mu"][T["line"][es]] * halves(d) + w["kap"]
+                  - w["end"][T["end"][es, d - 1]] - D)
+    yield 5, np.array([sum(int(w["lam"][c]) for c in T["mem"][q] if c != p) + 2 * int(w["mu"][q]) - D for q, p in loops], np.int64)
+
+
+def ends(T, pi):
+    return np.minimum(0, np.min([int(T["extra"][j]) * D + pi[T["jt"][j]] for j in T["ji"]], axis=0))
+
+
+def exact(T, top, y):
+    """Whole-number weights from the dual solution y.  mu is stored for half the room of a 2-cycle.  What rounding broke
+    is repaired by taking the same amount off every free 1-cycle: each must be covered, so its worth may have any sign."""
+    F, Q, MORE = T["NC"], T["NC"] + T["NP"], T["NC"] + T["NP"] + T["NQ"]
+    if np.abs(y[:MORE + 1]).max() * D > MOST / 2:
+        return None
+    pi = np.rint(y[F:Q] * D).astype(np.int64)
+    w = dict(lam=np.where(top.free, np.rint(y[:F] * D), 0).astype(np.int64), pi=pi, end=ends(T, pi),
+             mu=np.minimum(np.floor(y[Q:MORE] * D / 2), 0).astype(np.int64), kap=min(int(np.floor(y[MORE] * D)), 0))
+    shift = max([0] + [-(-int(e.max()) // n) for n, e in excess(T, top, w) if len(e)])
+    w["lam"][top.free] -= shift
+    return w
 
 
 def check(T, top, w):
-    """The largest violation of an inequality the bound rests on (0 up to rounding when the weights are good)."""
-    rows, loops = options(T, top)
-    worst = 0.0
-    for d, es in rows:
-        slack = (1 - w["lam"][T["rc"][es, :d]].sum(1) - w["pi"][es] - w["mu"][T["line"][es]] * room(d) - w["kap"]
-                 + w["end"][T["end"][es, d - 1]])
-        worst = max(worst, -slack.min(initial=0))
-    for j in T["ji"]:
-        worst = max(worst, (w["end"] - T["extra"][j] - w["pi"][T["jt"][j]]).max())
-    worst = max(worst, w["end"].max(), w["mu"].max(), w["kap"])
-    for q, p in loops:
-        worst = max(worst, sum(w["lam"][c] for c in T["mem"][q] if c != p) + w["mu"][q] - 1)
-    return float(worst)
+    """The largest violation of an inequality the bound rests on, in units of 1/D: 0 when the weights are good."""
+    worst = max([0] + [int(e.max()) for _, e in excess(T, top, w) if len(e)])
+    worst = max(worst, int((w["end"] - ends(T, w["pi"])).max()), int(w["mu"].max()), int(w["kap"]), int(w["end"].max()))
+    return max(worst, int(np.abs(w["lam"][~top.free]).max(initial=0)))
 
 
 def bound(w, s, mmax):
-    """A lower bound on the cost of every finished string below the partial main path s (itself below PRE)."""
-    return float(s.cost + w["lam"][s.free].sum() + (w["mu"] * s.room).sum() + w["kap"] * (mmax - s.rows) + w["end"][s.x])
+    """A lower bound, in units of 1/D, on the cost of every finished string below the partial main path s (itself
+    below PRE)."""
+    return (s.cost * D + int(w["lam"][s.free].sum()) + int((w["mu"] * np.rint(2 * s.room).astype(np.int64)).sum())
+            + int(w["kap"]) * (mmax - s.rows) + int(w["end"][s.x]))
 
 
-def write(w, top, mmax, out):
+def write(T, w, top, mmax, out):
+    bad = check(T, top, w)
+    if bad:
+        raise ValueError(f"weights break an inequality by {bad / D}")
+    head = [bound(w, top, mmax), int(w["kap"])]
+    if max(map(abs, head + [int(np.abs(w[k]).max()) for k in ("lam", "end", "mu")])) > MOST:
+        raise ValueError("a weight is out of range")
     with open(out, "wb") as fh:
-        fh.write(struct.pack("3d", top.rows, bound(w, top, mmax), w["kap"]))
+        fh.write(b"PRICE1\0\0" + struct.pack("<q2Q4q", D, *T["key"], mmax, top.rows, *head))
+        fh.write(np.array(top.steps, "<i8").tobytes())
         for a in (w["lam"], w["end"], w["mu"]):
-            fh.write(np.asarray(a, np.float64).tobytes())
+            fh.write(np.asarray(a, "<i8").tobytes())
 
 
 def make(T, pre, texts, out, mmax=74, cap=140.6):
+    """Solve, make exact, write; the weights and the bound at every sample, or None when there are no weights."""
     top = State(T, pre)
     samples = [State(T, t) for t in texts]
-    w = solve(T, top, samples, mmax, cap)
+    y = solve(T, top, samples, mmax, cap) if samples else None
+    w = None if y is None else exact(T, top, y)
     if w is None:
         return None
-    bad = check(T, top, w)
-    if bad > TOL:
-        raise ValueError(f"weights break an inequality by {bad}")
-    write(w, top, mmax, out)
-    return w, [bound(w, s, mmax) for s in samples]
+    write(T, w, top, mmax, out)
+    return w, [bound(w, s, mmax) / D for s in samples]
 
 
 if __name__ == "__main__":
     T = load(sys.argv[1])
     texts = [t for t in Path(sys.argv[3]).read_text().split() if t.startswith(sys.argv[2])]
-    more = [int(a) for a in sys.argv[5:]]
-    r = make(T, sys.argv[2], texts[:60], sys.argv[4], *more)
-    print("no weights" if r is None else f"{len(r[1])} samples, mean bound {np.mean(r[1]):.2f}, above 140: {np.mean(np.array(r[1]) > 140.000001):.0%}")
+    r = make(T, sys.argv[2], texts[:60], sys.argv[4], *[int(a) for a in sys.argv[5:6]])
+    if r is None:
+        sys.exit("no weights: no sample below PRE, or the program was not solved")
+    print(f"{len(r[1])} samples, mean bound {np.mean(r[1]):.2f}, above 140: {np.mean(np.array(r[1]) > 140):.0%}")

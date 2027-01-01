@@ -1,6 +1,6 @@
 # The price bound: an idea from the 5,902 proof, tried on the long main paths
 
-**In short.** A public [Lean proof](https://github.com/slippylolo/superpermutation-seven) that seven symbols need at least 5,902 letters rules out partial main paths with prices taken from a linear program. We tried the same idea on our 74-row search ([long main paths](long_paths.md)). The bound is sound and it cuts three to five times as many steps in one branch, but the prices cost as much time as they save. The 74-row search stays as it is. Nothing in the list of results changes.
+**In short.** A public [Lean proof](https://github.com/slippylolo/superpermutation-seven) that seven symbols need at least 5,902 letters rules out partial main paths with prices taken from a linear program. We tried the same idea on our 74-row search ([long main paths](long_paths.md)). The bound is sound and it cuts three to five times as many steps in one branch, but making the prices and finding the samples for them costs about as much time as they save. The 74-row search stays as it is. Nothing in the list of results changes.
 
 ## 1 What carries over from the proof
 
@@ -13,15 +13,16 @@ Below a partial main path every free 1-cycle must still be covered by a row or a
 - Prices that are valid for one partial main path are valid for everything below it.
 - From one row to the next the bound changes by a few table reads (`zat` in `longpaths.cpp`).
 
-`experiments/long_paths/weights.py` solves the program with HiGHS, chooses prices that are best on average at a sample of partial main paths further down, recomputes every inequality, and writes them. `longpaths` reads them with `PRE` and `PRICE`. It cuts where the bound is above 140 (5,904 letters). These options are off by default, and the search without them takes exactly the same steps as before.
+`experiments/long_paths/weights.py` solves the program with HiGHS, chooses prices that are best on average at a sample of partial main paths further down, and turns them into whole numbers that meet every inequality exactly. `longpaths` reads them with `PRE` and `PRICE`, adds and compares in whole numbers, and cuts where the bound is above 140 (5,904 letters). It refuses prices made for another table, another beginning or another row limit. These options are off by default, and the search without them takes exactly the same steps as before. A run that uses them leaves `OUT.trial.json` and never an ordinary receipt, so it cannot be collected as part of a full list.
 
 ## 3 Controls
 
-- The main path of 70 rows of a known string of 5,905 letters costs 141. Prices made at 20 and 40 of its rows reach 141.0 and never more, in Python and in the C++ program (`tests/test_price_bound.py`).
+- The main path of 70 rows of a known string of 5,905 letters costs 141. Prices made at 20 and 40 of its rows come within 0.00001 of 141 and never above it, and the C++ program carries the same whole number as Python from row to row (`tests/test_price_bound.py`).
+- Codex found weights that reach 141 exactly. In floating point the first version lost the known path at a limit of 141. That is why the prices are whole numbers now; the repair of the rounding is Codex's.
 - The list without prices takes the documented 2,124,610 steps at 50 rows.
 - Every finished run on the branch below lists the same 82 main paths, with and without prices.
 
-The prices are floating-point numbers checked to 1e-9. That is enough for a trial. A claim that a list is complete would need whole-number prices, as the proof has.
+A list made with prices would still be one program's word: the prices are checked by the program that makes them.
 
 ## 4 What it gains
 
@@ -33,6 +34,8 @@ One branch of 20 rows, `6666[4321]6664666466466646`, searched to 74 rows. It is 
 | 24 rows | 387 million | 177 |
 | 28 rows | not kept | 197 |
 | where a branch turns out large | 416 million | 195 |
+
+These runs used the first version, and their seconds include finding the samples. With whole-number prices at 24 rows, the four largest parts of the branch (456 of the 606 million steps) took 215 million steps and 89 seconds with the prices, against 125 seconds without, and listed the same 74 main paths. That leaves out the cost of the samples, which came from the full runs. So even with free samples the whole branch would gain about a fifth.
 
 - Prices made at 20 rows or fewer cut almost nothing (0 to 18% of the steps). At 24 to 32 rows they cut 10 to 90%.
 - In one branch of 24 rows the steps fell 3.1 times at 66 rows, 3.6 times at 70 and 4.9 times at 74 (settings differed a little), so the gain grows slowly with the length.

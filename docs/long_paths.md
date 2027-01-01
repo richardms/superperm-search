@@ -106,7 +106,7 @@ The run to 70 rows (16,384 parts) and the run to 68 rows (4,096 parts) list the 
 - **Two partial main paths with the same 1-cycles and the same end** would have the same continuations. Among millions of partial main paths there is not one such pair.
 - **A longer window** (9, 12, 16 rows): fewer steps, but the small searches cost more than they save.
 - **Counters kept at every step** (how many 1-cycles of the path each 2-cycle holds): they cost more than the reach test saves. The program counts a 2-cycle from the marks of its six 1-cycles when it is asked for, keeps for every 2-cycle the left-over 1-cycles that rely on it, and applies the direction and window tests before a row is laid.
-- **Prices from a linear program**, as in the public proof of 5,902 ([note](price_bound.md)): 1.5 times fewer steps on a hard branch at 74 rows, but making the prices takes the time they save.
+- **Prices from a linear program**, as in the public proof of 5,902 ([note](price_bound.md)): 1.5 times fewer steps on a hard branch at 74 rows, but making the prices takes about the time they save.
 
 ## 6 The cost of longer lists
 

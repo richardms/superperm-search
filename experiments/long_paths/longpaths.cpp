@@ -22,11 +22,15 @@
 // Environment: TESTS (bit 1 reach, 2 window, 4 direction; default 7; 0 is the tree of allpaths.py), SLACK (2),
 // W (6), WSLACK (window test only when the plain bound leaves at most this much room; default 99), REACH (file
 // that keeps the reach table; the window bounds are shared between parts in REACH.window, or in the file WINDOW),
-// STATS.  For experiments with the price bound (weights.py, docs/price_bound.md; all off by default): PRE (only what
-// begins with this text), PRICE (weights that hold below the first rows of PRE), PLIM (cost limit, 140 = 5,904
-// letters), DUMP with DUMPD and DUMPMOD (write every DUMPMOD-th partial main path of DUMPD rows; with DUMPONLY do not
-// go below them).  A list made with PRICE has fewer main paths: the ones cut are proved dead.
+// STATS.
+// For experiments with the price bound (weights.py, docs/price_bound.md), all off by default: PRE (only what begins
+// with this text; the direction test still lists one of the two mirror images only), PRICE (whole-number weights that
+// hold below the first rows of PRE), PLIM (cost limit, 140 = 5,904 letters), DUMP with DUMPD and DUMPMOD (write every
+// DUMPMOD-th partial main path of DUMPD rows; with DUMPONLY do not go below them).  Such a run is not a full list: its
+// receipt is OUT.trial.json, never OUT.json, so that run_parts and collect.py cannot take it for a finished part.
 // Needs TABLE.names (the joins' names) beside TABLE. Legacy or incompatible cache files are rebuilt.
+#include <cerrno>
+#include <cmath>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
@@ -52,10 +56,11 @@ static int16_t laidAt[160][6]; static int nlAt[160];
 static long long nodes = 0, listed = 0, passed = 0, splitc = 0, nested = 0, cut_reach = 0, cut_win = 0, cut_dir = 0, lookups = 0;
 static long long hist_l[160][2], hist_p[160][2];
 static FILE *outf = nullptr;
-// the price bound: zat[d] is a lower bound on the cost of any finished string below the first d + 1 rows
+// the price bound: zat[d] / PD is a lower bound on the cost of any finished string below the first d + 1 rows
+static const long long PD = 1000000000LL, PMAX = 10000 * PD;    // no weight above PMAX: sums stay far inside 64 bits
 static int prej[160], pred[160], npre = 0, pstart = 0, rowq[8192];
 static bool priced = false;
-static double lam[1024], mu[2048], endv[8192], kap = 0, zat[160], plim = 140.000001;
+static long long lam[1024], mu[2048], endv[8192], kap = 0, zat[160], plim = 140 * PD;     // mu: for half the room
 static FILE *dumpf = nullptr;
 static int dumpd = -1; static bool dumponly = false;
 static long long dumpn = 0, dumpmod = 1, cut_price = 0;
@@ -239,24 +244,66 @@ static void put_text(FILE *f, int depth) {
         fputc('0' + dsel[i], f);
     }
 }
-static void read_pre(const char *t) {
-    int plain = -1, j;
-    for (int i = 0; i < NJ; i++) if (jname[ji[i]] == "321") plain = ji[i];
-    for (j = plain; *t; t++) {
-        if (*t == '[') {
-            string nm;
-            for (t++; *t && *t != ']'; t++) nm += *t;
-            for (int i = 0; i < NJ; i++) if (jname[ji[i]] == nm) j = ji[i];
-        } else { prej[npre] = j; pred[npre++] = *t - '0'; j = plain; }
-    }
+[[noreturn]] static void refuse(const char *why) { fprintf(stderr, "%s\n", why); exit(2); }
+static long long whole(const char *name, long long lo, long long hi) {
+    const char *t = getenv(name);
+    char *e = nullptr;
+    errno = 0;
+    long long v = t ? strtoll(t, &e, 10) : 0;
+    if (!t || e == t || *e || errno || v < lo || v > hi) { fprintf(stderr, "%s: ", name); refuse("a whole number in range is needed"); }
+    return v;
 }
-static bool read_price(const char *name) {                // written by weights.py
-    FILE *g = fopen(name, "rb");
-    double a[3];
-    if (!g || fread(a, 8, 3, g) != 3) return false;
-    pstart = (int)a[0]; zat[pstart - 1] = a[1]; kap = a[2];
-    bool ok = fread(lam, 8, NC, g) == (size_t)NC && fread(endv, 8, NP, g) == (size_t)NP && fread(mu, 8, NQ, g) == (size_t)NQ;
+static void read_pre(const char *t) {
+    while (*t) {
+        int j = -1;
+        string nm = "321";
+        if (*t == '[') {
+            const char *z = strchr(t, ']');
+            if (!z || !npre) refuse("PRE: a join without an end, or before the first row");
+            nm.assign(t + 1, z); t = z + 1;
+        }
+        for (int i = 0; i < NJ; i++) if (jname[ji[i]] == nm) j = ji[i];
+        if (npre && j < 0) refuse("PRE: a join this table does not have");
+        int d = *t - '0'; bool known = false;
+        for (int i = 0; i < NR; i++) known |= rows[i] == d;
+        if (!known) refuse("PRE: a row this table does not have");
+        if (npre >= mmax) refuse("PRE: more rows than MMAX");
+        prej[npre] = npre ? j : 0; pred[npre++] = d; t++;
+    }
+    if (!npre) refuse("PRE is empty");
+}
+static uint64_t fnv(const vector<char> &b) {
+    uint64_t h = 1469598103934665603ULL;
+    for (char c : b) { h ^= (unsigned char)c; h *= 1099511628211ULL; }
+    return h;
+}
+static vector<char> file_bytes(const string &name) {
+    vector<char> b; char buf[65536]; size_t k;
+    FILE *g = fopen(name.c_str(), "rb");
+    if (!g) refuse("a file is not readable");
+    while ((k = fread(buf, 1, sizeof buf, g)) > 0) b.insert(b.end(), buf, buf + k);
     fclose(g);
+    return b;
+}
+// written by weights.py, all 64-bit: PRICE1, PD, hash of TABLE, hash of TABLE.names, MMAX, rows of the prefix, bound
+// there, kap, a join and a length for each row, lam[NC], endv[NP], mu[NQ]
+static void read_price(const char *name, const string &table) {
+    vector<char> b = file_bytes(name);
+    vector<long long> a(b.size() / 8);
+    if (b.size() % 8 || a.size() < 8) refuse("PRICE: not a file of weights");
+    memcpy(a.data(), b.data(), b.size());
+    if (memcmp(b.data(), "PRICE1\0\0", 8) || a[1] != PD) refuse("PRICE: not a file of weights");
+    if ((uint64_t)a[2] != fnv(file_bytes(table)) || (uint64_t)a[3] != fnv(file_bytes(table + ".names")))
+        refuse("PRICE: made with another table");
+    if (a[4] != mmax) refuse("PRICE: made for another MMAX");
+    if (a[5] < 1 || a[5] > npre || a.size() != 8 + 2 * (size_t)a[5] + NC + NP + NQ) refuse("PRICE: made below other rows than PRE");
+    pstart = (int)a[5];
+    for (int i = 0; i < pstart; i++)
+        if (a[8 + 2 * i] != prej[i] || a[9 + 2 * i] != pred[i]) refuse("PRICE: made below other rows than PRE");
+    for (size_t i = 6; i < a.size(); i++) if (a[i] > PMAX || a[i] < -PMAX) refuse("PRICE: a weight is out of range");
+    zat[pstart - 1] = a[6]; kap = a[7];
+    const long long *w = &a[8 + 2 * pstart];
+    copy(w, w + NC, lam); copy(w + NC, w + NC + NP, endv); copy(w + NC + NP, w + NC + NP + NQ, mu);
     for (int e = 0; e < NP; e++) {                         // the 2-cycle a row that starts at e lies in
         rowq[e] = -1;
         for (int i = 0; i < 7; i++) {
@@ -264,9 +311,8 @@ static bool read_price(const char *name) {                // written by weights.
             for (int b = 0; b < 6; b++) for (int c = 0; c < 6; c++) k += mem[q * 6 + b] == rowc[(size_t)e * 6 + c];
             if (k == 6) rowq[e] = q;
         }
-        if (rowq[e] < 0) return false;
+        if (rowq[e] < 0) refuse("a row in no 2-cycle");
     }
-    return ok && pstart >= 1 && pstart <= npre;
 }
 
 // ---- the main search -----------------------------------------------------------------------------------------------
@@ -309,7 +355,7 @@ static void rec(int depth, int x, int v, int p) {
                 if (rs < K || vv + gain[rs - K] < vmin) { cut_dir++; continue; }
             }
             if (priced && depth >= pstart) {
-                double z = zat[depth - 1] - endv[x] + 1 + cj / 5 - kap - mu[rowq[e]] * (d > 3 ? 1. : .5) + endv[xx];
+                long long z = zat[depth - 1] - endv[x] + (1 + cj / 5) * PD - kap - mu[rowq[e]] * (d > 3 ? 2 : 1) + endv[xx];
                 for (int i = 0; i < d; i++) z -= lam[rc[i]];
                 zat[depth] = z;
                 if (z > plim) { cut_price++; continue; }
@@ -363,7 +409,7 @@ static void rec(int depth, int x, int v, int p) {
                 bool counted = depth >= split_at - 1 || part == 0;
                 int pp = p + d;
                 if (counted) nodes++;
-                if (counted && vv >= vmin && (720 - pp) % 5 == 0) {
+                if (counted && K >= npre && vv >= vmin && (720 - pp) % 5 == 0) {
                     bool canon = true;
                     if (tests & 4) { int h = K / 2, hh = K - h; canon = h == 0 || pv[h] >= vv - pv[hh] - jc[hh]; }
                     if (canon) {
@@ -465,18 +511,21 @@ int main(int argc, char **argv) {
     for (int i = 0; i < NC * 7; i++) thr16[i] = thr[i];
     for (int i = 0; i < NQ * 6; i++) mem16[i] = mem[i];
     for (int i = 0; i < 2048; i++) whead[i] = -1;
+    bool trial = getenv("PRE") || getenv("PRICE") || getenv("DUMP") || getenv("DUMPONLY");
     if (getenv("PRE")) read_pre(getenv("PRE"));
-    if (getenv("PLIM")) plim = atof(getenv("PLIM"));
-    if (getenv("PRICE")) {
-        if (!read_price(getenv("PRICE"))) { fprintf(stderr, "weights not readable, or made below other rows than PRE\n"); return 2; }
-        priced = true;
+    if (getenv("PLIM")) {
+        char *e = nullptr; double v = strtod(getenv("PLIM"), &e);
+        if (e == getenv("PLIM") || *e || !(v >= 0 && v <= 1000)) refuse("PLIM: a cost is needed");
+        plim = llround(v * PD);
     }
+    if (getenv("PRICE")) { read_price(getenv("PRICE"), argv[1]); priced = true; }
     if (getenv("DUMP")) {
-        dumpf = fopen(getenv("DUMP"), "w"); dumpd = atoi(getenv("DUMPD")); dumponly = getenv("DUMPONLY") != nullptr;
-        if (getenv("DUMPMOD")) dumpmod = atoll(getenv("DUMPMOD"));
-    }
+        dumpd = (int)whole("DUMPD", 1, mmax); dumponly = getenv("DUMPONLY") != nullptr;
+        if (getenv("DUMPMOD")) dumpmod = whole("DUMPMOD", 1, 1LL << 60);
+        if (!(dumpf = fopen(getenv("DUMP"), "w"))) refuse("DUMP: the file cannot be written");
+    } else if (getenv("DUMPONLY")) refuse("DUMPONLY needs DUMP and DUMPD");
     rec(0, 0, 0, 0);
-    if (dumpf) fclose(dumpf);
+    if (dumpf) { bool bad = ferror(dumpf); if (fclose(dumpf) || bad) refuse("DUMP: writing failed"); }
     if (priced) printf("cut by the price bound %lld\n", cut_price);
     double s = double(clock() - t0) / CLOCKS_PER_SEC;
     if (outf) fclose(outf);
@@ -487,6 +536,7 @@ int main(int argc, char **argv) {
     if (getenv("STATS")) printf("reach lookups %lld\n", lookups);
     if (strcmp(argv[5], "-")) {
         string jn = string(argv[5]) + ".json";
+        if (trial) { remove(jn.c_str()); jn = string(argv[5]) + ".trial.json"; }    // OUT is new: an older receipt is void
         FILE *o = fopen(jn.c_str(), "w");
         fprintf(o, "{\"mmax\": %d, \"vmin\": %d, \"tests\": %d, \"slack\": %d, \"window\": %d, \"part\": %d, \"nparts\": %d, \"split\": %d, "
                    "\"steps\": %lld, \"window_steps\": %lld, \"table_steps\": %lld, \"listed\": %lld, \"passed\": %lld, \"seconds\": %.1f, \"counts\": [",

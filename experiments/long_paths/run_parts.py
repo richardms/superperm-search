@@ -40,6 +40,9 @@ def asked_to_stop():
     return bool(name) and os.path.exists(name)
 
 
+TRIAL = ("PRE", "PRICE", "PLIM", "DUMP", "DUMPD", "DUMPMOD", "DUMPONLY")     # options of longpaths that leave things out
+
+
 def finished(out, n):
     """A part is finished when its receipt is there and its file has the number of lines the receipt gives."""
     try:
@@ -50,6 +53,9 @@ def finished(out, n):
 
 
 def main(exe, table, mmax, vmin, nparts, split, outdir, procs):
+    trial = [k for k in TRIAL if k in os.environ]
+    if trial:
+        sys.exit(f"{', '.join(trial)} set: these are for trials of one branch, not for a full list")
     nparts, procs = int(nparts), int(procs)
     out = Path(outdir)
     out.mkdir(parents=True, exist_ok=True)
