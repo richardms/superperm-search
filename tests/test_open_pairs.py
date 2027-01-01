@@ -123,19 +123,39 @@ def test_group_checker_options_and_child_rebuild_without_compiler(tmp_path):
     checker = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(checker)
     options = tmp_path / "options"
-    options.write_text("\\n\\n41:222 3 -\\n\\n")
+    options.write_text("\n \t\n41:222 3 -\n\n")
     assert checker.expected_loop_counts("41:222", options) == {0, 1}
 
     checker.MAIN = checker.main_classes(SMALL_MAIN.split()[1])
     checker.SUP = [frozenset(checker.NUM[p] for p in x) for x in checker.s.supports()]
     fit = [a for a in range(504) if len(checker.SUP[a] & checker.MAIN) < 2]
-    sets = next(checker.sets_of_seven(fit, [checker.MAIN]))
+    all_sets = list(checker.sets_of_seven(fit, [checker.MAIN]))
+    assert len(all_sets) == 528
+    sets = all_sets[0]
     parent = checker.Node(0, 1, [sets], None)
     expected = checker.Node(1, 1, [sets], None)
     loop = next(i for i, (a, b) in enumerate(zip(parent.loop, expected.loop)) if a and b)
     parent.loop[loop] = False
     child = checker.Node(1, 1, [sets], parent)
     assert child.loop[loop]
+
+    # A synthetic hand-off to SEARCHED for each B tests coverage, not companion outcomes.
+    main, cert = tmp_path / "main", tmp_path / "cert"
+    main.write_text(SMALL_MAIN + "\n")
+    supports = ["SUPPORT " + " ".join(map(str, sorted(s))) for s in checker.SUP]
+    entries = " ".join(str(a) for group in all_sets for a in group)
+
+    def replay(counts, only_b=None):
+        nodes = [f"NODE {i} 0 {b} {entries}\nSEARCHED {len(all_sets)}" for i, b in enumerate(counts)]
+        cert.write_text("\n".join([*supports, *nodes, "END"]) + "\n")
+        checker.check(main, cert, options, only_b)
+
+    replay([0, 1])
+    replay([0], only_b=0)
+    with pytest.raises(ValueError, match="expected loop counts"):
+        replay([0])
+    with pytest.raises(ValueError, match="expected loop counts"):
+        replay([0, 1, 2])
 
 
 def table(name):
