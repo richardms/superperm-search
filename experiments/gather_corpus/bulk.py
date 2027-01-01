@@ -145,8 +145,8 @@ COLLECTIONS = [
     C(11, "one_long_chain", "One long closed chain of links through eleven large groups of walks of a regular plan of "
       "Pantone's construction, small exchanges after it and hundreds of free ones, then an exact search for the "
       "joining. Ties the record. The regular plan is the one under Andrei Teodorescu's W-0394 (Superpermutation "
-      "Almanac, CC BY 4.0), the record W-0439 stands on another one. Each of these plans differs from that of W-0394 "
-      "in more than 2,000 of 40,320 rows", [357], "2027-01-01", "new",
+      "Almanac, CC BY 4.0), the record W-0439 is built in the same way. Each of these plans differs from that of "
+      "W-0394 in more than 2,000 of 40,320 rows", [357], "2027-01-01", "new",
       ["pf:new_strings_2027-01-01/n11_43929494_corpus_issue357.tar"]),
 ]
 
