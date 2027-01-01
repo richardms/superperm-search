@@ -111,6 +111,8 @@ struct Solver {
     vector<int> answer;
     vector<int> loose;
     int n3 = 0;
+    // Optional read-only observer for tracing residual forests in a replay.
+    void (*observe)(const State &, const vector<int> &) = nullptr;
     // Keep the most advanced observed stall only to propose edits. This
     // depends on branch order and is not a bound on distance to a record.
     vector<int> wall;
@@ -227,6 +229,7 @@ struct Solver {
         if (nodes >= cap)
             return -1;
         ++nodes;
+        if (observe) observe(s, pool);
         best = min(best, s.left);
         peak = max(peak, int(chosen.size()));
         if (!s.left) {

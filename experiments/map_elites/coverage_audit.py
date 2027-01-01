@@ -132,7 +132,9 @@ EXPECTED = {
 }
 
 
-def audit(folder, paths):
+def scan_lists(folder, paths):
+    assert set(paths.values()) <= {20,21,22,23}
+    digests = {}
     bind = hashlib.sha256()
     for exe in PROGRAMS:
         bind.update(exe.read_bytes())
@@ -184,11 +186,20 @@ def audit(folder, paths):
                 count, possible, least = pairs(folder,group,lines,histogram)
                 assert possible == 0 and least >= 141
                 summary.update(flagged=flagged, tried=tried, pairs=count)
-        if score == 20:
-            assert summary['pairs'] == 1824 and summary['tried'] == 7920
-            assert histogram == Counter({2:160,4:128,8:32})
-        assert joined.hexdigest() == EXPECTED[score], score
+        digests[score] = joined.hexdigest()
         print('Closed chains',score,summary,joined.hexdigest(),flush=True)
+    # Score 20 is last and is the only score with the extra pair audit.
+    return digests, summary, histogram
+
+
+def audit(folder, paths):
+    result = scan_lists(folder, paths)
+    if result is None:
+        return
+    digests, summary, histogram = result
+    assert summary['pairs'] == 1824 and summary['tried'] == 7920
+    assert histogram == Counter({2:160,4:128,8:32})
+    assert digests == EXPECTED
     print('All four chain lists complete',flush=True)
 
 
