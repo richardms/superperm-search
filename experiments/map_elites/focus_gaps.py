@@ -144,6 +144,8 @@ def check_focus(cache,extended=False):
     ring=read_rings(trial.HERE)
     readings=available(ring)
     widths=Counter()
+    spellings=set()
+    region_sets=set()
     for z in results:
         if trial.stopped():
             print('Paused')
@@ -151,9 +153,20 @@ def check_focus(cache,extended=False):
         assert gaps(z,ring,readings)==EXPECTED
         spans=release_windows(z,ring,readings)
         (i,j),=spans
-        assert j==len(re.findall(r'\d(?:\[\d+\])?',z))-1
+        tokens=re.findall(r'\d(?:\[\d+\])?',z)
+        assert j==len(tokens)-1
+        region=''.join(tokens[i:j])
+        _,start=visit(''.join(tokens[:i]),'1234567')
+        entries,target=visit(region,start)
+        assert (start,target)==('2415637','2134567')
+        units=j-i+len(re.findall(r'\[\d{4}\]',region))
+        assert units==j-i+1 and len(entries)==5*units+3
+        spellings.add(region)
+        region_sets.add(frozenset(ring[e] for e in entries))
         widths[j-i]+=1
     assert widths==({25:8,26:30,27:50} if extended else {25:8,26:28,27:45})
+    if extended:
+        assert len(spellings)==10 and len(region_sets)==4
     print('Verified',len(results),'best spellings across',sum(results.values()),'cases')
     print('Common gaps',EXPECTED,'minimum release widths',sorted(widths.items()))
 

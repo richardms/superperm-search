@@ -104,6 +104,8 @@ For a fixed left boundary, each gap needs at least one such span contained in th
 
 **All 88 representatives have a unique shortest interval, and each ends immediately before the final row.** In the positive control below, the zero-based interval is [66, 92) in a 93-row path. A separate regression test checks every 25- and 26-row removal for that path by replaying exterior coverage directly.
 
+All these intervals begin at entry `2415637` and return to `2134567` at the last row. The 25-, 26- and 27-row versions visit 133, 138 and 143 rings respectively, with join budgets 26, 27 and 28. Each has score 3. The 88 intervals have ten distinct row spellings and four distinct sets of rings. Any shared enumeration must still check each outside path for collisions.
+
 This points to moving the right edit towards the free end and retaining the final row. Individual availability does not imply that the pieces coexist, that a replacement can reach the boundary, or that the lower bound holds for a different main path.
 
 ### Positive control for transferring three rings
