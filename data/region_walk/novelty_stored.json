@@ -15,7 +15,7 @@
  "7": {
   "files": [
    "data/known/5905/*.txt",
-   "data/corpus/strings_5905.txt",
+   "data/corpus/first_corpus/strings_5905.txt",
    "data/corpus/gathered/strings_5905.txt"
   ],
   "classes": [

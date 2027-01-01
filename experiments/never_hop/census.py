@@ -28,9 +28,9 @@ def families(extra_5905: str | None, n6: str | None) -> list[tuple[str, int, lis
            ("5,906, Egan", 7, read(str(d / "known" / "egan_7_5906_all83.txt"), 7))]
     mirror = [json.loads(line) for line in open(d / "mirror_finish" / "strings_mirror.jsonl")]
     out.append(("5,906, new in issue 70", 7, [r["string"] for r in mirror if r["length"] == 5906 and not r["known_before"]]))
-    out.append(("5,907, stored (one main path)", 7, [s for s in read(str(d / "corpus" / "strings_5907.txt"), 7) if len(s) == 5907]))
+    out.append(("5,907, stored (one main path)", 7, [s for s in read(str(d / "corpus" / "first_corpus" / "strings_5907.txt"), 7) if len(s) == 5907]))
     out.append(("5,907, new in issue 70", 7, [r["string"] for r in mirror if r["length"] == 5907]))
-    out.append(("5,908, stored (one main path)", 7, [s for s in read(str(d / "corpus" / "strings_5908.txt"), 7) if len(s) == 5908]))
+    out.append(("5,908, stored (one main path)", 7, [s for s in read(str(d / "corpus" / "first_corpus" / "strings_5908.txt"), 7) if len(s) == 5908]))
     out.append(("5,912, built from an 872", 7, read(str(d / "known" / "5912-derived-from-872.txt"), 7)))
     out.append(("5,913, textbook", 7, read(str(d / "known" / "5913-palindromic.txt"), 7)))
     if n6:

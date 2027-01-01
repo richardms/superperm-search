@@ -26,8 +26,8 @@ from gather import ROOT, canonical, lines, read_index, write_index  # noqa: E402
 from structure import maps, walked  # noqa: E402
 
 PART = 0.75
-NAMED = (("record", "data/corpus/strings_5905.txt"), ("egan_5906", "data/known/egan_7_5906_all83.txt"),
-         ("four_3cycles_5907", "data/corpus/strings_5907.txt"), ("jupiter_5907", "data/known/5907-jupiter.txt"),
+NAMED = (("record", "data/corpus/first_corpus/strings_5905.txt"), ("egan_5906", "data/known/egan_7_5906_all83.txt"),
+         ("four_3cycles_5907", "data/corpus/first_corpus/strings_5907.txt"), ("jupiter_5907", "data/known/5907-jupiter.txt"),
          ("egan_5908", "data/known/5908-egan.txt"), ("derived_5912", "data/known/5912-derived-from-872.txt"))
 
 

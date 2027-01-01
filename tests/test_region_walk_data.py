@@ -37,7 +37,7 @@ PUBLISHED = json.loads((DATA / "novelty_published.json").read_text())
 SIX = {x["class_sha"]: x for x in PUBLISHED["classes"]}
 SHORTEST = {5: 153, 6: 872}
 STORED7 = [str(p) for p in sorted((ROOT / "data" / "known" / "5905").glob("*.txt"))] + [
-    str(ROOT / "data" / "corpus" / "strings_5905.txt"), str(ROOT / "data" / "corpus" / "gathered" / "strings_5905.txt")]
+    str(ROOT / "data" / "corpus" / d / "strings_5905.txt") for d in ("first_corpus", "gathered")]
 
 
 def start_of(w):

@@ -474,7 +474,7 @@
   "start_index": 0,
   "stored": [
    "data/known/5905/*.txt",
-   "data/corpus/strings_5905.txt",
+   "data/corpus/first_corpus/strings_5905.txt",
    "data/corpus/gathered/strings_5905.txt"
   ],
   "stored_classes": 92,
@@ -507,7 +507,7 @@
   "start_index": 0,
   "stored": [
    "data/known/5905/*.txt",
-   "data/corpus/strings_5905.txt",
+   "data/corpus/first_corpus/strings_5905.txt",
    "data/corpus/gathered/strings_5905.txt"
   ],
   "stored_classes": 92,
@@ -569,7 +569,7 @@
   "start_index": 0,
   "stored": [
    "data/known/5905/*.txt",
-   "data/corpus/strings_5905.txt",
+   "data/corpus/first_corpus/strings_5905.txt",
    "data/corpus/gathered/strings_5905.txt"
   ],
   "stored_classes": 92,
@@ -633,7 +633,7 @@
   "start_index": 0,
   "stored": [
    "data/known/5905/*.txt",
-   "data/corpus/strings_5905.txt",
+   "data/corpus/first_corpus/strings_5905.txt",
    "data/corpus/gathered/strings_5905.txt"
   ],
   "stored_classes": 92,
@@ -659,7 +659,7 @@
   "start_index": 0,
   "stored": [
    "data/known/5905/*.txt",
-   "data/corpus/strings_5905.txt",
+   "data/corpus/first_corpus/strings_5905.txt",
    "data/corpus/gathered/strings_5905.txt"
   ],
   "stored_classes": 92,
@@ -685,7 +685,7 @@
   "start_index": 0,
   "stored": [
    "data/known/5905/*.txt",
-   "data/corpus/strings_5905.txt",
+   "data/corpus/first_corpus/strings_5905.txt",
    "data/corpus/gathered/strings_5905.txt"
   ],
   "stored_classes": 92,
@@ -711,7 +711,7 @@
   "start_index": 0,
   "stored": [
    "data/known/5905/*.txt",
-   "data/corpus/strings_5905.txt",
+   "data/corpus/first_corpus/strings_5905.txt",
    "data/corpus/gathered/strings_5905.txt"
   ],
   "stored_classes": 92,
@@ -761,7 +761,7 @@
   "start_index": null,
   "stored": [
    "data/known/5905/*.txt",
-   "data/corpus/strings_5905.txt",
+   "data/corpus/first_corpus/strings_5905.txt",
    "data/corpus/gathered/strings_5905.txt"
   ],
   "stored_classes": 92,
@@ -787,7 +787,7 @@
   "start_index": 0,
   "stored": [
    "data/known/5905/*.txt",
-   "data/corpus/strings_5905.txt",
+   "data/corpus/first_corpus/strings_5905.txt",
    "data/corpus/gathered/strings_5905.txt"
   ],
   "stored_classes": 92,
@@ -870,7 +870,7 @@
   "start_index": 0,
   "stored": [
    "data/known/5905/*.txt",
-   "data/corpus/strings_5905.txt",
+   "data/corpus/first_corpus/strings_5905.txt",
    "data/corpus/gathered/strings_5905.txt"
   ],
   "stored_classes": 92,
@@ -953,7 +953,7 @@
   "start_index": 0,
   "stored": [
    "data/known/5905/*.txt",
-   "data/corpus/strings_5905.txt",
+   "data/corpus/first_corpus/strings_5905.txt",
    "data/corpus/gathered/strings_5905.txt"
   ],
   "stored_classes": 92,

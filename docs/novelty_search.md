@@ -39,7 +39,7 @@ A new string can come out by more than one route (a permutation met early inside
 
 ## The record
 
-All 720 regions of 40 1-cycles of `region.sweep` (one grown from each 1-cycle, region seed 1), joins of at most 4 letters, 300 seconds a region, the 92 stored classes of 5,905 forbidden (the strings written out in `data/known/5905`, `data/corpus/strings_5905.txt` and `data/corpus/gathered/strings_5905.txt`; no other string of 5,905 is written out in `data/`): every region answered "none" and no new string came out. Along the way 257 other routes spelling stored strings were met and forbidden; the slowest region took 132 seconds. The stored strings each region could express, the record itself included:
+All 720 regions of 40 1-cycles of `region.sweep` (one grown from each 1-cycle, region seed 1), joins of at most 4 letters, 300 seconds a region, the 92 stored classes of 5,905 forbidden (the strings written out in `data/known/5905`, `data/corpus/first_corpus/strings_5905.txt` and `data/corpus/gathered/strings_5905.txt`; no other string of 5,905 is written out in `data/`): every region answered "none" and no new string came out. Along the way 257 other routes spelling stored strings were met and forbidden; the slowest region took 132 seconds. The stored strings each region could express, the record itself included:
 
 | Stored strings the region can express | Regions |
 |---:|---:|

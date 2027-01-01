@@ -32,6 +32,7 @@ to its authors and keeps the licence they gave it.
 | `data/route_net_second/`: the 250 main paths read from W-0500 and the strings made here from it, and gaps cut from them | [Superpermutation Almanac](https://superpermutations.com) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | The plans of the published strings of 408,689 in `experiments/nine_symbols/plans9.txt`, read from the strings or found again here (William Echols, Youhua Li, hchc12399) | [Superpermutation Almanac](https://superpermutations.com) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | The plans inside two of the three strings of `data/corpus/n10/known_plans_with_a_hook.txt.lzma`: those of W-0512 (Andrei Teodorescu) and W-0483 (Bruno Bucciotti). The joinings were made here | [Superpermutation Almanac](https://superpermutations.com) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| The regular plan inside Andrei Teodorescu's [W-0394](https://superpermutations.com/w/W-0394), from which the 30 strings of `data/corpus/n11/one_long_chain.detour.lzma` were made here. They keep about 38,870 of its 40,320 rows | [Superpermutation Almanac](https://superpermutations.com) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | `experiments/n8_plans/pack_sel.json` and `echols_sel.json`: the plans of the published strings of 46,173 (Theo H., on Jakub Halfar's selection) and 46,178 (William Echols), written out as tables | [Superpermutation Almanac](https://superpermutations.com), W-0078 and W-0073 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 
 Some of these strings are repeated elsewhere in `data/`, and the same terms apply to the copies:
@@ -70,7 +71,8 @@ From the NOTICE file of jhalfar/superpermutations, on the strings in `data/known
   Our own first 5,905 is a completion of his kernel, and many questions in
   these notes start from it. His later strings of ten and eleven symbols taught us their
   symmetric plans, and his record of ten symbols ([W-0512](https://superpermutations.com/w/W-0512))
-  a way to tie two pieces of one closed walk for nothing. Our 23 strings of 4,034,841 use it.
+  a way to tie two pieces of one closed walk for nothing. Our 23 strings of 4,034,841 use it, and our
+  30 strings of 43,929,494 start from the regular plan inside his [W-0394](https://superpermutations.com/w/W-0394).
 - **Jay Pantone** gave the [construction](https://github.com/jaypantone/superperm-upper-43-80)
   behind the best strings of eight and more symbols. All our work on eight, nine, ten
   and eleven symbols uses it, and so do the "Pantone-type" strings of seven.
@@ -132,7 +134,8 @@ William Echols, Jakub Halfar and Osman Kaan Cesur at eight, and Stefan Djokovic 
 - The [Superpermutation Almanac](https://superpermutations.com), by **Jay Pantone**, checks and
   keeps every record. The records quoted in this repository come from it. Its data
   is under CC BY 4.0. To cite it: Jay Pantone, *Superpermutation Almanac*,
-  https://superpermutations.com.
+  https://superpermutations.com. Its Detour format writes a string of 44 million letters in a few kilobytes, and
+  our strings of eleven symbols are stored in it.
 - The [superpermutators collection](https://github.com/superpermutators/superperm) gave us our
   baseline and the means to tell which strings are new. Its history names Greg Egan, Jay Pantone,
   Robin Houston, Miles Gould, Simon Lepasteur, abalint, Nathan, Theo, Roger Light, Cat, nagegerg, Tahg,

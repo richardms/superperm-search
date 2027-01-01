@@ -1,8 +1,8 @@
 # Corpus of superpermutations
 
 Every superpermutation our experiments found and wrote down, for training models and for comparison, with the
-technique that made it: 309,118 different ones of seven symbols, 39,027 of eight, 27 of nine and 24 of ten, up to
-1 January 2027. "Different" is up to renaming the symbols and reading backwards.
+technique that made it: 309,118 different ones of seven symbols, 39,027 of eight, 27 of nine, 24 of ten and 30 of
+eleven, up to 1 January 2027. "Different" is up to renaming the symbols and reading backwards.
 
 | Symbols | Letters | Strings |
 |---|---|---:|
@@ -20,26 +20,35 @@ technique that made it: 309,118 different ones of seven symbols, 39,027 of eight
 | 9 | 408,689, ties the record | 27 |
 | 10 | 4,034,841, ties the record of 31 December 2026 | 23 |
 | 10 | 4,034,842, tied the record before that one | 1 |
+| 11 | 43,929,494, ties the record | 30 |
 
 None is shorter than a record. Of the strings of 5,905, seven are among the 98 older published ones, of which the
 others stand in `data/known/` or by name in `data/cross_finish/`. The rest are the family of a string that Julien Launay published on
 31 December 2026 ([W-0500](https://superpermutations.com/w/W-0500), CC BY 4.0). The 23 strings of 4,034,841 use a "hook",
 which ties two pieces of one closed walk without extra letters. We learned it from Andrei Teodorescu's record string of that
-length ([W-0512](https://superpermutations.com/w/W-0512)).
+length ([W-0512](https://superpermutations.com/w/W-0512)). The 30 strings of 43,929,494 start from the regular plan inside
+another string of Teodorescu's, [W-0394](https://superpermutations.com/w/W-0394).
 
 There are two parts:
 
-- **The first part**: 7,682 strings of seven symbols up to 5,912 letters, as text, gathered until 28 December.
-  `index.jsonl` has one line for each of them.
+- **The [first part](#the-first-part)**: 7,682 strings of seven symbols up to 5,912 letters, as text, gathered until
+  28 December 2026 and closed since. They are in `first_corpus/` and `gathered/`, and `index.jsonl` has one line for each.
 - **The [packed part](#the-packed-part)**: everything since, and the longer strings and the swap variants left out before.
-  One packed file for each technique in `n7/`, `n8/`, `n9/` and `n10/`, listed in `collections.json`.
+  One packed file for each technique in `n7/`, `n8/`, `n9/`, `n10/` and `n11/`, listed in `collections.json`.
+
+So no file `strings_<length>.txt` here holds all strings of its length: as text those of 5,906 letters alone would take
+512 MB, and GitHub refuses files over 100 MB. This writes out every string of one length, from both parts:
+
+```
+python experiments/gather_corpus/bulk.py length 5905 > strings_5905.txt
+```
 
 # The first part
 
 | Files | Strings | What |
 |---|---|---|
-| `strings_<length>.txt`, `corpus.jsonl`, `kernels.jsonl` | 2,876 | The first corpus, made by `superperm/corpus.py` on 6 and 7 December 2026 from published strings. Older tools and tests read these files as they are, so nothing was added to them |
-| `gathered/strings_<length>.txt` | 4,806 | Every string our later experiments found, up to 5,910 characters: 3,402 gathered on 26 December 2026 and 1,404 on 28 December by `experiments/gather_corpus/gather.py`. New ones go at the end of a file, so line numbers stay good |
+| `first_corpus/strings_<length>.txt`, `first_corpus/corpus.jsonl`, `first_corpus/kernels.jsonl` | 2,876 | The first corpus, made by `superperm/corpus.py` on 6 and 7 December 2026 from published strings. Older tools and tests read these files as they are, so nothing was added to them |
+| `gathered/strings_<length>.txt` | 4,806 | Every string our later experiments found, up to 5,910 characters: 3,402 gathered on 26 December 2026 and 1,404 on 28 December by `experiments/gather_corpus/gather.py`. New strings go into the packed part, so line numbers stay good |
 
 The five gathered strings of 5,905 are published ones that the annealer
 came back to.
@@ -139,7 +148,7 @@ What was gathered before is kept, also when its source is out of reach. New expe
 
 # The packed part
 
-301,436 strings of seven symbols, 39,027 of eight, 27 of nine and 24 of ten. None of them is in the first part. A string that
+301,436 strings of seven symbols, 39,027 of eight, 27 of nine, 24 of ten and 30 of eleven. None of them is in the first part. A string that
 several techniques found is in the file of the first one in this order. "Published" counts the strings that stand in the superpermutators collection or
 in the [Superpermutation Almanac](https://superpermutations.com) (both read on 31 December 2026).
 
@@ -183,10 +192,14 @@ in the [Superpermutation Almanac](https://superpermutations.com) (both read on 3
 | 9 | `plan_sampler` | Annealing over plans of Pantone's construction with the joining inside. Ties the record. The two plans are those of the published strings of this length (W-0270 and others on the Superpermutation Almanac, CC BY 4.0), the joinings are ours | [355](https://github.com/richardms/superperm-search/issues/355) | 408,689 | 27 |  | near relative |
 | 10 | `two_long_exchanges` | Two long exchanges and many free ones on a regular plan of Pantone's construction, then an exact search for the joining, with the hook learned from Andrei Teodorescu's W-0512 (Superpermutation Almanac, CC BY 4.0). Ties the record. 12 of the plans differ from that of W-0512 in 40 to 60 of 5,040 rows, 8 stand on the other regular plan, the one under W-0505 | [357](https://github.com/richardms/superperm-search/issues/357) | 4,034,841 | 20 |  | new |
 | 10 | `known_plans_with_a_hook` | The plans of three published strings (W-0512 by Andrei Teodorescu, W-0483 by Bruno Bucciotti, CC BY 4.0, and our W-0505) joined anew, with a hook. Ties the record | [357](https://github.com/richardms/superperm-search/issues/357) | 4,034,841 | 3 |  | near relative |
+| 11 | `one_long_chain` | One long closed chain of links through eleven large groups of walks of a regular plan of Pantone's construction, small exchanges after it and hundreds of free ones, then an exact search for the joining. Ties the record. The regular plan is the one under Andrei Teodorescu's W-0394 (Superpermutation Almanac, CC BY 4.0), the record W-0439 is built in the same way. Each of these plans differs from that of W-0394 in more than 2,000 of 40,320 rows | [357](https://github.com/richardms/superperm-search/issues/357) | 43,929,494 | 30 |  | new |
 
 The packed files:
 
-- `n<symbols>/<technique>.txt.lzma`: the strings, one a line, in canonical form. At ten symbols `A` is the tenth.
+- `n<symbols>/<technique>.txt.lzma`: the strings, one a line, in canonical form. `A` is the tenth symbol.
+- `n11/<technique>.detour.lzma`: a string of eleven symbols has 44 million letters, so the file holds its steps instead, in
+  the [Detour format](https://superpermutations.com/docs/format) of the Superpermutation Almanac, one string after the other.
+  The reader in `bulk.py` turns them into letters again (`B` is the eleventh symbol) and checks the SHA-256 of each string.
 - `n<symbols>/<technique>.tsv.lzma`: a line for each string in the same order. `name` (as `sha` above), `length`, `M` (1-cycles on
   the main path: 720 minus five for each whole loop at seven symbols), `loose_form_of` and `published_as` (as above).
 - `collections.json`: for each technique the issue, the date, `relation` (as above, for the technique as a whole),

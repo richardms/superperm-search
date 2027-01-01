@@ -2,6 +2,8 @@
 
 data/corpus/n<symbols>/<technique>.txt.lzma holds the strings, one a line, in canonical form
 (`superperm.corpus.canonical`: the smaller of the string and its reverse, renamed to start 1234567...).
+At eleven symbols a string has 44 million letters, so <technique>.detour.lzma holds the steps of the strings instead, in
+the Detour format of the Superpermutation Almanac (see `undetour`), one string after the other.
 data/corpus/n<symbols>/<technique>.tsv.lzma has a line for each of them, in the same order: name (first 16 digits of
 the SHA-256 of the string), length, M, loose_form_of, published_as (`-` for nothing).
 data/corpus/collections.json lists the files with their technique, issue, date, counts and SHA-256.
@@ -12,6 +14,7 @@ their strings are stored nowhere else; 300,000 more strings would add hours to t
 read:   from bulk import strings            for each (technique, string) of n symbols: strings(7), strings(8, ["..."])
 usage:  bulk.py list                        what is there
         bulk.py show N TECHNIQUE            the strings on standard output
+        bulk.py length L                    every string of L letters in the whole corpus, the first part included
         bulk.py check [N]                   check every string again (all permutations, canonical, named, no doubles)
         bulk.py build --files DIR [--public TSV]
                                             pack what stands in COLLECTIONS and is not packed yet
@@ -27,8 +30,10 @@ import gzip
 import hashlib
 import json
 import lzma
+import math
 import re
 import sys
+import tarfile
 from multiprocessing import Pool
 from pathlib import Path
 
@@ -39,7 +44,8 @@ CORPUS = ROOT / "data" / "corpus"
 LIST = CORPUS / "collections.json"
 FIELDS = ("name", "length", "M", "loose_form_of", "published_as")
 # n = 8 compresses well only when a string can refer to one far back
-DICTIONARY = {7: 64 << 20, 8: 256 << 20, 9: 64 << 20, 10: 64 << 20}
+DICTIONARY = {7: 64 << 20, 8: 256 << 20, 9: 64 << 20, 10: 64 << 20, 11: 64 << 20}
+SYMBOLS = "123456789AB"
 
 C = collections.namedtuple("C", "n id how issues found relation files")
 # relation as in gather.py: "new" = a search made the string; "near relative" = made by small changes to known strings
@@ -136,6 +142,12 @@ COLLECTIONS = [
     C(10, "known_plans_with_a_hook", "The plans of three published strings (W-0512 by Andrei Teodorescu, W-0483 by "
       "Bruno Bucciotti, CC BY 4.0, and our W-0505) joined anew, with a hook. Ties the record", [357], "2027-01-01",
       "near relative", ["pf:new_strings_2027-01-01/n10_4034841_known_plans_issue357.txt.xz"]),
+    C(11, "one_long_chain", "One long closed chain of links through eleven large groups of walks of a regular plan of "
+      "Pantone's construction, small exchanges after it and hundreds of free ones, then an exact search for the "
+      "joining. Ties the record. The regular plan is the one under Andrei Teodorescu's W-0394 (Superpermutation "
+      "Almanac, CC BY 4.0), the record W-0439 is built in the same way. Each of these plans differs from that of "
+      "W-0394 in more than 2,000 of 40,320 rows", [357], "2027-01-01", "new",
+      ["pf:new_strings_2027-01-01/n11_43929494_corpus_issue357.tar"]),
 ]
 
 
@@ -144,29 +156,103 @@ def name(s: str) -> str:
 
 
 def canonical(s: str, n: int) -> str:
-    """As `superperm.corpus.canonical`, for any n up to 10 (whose symbols are 0 to 9: A stands for the tenth)."""
+    """As `superperm.corpus.canonical`, for any n up to 11: A stands for the tenth symbol, B for the eleventh."""
     best = []
     for t in (s, s[::-1]):
         order = "".join(dict.fromkeys(t[:n * n] if len(set(t[:n * n])) == n else t))
-        best.append(t.translate(str.maketrans(order, "123456789A"[:n])))
+        best.append(t.translate(str.maketrans(order, SYMBOLS[:n])))
     return min(best)
+
+
+def undetour(data: bytes, at: int = 0) -> tuple[str, int]:
+    """(string, where the next one starts): the Detour format of the Superpermutation Almanac, version 1, not packed.
+
+    The string is a walk from permutation to permutation.  By rule the next step is the shortest one whose turn it is:
+    n - 1 steps of one letter, then one of two letters, and so on.  The data say how many steps follow the rule and
+    which other step comes then, again and again.  The SHA-256 of the string stands at the end."""
+    assert data[at:at + 7] == b"Detour\x01"
+    n = data[at + 7]
+    alphabet = data[at + 8:at + 8 + n]
+    at += 8 + n
+
+    def number():
+        nonlocal at
+        value = shift = 0
+        while True:
+            b = data[at]
+            at += 1
+            value |= (b & 127) << shift
+            shift += 7
+            if b < 128:
+                return value
+
+    out, w, made = bytearray(), b"", [0] * (n + 1)          # w: the last n letters, made: steps of each length so far
+    while True:
+        todo, code = number(), number()
+        while todo:
+            if not made[1] and todo >= n - 1:               # n - 1 steps of one letter at once
+                out += w[:n - 1]
+                w = w[n - 1:] + w[:n - 1]
+                made[1] = n - 1
+                todo -= n - 1
+                continue
+            k = 1
+            while made[k] >= n - k:
+                k += 1
+            back = w[:k][::-1]                              # a step of k letters: the first k come back in reverse
+            w = w[k:] + back
+            out += back
+            made[k] += 1
+            made[1:k] = [0] * (k - 1)
+            todo -= 1
+        if code == 0:
+            break
+        if code == 1:                                       # a whole permutation
+            w = data[at:at + n]
+            at += n
+            out += w
+        elif code == 2:                                     # letters that end in no permutation
+            k = number()
+            out += data[at:at + k]
+            at += k
+            w = b""
+        else:                                               # the first k letters come back in the order of this number
+            order, k = code - 3, 1
+            while order >= math.factorial(k):
+                order -= math.factorial(k)
+                k += 1
+            left, back = list(w[:k][::-1]), []
+            for j in range(k - 1, -1, -1):
+                back.append(left.pop(order // math.factorial(j)))
+                order %= math.factorial(j)
+            w = w[k:] + bytes(back)
+            out += bytes(back)
+        made = [0] * (n + 1)
+    assert hashlib.sha256(out).digest() == data[at:at + 32]
+    return out.translate(bytes.maketrans(alphabet, SYMBOLS[:n].encode())).decode(), at + 32
 
 
 def windows(s: str, n: int) -> tuple[np.ndarray, np.ndarray]:
     """(code, is it a permutation) of every window of n letters."""
-    a = np.frombuffer(s.encode(), np.uint8).astype(np.int64) - 49
+    a = np.frombuffer(s.encode(), np.uint8) - 49
     a[a == ord("A") - 49] = 9
+    a[a == ord("B") - 49] = 10
+    bit = np.zeros(256, np.uint16)                          # none for a letter that is no symbol
+    bit[:n] = 1 << np.arange(n)
+    bit = bit[a]
     m = len(a) - n + 1
-    code, bits = np.zeros(m, np.int64), np.zeros(m, np.int64)
+    code, bits = np.zeros(m, np.int64), np.zeros(m, np.uint16)
     for k in range(n):
-        code = code * n + a[k:k + m]
-        bits |= 1 << a[k:k + m]
+        code *= n
+        code += a[k:k + m]
+        bits |= bit[k:k + m]
     return code, bits == (1 << n) - 1
 
 
 def is_whole(s: str, n: int) -> bool:
     code, ok = windows(s, n)
-    return len(np.unique(code[ok])) == int(np.prod(np.arange(1, n + 1)))
+    code = np.sort(code[ok])                                # much faster than np.unique at eleven symbols
+    return np.count_nonzero(code[1:] != code[:-1]) + 1 == math.factorial(n)
 
 
 def is_loose(s: str, n: int) -> bool:
@@ -218,7 +304,8 @@ def built(job):
 
 
 def source(where: str, n: int, files: Path):
-    """(string, M or None) for every string of n symbols in a source; M only where its lines give it (n = 8)."""
+    """(string, M or None) for every string of n symbols in a source; M only where its lines give it (n = 8).
+    At eleven symbols the source is a .tar of Detour files, and their unpacked data take the place of M."""
     if where == "tight:gathered":
         from gather import read_index, shorter_spelling
         index = read_index()
@@ -246,12 +333,20 @@ def source(where: str, n: int, files: Path):
                 yield from ((w, None) for w in ws)
         return
     path = files / where[3:] if where.startswith("pf:") else ROOT / where
+    if n == 11:
+        with tarfile.open(path) as tar:
+            for member in sorted((m for m in tar if m.name.endswith(".detour")), key=lambda m: m.name):
+                data = lzma.decompress(tar.extractfile(member).read())
+                s, end = undetour(data)
+                assert end == len(data) and canonical(s, n) == s, member.name
+                yield s, data
+        return
     word = re.compile("(?<![0-9])[0-9]{%d,}(?![0-9])" % {7: 5900, 8: 46000, 9: 408_000, 10: 4_030_000}[n])
     with opened(path) as fh:
         for line in fh:
             for w in word.findall(line):
                 if n < 10 and "0" in w:                             # symbols from 0
-                    w = w.translate(str.maketrans("0123456789"[:n], "123456789A"[:n]))
+                    w = w.translate(str.maketrans("0123456789"[:n], SYMBOLS[:n]))
                 elif n == 10:
                     w = w.replace("0", "A")
                 m = re.match(r"(\d{1,4}) ", line)
@@ -270,9 +365,24 @@ def strings(n: int, techniques=None):
     """(technique, string) for every packed string of n symbols."""
     for c in catalogue():
         if c["n"] == n and (techniques is None or c["technique"] in techniques):
-            with lzma.open(CORPUS / c["strings"], "rt") as fh:
-                for line in fh:
-                    yield c["technique"], line.rstrip("\n")
+            with lzma.open(CORPUS / c["strings"]) as fh:
+                if c["strings"].endswith(".txt.lzma"):
+                    for line in fh:
+                        yield c["technique"], line.decode().rstrip("\n")
+                    continue
+                data, at = fh.read(), 0
+            while at < len(data):
+                s, at = undetour(data, at)
+                yield c["technique"], s
+
+
+def of_length(length: int):
+    """Every string of this many letters in the whole corpus, in canonical form: the first part, then the packed one."""
+    from gather import read_index
+    yield from (e["string"] for e in read_index() if e["length"] == length)
+    for c in catalogue():
+        if str(length) in c["by_length"]:
+            yield from (s for _, s in strings(c["n"], [c["technique"]]) if len(s) == length)
 
 
 def rows(c: dict):
@@ -294,10 +404,10 @@ def stored_before() -> dict:
     return out | dict.fromkeys(ninety_eight() - out.keys(), "one of the 98 older strings of 5,905")
 
 
-def packer(path: Path, n: int):
+def packer(path: Path, n: int, mode: str = "wt"):
     path.parent.mkdir(exist_ok=True)
     f = [{"id": lzma.FILTER_LZMA1, "preset": 9 | lzma.PRESET_EXTREME, "dict_size": DICTIONARY[n]}]
-    return lzma.open(path, "wt", format=lzma.FORMAT_ALONE, filters=f)
+    return lzma.open(path, mode, format=lzma.FORMAT_ALONE, filters=f)
 
 
 def build(files: Path, public: dict) -> None:
@@ -311,9 +421,11 @@ def build(files: Path, public: dict) -> None:
             if (c.n, c.id) in old:
                 continue
             mine, at = have.setdefault(c.n, {}), {}
-            text, table = f"n{c.n}/{c.id}.txt.lzma", []
+            steps = c.n == 11                                       # stored as steps, not as letters
+            text, table = f"n{c.n}/{c.id}." + ("detour.lzma" if steps else "txt.lzma"), []
+            listing = f"n{c.n}/{c.id}.tsv.lzma"
             digest, tally, again = hashlib.sha256(), collections.Counter(), {}
-            with packer(CORPUS / text, c.n) as out:
+            with packer(CORPUS / text, c.n, "wb" if steps else "wt") as out:
                 for where in c.files:
                     jobs = ((w, c.n, m) for w, m in source(where, c.n, files))
                     for got in pool.imap(facts, jobs, chunksize=1 if c.n == 10 else 16) if c.n < 10 else map(facts, jobs):
@@ -327,17 +439,17 @@ def build(files: Path, public: dict) -> None:
                             again[k] = mine[k]
                             continue
                         at[k] = True
-                        out.write(s + "\n")
+                        out.write(m if steps else s + "\n")
                         digest.update(s.encode() + b"\n")
                         tally[length] += 1
-                        table.append((k, length, m, short, public.get(s)))
+                        table.append((k, length, None if steps else m, short, public.get(s)))
             mine.update(dict.fromkeys(at, c.id))
-            with packer(CORPUS / text.replace(".txt.", ".tsv."), 7) as out:
+            with packer(CORPUS / listing, 7) as out:
                 out.write("\t".join(FIELDS) + "\n")
                 out.writelines("\t".join("-" if x is None else str(x) for x in r) + "\n" for r in table)
             done.append({
                 "n": c.n, "technique": c.id, "how": c.how, "issues": c.issues, "found": c.found, "relation": c.relation,
-                "strings": text, "list": text.replace(".txt.", ".tsv."), "count": len(table),
+                "strings": text, "list": listing, "count": len(table),
                 "by_length": {str(k): v for k, v in sorted(tally.items())}, "sha256_unpacked": digest.hexdigest(),
                 "loose": sum(r[3] is not None for r in table), "published": sum(r[4] is not None for r in table),
                 "stored_before": dict(collections.Counter(again.values()).most_common()), "sources": [w.replace("pf:", "project files: ")
@@ -375,7 +487,7 @@ if __name__ == "__main__":
     sys.path.insert(0, str(ROOT))
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("what", choices=("list", "show", "check", "build"))
+    ap.add_argument("what", choices=("list", "show", "length", "check", "build"))
     ap.add_argument("args", nargs="*")
     ap.add_argument("--files", type=Path)
     ap.add_argument("--public", type=Path)
@@ -385,6 +497,9 @@ if __name__ == "__main__":
             print(c["n"], c["technique"], c["count"], c["by_length"] if len(c["by_length"]) < 9 else "", c["how"], sep="\t")
     elif a.what == "show":
         for _, w in strings(int(a.args[0]), a.args[1:]):
+            print(w)
+    elif a.what == "length":
+        for w in of_length(int(a.args[0])):
             print(w)
     elif a.what == "check":
         check(int(a.args[0]) if a.args else None)
