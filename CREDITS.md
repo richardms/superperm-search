@@ -24,7 +24,7 @@ to its authors and keeps the licence they gave it.
 |---|---|---|
 | `data/egan_7_5906.txt`, `data/egan_7_5906_kernel_666646664466646666_all9.txt`, `data/known/egan_7_5906_all83.txt`: Greg Egan's strings of 5,906 | [superpermutators/superperm](https://github.com/superpermutators/superperm), commit `1922a34` | [AGPL-3.0](LICENSES/AGPL-3.0.txt) |
 | `data/known/5907-jupiter.txt` (Bogdan Coanda), `5908-egan.txt` (Greg Egan), `5912-derived-from-872.txt` (Robin Houston), `5913-palindromic.txt` (the classic recursive length, Daniel A. Ashlock and Jenett Tillotson) | the same | [AGPL-3.0](LICENSES/AGPL-3.0.txt) |
-| `data/known/5905_pr57/`: strings of 5,905 by Andrei Teodorescu and Theo H. | pull request 57 of the same repository | [AGPL-3.0](LICENSES/AGPL-3.0.txt), as the repository it was offered to |
+| `data/known/5905_pr57/`: strings of 5,905 by Andrei Teodorescu and Theo H. | pull request 57 of the same repository, not merged when we copied it | No licence of their own. Offered to a repository under [AGPL-3.0](LICENSES/AGPL-3.0.txt), and [GitHub's terms](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service) (section D.6) put a contribution under the licence of the repository it is made to |
 | `data/known/5905/`: 85 strings of 5,905 by Jakub Halfar, made from Andrei Teodorescu's | [jhalfar/superpermutations](https://github.com/jhalfar/superpermutations), commit `ba0feed` | [Apache-2.0](LICENSES/Apache-2.0.txt) |
 | `data/known/n6_minimal_872_all45116.txt.xz`: the 45,116 strings of 872 | the same | [Apache-2.0](LICENSES/Apache-2.0.txt) |
 | `docs/n7_restrictions/published_capacity.csv`: Jakub Halfar's capacity tables, two files put into one table | the same, commit `507371d` | [Apache-2.0](LICENSES/Apache-2.0.txt) |

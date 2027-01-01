@@ -46,6 +46,7 @@ It equals the record length and is not a new record.
 ## Licences
 
 The files on this page that come from other repositories keep the licences named above, not the
-MIT licence of this repository. Strings from the superpermutators repository, pull request 57
-included, are under [AGPL-3.0](../LICENSES/AGPL-3.0.txt). Those from jhalfar/superpermutations are
+MIT licence of this repository. Strings from the superpermutators repository are under
+[AGPL-3.0](../LICENSES/AGPL-3.0.txt). Those of its pull request 57 came with no licence of their own and were
+offered to that repository, so we treat them the same way. Those from jhalfar/superpermutations are
 under [Apache-2.0](../LICENSES/Apache-2.0.txt). [CREDITS.md](../CREDITS.md) has the whole list.

@@ -18,7 +18,7 @@ technique that made it: 309,118 different ones of seven symbols, 39,027 of eight
 | 8 | 46,173, the record length | 39,026 |
 | 8 | 46,174 | 1 |
 | 9 | 408,689, ties the record | 27 |
-| 10 | 4,034,842, ties the record | 1 |
+| 10 | 4,034,842, tied the record until 31 December 2026 | 1 |
 
 None is shorter than a record. Of the strings of 5,905, seven are among the 98 older published ones, of which the
 others stand in `data/known/` or by name in `data/cross_finish/`. The rest are the family of a string that Julien Launay published on
@@ -175,7 +175,7 @@ in the [Superpermutation Almanac](https://superpermutations.com) (both read on 3
 | 8 | `symbol_reinsert_starts` | Strings of eight symbols on which the reinsertion of a symbol was tried | [182](https://github.com/richardms/superperm-search/issues/182) | 46,173 to 46,174 | 2 | 1 | near relative |
 | 8 | `deep_exchange` | Exchange walk on whole strings, from the pieces of the published record joined again | [343](https://github.com/richardms/superperm-search/issues/343) | 46,173 | 31,589 | 3 | near relative |
 | 8 | `path_evolution` | Evolution of main paths in which whole islands of 42 1-cycles come loose and are tied again, then an exact finish | [348](https://github.com/richardms/superperm-search/issues/348) | 46,173 | 7,436 |  | new |
-| 10 | `map_elites_plans` | MAP-Elites on plans of walks from a starting plan with the record's symmetry. Ties the record; published by Richard as W-0505 on the Superpermutation Almanac | [342](https://github.com/richardms/superperm-search/issues/342), [345](https://github.com/richardms/superperm-search/issues/345) | 4,034,842 | 1 |  | new |
+| 10 | `map_elites_plans` | MAP-Elites on plans of walks from a starting plan with the record's symmetry. Tied the record until W-0512 of 31 December 2026; published by Richard as W-0505 on the Superpermutation Almanac | [342](https://github.com/richardms/superperm-search/issues/342), [345](https://github.com/richardms/superperm-search/issues/345) | 4,034,842 | 1 |  | new |
 | 7 | `tight_forms_packed` | Shorter strings that loosely spelled ones of the packed files give when written tightly | [330](https://github.com/richardms/superperm-search/issues/330) | 5,910 to 5,946 | 6 |  | near relative |
 | 9 | `plan_sampler` | Annealing over plans of Pantone's construction with the joining inside. Ties the record. The two plans are those of the published strings of this length (W-0270 and others on the Superpermutation Almanac, CC BY 4.0), the joinings are ours | [355](https://github.com/richardms/superperm-search/issues/355) | 408,689 | 27 |  | near relative |
 
