@@ -8,11 +8,11 @@ Found on 24 December 2026 while working on mirror-image main paths (issue 70, `d
 * A symbol **hops** when the string takes a 2-letter step away from a permutation that starts with it
   (`abcdefg` then `cdefgba`: `a` has moved one place on among the other six). This is read off the string
   alone. No main path and no loops are needed.
-* **In every published string of 5,905 exactly one symbol never hops.** The same holds for the 70 strings of
+* **In every string of the original published 5,905 family in the 24 December census exactly one symbol never hops.** The same holds for the 70 strings of
   5,906 of the record's kind and for all 1,377 stored strings of 5,908. Of 1,410 corpus strings of 5,907,
   1,409 have two such symbols and one has one. Of Egan's 83 strings of 5,906, 44 have one or two and 39 have none. At six symbols 16,494 of
   the 45,116 shortest strings (37%) have one or two.
-* **Why, on the record's main paths.** Each of the 91 known main paths of 5,905 is built on three symbols in
+* **Why, on the original record family's main paths.** Each of the 91 known main paths of 5,905 is built on three symbols in
   turn: one hops along the rows, one stands second where a 3-letter join leaves, one stands third where a
   4-letter join leaves. The third one is the symbol that never hops, in 91 of 91. The main path already holds
   two or more 1-cycles of nearly every loop of that symbol, so those loops cannot be used: none is usable on
@@ -31,8 +31,17 @@ Found on 24 December 2026 while working on mirror-image main paths (issue 70, `d
 * **A picture for it.** Seen from the symbol that never hops, the 720 1-cycles lie on 120 rings of six, one
   ring over each 1-cycle of the six-symbol problem, and the loops of the other symbols are exactly the 720
   edges of those rings (section 5).
-* This has not produced a string below 5,905. It explains one feature that all the best strings share and
+* This has not produced a string below 5,905. It explains one feature of the original record family and
   gives a smaller search that recovers the known examples. Section 7 says what it does not show.
+
+**Update, 1 January 2027.** The second 5,905 family (issue 344) includes the Almanac's
+[W-0500](https://superpermutations.com/w/W-0500) and [W-0506](https://superpermutations.com/w/W-0506).
+Both have exactly 5,040 permutation windows, with no repeats. Reading the digits 0–6 in order, their hop counts
+are respectively (30, 18, 0, 59, 0, 96, 450) and (30, 18, 0, 119, 0, 24, 450).
+Thus exactly **two** symbols never hop in each. To reproduce, add one to each Almanac digit and use
+`hop_counts(word, 7)` in `experiments/never_hop/hops.py`. The original census, barred-symbol tests
+and main-path shape test below are historical and scoped to the examples studied on 24 December;
+they are not restrictions on every optimal string. No new exclusion is claimed.
 
 ## 1. Reading hops off a string
 
@@ -49,12 +58,12 @@ the symbols 1 to 7: symbol 7 makes the rows, symbol 5 never hops.
 
 ## 2. Census
 
-`census.py` prints this table. "All" 5,905 strings are the 100 different strings in the 102 published files
+`census.py` prints this historical table. The original 5,905 family consists of the 100 different strings in the 102 published files
 (98 classes when a string and its mirror image count once); `data/known/5905` contains 85 string files plus `SOURCE.md`.
 
 | Family | Strings | No symbol | One | Two | More |
 |---|---|---|---|---|---|
-| 5,905, published (all) | 100 | 0 | 100 | 0 | 0 |
+| 5,905, original published family | 100 | 0 | 100 | 0 | 0 |
 | 5,906 of the record's kind (issue 50) | 70 | 0 | 70 | 0 | 0 |
 | 5,906, Egan | 83 | 39 | 42 | 2 | 0 |
 | 5,906, new in issue 70 | 5 | 1 | 4 | 0 | 0 |
@@ -216,7 +225,7 @@ Not shown:
 * No string of 5,904, and no new string of 5,905. All strings found with the bar on the known main paths are
   published ones.
 * Not a law. 39 of Egan's 83 strings of 5,906 and 63% of the six-symbol optima have no such symbol.
-* The published strings of 5,905 are one family, so "all of them" is one observation, not 98.
+* The original published strings of 5,905 are one family, so the original 98 classes are one structural observation, not 98 independent ones. The second family has a different hopping pattern (see the update above).
 * The three-level build is a description of the known main paths. Whether main paths built another way can
   reach value 15 or 20 is exactly what is not known.
 
