@@ -16,9 +16,10 @@ import time
 import numpy as np
 import torch
 
-from placed import ROOT, Placed, board, hangs, loop_map, solve, view
+from placed import ROOT, Placed, board, hangs, loop_map, net, solve, view
 from common import DATA, R  # noqa: E402  (placed puts experiments/fold_map on the path)
-from net import MapNet  # noqa: E402
+
+MapNet = net.MapNet
 
 CAP = 300_000
 

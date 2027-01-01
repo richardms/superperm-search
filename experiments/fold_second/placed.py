@@ -4,6 +4,7 @@ experiments/fold_map for it, network and weights unchanged.
 A piece mostly touches no 1-cycle of the main path: a loop has to link it. So the main path is one node, each piece
 (or two that share a 1-cycle) that stands apart is one node, every other 1-cycle is a node, and the loops must join all nodes into a tree. The
 search is superperm.forest's own, run on nodes."""
+import importlib.util
 import sys
 from pathlib import Path
 
@@ -11,11 +12,24 @@ import numpy as np
 import torch
 
 ROOT = Path(__file__).resolve().parents[2]
-for d in ("", "experiments/fold_map", "experiments/route_net_second"):
+for d in ("", "experiments/fold_map"):
     sys.path.insert(0, str(ROOT / d))
 from common import board, closes_cycle  # noqa: E402
-from finish import build, lay, parts  # noqa: E402
-from net import encode, prepare  # noqa: E402
+
+
+def script(folder, name):
+    """Other folders have a finish.py and a net.py too, so these two are loaded by path under names of their own."""
+    full = f"{folder}_{name}"
+    if full not in sys.modules:
+        spec = importlib.util.spec_from_file_location(full, ROOT / f"experiments/{folder}/{name}.py")
+        sys.modules[full] = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(sys.modules[full])
+    return sys.modules[full]
+
+
+finish, net = script("route_net_second", "finish"), script("fold_map", "net")
+build, lay, parts = finish.build, finish.lay, finish.parts
+encode, prepare = net.encode, net.prepare
 from superperm.forest import _search  # noqa: E402
 from superperm.kernel import tables  # noqa: E402
 

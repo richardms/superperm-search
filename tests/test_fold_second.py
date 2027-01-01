@@ -1,5 +1,6 @@
 """The loop map on the second 5,905 family with the closed pieces in place, and the stored results against the note."""
 import gzip
+import importlib.util
 import json
 import sys
 from pathlib import Path
@@ -13,13 +14,16 @@ pytest.importorskip("pysat")
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data/fold_second"
-sys.path.insert(0, str(ROOT / "experiments/fold_second"))
+sys.path.insert(0, str(ROOT))
 
-import placed  # noqa: E402
+spec = importlib.util.spec_from_file_location("fold_second_placed", ROOT / "experiments/fold_second/placed.py")
+placed = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(placed)
+
 from common import Kernel, solve as solve_plain  # noqa: E402
-from net import MapNet, loop_map as plain_map  # noqa: E402
 from superperm.routes import from_marks  # noqa: E402
 
+MapNet, plain_map = placed.net.MapNet, placed.net.loop_map
 RECORD = from_marks("4666446666-6666466636666-666646646666-666646646666-6666366646666-6666446664")
 
 
