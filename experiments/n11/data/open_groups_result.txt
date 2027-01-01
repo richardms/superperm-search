@@ -1,0 +1,13 @@
+cg/g336_139.L.cols cap 62.678 done 100.000% open 0 nodes 11815 sec 807 SETTLED
+cg/g240_248.L.cols cap 87.750 done 98.310% open 39882 nodes 17174 sec 4797 
+cg/g192_72.L.cols cap 109.687 done 2.984% open 25124 nodes 345 sec 602 
+cg/g192_253.L.cols cap 109.687 done 100.000% open 0 nodes 1 sec 0 SETTLED
+cg/g168_45.L.cols cap 125.357 done 0.217% open 22616 nodes 178 sec 601 
+cg/g120_106.L.cols cap 175.500 done 0.518% open 13017 nodes 175 sec 602 
+cg/g120_252.L.cols cap 175.500 done 0.412% open 20473 nodes 189 sec 603 
+cg/g168_43.L.cols cap 125.357 done 0.093% open 39170 nodes 167 sec 602 
+cg/g120_81.L.cols cap 175.500 done 0.489% open 21760 nodes 179 sec 601 
+cg/g120_71.L.cols cap 175.500 done 100.000% open 0 nodes 1 sec 0 SETTLED
+cg/g168_55.L.cols cap 125.357 done 100.000% open 0 nodes 1 sec 0 SETTLED
+cg/g120_258.L.cols cap 175.500 done 100.000% open 0 nodes 1 sec 0 SETTLED
+cg/g120_164.L.cols cap 175.500 done 96.156% open 26648 nodes 10347 sec 4320 
