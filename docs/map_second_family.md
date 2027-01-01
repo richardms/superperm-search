@@ -1,6 +1,6 @@
 # MAP-Elites on the second family of 5,905
 
-**No string of length 5,904 in 100 million attempted edits.** The stronger result concerns the 250 *fixed* main paths. In the tree model below, changing the closed chains beside any of those paths cannot save the last letter. This says nothing about an unseen main path or a different way of joining parts.
+**No string of length 5,904 in 100 million attempted edits.** The full chain checks covered the 250 starting paths and 1,807 other score-23 paths. In the tree model below, changing the closed chains beside any of those paths cannot save the last letter. This says nothing about an unseen main path or a different way of joining parts.
 
 ## What was searched
 
@@ -80,7 +80,15 @@ Take the first spelling attaining the lowest residual of each of the 1,000 runs.
 
 The 562 full checks had no capped calls or sites for a longer join. We compared each placement as the pair consisting of its value and its sorted set of labelled rings. In the supplied orientation for the seeds and the canonical orientation for the children, **the same 156 placements appeared on every one of these 503 score-23 paths**. Their intersection and union both had size 156. This compares membership of the rings. Exit maps and the ordinary loops available for completion can still differ. It is an observation about these selected paths, with no invariance claim for all relatives of this family.
 
-**Decision.** Stop increasing the number of edits under these policies. The one-cycle restriction is useful for generating more testable children. It did not improve the best residual, and the best score-23 children reproduced the original choices of closed parts. For a genuinely different search, measure how often a middle-section rewrite changes the set of whole 3-cycles at score 23 before spending more time on completion. A change of labels alone would have to be ruled out.
+## A full sweep of the existing short replacements
+
+We next tested a specific way the search could escape this pattern. For every starting path in both directions, try **every score-preserving replacement in the short-fragment table** used by `inside()`. The table is built from entry zero by `enumerate(0, 5, ...)`. Remove one to six consecutive rows while leaving a following row. Insert one to four rows with three-letter joins and a total of at most five missing rings relative to six per row. Require the original boundary permutation at the far end. The old window can include a four-letter join. A replacement may start at the first row. This sweep does not cover edits that temporarily sacrifice score, arbitrary new joins or multiple replacements.
+
+* The 500 orientations gave 271,800 windows and 294,114 score-preserving, non-identical proposals. A full path replay left 65,804 legal edits. The independent check against just the cleared window gave the same counts.
+* Drop the original starts and their reversals. All 500 orientations generated something new. There were 9,136 distinct edited spellings when counting separately for each oriented start, and 1,717 after pooling and removing reversals. In each oriented comparison the available whole 3-cycles agreed with the parent. The three-whole-cycle test failed for all 1,717.
+* All 1,717 canonical paths had exactly the same 156 placements as the first seed. The 243,814 other placement tests all failed. No prefix admitted a longer join and no search reached its cap. Of these 1,717 paths, 163 already appeared in the 253 additional score-23 paths above. That leaves **2,057 distinct score-23 paths** across the three sets after accounting for overlaps, with 292,094 alternative placements across them. Those numbers include the 250 original starts. The deterministic sweep is separate from the 100 million random edits.
+
+**Decision.** The one-cycle restriction generates more testable children, but it did not improve the best residual. Stop spending on further draws from the same short-fragment library. A search designed to change the available cycles will need to leave this one-step, score-preserving neighbourhood. A useful target for a new operator would be a pair of separated rewrites whose scores compensate, with different available cycles after accounting for relabelling.
 
 ## Reproduction
 
@@ -95,6 +103,7 @@ python second_chains.py 0 250 43 30000000 second_chains43.json
 python second_evidence.py
 python second_evidence.py 0 51 100
 python second_reserve.py --verify 0 2
+python second_reserve.py --middle
 ```
 
 The first check verifies all 250 reconstructed words and the 250 negative controls. The next checks the full closed-chain enumeration against the [saved rows](../experiments/map_elites/second_chains43.json). Each row gives visits, cap flag, whole 3-cycle placements, other placements, finish nodes, peak prefix score, possible longer-join sites and a histogram of value, size and placements.
@@ -106,3 +115,9 @@ The two `second_evidence.py` commands above recount the summaries and reproduce 
 For the fourth comparison, `python second_reserve.py --verify 0 2` replays the first two paths and checks all eight results. The [receipts](../experiments/map_elites/second_reserved.json) give the first path, path count and full output digest for each of 26 blocks. Each numeric row gives path index, cycles, protection flag, random seed, attempts, possible sets, distinct visited edits, compatible edits, target-score edits, compatible target-score edits, those reaching at most 60, least residual, solver nodes, archive cells and the selected cycle IDs. Distinct visits include candidates rejected by the early check. The digest also covers the spelling attaining the least residual.
 
 After `python second_evidence.py all` has created `derived.txt`, run `python second_reserve.py --audit` to check all 26 blocks, reconstruct the 562-path panel and repeat the unrestricted choice of supplements within the tree model. The extra rows store the number of cycles, best residual and closed-chain output in order of cycle count, residual and canonical spelling. Use `python second_reserve.py --inventory` to compare the labelled placements. Both commands reuse verified trials in `reserve_replay` and check for a pause between blocks. Run the Python programs with assertions enabled.
+
+The fast `--middle` command verifies the exact short replacement counts and the digest of the 1,717 canonical paths. Use `python second_reserve.py --middle-audit` for the full chain comparison. It checks the per-path counts and intersection with the first seed’s placement set, saving every 20 paths in `middle_replay`. The final digest covers the canonical spelling, chain output, number of placements and size of the intersection for each path. To reproduce the overlap, intersect the first column of these cache rows with the score-23 spellings of the 562-path panel.
+
+For the native regression controls, build with `python build.py --controls`. The executable checks a four-vertex forest in both incident orders against exhaustive subsets, two synthetic cycles against unpruned rotations, and one preselected whole 3-cycle from a known 5,905 finish. The Python test checks every permutation directly in the reconstructed word. On a machine without a `c++` command set `SECOND_CONTROL_BINARY` to the absolute path of the built executable when running `tests/test_second_map.py`.
+
+The fixed-seed command saves up to ten scans per slice in `fixed_replay`, keyed by the binary and input. A checkpoint or local `PAUSE` leaves the combined receipt untouched. Resume with the same command to finish the checks. A paused replay prints an incomplete message. Only a completed verification confirms the full receipt.

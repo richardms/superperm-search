@@ -35,8 +35,8 @@ def digest(lines):
 
 
 def paused():
-    return any(Path(os.getenv(key, "PAUSE")).exists()
-               for key in ("PCSHARE_REQUEST", "FOLD_PAUSE", "AUTO_PAUSE")) or Path("PAUSE").exists()
+    return any(Path(os.getenv(key, "PAUSE")).is_file()
+               for key in ("PCSHARE_REQUEST", "FOLD_PAUSE", "AUTO_PAUSE")) or Path("PAUSE").is_file()
 
 
 def checked(data, first, count, sha):
@@ -73,6 +73,7 @@ def audit(data, inventory=False):
     best = {}
     for block in data["blocks"]:
         if paused():
+            print("Incomplete replay. Resume with the same command to finish verification.")
             return
         for line in checked(data, *block):
             r = line.split()
@@ -94,6 +95,7 @@ def audit(data, inventory=False):
     lines = []
     for i in range(0, len(panel), 20):
         if paused():
+            print("Incomplete replay. Resume with the same command to finish verification.")
             return
         part = panel[i:i+20]
         text = "".join(f"{z} 0 30000000\n" for t, h, z in part)
@@ -118,6 +120,7 @@ def compare_placements(exe, panel, extra):
     sets = []
     for i in range(0, len(work), 20):
         if paused():
+            print("Incomplete replay. Resume with the same command to finish verification.")
             return
         part = work[i:i+20]
         inputs = "".join(f"{z} {n} 30000000\n" for z, n, _ in part)
@@ -135,7 +138,76 @@ def compare_placements(exe, panel, extra):
               "union", len(frozenset.union(*sample)))
 
 
+def middle(check_chains):
+    exe = "./second_reserve" + (".exe" if os.name == "nt" else "")
+    out = subprocess.check_output([exe, "--middle"], text=True, timeout=180).splitlines()
+    if out[-1].startswith(("W ", "U ")):
+        name = "record" if out[-1].startswith("W ") else "unresolved"
+        Path(name + ".json").write_text(json.dumps(out))
+        raise RuntimeError("Check " + name + ".json")
+    assert out[-1] == "M 271800 294114 65804 500 9136 1717 0 154565"
+    paths = [s[2:] for s in out[:-1] if s.startswith("Z ")]
+    assert len(paths) == len(out)-1 == 1717 and paths == sorted(set(paths))
+    assert digest(paths) == "a64a5f8a671d4bdf0ad92716b88fba03de9a9b7a4747faab7781ed6d9197ddb7"
+    print(out[-1], digest(paths), flush=True)
+    if not check_chains:
+        return
+    exe = "./second_chains" + (".exe" if os.name == "nt" else "")
+    first = Path("second_seeds.txt").read_text().splitlines()[0]
+    command = [exe, "--placements"]
+    sample = subprocess.check_output(command, input=f"{first} 43 30000000\n",
+                                     text=True, timeout=30).splitlines()
+    reference = set(sample[:-1])
+    assert len(reference) == 156
+    cache = Path("middle_replay")
+    cache.mkdir(exist_ok=True)
+    checks = []
+    for start in range(0, len(paths), 20):
+        if paused():
+            print("Incomplete replay. Resume with the same command to finish verification.")
+            return
+        batch = paths[start:start+20]
+        path = cache / f"{start}.json"
+        if path.exists():
+            rows = json.loads(path.read_bytes())
+        else:
+            inputs = "".join(f"{z} 0 30000000\n" for z in batch)
+            result = subprocess.check_output(command, input=inputs, text=True, timeout=180)
+            if any(v.startswith("W ") for v in result.splitlines()):
+                Path("record.json").write_text(json.dumps(result))
+                raise RuntimeError("Check witness in record.json")
+            rows, group = [], set()
+            for line in result.splitlines():
+                if line.startswith("P "):
+                    group.add(line)
+                    continue
+                fields = line.split()
+                if fields[1] != "0" or fields[6] != "0":
+                    Path("unresolved.json").write_text(json.dumps(result))
+                    raise RuntimeError("Check unresolved.json")
+                rows.append([batch[len(rows)], line, len(group), len(group & reference)])
+                group.clear()
+            assert not group and len(rows) == len(batch)
+            tmp = path.with_suffix(".tmp")
+            tmp.write_text(json.dumps(rows))
+            os.replace(tmp, path)
+        assert [r[0] for r in rows] == batch
+        checks.extend(rows)
+        if len(checks) % 200 == 0:
+            print("checked", len(checks), flush=True)
+    match = sum(n == common == 156 for _, _, n, common in checks)
+    assert match == len(checks) == 1717
+    assert digest([f"{z} {line} {n} {common}" for z, line, n, common in checks]) == (
+        "e9f6d535e94e6046684a431a1fce08519d8a2f7987638fa31a5ee8844a28f134")
+    print("checked", len(checks), "identical", match, "other placements",
+          sum(int(line.split()[3]) for _, line, _, _ in checks),
+          digest([f"{z} {line} {n} {common}" for z, line, n, common in checks]))
+
+
 def main():
+    if sys.argv[1:] in (["--middle"], ["--middle-audit"]):
+        middle(sys.argv[1] == "--middle-audit")
+        return
     if sys.argv[1:2] in (["--verify"], ["--audit"], ["--inventory"]):
         data = json.loads(Path("second_reserved.json").read_bytes())
         if sys.argv[1] != "--verify":

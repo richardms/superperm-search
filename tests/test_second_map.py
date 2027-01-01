@@ -5,6 +5,10 @@ import hashlib
 import importlib.util
 import json
 import re
+import os
+import shutil
+import subprocess
+import sys
 
 import pytest
 
@@ -98,3 +102,57 @@ def test_reserved_pairs_and_chain_rechecks():
         else:
             assert t == 3 and whole == "14" and others == "142"
             assert hist == ["3,68,2", "3,73,4", "3,78,86", "3,88,4", "4,54,40", "4,64,6", "5,30,14"]
+
+
+def test_short_patch_window_count():
+    seeds = (ROOT / "second_seeds.txt").read_text().splitlines()
+    lengths = [len(re.sub(r"\[[1-4]+\]", "", s)) for s in seeds]
+    # Leave the last row in place and try both orientations.
+    windows = 2 * sum(min(6, remaining) for n in lengths for remaining in range(1, n))
+    assert windows == 271800
+    assert all(n > 6 for n in lengths)
+
+
+def test_second_native_controls(tmp_path):
+    # The local Windows replay uses build.py --controls, CI can compile here.
+    exe = os.getenv("SECOND_CONTROL_BINARY")
+    if not exe:
+        cxx = shutil.which("c++")
+        if not cxx:
+            pytest.skip("Need a C++17 compiler or SECOND_CONTROL_BINARY")
+        exe = tmp_path / ("control.exe" if os.name == "nt" else "control")
+        subprocess.run([cxx, "-std=c++17", "-O2", str(ROOT / "second_controls.cpp"),
+                        "-o", str(exe)], check=True)
+    word = subprocess.check_output([exe], cwd=ROOT, text=True, timeout=40).strip()
+    assert len(word) == 5905
+    load("second_check").verify(word, 5905)
+
+
+def test_fixed_resume(tmp_path, monkeypatch, capsys):
+    chains = load("second_chains")
+    monkeypatch.chdir(tmp_path)
+    Path("second_chains.exe" if os.name == "nt" else "second_chains").write_bytes(b"test")
+    Path("second_seeds.txt").write_text("6\n"*13)
+    marker = tmp_path / "save"
+    monkeypatch.setenv("PCSHARE_REQUEST", str(marker))
+    monkeypatch.setattr(sys, "argv", ["second_chains.py", "0", "13", "43", "500", "result.json"])
+    calls = []
+
+    def sample(first, size, depth, cap):
+        calls.append((first, size))
+        lines = [f"{i+1} 0 0 0 1 1 0" for i in range(first, first+size)]
+        if first == 0:
+            marker.touch()
+        return dict(first=first, size=size, rows=depth, cap=cap, lines=lines,
+                    sha256=hashlib.sha256(("\n".join(lines)+"\n").encode()).hexdigest())
+
+    monkeypatch.setattr(chains, "probe", sample)
+    chains.main()
+    assert "Incomplete" in capsys.readouterr().out
+    assert calls == [(0, 10)] and not Path("result.json").exists()
+    marker.unlink()
+    chains.main()
+    assert calls == [(0, 10), (10, 3)]
+    result = json.loads(Path("result.json").read_bytes())
+    assert len(result["lines"]) == result["size"] == 13
+    assert hashlib.sha256(("\n".join(result["lines"])+"\n").encode()).hexdigest() == result["sha256"]

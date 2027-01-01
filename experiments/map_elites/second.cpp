@@ -213,6 +213,17 @@ struct Solver {
         return false;
     }
     int dfs(State s, const vector<int> &pool) {
+        auto finish = [&]() -> int {
+            int next[N];
+            copy_n(rotate1, N, next);
+            for (auto a : mainWalk)
+                next[exitAt[a.first]] = a.second;
+            return spell(0, next);
+        };
+        return traverse(s, pool, finish);
+    }
+    // A callback lets the small forest control inspect every selected tree.
+    template <typename Finish> int traverse(State s, const vector<int> &pool, Finish &finish) {
         if (nodes >= cap)
             return -1;
         ++nodes;
@@ -221,11 +232,7 @@ struct Solver {
         if (!s.left) {
             if (s.t || s.h)
                 return 0;
-            int next[N];
-            copy_n(rotate1, N, next);
-            for (auto a : mainWalk)
-                next[exitAt[a.first]] = a.second;
-            return spell(0, next);
+            return finish();
         }
         int deg[C + 1] = {}, nt = 0, nh = 0;
         vector<int> valid;
@@ -267,7 +274,7 @@ struct Solver {
             u.add(i);
             if (u.left >= 29 * u.t + 4 * u.h) {
                 chosen.push_back(i);
-                int r = dfs(u, rest);
+                int r = traverse(u, rest, finish);
                 chosen.pop_back();
                 if (r)
                     return r;

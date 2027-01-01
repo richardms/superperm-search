@@ -4,6 +4,28 @@
 #define SECOND_LIBRARY
 #include "second.cpp"
 using namespace second;
+// Contract an already paid-for piece and keep its exit choices in the
+// spelling check. The remaining budget counts only the other pieces.
+int fixed_finish(Solver &s, const Board &main, const Piece &fixed, int t, int h) {
+    State state;
+    for (int i = 0; i < C; ++i)
+        state.p[i] = main.mark[i] ? C : i;
+    state.p[C] = C;
+    state.left = C - main.count;
+    state.t = t;
+    state.h = h;
+    int extra = int(pieces.size());
+    pieces.push_back({0, fixed.rings, fixed.ways});
+    assert(state.fits(extra));
+    state.add(extra);
+    s.chosen.push_back(extra);
+    assert((state.left - 29 * t - 4 * h) % 5 == 0);
+    int result = s.dfs(state, s.active);
+    s.chosen.pop_back();
+    pieces.pop_back();
+    return result;
+}
+
 struct Probe {
     Board main;
     bool used[C]{};
@@ -109,23 +131,9 @@ struct Probe {
                 continue;
             }
             Solver s(z, main, false, 200000);
-            State state;
-            for (int i = 0; i < C; ++i)
-                state.p[i] = main.mark[i] ? C : i;
-            state.p[C] = C;
-            state.left = C - main.count;
-            state.t = v - minimum;
-            state.h = 0;
-            int extra = int(pieces.size());
-            pieces.push_back({0, rings, ways});
-            assert(state.fits(extra));
-            state.add(extra);
-            s.chosen.push_back(extra);
-            assert((state.left - 29 * state.t) % 5 == 0);
-            int r = s.dfs(state, s.active);
+            int r = fixed_finish(s, main, {0, rings, ways}, v - minimum, 0);
             ++nc;
             nodes += s.nodes;
-            pieces.pop_back();
             if (r == 1) {
                 cout << "W " << show(z) << " " << s.word << endl;
                 return;
@@ -152,6 +160,7 @@ struct Probe {
         cout << endl;
     }
 };
+#ifndef SECOND_CHAINS_LIBRARY
 int main(int argc, char **argv) {
     bool emit = argc == 2 && string(argv[1]) == "--placements";
     assert(argc == 1 || emit);
@@ -162,3 +171,4 @@ int main(int argc, char **argv) {
     while (cin >> z >> n >> cap)
         Probe().run(parse(z), n, cap, emit);
 }
+#endif

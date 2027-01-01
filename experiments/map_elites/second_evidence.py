@@ -115,7 +115,9 @@ def main():
     cache=Path('second_replay')
     cache.mkdir(exist_ok=True)
     for i in indices:
-        if any(Path(p).exists() for p in [os.getenv("PCSHARE_REQUEST","PAUSE"),"PAUSE",os.getenv("FOLD_PAUSE","PAUSE"),os.getenv("AUTO_PAUSE","PAUSE")]):
+        request = os.getenv("PCSHARE_REQUEST")
+        if Path("PAUSE").is_file() or (request and Path(request).is_file()):
+            print("Incomplete replay. Resume with the same command to finish checks and any requested export.")
             return
         p=cache/f"{i}.json"
         if p.exists():

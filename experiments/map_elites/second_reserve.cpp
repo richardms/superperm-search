@@ -151,7 +151,77 @@ struct Reserve : Evolve {
         cout << " " << (bestText.empty() ? "-" : bestText) << endl;
     }
 };
-int main() {
+// Sweep the actual short-patch bank from inside(), retaining every
+// score-neutral replacement. Count a new route once per
+// seed and orientation for the parent comparison, then globally for DFS.
+vector<int> whole(const Solver &s) {
+    vector<int> ids;
+    for (int k : s.active)
+        if (pieces[k].cost == 1)
+            ids.push_back(k);
+    return ids;
+}
+string normal(const string &z) {
+    return min(show(z), show(flip({0, z}).z));
+}
+void middle() {
+    set<string> original, all, changed;
+    for (const auto &p : seeds)
+        original.insert(normal(p.z));
+    long long windows = 0, proposals = 0, legal = 0, unique = 0, nodes = 0;
+    int productive = 0;
+    for (const auto &p : seeds) {
+        for (int rev = 0; rev < 2; ++rev) {
+            string z = rev ? flip(p).z : p.z;
+            Board b;
+            assert(b.replay({0, z}) && b.score == 23);
+            auto ref = whole(Solver(z, b, false, 200000));
+            set<string> local;
+            int e = 0;
+            for (int i = 0; i + 1 < int(z.size()); ++i) {
+                int y = e, base = 0;
+                for (int k = i; k < i + 6 && k + 1 < int(z.size()); ++k) {
+                    ++windows;
+                    y = after(y, z[k]);
+                    base += val(z[k]);
+                    for (const auto &f : bank[relative(e, y)]) {
+                        if (f.gain != base || z.compare(i, k - i + 1, f.z) == 0)
+                            continue;
+                        ++proposals;
+                        string w = z.substr(0, i) + f.z + z.substr(k + 1);
+                        Board fresh;
+                        if (!fresh.replay({0, w}))
+                            continue;
+                        assert(fresh.score == 23);
+                        ++legal;
+                        string key = normal(w);
+                        if (original.count(key) || !local.insert(w).second)
+                            continue;
+                        Solver s(w, fresh, false, 200000);
+                        if (whole(s) != ref)
+                            changed.insert(key);
+                        if (!all.insert(key).second)
+                            continue;
+                        int result = s.solve(fresh, 3, 0);
+                        nodes += s.nodes;
+                        if (result) {
+                            cout << (result == 1 ? "W " : "U ") << show(w) << " " << s.word << endl;
+                            return;
+                        }
+                    }
+                }
+                e = after(e, z[i]);
+            }
+            productive += !local.empty();
+            unique += local.size();
+        }
+    }
+    for (const auto &key : all)
+        cout << "Z " << key << '\n';
+    cout << "M " << windows << " " << proposals << " " << legal << " " << productive << " "
+         << unique << " " << all.size() << " " << changed.size() << " " << nodes << endl;
+}
+int main(int argc, char **argv) {
     setup();
     string a;
     ifstream f("second_seeds.txt");
@@ -161,6 +231,11 @@ int main() {
     string z;
     bool marks[C] = {};
     enumerate(0, 5, 0, z, marks);
+    if (argc == 2 && string(argv[1]) == "--middle") {
+        middle();
+        return 0;
+    }
+    assert(argc == 1);
     int i, t, g, n, seed;
     while (cin >> i >> t >> g >> n >> seed) {
         assert(i >= 0 && i < 250 && (t == 1 || t == 3) && (g == 0 || g == 1) && n > 0 && seed > 0);
