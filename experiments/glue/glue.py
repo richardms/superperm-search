@@ -161,6 +161,7 @@ def glue(A, B, spec, minv, least=0, maxv=10 ** 9):
     mark = np.zeros(T.n_cycles, np.int64)
     buf = np.zeros((200000, 2), np.int64)
     stamp = 0
+    last = {}   # the text of rows k.. of a B word, made once
     for a, ra, da, ja in words_a:
         rva = row_values(da, ja, codes)
         for i in range(1, len(da)):
@@ -169,21 +170,24 @@ def glue(A, B, spec, minv, least=0, maxv=10 ** 9):
             if x < 0:
                 continue
             va = int(rva[:i - 1].sum()) + int(da[i - 1]) - 5     # rows before i with their joins, row i-1 bare
+            head = [(int(dd), codes[jj]) for dd, jj in zip(da[:i], ja[:i])]
             for g in glue_codes:
+                first = None
                 vg = va - 5 * (len(codes[g]) - 3)
                 m, stamp = scan(int(jt[g, x]), seen, vg, minv, Bd, Bj, off, lens, sufflat, sufoff, CYC, W1I, W2, jt,
                                 mark, stamp, buf)
                 assert m <= len(buf)
-                for w, k in buf[:m]:
+                for w, k in buf[:m].tolist():
                     b, rb, db, jb = words_b[w]
                     v = vg + int(suf[w][k])
                     if v % 5 or v > maxv or i < least or len(db) - k < least:
                         continue
-                    rows_a = [(int(dd), codes[jj]) for dd, jj in zip(da[:i], ja[:i])]
-                    rows_a[-1] = (rows_a[-1][0], codes[g])
-                    rows_b = [(int(dd), codes[jj] if jj >= 0 else '') for dd, jj in zip(db[k:], jb[k:])]
+                    if first is None:
+                        first = unparse(head[:-1] + [(head[-1][0], codes[g])])
+                    if (w, k) not in last:
+                        last[w, k] = unparse([(int(dd), codes[jj] if jj >= 0 else '') for dd, jj in zip(db[k:], jb[k:])])
                     yield dict(a=a, ra=ra, b=b, rb=rb, i=i, j=int(k), join=codes[g], value=v,
-                               route=unparse(rows_a + rows_b))
+                               route=first + last[w, k])
 
 
 def main():

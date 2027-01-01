@@ -3,7 +3,6 @@ import collections
 import functools
 import json
 import lzma
-import re
 import sys
 from pathlib import Path
 
@@ -70,7 +69,7 @@ def test_no_pantone_side_end_lays_one_letter_shorter():
 @functools.lru_cache(maxsize=None)
 def held(name, L):
     """The classes of strings of length L that a data file holds."""
-    pat = re.compile("(?<![0-9])[1-7]{%d}(?![0-9])" % L)
+    pat = SS.Runs(L)
     return {N.canon(w) for t in SS.texts(ROOT / name) for w in set(pat.findall(t)) if len(set(w)) == 7}
 
 
@@ -118,7 +117,7 @@ def test_the_counts_by_length_agree_with_the_summary():
 def test_the_new_strings_are_in_no_other_data_file():
     mine = set(NEW)
     for L in (5906, 5907):
-        pat = re.compile("(?<![0-9])[1-7]{%d}(?![0-9])" % L)
+        pat = SS.Runs(L)
         for p in sorted((ROOT / "data").rglob("*")):
             if p.is_file() and DATA not in p.parents:
                 for t in SS.texts(p, DATA):

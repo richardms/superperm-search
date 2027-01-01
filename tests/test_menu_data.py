@@ -5,7 +5,6 @@ import hashlib
 import json
 import lzma
 import random
-import re
 import sys
 from pathlib import Path
 
@@ -63,7 +62,7 @@ def test_the_new_strings_are_superpermutations_in_canonical_form():
 
 def test_the_new_strings_are_in_no_other_data_file():
     new = set(NEW)
-    pats = [re.compile("(?<![0-9])[1-7]{%d}(?![0-9])" % L) for L in sorted({len(k) for k in NEW})]
+    pats = [SS.Runs(L) for L in sorted({len(k) for k in NEW})]
     for p in sorted((ROOT / "data").rglob("*")):
         if p.is_file() and DATA not in p.parents:
             for t in SS.texts(p, DATA):   # lines of data/corpus gathered from here later do not count
@@ -99,7 +98,7 @@ def test_every_finish_builds_its_string_and_every_new_string_has_its_finish():
     for name, ks in held.items():   # the file named holds the class (in some labelling and direction)
         there = set()
         for L in {len(k) for k in ks}:
-            pat = re.compile("(?<![0-9])[1-7]{%d}(?![0-9])" % L)
+            pat = SS.Runs(L)
             there |= {N.canon(w) for t in SS.texts(ROOT / name) for w in set(pat.findall(t)) if len(set(w)) == 7}
         assert ks <= there, name
 

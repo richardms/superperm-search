@@ -5,10 +5,7 @@ from __future__ import annotations
 import collections
 import gzip
 import json
-import lzma
-import re
 import sys
-import zipfile
 from pathlib import Path
 
 import pytest
@@ -20,6 +17,7 @@ sys.path.insert(0, str(ROOT / "experiments" / "region_control"))
 sys.path.insert(0, str(ROOT / "experiments" / "region_walk"))
 
 import family_relink as fam  # noqa: E402
+import stored_strings as SS  # noqa: E402
 import region  # noqa: E402
 import region_novel as novel  # noqa: E402
 
@@ -136,32 +134,19 @@ def test_a_few_regions_replay(keys, pub, runs):
 
 def stored(length, paths):
     """Canonical forms of every word of `length` digits 1-7 written out in these files (gzip unpacked)."""
-    pat = re.compile("(?<![1-9])[1-7]{%d}(?![1-9])" % length)
+    pat = SS.Runs(length)
     keys = set()
     for path in paths:
         op = gzip.open if path.suffix == ".gz" else open
         with op(path, "rt") as fh:
             for line in fh:
-                keys.update(novel.canon(w) for w in pat.findall(line))
+                keys.update(novel.canon(w) for w in pat.findall(line.replace("0", " ")))
     return keys
 
 
 def named_in_data(names):
     """Which of these short names a file of data/ holds, other than this run's own files (gzip, xz, npz unpacked)."""
-    seen = set()
-    for p in sorted((ROOT / "data").rglob("*")):
-        if not p.is_file() or p in OUTS:
-            continue
-        raw = [p.read_bytes()]
-        if p.suffix == ".gz":
-            raw = [gzip.decompress(raw[0])]
-        elif p.suffix == ".xz":
-            raw = [lzma.decompress(raw[0])]
-        elif p.suffix == ".npz":
-            with zipfile.ZipFile(p) as z:
-                raw = [z.read(m) for m in z.namelist()]
-        seen |= {n for n in names for b in raw if n.encode() in b or n.encode("utf-32-le") in b}
-    return seen
+    return SS.named(names, skip=OUTS)
 
 
 def test_every_class_of_5906_found_is_checked_against_the_data(keys, runs, summary):

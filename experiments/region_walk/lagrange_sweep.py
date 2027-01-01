@@ -100,14 +100,13 @@ class Reach:
                 succ.append(sa)
         rows, who = [], []
         if succ:
-            SUCC = np.stack(succ)
+            SUCC = N.by_step(succ)
             self.pis = list(itertools.permutations(range(self.n)))
             for k, pi in enumerate(self.pis):
                 A = P.apply(np.argsort(pi))
-                bad = SUCC[:, A[a]] != A[b][None, :]
-                sel = np.nonzero(bad.sum(1) <= limit)[0]
+                sel, bad = N.broken_steps(SUCC, A[a], A[b], limit)
                 if sel.size:
-                    rows.append(np.packbits(bad[sel], axis=1))
+                    rows.append(np.packbits(bad, axis=1))
                     who += [(k, int(j)) for j in sel]
         self.bits = np.concatenate(rows) if rows else np.zeros((0, (len(route) + 6) // 8), dtype=np.uint8)
         self.who = who

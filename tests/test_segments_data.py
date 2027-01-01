@@ -2,7 +2,6 @@
 import collections
 import json
 import lzma
-import re
 import sys
 from pathlib import Path
 
@@ -148,6 +147,6 @@ def test_new_strings_are_in_no_other_data_file():
             continue
         for t in SS.texts(p, DATA):
             for L in {len(c) for c in mine}:
-                for w in set(re.findall("(?<![0-9])[1-7]{%d}(?![0-9])" % L, t)):
+                for w in set(SS.Runs(L).findall(t)):
                     if len(set(w)) == 7:
                         assert N.canon(w) not in mine, p

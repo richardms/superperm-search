@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 import lzma
-import re
 import sys
 from pathlib import Path
 
@@ -60,7 +59,7 @@ def string_of(row):
     """The string of a start, as the runs had it (its canonical form): the K-th word of L letters 1 to 7 in the
     texts of the file named in held_at, which holds its class."""
     f, L, k = row["held_at"]
-    pat = re.compile(r"(?<![0-9])[1-7]{5909,5911}(?![0-9])")
+    pat = SS.Runs(5909, 5911)
     j = 0
     for t in SS.texts(ROOT / f):
         for w in pat.findall(t):

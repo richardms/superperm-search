@@ -14,11 +14,9 @@ import functools
 import json
 import lzma
 import random
-import re
 import sys
 from pathlib import Path
 
-import numpy as np
 import pytest
 
 pytest.importorskip("pysat")
@@ -34,6 +32,7 @@ import price_walk as PW  # noqa: E402
 import region as R  # noqa: E402
 import region_novel as N  # noqa: E402
 import stored_strings as SS  # noqa: E402
+from readings import invariant  # noqa: E402
 
 SUMMARY = json.loads((DATA / "low_m_summary.json").read_text())
 SWEEPS = [json.loads(x) for x in lzma.open(DATA / "sweeps.jsonl.xz", "rt")]
@@ -43,14 +42,14 @@ NEW = lzma.open(DATA / "new_strings.txt.xz", "rt").read().split()
 NEW_SET = frozenset(NEW)
 NB = R.neighbours(7)
 CYCLES = sorted(NB)
-RUN = re.compile(r"(?<![0-9])[1-7]{5905,5914}(?![0-9])")
+RUN = SS.Runs(5905, 5914)
 BY_NAME = {w["walk"]: w for w in WALKS}
 
 
 @functools.lru_cache(maxsize=None)
 def words_of(f, n):
     """The words of exactly n digits 1 to 7 in the texts of a data file, in order."""
-    pat = re.compile(r"(?<![0-9])[1-7]{%d}(?![0-9])" % n)
+    pat = SS.Runs(n)
     return tuple(w for t in SS.texts(ROOT / f) for w in pat.findall(t))
 
 
@@ -98,18 +97,6 @@ def pure_loops(w):
             k = rest.index(min(rest))
             steps[p[0] + rest[k:] + rest[:k]] += 1
     return sum(1 for v in steps.values() if v == 6)
-
-
-def invariant(w):
-    """A fingerprint that renaming and reversal keep: the length and the gaps between the windows of seven different
-    letters, in order (the smaller of the two readings)."""
-    a = np.frombuffer(w.encode(), dtype=np.uint8).astype(np.int64) - 49
-    win = np.lib.stride_tricks.sliding_window_view(a, 7)
-    mask = np.zeros(len(win), dtype=np.int64)
-    for i in range(7):
-        mask |= 1 << win[:, i]
-    g = np.diff(np.nonzero(mask == 127)[0]).astype(np.uint8).tobytes()
-    return len(w), min(g, g[::-1])
 
 
 def outside_kept(route: list, free: set, s: str) -> bool:

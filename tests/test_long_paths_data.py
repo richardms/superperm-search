@@ -36,8 +36,7 @@ def stored(request):
     return head, [json.loads(x) for x in raw.decode().splitlines()]
 
 
-def value(text):
-    rows = parse(text)
+def value(text, rows):
     return sum(d - 5 for d, _ in rows) - 5 * text.count("[4321]")
 
 
@@ -67,14 +66,16 @@ def test_lines_are_main_paths_of_the_make(stored):
     _, lines = stored
     texts = [r["route"] for r in lines]
     assert len(set(texts)) == len(texts)
-    assert texts == sorted(texts, key=lambda t: (len(parse(t)), t))
+    order = [(r["rows"], r["route"]) for r in lines]      # the number of rows is checked below
+    assert order == sorted(order)
     for r in lines:
         t = r["route"]
+        back, rows = mirror(t), parse(t)
         assert set(t) <= set("643[]21")
         assert t.replace("[4321]", "").isdigit() and set(t.replace("[4321]", "")) <= set("643")
-        assert len(parse(t)) == r["rows"] and value(t) == r["value"] and r["value"] in (20, 25)
-        assert (mirror(t) == t) == r["palindrome"]
-        assert mirror(t) >= t
+        assert len(rows) == r["rows"] and value(t, rows) == r["value"] and r["value"] in (20, 25)
+        assert (back == t) == r["palindrome"]
+        assert back >= t
 
 
 def test_samples_pass_the_first_test_and_are_dead(stored):

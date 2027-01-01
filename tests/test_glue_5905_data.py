@@ -76,7 +76,7 @@ def works(p):
 @functools.lru_cache(maxsize=None)
 def words_of(f, n):
     """The words of n letters 1 to 7 in the texts of a data file, in order."""
-    pat = re.compile(r"(?<![0-9])[1-7]{%d}(?![0-9])" % n)
+    pat = SS.Runs(n)
     return tuple(w for t in SS.texts(ROOT / f) for w in pat.findall(t))
 
 
@@ -159,7 +159,7 @@ def test_no_stored_main_path_of_5906_of_the_pantone_side_is_left_out():
     folders = SUMMARY["pantone_word_folders"]
     assert folders and not any(f.startswith("data/corpus") for f in folders)
     idents = {extend.ident(w["route"]) for w in WORDS}
-    pat = re.compile(r"(?<![0-9])[1-7]{5906}(?![0-9])")
+    pat = SS.Runs(5906)
     seen = 0
     for f in folders:
         for p in sorted((ROOT / f).rglob("*")):

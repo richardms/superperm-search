@@ -70,7 +70,7 @@ def census(s):
 @functools.lru_cache(maxsize=None)
 def words_of(f, L):
     """The words of L letters 1 to 7 in the texts of a data file, in order."""
-    pat = re.compile(r"(?<![0-9])[1-7]{%d}(?![0-9])" % L)
+    pat = SS.Runs(L)
     return tuple(w for t in SS.texts(ROOT / f) for w in pat.findall(t))
 
 
@@ -84,7 +84,7 @@ def string_of(row):
 def words():
     """The words of 5,905 to 5,916 letters in every other file of data/, read once (`SS.texts(p, DATA)`: lines of
     data/corpus gathered from data/other_spelling do not count)."""
-    pat = re.compile(r"(?<![0-9])[1-7]{5905,5916}(?![0-9])")
+    pat = SS.Runs(5905, 5916)
     out = collections.defaultdict(set)
     for p in sorted((ROOT / "data").rglob("*")):
         if p.is_file() and DATA not in p.parents:
@@ -271,6 +271,7 @@ def test_the_working_main_paths_stored_elsewhere_are_marked():
         if "stored_in" in p:
             assert all((ROOT / f).is_file() for f in p["stored_in"]), p["route"]
     mine = {extend.ident(p["route"]): p.get("stored_in", []) for p in PATHS}
+    ms = {M_of(p["route"]) for p in PATHS}
     seen = 0
     files = [ROOT / f for f in scan["main_path_files"]]
     assert files and all(f.is_file() and DATA not in f.parents for f in files)
@@ -280,6 +281,9 @@ def test_the_working_main_paths_stored_elsewhere_are_marked():
             r = json.loads(x)
             if isinstance(r, dict) and isinstance(r.get("route"), str) and "[" in r["route"]:
                 try:
+                    if M_of(r["route"]) not in ms:  # another number of 1-cycles: none of mine, without laying it
+                        seen += 1
+                        continue
                     k = extend.ident(r["route"])
                 except Exception:  # not a main path of seven symbols
                     continue

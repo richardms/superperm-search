@@ -10,7 +10,6 @@ import hashlib
 import inspect
 import json
 import lzma
-import re
 import statistics
 import sys
 from pathlib import Path
@@ -95,7 +94,7 @@ def fingerprints():
 def scan():
     """The strings of 5,905 to 5,908 letters in each of the repository's other data files (as `stored_strings`
     reads them), but for the corpus's copies of this folder's strings."""
-    pat = re.compile("(?<![0-9])[1-7]{5905,5908}(?![0-9])")
+    pat = SS.Runs(5905, 5908)
     return {p: {w for t in SS.texts(p, DATA) for w in pat.findall(t)}
             for p in sorted((ROOT / "data").rglob("*")) if p.is_file() and not p.is_relative_to(DATA)}
 

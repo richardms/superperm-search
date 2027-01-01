@@ -80,7 +80,7 @@ def built():
 @functools.lru_cache(maxsize=None)
 def words_of(f, n):
     """The words of n letters 1 to 7 in the texts of a data file, in order."""
-    pat = re.compile(r"(?<![0-9])[1-7]{%d}(?![0-9])" % n)
+    pat = SS.Runs(n)
     return tuple(w for t in SS.texts(ROOT / f) for w in pat.findall(t))
 
 
@@ -94,7 +94,7 @@ def class_of(at):
 def stored(n):
     """The classes of n letters in every other file of data/ (`SS.texts(p, DATA)`: lines of data/corpus gathered from
     data/walk_down do not count)."""
-    pat = re.compile(r"(?<![0-9])[1-7]{%d}(?![0-9])" % n)
+    pat = SS.Runs(n)
     out = set()
     for p in sorted((ROOT / "data").rglob("*")):
         if p.is_file() and DATA not in p.parents:
@@ -138,7 +138,7 @@ def test_no_stored_main_path_at_the_edge_is_left_out():
     seen = 0
     for name, (n, lo, hi) in EDGE.items():
         idents = {extend.ident(s["route"]) for s in starts_of(name)}
-        pat = re.compile(r"(?<![0-9])[1-7]{%d}(?![0-9])" % n)
+        pat = SS.Runs(n)
         for f in folders:
             for p in sorted((ROOT / f).rglob("*")):
                 if not p.is_file():

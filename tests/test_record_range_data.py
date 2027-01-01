@@ -252,10 +252,19 @@ def test_the_main_paths_of_the_stored_strings_of_5906(data):
     for r in rows:
         k = lay(r["route"], 7)
         assert k is not None and len(k.cycles) == r["M"] == cycles(TOKEN.findall(r["route"]))
-    now = SS.stored(5906, 7, ROOT)
-    assert len(now) >= s["classes"]
-    read = {got[0] for got in map(G.main_path_of, now) if got}
-    assert {r["route"] for r in rows} <= read
+    held, now, left = [], set(), {r["route"] for r in rows}
+    for p in sorted((ROOT / "data").rglob("*")):
+        if p.is_file():
+            held.append({N.canon(w) for t in SS.texts(p) for w in SS.Runs(5906).findall(t) if len(set(w)) == 7})
+    for words in sorted(held, key=len):  # the big files are later ones: stop when every main path has been read
+        if not left and len(now) >= s["classes"]:
+            break
+        for k in sorted(words - now):
+            if N.is_superpermutation(k, 7):
+                now.add(k)
+                got = G.main_path_of(k)
+                left.discard(got and got[0])
+    assert not left and len(now) >= s["classes"]
 
 
 def test_the_smallest_shorter_end_replacements_again(data):

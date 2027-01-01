@@ -25,9 +25,8 @@ def route_to_string(route, n: int = 7) -> str:
         return ""
     perms = all_perms(n)
     steps = overlap_graph(n)[route[:-1], route[1:]]
-    pieces = [perms[route[0]]]
-    pieces += [perms[b, n - k:] for b, k in zip(route[1:], steps)]
-    return unparse(np.concatenate(pieces))
+    added = np.arange(n) >= n - steps[:, None].astype(np.int64)  # the letters each step appends
+    return unparse(np.concatenate([perms[route[0]], perms[route[1:]][added]]))
 
 
 def string_to_route(string: str, n: int = 7) -> np.ndarray:

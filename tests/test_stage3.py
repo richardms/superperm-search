@@ -56,6 +56,8 @@ def test_finds_the_optimum_for_n4():
         ann.step()
         if i % 500 == 499:
             ann.restart()
+        if ann.best_length == 33:      # nothing shorter exists
+            break
     assert ann.best_length == 33 and evaluate(ann.best_string(), 4).valid
 
 

@@ -15,7 +15,6 @@ import hashlib
 import json
 import lzma
 import random
-import re
 import sys
 from pathlib import Path
 
@@ -41,7 +40,7 @@ DATA = ROOT / "data" / "band"
 NB = R.neighbours(7)
 CYCLES = sorted(NB)
 COUNTS = ("L", "X", "Y", "w3", "w4", "more")
-PAT = re.compile(r"(?<![0-9])[1-7]{5905,5999}(?![0-9])")
+PAT = SS.Runs(5905, 5999)
 
 
 def sha(k):
@@ -299,7 +298,7 @@ def test_the_band_was_empty_before(data):
     ms = collections.defaultdict(dict)
     for s in summary["sources"]:
         for t in SS.texts(ROOT / s["path"], DATA):
-            for w in re.findall(r"(?<![0-9])[1-7]{5905,5912}(?![0-9])", t):
+            for w in SS.Runs(5905, 5912).findall(t):
                 k = N.canon(w)
                 if N.is_superpermutation(k, 7) and k not in ms[len(k)]:
                     ms[len(k)][k] = (m_of(k), m_of(k[::-1]))
@@ -343,15 +342,14 @@ def test_the_new_strings(data, replay):
         assert x["never"] == H.never_hopping(k, 7) and x["hops"] == H.hop_counts(k, 7)
         assert x["M_backwards"] == m_of(k[::-1]) and x["tight"] == (R.string_of(R.route_of(k, 7)) == k)
         assert x["side"] == summary["runs"][x["run"]]["side"]
+    known = set(new)
     for p in sorted((ROOT / "data").rglob("*")):
         if not p.is_file() or p.is_relative_to(DATA):
             continue
-        raw = SS.contents(p, DATA)
-        raw = gzip.decompress(raw) if p.suffix == ".gz" else lzma.decompress(raw) if p.suffix == ".xz" else raw
-        assert not any(n.encode() in raw for n in names), p
+        assert not any(SS.names_in(raw, names) for raw in SS.unpacked(p, SS.contents(p, DATA))), p
         for t in SS.texts(p, DATA):
             for w in PAT.findall(t):
-                assert N.canon(w) not in set(new), p
+                assert N.canon(w) not in known, p
 
 
 def test_some_regions_decided_again(data, replay):

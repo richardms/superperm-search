@@ -110,7 +110,7 @@ def profiles():
 @functools.lru_cache(maxsize=None)
 def stored(length):
     """Every stored class of that length outside this note's folder."""
-    pat = re.compile(r"(?<![0-9])[1-7]{%d}(?![0-9])" % length)
+    pat = SS.Runs(length)
     out = set()
     for p in sorted((ROOT / "data").rglob("*")):
         if p.is_file() and DATA not in p.parents:
@@ -121,7 +121,7 @@ def stored(length):
 
 @functools.lru_cache(maxsize=None)
 def words_of(f, n):
-    pat = re.compile(r"(?<![0-9])[1-7]{%d}(?![0-9])" % n)
+    pat = SS.Runs(n)
     return tuple(w for t in SS.texts(ROOT / f, DATA) for w in pat.findall(t))
 
 

@@ -9,11 +9,8 @@ import gzip
 import hashlib
 import io
 import json
-import lzma
-import re
 import statistics
 import sys
-import zipfile
 from pathlib import Path
 
 import pytest
@@ -116,30 +113,17 @@ def test_quick_walks_come_out_again():
 
 
 def stored(length, paths):
-    pat = re.compile("(?<![1-9])[1-7]{%d}(?![1-9])" % length)
+    pat = SS.Runs(length)
     keys = set()
     for path in paths:
         for t in SS.texts(Path(path), DATA):  # but for the corpus's copies of this folder's strings
-            keys.update(walk.canon(w) for w in pat.findall(t))
+            keys.update(walk.canon(w) for w in pat.findall(t.replace("0", " ")))
     return keys
 
 
 def named_in_data(names):
     """Which of these short names any file of data/ outside this folder holds (gzip, xz and npz files unpacked)."""
-    seen = set()
-    for p in sorted((ROOT / "data").rglob("*")):
-        if not p.is_file() or p.is_relative_to(DATA):
-            continue
-        raw = [SS.contents(p, DATA)]
-        if p.suffix == ".gz":
-            raw = [gzip.decompress(raw[0])]
-        elif p.suffix == ".xz":
-            raw = [lzma.decompress(raw[0])]
-        elif p.suffix == ".npz":
-            with zipfile.ZipFile(p) as z:
-                raw = [z.read(m) for m in z.namelist()]
-        seen |= {n for n in names for b in raw if n.encode() in b or n.encode("utf-32-le") in b}
-    return seen
+    return SS.named(names, DATA)
 
 
 def test_the_seven_symbol_strings_the_walks_met_are_counted_right():

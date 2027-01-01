@@ -28,6 +28,7 @@ to HI (`chosen`), workers by their place modulo WORKERS.
 from __future__ import annotations
 
 import collections
+import functools
 import gzip
 import hashlib
 import json
@@ -55,7 +56,12 @@ def sha(key: str) -> str:
 
 def published(root: Path = ROOT) -> list:
     """The canonical forms of the 98 published classes of 5,905, sorted by their sha256, each rebuilt from its main
-    path and finish and checked against its name."""
+    path and finish and checked against its name (once in a run)."""
+    return list(_published(root))
+
+
+@functools.lru_cache(maxsize=None)
+def _published(root: Path) -> tuple:
     from superperm.routes import build_string
 
     out = {}
@@ -68,7 +74,7 @@ def published(root: Path = ROOT) -> list:
             out.setdefault(fp, N.canon(w))
     keys = sorted(out.values(), key=lambda k: hashlib.sha256(k.encode()).hexdigest())
     assert len(keys) == 98
-    return keys
+    return tuple(keys)
 
 
 def greedy_cover(steps: list) -> list:

@@ -17,11 +17,9 @@ import hashlib
 import json
 import lzma
 import random
-import re
 import sys
 from pathlib import Path
 
-import numpy as np
 import pytest
 
 pytest.importorskip("pysat")
@@ -37,6 +35,7 @@ import price_walk as PW  # noqa: E402
 import region as R  # noqa: E402
 import region_novel as N  # noqa: E402
 import stored_strings as SS  # noqa: E402
+from readings import invariant, reading  # noqa: E402
 
 SUMMARY = json.loads((DATA / "every_m_summary.json").read_text())
 # what data/ held beside this note's folder when the note was packed; later notes write folders of their own, and their
@@ -60,15 +59,14 @@ NEW = lzma.open(DATA / "new_strings.txt.xz", "rt").read().split()
 NEW_SET = frozenset(NEW)
 NB = R.neighbours(7)
 CYCLES = sorted(NB)
-RUN = re.compile(r"(?<![0-9])[1-7]{5905,6500}(?![0-9])")
+RUN = SS.Runs(5905, 6500)
 BY_NAME = {w["walk"]: w for w in WALKS}
-POW = 8 ** np.arange(7, dtype=np.int64)
 
 
 @functools.lru_cache(maxsize=None)
 def words_of(f, n):
     """The words of exactly n digits 1 to 7 in the texts of a data file, in order."""
-    pat = re.compile(r"(?<![0-9])[1-7]{%d}(?![0-9])" % n)
+    pat = SS.Runs(n)
     return tuple(w for t in SS.texts(ROOT / f) for w in pat.findall(t))
 
 
@@ -101,27 +99,6 @@ def settled(s):
     return route
 
 
-def reading(w):
-    """(number of different permutations, pure loops) of one reading of a word: the windows of seven different
-    letters in order of first visits, and the 2-cycles all six of whose two-letter steps are taken."""
-    a = np.frombuffer(w.encode(), dtype=np.uint8).astype(np.int64) - 49
-    win = np.lib.stride_tricks.sliding_window_view(a, 7)
-    mask = np.zeros(len(win), dtype=np.int64)
-    for i in range(7):
-        mask |= 1 << win[:, i]
-    pos = np.nonzero(mask == 127)[0]
-    _, first = np.unique(win[pos] @ POW, return_index=True)
-    fpos = pos[np.sort(first)]
-    p = win[fpos]
-    step = (np.diff(fpos) == 2) & (p[1:, 5] == p[:-1, 1]) & (p[1:, 6] == p[:-1, 0])
-    p = p[np.nonzero(step)[0]]
-    rest = p[:, 1:]
-    k = np.argmin(rest, axis=1)
-    rest = np.take_along_axis(rest, (k[:, None] + np.arange(6)[None, :]) % 6, axis=1)
-    _, cnt = np.unique(p[:, 0] * 8 ** 6 + rest @ POW[:6], return_counts=True)
-    return len(first), int((cnt == 6).sum())
-
-
 def pure_loops(w):
     """The same count the slow way, to check `reading`."""
     first, seen = [], set()
@@ -139,6 +116,7 @@ def pure_loops(w):
     return sum(1 for v in steps.values() if v == 6)
 
 
+@functools.lru_cache(maxsize=None)
 def ms_of(w):
     """The M of both readings of a superpermutation, or None if w is not one."""
     n, x = reading(w)
@@ -177,18 +155,6 @@ def stored():
                     for m in ms or ():
                         best[m] = min(best.get(m, 10 ** 9), len(w))
     return best, like
-
-
-def invariant(w):
-    """A fingerprint that renaming and reversal keep: the gaps between the windows of seven different letters, in
-    order (the smaller of the two readings)."""
-    a = np.frombuffer(w.encode(), dtype=np.uint8).astype(np.int64) - 49
-    win = np.lib.stride_tricks.sliding_window_view(a, 7)
-    mask = np.zeros(len(win), dtype=np.int64)
-    for i in range(7):
-        mask |= 1 << win[:, i]
-    g = np.diff(np.nonzero(mask == 127)[0]).astype(np.uint8).tobytes()
-    return min(g, g[::-1])
 
 
 def test_the_pure_loop_count_agrees_with_the_slow_one():

@@ -14,9 +14,7 @@ import hashlib
 import json
 import lzma
 import random
-import re
 import sys
-import zipfile
 from pathlib import Path
 
 import pytest
@@ -193,20 +191,7 @@ def test_what_the_walks_did(summary, strings):
 
 def named_in_data(names: set) -> set:
     """Which of these short names a data file other than this note's holds (gzip, xz and npz unpacked)."""
-    seen = set()
-    for p in sorted((ROOT / "data").rglob("*")):
-        if not p.is_file() or p.is_relative_to(DATA):
-            continue
-        raw = [SS.contents(p, DATA)]
-        if p.suffix == ".gz":
-            raw = [gzip.decompress(raw[0])]
-        elif p.suffix == ".xz":
-            raw = [lzma.decompress(raw[0])]
-        elif p.suffix == ".npz":
-            with zipfile.ZipFile(p) as z:
-                raw = [z.read(m) for m in z.namelist()]
-        seen |= {n for n in names for b in raw if n.encode() in b or n.encode("utf-32-le") in b}
-    return seen
+    return SS.named(names, DATA)
 
 
 @pytest.fixture(scope="module")
@@ -214,7 +199,7 @@ def scan(new):
     """The classes of the new strings' lengths that each other data file writes out (as `stored_strings` reads it),
     but for the corpus's copies of this folder's strings."""
     lengths = sorted({len(k) for k in new})
-    pat = re.compile("(?<![0-9])[1-7]{%d,%d}(?![0-9])" % (lengths[0], lengths[-1]))
+    pat = SS.Runs(lengths[0], lengths[-1])
     out = {}
     for p in sorted((ROOT / "data").rglob("*")):
         if p.is_file() and not p.is_relative_to(DATA):

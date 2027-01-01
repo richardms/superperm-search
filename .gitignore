@@ -4,3 +4,4 @@ __pycache__/
 .venv/
 results/
 experiments/word_model_n6/out/
+test_results/
