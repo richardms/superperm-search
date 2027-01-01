@@ -799,10 +799,10 @@ def check_random(seed, trees, moves, twin_trees, main_twin_trees=1):
 
 def known_strings(full):
     files = sorted((DATA / "known" / "5905").glob("*.txt"))
-    files += [DATA / "corpus" / "strings_5905.txt", DATA / "corpus" / "strings_5906.txt",
-              DATA / "known" / "egan_7_5906_all83.txt"]
+    first = DATA / "corpus" / "first_corpus"
+    files += [first / "strings_5905.txt", first / "strings_5906.txt", DATA / "known" / "egan_7_5906_all83.txt"]
     if full:
-        files += [DATA / "corpus" / "strings_5907.txt", DATA / "corpus" / "strings_5908.txt"]
+        files += [first / "strings_5907.txt", first / "strings_5908.txt"]
         files += [DATA / "known" / name for name in ("5907-jupiter.txt", "5908-egan.txt",
                                                       "5912-derived-from-872.txt", "5913-palindromic.txt")]
     seen = set()

@@ -127,7 +127,7 @@ def six_symbol_degrees(path=SIX) -> dict:
 
 if __name__ == "__main__":
     corpus = collections.Counter()
-    for line in open(ROOT / "data" / "corpus" / "corpus.jsonl"):
+    for line in open(ROOT / "data" / "corpus" / "first_corpus" / "corpus.jsonl"):
         r = json.loads(line)
         if r.get("length") == 5907 and r.get("kernel") == "66666-66666-66666-66666":
             corpus[counts("66666[4321]66666[4321]66666[4321]66666", r["two_cycles"])["whole_block_loops"]] += 1

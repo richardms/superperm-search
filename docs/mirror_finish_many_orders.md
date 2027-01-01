@@ -13,7 +13,7 @@ direction. A string of 5,907 on a 20-row main path walks 140 2-cycles.
 ## Summary
 
 - **The corpus's own main path has a great many mirror-symmetric finishes, found with many random orders of
-  the search.** The corpus (`data/corpus/strings_5907.txt`) holds 1,410 strings of 5,907, all on the main
+  the search.** The corpus (`data/corpus/first_corpus/strings_5907.txt`) holds 1,410 strings of 5,907, all on the main
   path `66666[4321]66666[4321]66666[4321]66666`. They were made by a walk in small steps from one known finish,
   and the census shows it: they are one group of near relatives. The mirror search with two barred symbols
   finishes the same main path from nothing in about a million steps (3 seconds), in about one run of four.

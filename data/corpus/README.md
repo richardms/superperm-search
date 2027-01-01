@@ -31,17 +31,24 @@ another string of Teodorescu's, [W-0394](https://superpermutations.com/w/W-0394)
 
 There are two parts:
 
-- **The first part**: 7,682 strings of seven symbols up to 5,912 letters, as text, gathered until 28 December.
-  `index.jsonl` has one line for each of them.
+- **The [first part](#the-first-part)**: 7,682 strings of seven symbols up to 5,912 letters, as text, gathered until
+  28 December 2026 and closed since. They are in `first_corpus/` and `gathered/`, and `index.jsonl` has one line for each.
 - **The [packed part](#the-packed-part)**: everything since, and the longer strings and the swap variants left out before.
   One packed file for each technique in `n7/`, `n8/`, `n9/`, `n10/` and `n11/`, listed in `collections.json`.
+
+So no file `strings_<length>.txt` here holds all strings of its length: as text those of 5,906 letters alone would take
+512 MB, and GitHub refuses files over 100 MB. This writes out every string of one length, from both parts:
+
+```
+python experiments/gather_corpus/bulk.py length 5905 > strings_5905.txt
+```
 
 # The first part
 
 | Files | Strings | What |
 |---|---|---|
-| `strings_<length>.txt`, `corpus.jsonl`, `kernels.jsonl` | 2,876 | The first corpus, made by `superperm/corpus.py` on 6 and 7 December 2026 from published strings. Older tools and tests read these files as they are, so nothing was added to them |
-| `gathered/strings_<length>.txt` | 4,806 | Every string our later experiments found, up to 5,910 characters: 3,402 gathered on 26 December 2026 and 1,404 on 28 December by `experiments/gather_corpus/gather.py`. New ones go at the end of a file, so line numbers stay good |
+| `first_corpus/strings_<length>.txt`, `first_corpus/corpus.jsonl`, `first_corpus/kernels.jsonl` | 2,876 | The first corpus, made by `superperm/corpus.py` on 6 and 7 December 2026 from published strings. Older tools and tests read these files as they are, so nothing was added to them |
+| `gathered/strings_<length>.txt` | 4,806 | Every string our later experiments found, up to 5,910 characters: 3,402 gathered on 26 December 2026 and 1,404 on 28 December by `experiments/gather_corpus/gather.py`. New strings go into the packed part, so line numbers stay good |
 
 The five gathered strings of 5,905 are published ones that the annealer
 came back to.
@@ -185,7 +192,7 @@ in the [Superpermutation Almanac](https://superpermutations.com) (both read on 3
 | 9 | `plan_sampler` | Annealing over plans of Pantone's construction with the joining inside. Ties the record. The two plans are those of the published strings of this length (W-0270 and others on the Superpermutation Almanac, CC BY 4.0), the joinings are ours | [355](https://github.com/richardms/superperm-search/issues/355) | 408,689 | 27 |  | near relative |
 | 10 | `two_long_exchanges` | Two long exchanges and many free ones on a regular plan of Pantone's construction, then an exact search for the joining, with the hook learned from Andrei Teodorescu's W-0512 (Superpermutation Almanac, CC BY 4.0). Ties the record. 12 of the plans differ from that of W-0512 in 40 to 60 of 5,040 rows, 8 stand on the other regular plan, the one under W-0505 | [357](https://github.com/richardms/superperm-search/issues/357) | 4,034,841 | 20 |  | new |
 | 10 | `known_plans_with_a_hook` | The plans of three published strings (W-0512 by Andrei Teodorescu, W-0483 by Bruno Bucciotti, CC BY 4.0, and our W-0505) joined anew, with a hook. Ties the record | [357](https://github.com/richardms/superperm-search/issues/357) | 4,034,841 | 3 |  | near relative |
-| 11 | `one_long_chain` | One long closed chain of links through eleven large groups of walks of a regular plan of Pantone's construction, small exchanges after it and hundreds of free ones, then an exact search for the joining. Ties the record. The regular plan is the one under Andrei Teodorescu's W-0394 (Superpermutation Almanac, CC BY 4.0), the record W-0439 stands on another one. Each of these plans differs from that of W-0394 in more than 2,000 of 40,320 rows | [357](https://github.com/richardms/superperm-search/issues/357) | 43,929,494 | 30 |  | new |
+| 11 | `one_long_chain` | One long closed chain of links through eleven large groups of walks of a regular plan of Pantone's construction, small exchanges after it and hundreds of free ones, then an exact search for the joining. Ties the record. The regular plan is the one under Andrei Teodorescu's W-0394 (Superpermutation Almanac, CC BY 4.0), the record W-0439 is built in the same way. Each of these plans differs from that of W-0394 in more than 2,000 of 40,320 rows | [357](https://github.com/richardms/superperm-search/issues/357) | 43,929,494 | 30 |  | new |
 
 The packed files:
 

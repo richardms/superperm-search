@@ -35,7 +35,7 @@ def test_rule_explains_the_5908_string():
 def test_best_rule_excludes_illegal_hops():
     from read_rules import best_rule, parents
 
-    path = ROOT / "data/corpus/strings_5906.txt"
+    path = ROOT / "data/corpus/first_corpus/strings_5906.txt"
     for line in path.read_text().splitlines():
         text, loops = decode(line, 7)
         if text == "666646646636636646646666":

@@ -48,7 +48,7 @@ def greedy(fixed, pools):
 
 
 def known_tree(loops):
-    corpus = Path(__file__).resolve().parents[2] / "data/corpus/strings_5905.txt"
+    corpus = Path(__file__).resolve().parents[2] / "data/corpus/first_corpus/strings_5905.txt"
     word = corpus.read_text().split()[0]
     order = ex.Order(ex.order_from_string(word, 7))
     assert order.is_tree() and order.length == len(word) == 5905

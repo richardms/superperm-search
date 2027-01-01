@@ -2,7 +2,7 @@
 
 **Research report · Updated 24 December 2026 · Computer-assisted necessary conditions**
 
-The [project corpus](../../data/corpus/strings_5905.txt) contains two words of length 5,905. Each contains all 5,040 permutations. Can we save one more character?
+The [project corpus](../../data/corpus/first_corpus/strings_5905.txt) contains two words of length 5,905. Each contains all 5,040 permutations. Can we save one more character?
 
 **If the minimum is 5,904, a shortest order chosen to maximise one-letter shifts has at most eight non-pure closed pieces. If it has eight, at least seven must be complete.** This leaves two families at that ceiling.
 

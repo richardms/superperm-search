@@ -14,6 +14,7 @@ their strings are stored nowhere else; 300,000 more strings would add hours to t
 read:   from bulk import strings            for each (technique, string) of n symbols: strings(7), strings(8, ["..."])
 usage:  bulk.py list                        what is there
         bulk.py show N TECHNIQUE            the strings on standard output
+        bulk.py length L                    every string of L letters in the whole corpus, the first part included
         bulk.py check [N]                   check every string again (all permutations, canonical, named, no doubles)
         bulk.py build --files DIR [--public TSV]
                                             pack what stands in COLLECTIONS and is not packed yet
@@ -144,8 +145,8 @@ COLLECTIONS = [
     C(11, "one_long_chain", "One long closed chain of links through eleven large groups of walks of a regular plan of "
       "Pantone's construction, small exchanges after it and hundreds of free ones, then an exact search for the "
       "joining. Ties the record. The regular plan is the one under Andrei Teodorescu's W-0394 (Superpermutation "
-      "Almanac, CC BY 4.0), the record W-0439 stands on another one. Each of these plans differs from that of W-0394 "
-      "in more than 2,000 of 40,320 rows", [357], "2027-01-01", "new",
+      "Almanac, CC BY 4.0), the record W-0439 is built in the same way. Each of these plans differs from that of "
+      "W-0394 in more than 2,000 of 40,320 rows", [357], "2027-01-01", "new",
       ["pf:new_strings_2027-01-01/n11_43929494_corpus_issue357.tar"]),
 ]
 
@@ -236,7 +237,9 @@ def windows(s: str, n: int) -> tuple[np.ndarray, np.ndarray]:
     a = np.frombuffer(s.encode(), np.uint8) - 49
     a[a == ord("A") - 49] = 9
     a[a == ord("B") - 49] = 10
-    bit = (1 << np.arange(n)).astype(np.uint16)[a]
+    bit = np.zeros(256, np.uint16)                          # none for a letter that is no symbol
+    bit[:n] = 1 << np.arange(n)
+    bit = bit[a]
     m = len(a) - n + 1
     code, bits = np.zeros(m, np.int64), np.zeros(m, np.uint16)
     for k in range(n):
@@ -373,6 +376,15 @@ def strings(n: int, techniques=None):
                 yield c["technique"], s
 
 
+def of_length(length: int):
+    """Every string of this many letters in the whole corpus, in canonical form: the first part, then the packed one."""
+    from gather import read_index
+    yield from (e["string"] for e in read_index() if e["length"] == length)
+    for c in catalogue():
+        if str(length) in c["by_length"]:
+            yield from (s for _, s in strings(c["n"], [c["technique"]]) if len(s) == length)
+
+
 def rows(c: dict):
     """The lines of a collection's list as dictionaries."""
     with lzma.open(CORPUS / c["list"], "rt") as fh:
@@ -475,7 +487,7 @@ if __name__ == "__main__":
     sys.path.insert(0, str(ROOT))
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("what", choices=("list", "show", "check", "build"))
+    ap.add_argument("what", choices=("list", "show", "length", "check", "build"))
     ap.add_argument("args", nargs="*")
     ap.add_argument("--files", type=Path)
     ap.add_argument("--public", type=Path)
@@ -485,6 +497,9 @@ if __name__ == "__main__":
             print(c["n"], c["technique"], c["count"], c["by_length"] if len(c["by_length"]) < 9 else "", c["how"], sep="\t")
     elif a.what == "show":
         for _, w in strings(int(a.args[0]), a.args[1:]):
+            print(w)
+    elif a.what == "length":
+        for w in of_length(int(a.args[0])):
             print(w)
     elif a.what == "check":
         check(int(a.args[0]) if a.args else None)
