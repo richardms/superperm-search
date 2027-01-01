@@ -215,6 +215,17 @@ def array_text(a: np.ndarray) -> str:
     return ""
 
 
+def packed(length: int, n: int = 7, root: Path = ROOT, skip=()):
+    """The strings of this length in each packed collection of the corpus that has some, a set a collection (`skip`:
+    resolved paths).  They were checked and made canonical when they were packed."""
+    listed = root / "data" / "corpus" / "collections.json"
+    for c in json.loads(listed.read_text())["collections"] if listed.exists() else ():
+        p = listed.parent / c["strings"]
+        if c["n"] == n and str(length) in c["by_length"] and p.resolve() not in skip:
+            with lzma.open(p, "rt") as fh:
+                yield {w for w in map(str.strip, fh) if len(w) == length}
+
+
 def stored(length: int, n: int = 7, root: Path = ROOT, skip=()) -> list:
     pat = Runs(length, n=n)
     skip = {Path(p).resolve() for p in skip}
@@ -224,12 +235,8 @@ def stored(length: int, n: int = 7, root: Path = ROOT, skip=()) -> list:
             for t in texts(p):
                 words.update(pat.findall(t))
     keys = {N.canon(w) for w in words if len(set(w)) == n and N.is_superpermutation(w, n)}
-    listed = root / "data" / "corpus" / "collections.json"
-    for c in json.loads(listed.read_text())["collections"] if listed.exists() else ():
-        p = listed.parent / c["strings"]
-        if c["n"] == n and str(length) in c["by_length"] and p.resolve() not in skip:
-            with lzma.open(p, "rt") as fh:                          # checked and canonical when they were packed
-                keys.update(w for w in map(str.strip, fh) if len(w) == length)
+    for words in packed(length, n, root, skip):
+        keys.update(words)
     return sorted(keys, key=lambda k: hashlib.sha256(k.encode()).hexdigest())
 
 

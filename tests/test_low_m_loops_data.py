@@ -32,7 +32,7 @@ import price_walk as PW  # noqa: E402
 import region as R  # noqa: E402
 import region_novel as N  # noqa: E402
 import stored_strings as SS  # noqa: E402
-from readings import invariant  # noqa: E402
+import readings  # noqa: E402
 
 SUMMARY = json.loads((DATA / "low_m_summary.json").read_text())
 SWEEPS = [json.loads(x) for x in lzma.open(DATA / "sweeps.jsonl.xz", "rt")]
@@ -97,6 +97,11 @@ def pure_loops(w):
             k = rest.index(min(rest))
             steps[p[0] + rest[k:] + rest[:k]] += 1
     return sum(1 for v in steps.values() if v == 6)
+
+
+def invariant(w):
+    """A fingerprint that renaming and reversal keep: the length and the gaps of `readings.invariant`."""
+    return len(w), readings.invariant(w)
 
 
 def outside_kept(route: list, free: set, s: str) -> bool:

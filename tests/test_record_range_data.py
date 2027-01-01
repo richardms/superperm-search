@@ -256,6 +256,7 @@ def test_the_main_paths_of_the_stored_strings_of_5906(data):
     for p in sorted((ROOT / "data").rglob("*")):
         if p.is_file():
             held.append({N.canon(w) for t in SS.texts(p) for w in SS.Runs(5906).findall(t) if len(set(w)) == 7})
+    held.extend(SS.packed(5906, 7, ROOT))
     for words in sorted(held, key=len):  # the big files are later ones: stop when every main path has been read
         if not left and len(now) >= s["classes"]:
             break
