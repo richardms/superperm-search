@@ -170,6 +170,8 @@ class Node:
 def expected_loop_counts(pair, options, only_b=None):
     masks = {}
     for line in Path(options).read_text().splitlines():
+        if not line.strip():
+            continue
         key, mask, *_ = line.split()
         mask = int(mask)
         if key in masks or not 0 < mask < 512:
