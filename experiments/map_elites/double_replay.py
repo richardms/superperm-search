@@ -90,9 +90,23 @@ def validate(key, spec, lines):
                 assert len(a) == 10 and int(a[0]) == plan[0] and a[2:4] == ['0','0']
 
 
-def cached(key, spec, paths):
+def cache_dir():
+    # Changed inputs or executables start a separate cache. Include the
+    # producer and consumer together to keep dependencies explicit.
+    suffix = '.exe' if os.name == 'nt' else ''
+    names = ['second_seeds.txt', 'graph.txt', 'perm.dat', 'double_receipts.json',
+             'double_replay.py', 'second.cpp', 'escape.cpp', 'second_chains.cpp',
+             'double_chains.cpp', 'double_edits.cpp']
+    names.extend(name+suffix for name in ('double_edits', 'double_chains', 'second_chains'))
+    stamp = hashlib.sha256()
+    for name in names:
+        stamp.update(hashlib.sha256((HERE/name).read_bytes()).digest())
+    return CACHE / stamp.hexdigest()
+
+
+def cached(key, spec, paths, folder):
     *plan, sha = spec
-    out = CACHE / (key+'-'+sha+'.txt')
+    out = folder / (key+'-'+sha+'.txt')
     if out.exists():
         lines = out.read_text().splitlines()
         validate(key, spec, lines)
@@ -129,12 +143,13 @@ def make_paths(ends, exported, book):
 
 
 def replay(book):
-    CACHE.mkdir(exist_ok=True)
+    folder = cache_dir()
+    folder.mkdir(parents=True, exist_ok=True)
     ends, exported, counts = {}, defaultdict(set), Counter()
     for spec in book['edits']:
         if stopped():
             return False
-        record(cached('edits', spec, {}), spec[2], ends, exported, counts)
+        record(cached('edits', spec, {}, folder), spec[2], ends, exported, counts)
     print('Edit checks', sorted(counts.items(), key=str), flush=True)
     paths = make_paths(ends, exported, book)
     scans = Counter()
@@ -142,7 +157,7 @@ def replay(book):
         for spec in book[key]:
             if stopped():
                 return False
-            for line in cached(key, spec, paths):
+            for line in cached(key, spec, paths, folder):
                 a = line.split()
                 if key == 'panel':
                     scans[23, 'alternatives'] += int(a[3])
