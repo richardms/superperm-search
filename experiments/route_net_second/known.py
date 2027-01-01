@@ -25,7 +25,7 @@ def strings(text):
 
 if __name__ == "__main__":
     with lzma.open(sys.argv[3], "rt") as f:
-        listed = {x.strip() for x in f if x[0] != "#"}
+        listed = {canonical(x.strip()) for x in f if x.strip() and x[0] != "#"}
     paths = {x["route"] for x in json.load(open(sys.argv[2]))}
     works = [t for t, v in json.load(open(sys.argv[1])).items() if v["verdict"] == "works"]
     other = sorted({min(t, mirror(t)) for t in works} - paths)

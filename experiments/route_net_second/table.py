@@ -1,5 +1,8 @@
-"""Tables from fill.py and judge.py.  usage: table.py FILLS.jsonl VERDICTS.json [FAMILY.json]"""
+"""Tables from fill.py and judge.py.  usage: table.py FILLS.jsonl[.gz] [VERDICTS.json]
+
+Without VERDICTS.json the verdicts must be in the file itself, as in data/route_net_second/*.jsonl.gz."""
 import collections
+import gzip
 import json
 import math
 import sys
@@ -10,8 +13,12 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from superperm import routes as R  # noqa: E402
 
-recs = [json.loads(x) for x in open(sys.argv[1])]
-V = {t: v["verdict"] for t, v in json.load(open(sys.argv[2])).items()}
+with (gzip.open if sys.argv[1].endswith(".gz") else open)(sys.argv[1], "rt") as f:
+    recs = [json.loads(x) for x in f]
+if len(sys.argv) > 2:
+    V = {t: v["verdict"] for t, v in json.load(open(sys.argv[2])).items()}
+else:
+    V = {t: v for r in recs for m in r["methods"].values() for t, v in zip(m["fills"], m["verdicts"])}
 names = list(recs[0]["methods"])
 ok = {(r["gap"], m): [V[t] == "works" for t in r["methods"][m]["fills"]] for r in recs for m in names}
 SIZE = {3: "4-7", 4: "8-15", 5: "16-31"}
