@@ -51,8 +51,13 @@ Score here: Q + 2.8 for each walk (10 for an untouched 7-row walk); the record's
 - 24 groups of order 18 to 30, every pair of walk types with 30 rows or more (`two.py`, limit 3,000): only the record's pair works. Three groups were not finished
   (`data/tilings_pairs.txt`). 
 - **Every kind of walk at once** (`full.py`, any number of kinds, known pair excluded, 31 December evening): 15 of the 24 groups have no tiling with a score of 2,840 or less.
-  Nine were not settled in 8 minutes each: g024_91 (the record's group), g024_99, g024_70, g024_67, g024_135, g021_42, g020_141, g020_116, g018_97. In those, thousands of random sets of
-  5 to 32 kinds were each proved impossible up to 2,900 (`multi.py`). `data/tilings_all_kinds.txt`.
+  Nine were not settled in 8 minutes each, among them g024_91, the record's group (`data/tilings_all_kinds.txt`).
+- **The nine, split into parts** (`split.py`, evening and night, limit 2,840): 8 of the 9 searched to the end, no new plan, the record's group included.
+  g021_42 stopped at 99.99% of the search, nothing found. So within this walk list the 4 known plans are the only ones in the record's group.
+  Groups of less symmetry: g042_63, g015_1, g012_187 and g012_188 searched to the end, none; g012_69 and g012_8 above 99.98%, none so far;
+  g012_106, g012_133, g014_126, g012_159, g012_172 hardly begun (under 20%), g012_102 and g012_109 not started.
+  Control: with the known pair of walk kinds allowed, the search keeps all 4 known plans and finds them again (`split_control.py`).
+  Progress of every group is in `data/split_results.txt`.
 - These statements hold for this list of walks, not for all plans. `exact.py` (no walk list) found nothing cheaper either, with time limits.
 
 Older results on the 1,680 and 2,352 plans: `dfs3.cpp`, `iter.py`, `cover.py`. The 1,680 plan gets to Q 2,194 with 659 pieces and stalls.

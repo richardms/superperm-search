@@ -23,6 +23,6 @@ Limit: Q + 9 letters for each piece (11 for a circle of full rows) at most 21,06
   because pieces of different blocks merge. A cover that looks cheaper block by block must be scored as a whole.
 - **Joins**: joins that stay valid when assembled cost about 9 letters for each walk they bring in. The record's own long join (98 letters, 25 walks) is better than any found here.
   200 other plans of the same cost and number of pieces join no better.
-- **MAP-Elites** (`me11.cpp`), one to one and a half minutes: 21,211 from the symmetric plan, no gain from the plan of W-0435. A long run was not made.
+- **MAP-Elites** (`me11.cpp`), one to one and a half minutes: 21,211 from the symmetric plan, no gain from the plan of W-0435. A run of 29 minutes on one core from the plans of W-0439, W-0435 and W-0394 together found nothing better than the plans it was given.
 
 These are statements about blocks up to the given size and price, not about all plans.
