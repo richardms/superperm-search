@@ -49,8 +49,10 @@ targets = {(): ("escape", "treefinish"), ("--splice",): ("splice",), ("--pool",)
 targets[("--paired",)] = ("paired_search",)
 targets[("--bends",)] = ("bends",)
 targets[("--trace",)] = ("paired_rank",)
+targets[("--second",)] = ("second",)
+targets[("--chains",)] = ("second_chains",)
 if tuple(sys.argv[1:]) not in targets:
-    raise SystemExit("Use build.py with no option, --splice, --pool, --paired, --bends or --trace")
+    raise SystemExit("Use build.py with no option, --splice, --pool, --paired, --bends, --trace, --second or --chains")
 for target in targets[tuple(sys.argv[1:])]:
     name = target + (".exe" if win else "")
     args = ["/Fe:" + name, "/link", "/STACK:8388608"] if win else ["-o", name]
