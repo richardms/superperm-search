@@ -1,6 +1,7 @@
 """The options of experiments/open_pairs, its programs on small cases, and the recorded totals."""
 import gzip
 import hashlib
+import importlib.util
 import os
 import re
 import shutil
@@ -114,6 +115,47 @@ def test_duplicate_finish_chunk_stops_run(tmp_path):
     assert run() != 0
     part.write_bytes(whole)
     assert run() == 0
+
+
+def test_group_checker_options_and_child_rebuild_without_compiler(tmp_path):
+    """Pure-Python coverage for the two checker paths that do not need g++ or AVX-512."""
+    spec = importlib.util.spec_from_file_location("group_checker", HERE / "check_groups.py")
+    checker = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(checker)
+    options = tmp_path / "options"
+    options.write_text("\n \t\n41:222 3 -\n\n")
+    assert checker.expected_loop_counts("41:222", options) == {0, 1}
+
+    checker.MAIN = checker.main_classes(SMALL_MAIN.split()[1])
+    checker.SUP = [frozenset(checker.NUM[p] for p in x) for x in checker.s.supports()]
+    fit = [a for a in range(504) if len(checker.SUP[a] & checker.MAIN) < 2]
+    all_sets = list(checker.sets_of_seven(fit, [checker.MAIN]))
+    assert len(all_sets) == 528
+    sets = all_sets[0]
+    parent = checker.Node(0, 1, [sets], None)
+    expected = checker.Node(1, 1, [sets], None)
+    loop = next(i for i, (a, b) in enumerate(zip(parent.loop, expected.loop)) if a and b)
+    parent.loop[loop] = False
+    child = checker.Node(1, 1, [sets], parent)
+    assert child.loop[loop]
+
+    # A synthetic hand-off to SEARCHED for each B tests coverage, not companion outcomes.
+    main, cert = tmp_path / "main", tmp_path / "cert"
+    main.write_text(SMALL_MAIN + "\n")
+    supports = ["SUPPORT " + " ".join(map(str, sorted(s))) for s in checker.SUP]
+    entries = " ".join(str(a) for group in all_sets for a in group)
+
+    def replay(counts, only_b=None):
+        nodes = [f"NODE {i} 0 {b} {entries}\nSEARCHED {len(all_sets)}" for i, b in enumerate(counts)]
+        cert.write_text("\n".join([*supports, *nodes, "END"]) + "\n")
+        checker.check(main, cert, options, only_b)
+
+    replay([0, 1])
+    replay([0], only_b=0)
+    with pytest.raises(ValueError, match="expected loop counts"):
+        replay([0])
+    with pytest.raises(ValueError, match="expected loop counts"):
+        replay([0, 1, 2])
 
 
 def table(name):
@@ -242,3 +284,45 @@ def test_groups_hold_every_set_and_the_weights_are_right(tmp_path):
     assert good.returncode == 0 and "41:222: 528 sets for 1 numbers of loops, all accounted for" in good.stdout
     last = max(i for i, x in enumerate(lines) if x.startswith("SWEEP"))
     assert check(lines[:last] + lines[last + 1:]).returncode != 0
+
+
+    # Deliberately use a custom option mask for a two-loop-count certificate.
+    # Removing all group records for one B used to be accepted as full coverage.
+    options = tmp_path / "options"
+    options.write_text("41:222 3 -\n")
+    subprocess.run([str(prog), str(tmp_path / "main.txt"), "1", str(tmp_path / "out_two_b"),
+                    "1", str(options)], cwd=HERE, env=env, check=True, capture_output=True)
+    lines = (tmp_path / "cert").read_text().splitlines()
+    partial, b = [], None
+    for line in lines:
+        if line.startswith("NODE "):
+            b = int(line.split()[3])
+        if b in (None, 0) or line == "END":
+            partial.append(line)
+    def check_options(cert, *args):
+        (tmp_path / "part").write_text("\n".join(cert) + "\n")
+        return subprocess.run([sys.executable, str(HERE / "check_groups.py"), str(tmp_path / "main.txt"),
+                               str(tmp_path / "part"), "--options", str(options), *args],
+                              capture_output=True, text=True)
+    assert check_options(lines).returncode == 0
+    bad = check_options(partial)
+    assert bad.returncode != 0 and "expected loop counts [0, 1], saw [0]" in bad.stderr
+    assert check_options(partial, "--only-b", "0").returncode == 0
+    assert check_options(partial, "--only-b", "1").returncode != 0
+
+    # A child rebuilds loop eligibility from its own components even if
+    # the parent dropped an otherwise legal loop in an earlier weight sweep.
+    spec = importlib.util.spec_from_file_location("group_checker", HERE / "check_groups.py")
+    checker = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(checker)
+    checker.MAIN = checker.main_classes(SMALL_MAIN.split()[1])
+    checker.SUP = [frozenset(map(int, line.split()[1:])) for line in lines if line.startswith("SUPPORT ")]
+    fields = next(line.split()[4:] for line in lines if line.startswith("NODE ") and line.split()[3] == "1")
+    sets = [tuple(map(int, fields[i:i + 7])) for i in range(0, len(fields), 7)]
+    parent = checker.Node(0, 1, sets, None)
+    subset = [y for y in sets if y[0] == sets[0][0]]
+    expected = checker.Node(1, 1, subset, None)
+    loop = next(i for i, (a, b) in enumerate(zip(parent.loop, expected.loop)) if a and b)
+    parent.loop[loop] = False
+    child = checker.Node(1, 1, subset, parent)
+    assert child.loop[loop]

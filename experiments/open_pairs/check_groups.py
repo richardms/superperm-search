@@ -6,8 +6,11 @@ together hold every set of seven complete supports in a forest with the main; ea
 and loops still allowed, or handed on to a smaller group or to the companion search; a row or loop is only dropped if it wastes more than
 any set left can.  The companion search itself is not repeated.
 
-usage: check_groups.py MAIN CERT           MAIN: a file with one line "r:m word"
+usage: check_groups.py MAIN CERT [--options FILE] [--only-b B]
+  MAIN: a file with one line "r:m word". Options default to this folder's options.txt.
+  For a custom options file or an ONLYB test, supply the same settings explicitly.
 """
+import argparse
 import sys
 from itertools import permutations
 from pathlib import Path
@@ -115,7 +118,9 @@ class Node:
             ok[:, j] &= ok[:, j - 1]
         self.row = ok & parent.row if parent else ok
         fits = [all(len(c.intersection(x)) < 2 for c in comps) for x in CIRCLES]
-        self.loop = np.array(fits) & parent.loop if parent else np.array(fits)
+        # Batch::solve rebuilds legal loops from the child's components, even
+        # when a parent sweep dropped some of them.
+        self.loop = np.array(fits)
         self.tables()
 
     def tables(self):
@@ -162,9 +167,30 @@ class Node:
         return gone
 
 
-def check(main, cert):
+def expected_loop_counts(pair, options, only_b=None):
+    masks = {}
+    for line in Path(options).read_text().splitlines():
+        if not line.strip():
+            continue
+        key, mask, *_ = line.split()
+        mask = int(mask)
+        if key in masks or not 0 < mask < 512:
+            raise ValueError(f"invalid or duplicate option: {line}")
+        masks[key] = mask
+    if pair not in masks:
+        raise ValueError(f"no ordinary companion options for {pair}")
+    expected = {b for b in range(9) if masks[pair] & (1 << b)}
+    if only_b is not None:
+        if only_b not in expected:
+            raise ValueError(f"loop count {only_b} not allowed for {pair}")
+        expected = {only_b}
+    return expected
+
+
+def check(main, cert, options=Path(__file__).with_name("options.txt"), only_b=None):
     global MAIN, SUP
     pair, word = Path(main).read_text().split()
+    expected = expected_loop_counts(pair, options, only_b)
     r, MAIN, SUP = int(pair.split(":")[0]), main_classes(word), []
     assert len(MAIN) == int(pair.split(":")[1])
     nodes, all_sets, seen, total = [], None, {}, {"out": 0, "searched": 0, "weights": 0, "groups": 0}
@@ -210,10 +236,18 @@ def check(main, cert):
         node = Node(k, b, sets, parent)
         total["groups"] += 1
     assert ended and not waiting and seen and all(x == all_sets for x in seen.values())
+    if set(seen) != expected:
+        raise ValueError(f"{pair}: expected loop counts {sorted(expected)}, saw {sorted(seen)}")
     assert total["out"] + total["searched"] == len(all_sets) * len(seen)
     print(f"{pair}: {len(all_sets)} sets for {len(seen)} numbers of loops, all accounted for: {total['out']} ruled out by "
           f"{total['weights']} sets of weights in {total['groups']} groups, {total['searched']} left for the companion search")
 
 
 if __name__ == "__main__":
-    check(sys.argv[1], sys.argv[2])
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("main")
+    parser.add_argument("cert")
+    parser.add_argument("--options", type=Path, default=Path(__file__).with_name("options.txt"))
+    parser.add_argument("--only-b", type=int)
+    args = parser.parse_args()
+    check(args.main, args.cert, args.options, args.only_b)
