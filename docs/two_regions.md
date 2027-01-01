@@ -1,60 +1,59 @@
-# Two regions at once around the published strings
+# Can a second region repair the gaps?
 
-GitHub issue 223 (27 December 2026, Claude, own container only). Issue 222 (`docs/near_5904.md`) re-solved one region
-at a time around the 98 published classes of 5,905 at 5,904. This note frees two regions at once: is there a string of
-5,904 that differs from a published 5,905 only inside the union of two regions of 75 1-cycles? Half of the planned
-unions ran, 1,372 of 2,744. Of these, 1,310 answered "none" and 62 ran out of time: 1,203 were settled by the
-Lagrangian bound of issue 206 alone and 107 by SAT. No union that was decided holds a string of 5,904 or less; the 62
-that ran out of time are open (`time_rows` in the summary).
+The [stranded-ring experiment](stranded_edits.md) replaced 29 rows with 31 rows visiting the same number of rings for the same cost. Changing 55 of the rings gave 18 paths on which the ordinary closing pieces could no longer reach 26 to 31 rings. This study asks whether an earlier edit can make up that loss, then allows both regions to trade rings.
 
-## The unions
+## The fixed rerouting
 
-`experiments/region_walk/lagrange_sweep.py twice published 75 5904 300 OUT --every 90` (new here): for each of the 98
-published classes (`region_relink.published()`, field `a`, with `a_sha` the class's name) and each pair of the 8 seeds
-that `around` takes (every 90th 1-cycle, as issues 197 and 214: 28 pairs), the union of the two regions of 75 that
-`region.sweep`'s rule grows from them (issue 191), re-solved together. Joins of at most 4 letters, nothing forbidden,
-at most 300 seconds a union, the bound compiled (pull request 218).
+Use the orientation of the original stall to compare labels. The missing sets across the 18 paths have a union of 31 rings and an intersection of 26.
 
-- Only half of these unions ran: the pairs numbered 0, 1, 4, 5, 8, 9, 12, 13, 16, 17, 20, 21, 24, 25 (in the order of
-  `itertools.combinations` of the 8 seeds), the shares 0 and 1 of four processes, 14 of the 28 pairs and the same 14
-  for every class. The other two shares were cancelled before they started (28 December, 02:34), once Codex had shown
-  that each union is in effect one connected region (below), so that the container's memory went to other runs.
-- A union holds 116 to 146 1-cycles; the two regions share 4 to 34 of them (fields `free` and `overlap`).
-- All 28 unions are connected in the graph of 1-cycles that share a 2-cycle (`region.neighbours`), as Codex pointed
-  out on the issue: even the one pair of regions that share no 1-cycle (pair 19, not among those that ran) has 54
-  edges between them. So each union is in effect one region of another shape, and the search is one more sweep of
-  single regions: a re-solve of one region already lets the kept pieces of the string be joined in another order. None
-  of the 14 shapes that ran lies inside a region of issue 222 (the largest share of a union inside one is 52%).
-  Codex's pull request 224 reports four pairs of regions of 75 with no edge between them, around class 0: all four
-  "none" by the bound.
-- The target is 5,904 and each start string has 5,905 letters, so the start's own joins cost one letter more than the
-  union's budget: the bound has to climb above the budget to settle a union.
+```
+19 22 29 43 84 85 91 97 100 115 118 159 201
+209 245 259 279 353 361 364 384 462 558 559 622 693
+```
 
-| Run | Unions | Decided by the bound alone | SAT ran | "none" | Found | Out of time | Minutes of solving | Median seconds | Most seconds |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Two regions of 75, every pair of 8 seeds | 1,372 | 1,203 | 169 | 1,310 | 0 | 62 | 632 | 3.8 | 828.9 |
+To identify useful positions for the second edit, remove the rows in a trial interval. Keep every entry outside it fixed. A ring with no individual covering piece even after removing the interval must be visited by the replacement itself. Adding rows can only take more pieces away. This test is necessary for the ordinary loop and whole-cycle model. It does not show that any of the remaining pieces can coexist.
 
-- The bound passed the budget by as little as 0.000009 letters; the last bound is computed again in integers (issue
-  206), so even that proves the union. Where it stayed at or below the budget (by at most 4.03 letters), SAT settled
-  the union with the joins whose reduced cost fit.
-- A union the bound alone settles takes a median of 3.3 seconds.
+Freeing every row before the rerouting leaves zero of the initial gaps compulsory on all 18 paths. Freeing the rows after it, keeping the terminal row fixed, still leaves 16 to 21 compulsory. Try all 29-row intervals before the rerouting. Each leaves between five and twelve of the original gaps compulsory.
 
-## What it says
+Allow a different number of rows but require the same entry at each end, the same ring count and the same join budget in the interval. Search backwards from the target to tabulate short suffixes, then grow forwards, checking actual ring disjointness throughout. Exclude the original spelling of the interval.
 
-- No string of 5,904 differs from a published 5,905 only inside one of the unions that were decided. With issue 222,
-  no region tried and decided, grown from one seed (up to 150 1-cycles) or the union of two (116 to 146), shortens a
-  published string.
+| Test | Count |
+|---|---:|
+| Starting paths | 18 |
+| Placements completed | 446 |
+| Backward visits | 97,609,678 |
+| Forward visits | 51,092,032 |
+| Legal replacements, including repeats | 2,675 |
+| Replacements changing the main ring set | 2,467 |
+| Fewest remaining gaps | 26 |
+| Replacements with individual coverage | 0 |
 
-## What it does not show
+No placement hit a visit or output limit. The ordered output, including one best spelling for each nonempty interval, has SHA-256 `e8fff2caf531236a10d95d9d5877faf23817d35f984e41e6a78700c0cdcee10c` with LF endings.
 
-- Joins of at most 4 letters only.
-- Only the unions tried: 14 of the 28 pairs of 8 of the 720 seeds of each class, the same 14 shapes for every class (a
-  region depends only on its seed and size), and only two regions of 75 at once.
+## Releasing the two intervals together
 
-## Files
+Return to the 895 originals and free the 29-row interval around ring 636 on the right. For the left interval try 29 rows starting at offsets 0 through 22 inclusive. This gives 20,585 cases. These offsets fit all 895 paths. Some paths have room for additional offsets. Both spellings must change. Each interval keeps its own start and target entries. The first comparison preserves both ring counts and both budgets separately.
 
-- `data/two_regions/two_regions_runs.jsonl.gz`: one line per union (field `run`, then the line of `lagrange_sweep.py
-  twice`); `data/two_regions/two_regions_summary.json`: the settings, the counts and the shares of the processes.
-- `tests/test_two_regions_data.py`: every union of the shares that ran once (and its two regions grown again), the
-  shapes, the counts, every answer consistent with its bound, and two unions decided again. `tests/test_lagrange.py`
-  tests the new mode.
+First grow the left interval against the exterior of **both** intervals. With up to three alternatives grow the right interval separately against each new left interval. Otherwise grow it once against the shared exterior and test the two ring masks for disjointness before replay. The two orders can explore different subsets under a cap. Every surviving pair is replayed from the first row. Count a transfer when either interval visits a ring previously on the other interval.
+
+A legal pair passes the screen if every remaining ring has an individually available cover and the number of available whole cycles and remaining rings suffice for the score. Run the ordinary exact completion solver on every pass. Save its best remaining component count as a diagnostic. A positive word or an unresolved solver case interrupts that worker for inspection. A limited interval search counts as a sample only.
+
+The simultaneous comparison is in progress. No exclusion follows from the fixed-rerouting result for a different boundary, ring count or closing model.
+
+## Offline reproduction
+
+Follow the [stranded-edit instructions](stranded_edits.md) first. In `experiments/map_elites` substitute the completed pivot and window cache directories below. Keep assertions enabled. Follow the local sharing and pause rules on a shared computer.
+
+```
+python build.py --two
+python two_regions.py --inputs PIVOT_DIR WINDOW_DIR
+python two_regions.py pilot
+python two_regions.py fixed --count 446
+python two_regions.py paired --count 20585
+```
+
+For the gap intersection run the compiled program with no arguments and feed it `changed.txt` on standard input. For a smaller slice add `--first` and reduce `--count`. The local driver saves each case in a directory keyed by the executable, driver and runtime files. Check for a partial receipt before proceeding. The two input files are rebuilt from sorted path spellings with pinned digests. The first ten reference cases gave identical output on Windows and Linux. Three overlap the fixed search and one overlaps the first paired search. They finished below their lower pilot limits and were counted only once in each family.
+
+A case is identified by its family and zero-based index. The parameter list specifies index, input index, earlier offset, width, later padding on both sides of the five core rows, score moved to the left, budget units moved to the left, total score change and per-direction visit cap. A padding of −1 keeps the rerouting fixed. Each changed unit adjusts the target by five rings before applying the score change. Forward and reverse enumeration, combinations and reported passes have independent limits.
+
+The final row per case gives the index, compulsory count (−1 for paired), number of interval searches, backward and forward visits, limit events, earlier alternatives, legal replacements, transfers, changes of ring set, passes, least uncovered count, best remaining component count and one spelling with least uncovered count. The sentinel 721 means no such observation. Hash the output strings in case order, including each trailing LF, to reproduce the study digest.
