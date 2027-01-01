@@ -16,7 +16,7 @@ tests with a known answer), 8, 9 and 10.
 ## Where things stand
 
 Records and bounds from the [Superpermutation Almanac](https://superpermutations.com/),
-31 December 2026. **No string shorter than a record has been found here.**
+1 January 2027. **No string shorter than a record has been found here.**
 
 | n | Shortest known | Proved lower bound | What this project has |
 |---:|---:|---:|---|
@@ -24,8 +24,8 @@ Records and bounds from the [Superpermutation Almanac](https://superpermutations
 | 6 | 872 | 872 | used as a test: the 45,116 known strings of 872 are stored |
 | 7 | 5,905 | 5,900 | new strings of 5,906 and more, an account of how the best strings are built, and long lists of cases proved to lead nowhere |
 | 8 | 46,173 | 46,135 | the plan behind a string of 46,173 found again from nothing, and [31,590 strings of that length](https://github.com/richardms/superperm-search/issues/343) made from the published one |
-| 9 | 408,689 | 408,470 | [one short search](https://github.com/richardms/superperm-search/issues/343) from the published strings, nothing shorter |
-| 10 | 4,034,841 | 4,033,380 | a string of 4,034,842, which tied the record until Andrei Teodorescu's [W-0512](https://superpermutations.com/w/W-0512) the same evening, [W-0505](https://superpermutations.com/w/W-0505) ([issue 345](https://github.com/richardms/superperm-search/issues/345)) |
+| 9 | 408,689 | 408,470 | [27 new strings of 408,689](docs/nine_symbols.md), which tie the record |
+| 10 | 4,034,841 | 4,033,380 | [23 new strings of 4,034,841](https://github.com/richardms/superperm-search/issues/357), which tie the record, with a way of joining learned from Andrei Teodorescu's [W-0512](https://superpermutations.com/w/W-0512). Before that one a string of 4,034,842, [W-0505](https://superpermutations.com/w/W-0505) ([issue 345](https://github.com/richardms/superperm-search/issues/345)), tied the record for an evening |
 
 The record at n = 7 is by Andrei Teodorescu (17 August 2026), one letter less than
 Greg Egan's 5,906 of 2019.
@@ -100,8 +100,8 @@ Most notes name their tools in `experiments/`, their data in `data/` and their
 tests. "New" means that a string was not in this repository before.
 
 All strings we found are gathered in [`data/corpus`](data/corpus/README.md) with the technique that made each one:
-309,118 of seven symbols (21,997 of the record length 5,905), 39,027 of eight and one of ten. Its lists also say which
-of them other people had published before.
+309,118 of seven symbols (21,997 of the record length 5,905), 39,027 of eight, 27 of nine and 24 of ten. Its lists also
+say which of them other people had published before.
 
 ### Words that the notes share
 
@@ -249,6 +249,7 @@ The notes above are about n = 7 unless they say otherwise. These are about other
 | 8, 9 | [Issue 343](https://github.com/richardms/superperm-search/issues/343) | Exchanges on whole strings: many strings of 46,173, nothing shorter at either n. Not in `main` yet |
 | 7, 8, 9 | [Plans and their joining](docs/nine_symbols.md) | The best strings of Pantone's construction come from nothing in less than a minute: 5,907, 46,173 and 408,689 letters. 27 new strings tie the record of nine symbols, none is shorter. The cheapest plans leave 48 single loops that cost too much to join |
 | 10 | [Issue 342](https://github.com/richardms/superperm-search/issues/342), [issue 345](https://github.com/richardms/superperm-search/issues/345) | Swaps between the best strings, and an archive search (MAP-Elites) over starting plans: a new string of 4,034,842 letters, which tied the record until W-0512. Programs and data are on the branch [`claude/n10-swaps`](https://github.com/richardms/superperm-search/tree/claude/n10-swaps/experiments) |
+| 10 | [Issue 357](https://github.com/richardms/superperm-search/issues/357) | Two long exchanges on a regular plan, and the "hook" of W-0512, which ties two pieces of one closed walk for nothing: 23 new strings of 4,034,841 letters tie the record, none is shorter. The strings are in the corpus, the programs not yet |
 
 ## Stage 3: annealing
 

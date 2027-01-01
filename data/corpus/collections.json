@@ -981,6 +981,52 @@
    "sources": [
     "project files: new_strings_2027-01-01/n9_408689_issue355.txt.xz"
    ]
+  },
+  {
+   "n": 10,
+   "technique": "two_long_exchanges",
+   "how": "Two long exchanges and many free ones on a regular plan of Pantone's construction, then an exact search for the joining, with the hook learned from Andrei Teodorescu's W-0512 (Superpermutation Almanac, CC BY 4.0). Ties the record. 12 of the plans differ from that of W-0512 in 40 to 60 of 5,040 rows, 8 stand on the other regular plan, the one under W-0505",
+   "issues": [
+    357
+   ],
+   "found": "2027-01-01",
+   "relation": "new",
+   "strings": "n10/two_long_exchanges.txt.lzma",
+   "list": "n10/two_long_exchanges.tsv.lzma",
+   "count": 20,
+   "by_length": {
+    "4034841": 20
+   },
+   "sha256_unpacked": "41ec51e5e77d2a26dcd499c96ac7533c7e53e5d2ff3826f4f3f9ff144047a20b",
+   "loose": 0,
+   "published": 0,
+   "stored_before": {},
+   "sources": [
+    "project files: new_strings_2027-01-01/n10_4034841_issue357.txt.xz"
+   ]
+  },
+  {
+   "n": 10,
+   "technique": "known_plans_with_a_hook",
+   "how": "The plans of three published strings (W-0512 by Andrei Teodorescu, W-0483 by Bruno Bucciotti, CC BY 4.0, and our W-0505) joined anew, with a hook. Ties the record",
+   "issues": [
+    357
+   ],
+   "found": "2027-01-01",
+   "relation": "near relative",
+   "strings": "n10/known_plans_with_a_hook.txt.lzma",
+   "list": "n10/known_plans_with_a_hook.tsv.lzma",
+   "count": 3,
+   "by_length": {
+    "4034841": 3
+   },
+   "sha256_unpacked": "895e503f20e340aa575afe02e412592f28f600bdd2173d3c039c2759a765272c",
+   "loose": 0,
+   "published": 0,
+   "stored_before": {},
+   "sources": [
+    "project files: new_strings_2027-01-01/n10_4034841_known_plans_issue357.txt.xz"
+   ]
   }
  ]
 }

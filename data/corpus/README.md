@@ -1,7 +1,7 @@
 # Corpus of superpermutations
 
 Every superpermutation our experiments found and wrote down, for training models and for comparison, with the
-technique that made it: 309,118 different ones of seven symbols, 39,027 of eight, 27 of nine and one of ten, up to
+technique that made it: 309,118 different ones of seven symbols, 39,027 of eight, 27 of nine and 24 of ten, up to
 1 January 2027. "Different" is up to renaming the symbols and reading backwards.
 
 | Symbols | Letters | Strings |
@@ -18,11 +18,14 @@ technique that made it: 309,118 different ones of seven symbols, 39,027 of eight
 | 8 | 46,173, the record length | 39,026 |
 | 8 | 46,174 | 1 |
 | 9 | 408,689, ties the record | 27 |
-| 10 | 4,034,842, tied the record until 31 December 2026 | 1 |
+| 10 | 4,034,841, ties the record of 31 December 2026 | 23 |
+| 10 | 4,034,842, tied the record before that one | 1 |
 
 None is shorter than a record. Of the strings of 5,905, seven are among the 98 older published ones, of which the
 others stand in `data/known/` or by name in `data/cross_finish/`. The rest are the family of a string that Julien Launay published on
-31 December 2026 ([W-0500](https://superpermutations.com/w/W-0500), CC BY 4.0).
+31 December 2026 ([W-0500](https://superpermutations.com/w/W-0500), CC BY 4.0). The 23 strings of 4,034,841 use a "hook",
+which ties two pieces of one closed walk without extra letters. We learned it from Andrei Teodorescu's record string of that
+length ([W-0512](https://superpermutations.com/w/W-0512)).
 
 There are two parts:
 
@@ -136,7 +139,7 @@ What was gathered before is kept, also when its source is out of reach. New expe
 
 # The packed part
 
-301,436 strings of seven symbols, 39,027 of eight, 27 of nine and one of ten. None of them is in the first part. A string that
+301,436 strings of seven symbols, 39,027 of eight, 27 of nine and 24 of ten. None of them is in the first part. A string that
 several techniques found is in the file of the first one in this order. "Published" counts the strings that stand in the superpermutators collection or
 in the [Superpermutation Almanac](https://superpermutations.com) (both read on 31 December 2026).
 
@@ -178,6 +181,8 @@ in the [Superpermutation Almanac](https://superpermutations.com) (both read on 3
 | 10 | `map_elites_plans` | MAP-Elites on plans of walks from a starting plan with the record's symmetry. Tied the record until W-0512 of 31 December 2026; published by Richard as W-0505 on the Superpermutation Almanac | [342](https://github.com/richardms/superperm-search/issues/342), [345](https://github.com/richardms/superperm-search/issues/345) | 4,034,842 | 1 |  | new |
 | 7 | `tight_forms_packed` | Shorter strings that loosely spelled ones of the packed files give when written tightly | [330](https://github.com/richardms/superperm-search/issues/330) | 5,910 to 5,946 | 6 |  | near relative |
 | 9 | `plan_sampler` | Annealing over plans of Pantone's construction with the joining inside. Ties the record. The two plans are those of the published strings of this length (W-0270 and others on the Superpermutation Almanac, CC BY 4.0), the joinings are ours | [355](https://github.com/richardms/superperm-search/issues/355) | 408,689 | 27 |  | near relative |
+| 10 | `two_long_exchanges` | Two long exchanges and many free ones on a regular plan of Pantone's construction, then an exact search for the joining, with the hook learned from Andrei Teodorescu's W-0512 (Superpermutation Almanac, CC BY 4.0). Ties the record. 12 of the plans differ from that of W-0512 in 40 to 60 of 5,040 rows, 8 stand on the other regular plan, the one under W-0505 | [357](https://github.com/richardms/superperm-search/issues/357) | 4,034,841 | 20 |  | new |
+| 10 | `known_plans_with_a_hook` | The plans of three published strings (W-0512 by Andrei Teodorescu, W-0483 by Bruno Bucciotti, CC BY 4.0, and our W-0505) joined anew, with a hook. Ties the record | [357](https://github.com/richardms/superperm-search/issues/357) | 4,034,841 | 3 |  | near relative |
 
 The packed files:
 

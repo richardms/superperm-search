@@ -128,6 +128,14 @@ COLLECTIONS = [
       "The two plans are those of the published strings of this length (W-0270 and others on the Superpermutation "
       "Almanac, CC BY 4.0), the joinings are ours", [355], "2026-12-31", "near relative",
       ["pf:new_strings_2027-01-01/n9_408689_issue355.txt.xz"]),
+    C(10, "two_long_exchanges", "Two long exchanges and many free ones on a regular plan of Pantone's construction, "
+      "then an exact search for the joining, with the hook learned from Andrei Teodorescu's W-0512 (Superpermutation "
+      "Almanac, CC BY 4.0). Ties the record. 12 of the plans differ from that of W-0512 in 40 to 60 of 5,040 rows, "
+      "8 stand on the other regular plan, the one under W-0505", [357], "2027-01-01", "new",
+      ["pf:new_strings_2027-01-01/n10_4034841_issue357.txt.xz"]),
+    C(10, "known_plans_with_a_hook", "The plans of three published strings (W-0512 by Andrei Teodorescu, W-0483 by "
+      "Bruno Bucciotti, CC BY 4.0, and our W-0505) joined anew, with a hook. Ties the record", [357], "2027-01-01",
+      "near relative", ["pf:new_strings_2027-01-01/n10_4034841_known_plans_issue357.txt.xz"]),
 ]
 
 
