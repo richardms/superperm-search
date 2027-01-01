@@ -53,8 +53,10 @@ targets[("--second",)] = ("second",)
 targets[("--chains",)] = ("second_chains",)
 targets[("--reserve",)] = ("second_reserve",)
 targets[("--controls",)] = ("second_controls",)
+targets[("--double",)] = ("double_edits",)
+targets[("--extra",)] = ("double_chains",)
 if tuple(sys.argv[1:]) not in targets:
-    raise SystemExit("Use build.py with no option, --splice, --pool, --paired, --bends, --trace, --second, --chains, --reserve or --controls")
+    raise SystemExit("Use build.py with no option, --splice, --pool, --paired, --bends, --trace, --second, --chains, --reserve, --controls, --double or --extra")
 for target in targets[tuple(sys.argv[1:])]:
     name = target + (".exe" if win else "")
     args = ["/Fe:" + name, "/link", "/STACK:8388608"] if win else ["-o", name]
