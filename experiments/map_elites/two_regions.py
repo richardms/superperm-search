@@ -202,8 +202,17 @@ def run(family, start, count):
             raise RuntimeError(f'Inspect {tmp}')
         raw=encode([plan],groups)
         if not dest.exists():
-            out=subprocess.check_output([str(EXE),'run'],cwd=HERE,input=raw,
-                                        text=True,timeout=180)
+            try:
+                out=subprocess.check_output([str(EXE),'run'],cwd=HERE,input=raw,
+                                            stderr=subprocess.PIPE,text=True,timeout=180)
+            except (subprocess.SubprocessError,OSError) as exc:
+                def partial(name):
+                    value=getattr(exc,name,None) or ''
+                    return value.decode(errors='replace') if isinstance(value,bytes) else value
+                with tmp.open('x') as f:
+                    json.dump(dict(input=raw,output=partial('output'),stderr=partial('stderr'),
+                                   error=repr(exc)),f)
+                raise
             for s in out.splitlines():
                 if s.startswith(('W ','U ')):
                     name='record.json' if s.startswith('W ') else 'unresolved.json'

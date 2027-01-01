@@ -1,6 +1,7 @@
 """Offline controls for simultaneous interval replacement and interrupted receipts."""
 import json
 import os
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -13,6 +14,7 @@ LAB = Path(__file__).resolve().parents[1]/'experiments/map_elites'
 sys.path.insert(0,str(LAB))
 import two_regions as trial
 import bridge_edit
+from bridge_verify import main_rings
 
 FIXED="1 0 16 29 -1 0 0 0 3000000 64666446666[4321]66664664[312]6[312]366646663[312]6[312]466466626663[213]65[213]46663[312]6[312]46666[4321]666646646666[4321]666646646666[4321]6666446664666\n"
 PAIR="4 0 8 29 12 0 0 0 3000000 66646663[213]65[213]46666[4321]666646646666[4321]666646646666[4321]66663[213]66[312]36663[213]65[213]46666[4321]666646646666[4321]666646646666[4321]66663[213]65[213]466646\n"
@@ -22,6 +24,10 @@ PAIR_OUT="F 4 -1 2 1773544 763034 0 13 0 0 0 0 721 721 -\n"
 
 DEEP_IN="18148 158 20 29 12 0 0 0 40000000 66646663[213]6[312]46666[4321]666646646666[4321]666646646666[4321]66664[312]6[312]3666446666[4321]666646646666[4321]666646646666[4321]66664[312]5[213]466646\n"
 DEEP_OUT="F 18148 -1 2 9580398 2258232 0 1818 78 78 78 0 17 721 66646663[213]6[312]46666[4321]666646646666[4312]65[213]466466646646662666626646666[4321]66664664[312]6[312]3666446646664636646664[312]5[213]466646\n"
+
+
+FOCUS_IN="18908 238 21 29 12 3 0 0 9000000 6664666446666[4321]666646646666[4321]666646646666[4321]66664[132]56[312]36664[132]5[312]46666[4321]666646646666[4321]666646646666[4321]66663[213]6[312]466646\n"
+FOCUS_OUT="F 18908 -1 2 5057493 851461 0 1 2 2 2 0 11 721 6664666446666[4321]666646646666[4321]6666466466646626646664666446666[4321]6666466446646664[312]6[312]43664666[4321]66663[213]6[312]466646\n"
 
 
 class TwoRegions(unittest.TestCase):
@@ -83,6 +89,29 @@ class TwoRegions(unittest.TestCase):
                 self.assertEqual(pending.read_text(),'partial')
                 call.assert_called_once()
 
+    def test_failed_run_preserves_partial_output(self):
+        for failure in (subprocess.TimeoutExpired('worker',180,b'P x',b'timeout'),
+                        subprocess.CalledProcessError(3,'worker','P x','failed')):
+            with tempfile.TemporaryDirectory() as d:
+                tmp=Path(d)
+                for name in (*trial.DATA,'exe'):
+                    (tmp/name).touch()
+                with patch.object(trial,'HERE',tmp),patch.object(trial,'EXE',tmp/'exe'), \
+                        patch.object(bridge_edit,'HERE',tmp), \
+                        patch.object(trial,'load',return_value=[[],[FIXED.split()[-1]]]), \
+                        patch.dict(os.environ,{'PCSHARE_REQUEST':str(tmp/'stop')}), \
+                        patch.object(subprocess,'check_output',side_effect=failure) as call:
+                    with self.assertRaises(type(failure)):
+                        trial.run('pilot',1,1)
+                    pending,=tmp.rglob('*.pending')
+                    data=json.loads(pending.read_bytes())
+                    self.assertEqual(data['input'],FIXED)
+                    self.assertEqual(data['output'],'P x')
+                    self.assertTrue(data['stderr'] and data['error'])
+                    with self.assertRaisesRegex(RuntimeError,'pending'):
+                        trial.run('pilot',1,1)
+                    call.assert_called_once()
+
     def test_native(self):
         if os.name!='nt' and not shutil.which('c++'):
             self.skipTest('Needs C++17')
@@ -98,9 +127,27 @@ class TwoRegions(unittest.TestCase):
             subprocess.run([sys.executable,'-I','-B','build.py','--two'],cwd=d,timeout=180,check=True)
             if trial.stopped():
                 self.skipTest('Paused')
-            raw=subprocess.check_output([str(Path(d)/trial.EXE.name),'run'],input=FIXED+PAIR+DEEP_IN,
+            raw=subprocess.check_output([str(Path(d)/trial.EXE.name),'run'],input=FIXED+PAIR+FOCUS_IN,
                                         cwd=d,text=True,timeout=90)
-            self.assertEqual(raw,FIXED_OUT+PAIR_OUT+DEEP_OUT)
+            self.assertEqual(raw,FIXED_OUT+PAIR_OUT+FOCUS_OUT)
+            if trial.stopped():
+                self.skipTest('Paused')
+            audited=subprocess.check_output([str(Path(d)/trial.EXE.name),'audit'],input=DEEP_IN,
+                                            cwd=d,text=True,timeout=90)
+            line,check=audited.splitlines()
+            self.assertEqual(line+'\n',DEEP_OUT)
+            tag,idx,total,clashes=check.split()
+            self.assertEqual((tag,idx),('J','18148'))
+            self.assertGreater(int(clashes),0)
+            self.assertEqual(int(total)-int(clashes),78)
+            ring={s.split()[0]:int(s.split()[1]) for s in (LAB/'perm.dat').read_text().splitlines()}
+            for original,answer in [(DEEP_IN,DEEP_OUT),(FOCUS_IN,FOCUS_OUT)]:
+                old,new=original.split()[-1],answer.split()[-1]
+                before,after=main_rings(old,ring),main_rings(new,ring)
+                self.assertNotEqual(before,after)
+                self.assertEqual(len(before),len(after))
+                rows=re.findall(r'(\d)(?:\[(\d+)\])?',new)
+                self.assertEqual(sum(int(x)-5*(1+(len(j)==4)) for x,j in rows),21)
 
 
 if __name__=='__main__':

@@ -53,6 +53,10 @@ These four offsets account for 39,011 of the 40,147 observed pairs. Their limits
 
 The follow-up family `focus` tries each of the four offsets on all 895 sources with 1, 2 or 3 rings transferred in either direction in the target counts. It keeps the two budgets fixed. The other settings in the driver support adjusting one of the budgets against the other, changing the interval boundaries and varying the total score. A `deep-` prefix extends the search limits for a specified case. Keep deep results separate from the original samples.
 
+### Positive control for transferring three rings
+
+In the ongoing focused comparison, case 18,908 uses source 238 at offset 21. Give the earlier interval three extra rings, requiring three fewer on the right. Exactly one left alternative survives, and two new right spellings compose with it. Both change the ring set and transfer rings across intervals. The better pair leaves **11 uncovered rings**. This case finished without a limit. It was reproduced independently on Windows. It is a useful test case for the method and is still short of the necessary coverage.
+
 ## Offline reproduction
 
 Follow the [stranded-edit instructions](stranded_edits.md) first. In `experiments/map_elites` substitute the completed pivot and window cache directories below. Keep assertions enabled. Follow the local sharing and pause rules on a shared computer.
@@ -64,6 +68,7 @@ python two_regions.py pilot
 python two_regions.py fixed --count 446
 python two_regions.py paired --count 20585
 python two_regions.py deep-paired --first 18148 --count 1
+python two_regions.py focus --first 18908 --count 1
 python two_regions.py focus --count 21480
 ```
 

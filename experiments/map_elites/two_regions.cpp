@@ -103,6 +103,7 @@ struct Search {
     int gap=C+1, best=C+1, forced=-1;
     string nearest;
     bool halt=false;
+    long long jointTotal=0, rejected=0;
     vector<string> replacements(Segment s, const Mask &outside, int shift, int gain) {
         int needed = int(s.rings.count()) + 5*shift + gain;
         s.budget += shift;
@@ -189,6 +190,8 @@ struct Search {
                 ways.emplace_back(move(w),visited);
             }
         }
+        if (join)
+            jointTotal=first*static_cast<long long>(ways.size());
         // A deeper replay raises the pairing cap as well as the walk cap.
         const long long maxPairs = p.limit>=40000000 ? 500000000 : 2000000;
         long long comparisons=0;
@@ -225,8 +228,10 @@ struct Search {
                         ++truncated;
                         break;
                     }
-                    if ((taken&item.second).any())
+                    if ((taken&item.second).any()) {
+                        ++rejected;
                         continue;
+                    }
                     const string &w=item.first;
                     z=r.z;
                     z.replace(a,b-a,w);
@@ -241,6 +246,8 @@ struct Search {
             if (halt)
                 return;
         }
+        if (join && !truncated)
+            assert(jointTotal==rejected+pairs);
         cout << "F " << p.id << " " << forced << " " << fills << " " << backward << " "
              << forward << " " << truncated << " " << first << " " << pairs << " "
              << exchanged << " " << changed << " " << passed << " " << gap << " "
@@ -259,7 +266,7 @@ int main(int argc, char **argv) {
         paired::profile(paths);
         return 0;
     }
-    assert(argc==2 && string(argv[1])=="run");
+    assert(argc==2 && (string(argv[1])=="run" || string(argv[1])=="audit"));
     paired::Plan p;
     string text;
     while (cin >> p.id >> p.source >> p.offset >> p.width >> p.pad >> p.transfer
@@ -272,6 +279,8 @@ int main(int argc, char **argv) {
         s.run();
         if (s.halt)
             return 0;
+        if (string(argv[1])=="audit")
+            cout << "J " << p.id << " " << s.jointTotal << " " << s.rejected << endl;
     }
     assert(cin.eof());
 }
