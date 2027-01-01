@@ -132,7 +132,9 @@ EXPECTED = {
 }
 
 
-def audit(folder, paths):
+def scan_lists(folder, paths):
+    assert set(paths.values()) <= {20,21,22,23}
+    digests = {}
     bind = hashlib.sha256()
     for exe in PROGRAMS:
         bind.update(exe.read_bytes())
@@ -166,11 +168,10 @@ def audit(folder, paths):
             for line in lines:
                 a = line.split()
                 word = a[0]=='W'
-                if word or (a[2:4]!=['0','0'] if extra else a[1]!='0' or (score!=20 and a[6]!='0')):
+                if word or a[0] == 'U' or (a[2:4]!=['0','0'] if extra else a[1]!='0' or (score!=20 and a[6]!='0')):
                     name = 'record.json' if word else 'unresolved.json'
                     (HERE/name).write_text(json.dumps(dict(group=group,line=line)))
-                    print('Inspect',name,flush=True)
-                    return
+                    raise RuntimeError(f'Inspect {name}')
                 if extra:
                     assert len(a)==10 and int(a[0])==score
                 num = int(a[6 if extra else 3])
@@ -184,11 +185,20 @@ def audit(folder, paths):
                 count, possible, least = pairs(folder,group,lines,histogram)
                 assert possible == 0 and least >= 141
                 summary.update(flagged=flagged, tried=tried, pairs=count)
-        if score == 20:
-            assert summary['pairs'] == 1824 and summary['tried'] == 7920
-            assert histogram == Counter({2:160,4:128,8:32})
-        assert joined.hexdigest() == EXPECTED[score], score
+        digests[score] = joined.hexdigest()
         print('Closed chains',score,summary,joined.hexdigest(),flush=True)
+    # Score 20 is last and is the only score with the extra pair audit.
+    return digests, summary, histogram
+
+
+def audit(folder, paths):
+    result = scan_lists(folder, paths)
+    if result is None:
+        return
+    digests, summary, histogram = result
+    assert summary['pairs'] == 1824 and summary['tried'] == 7920
+    assert histogram == Counter({2:160,4:128,8:32})
+    assert digests == EXPECTED
     print('All four chain lists complete',flush=True)
 
 
@@ -198,7 +208,8 @@ if __name__ == '__main__':
     if any((HERE/f).exists() for f in ('record.json','unresolved.json')):
         raise RuntimeError('Inspect the earlier result')
     if trial.paused():
-        raise SystemExit('Replay paused')
+        print('Replay paused')
+        raise SystemExit(0)
     stamp = hashlib.sha256(b''.join(hashlib.sha256(f.read_bytes()).digest() for f in
                 [trial.EXE,*[HERE/name for name in trial.FILES]])).hexdigest()
     folder = HERE/'coverage_replay'/stamp

@@ -69,3 +69,9 @@ python coverage_audit.py
 ```
 
 The arguments are the first index, count, rows removed and beam width. The replay verifies a combined digest for the two edit runs and one per score for the closed chains. It uses slices of five starts and groups of at most 100 chain checks. It checks the local `PAUSE` file and the request named by `PCSHARE_REQUEST` between slices. Run the same command after release. Rebuilding may select a fresh cache under `coverage_replay/`. Inspect any `record.json`, `unresolved.json` or pending file before continuing. The tests exercise both seed sources, both cuts, incomplete receipts, pause handling and the longest chain bound.
+
+## Checking the audit itself
+
+The longer-join positive control uses a 79-row walk on 440 distinct rings, beginning at 6451327. Replay 78 rows and let the ordinary longer-join code enumerate the last row. The full final row ends at 7213564. Keeping 64 and appending 51327 closes the walk with a five-letter join, leaving value 10 against a threshold of 6. There is exactly one closure across 600 longer extensions. This fixture tests the counter in isolation without imposing a particular main path. It is separate from the 66 flagged paths above.
+
+The tests also check both pause signals, inspection markers, known pair counts for groups of two, four and eight placements, and rejection of incomplete or inconsistent receipts. A requested pause exits successfully at a checkpoint. A possible word, a cap or an unhandled longer join saves a marker and fails the command so an unattended caller cannot count the batch as complete.

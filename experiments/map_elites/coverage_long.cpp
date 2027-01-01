@@ -67,8 +67,43 @@ struct Longer {
              << endl;
     }
 };
-int main() {
+// A witness for the longer-join counter in isolation. There is no fixed
+// main in this fixture. Use the first 78 rows of a 79-row walk as the
+// recursion state, then let the normal enumerator try every last row.
+void control() {
+    string z = parse("6664666446666[4321]666646646666[4321]666646646666[4321]"
+                     "66663[213]65[213]46663[312]65[213]46666[4321]666646646666[4321]66664664666");
+    Longer probe;
+    probe.origin = idx.at("6451327");
+    probe.rows = 79;
+    probe.minimum = 6;
+    Board check;
+    assert(int(z.size()) == probe.rows && check.replay({probe.origin, z}));
+    assert(check.count == 440 && check.score == 20);
+    int e = probe.origin, total = 0, depth = 0;
+    for (char r : z.substr(0, z.size() - 1)) {
+        for (int d = 0; d < D(r); ++d)
+            probe.used[cls[endWord[e][d]]] = true;
+        e = after(e, r);
+        total += val(r);
+        ++depth;
+        assert(total * probe.rows >= probe.minimum * depth);
+        assert(total + probe.rows - depth >= probe.minimum);
+    }
+    // Keep 64, append 51327. The five-letter join costs ten points.
+    assert(perm[exitAt[endWord[e][5]]] == "7213564");
+    assert(total + 1 - 10 == 10 && 10 >= probe.minimum);
+    probe.visit(e, depth, total, 0, false);
+    cout << probe.visits << " " << probe.sites << " " << probe.extended << " "
+         << probe.closures << " " << probe.capped << endl;
+}
+int main(int argc, char **argv) {
     setup();
+    if (argc == 2 && string(argv[1]) == "--control") {
+        control();
+        return 0;
+    }
+    assert(argc == 1);
     string z;
     while (cin >> z)
         Longer().check(parse(z));

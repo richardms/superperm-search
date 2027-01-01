@@ -68,8 +68,7 @@ def main():
             for prefix,name in [('W ', 'record.json'), ('U ', 'unresolved.json')]:
                 if any(l.startswith(prefix) for l in text.splitlines()):
                     (HERE/name).write_text(json.dumps(data))
-                    print('Stopped for review', name)
-                    return
+                    raise RuntimeError(f'Inspect {name}')
             tmp=out.with_suffix('.pending')
             tmp.write_text(json.dumps(data))
             validate(json.loads(tmp.read_bytes()),plan,stamp)
