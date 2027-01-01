@@ -33,3 +33,6 @@
 /two_replay/
 /previous.txt
 /changed.txt
+/tail_repair
+/tail_inputs.txt
+/tail_replay/

@@ -61,8 +61,9 @@ targets[("--joint",)] = ("joint_fold",)
 targets[("--bridge",)] = ("bridge_edit",)
 targets[("--window",)] = ("bridge_window",)
 targets[("--two",)] = ("two_regions",)
+targets[("--tail-repair",)] = ("tail_repair",)
 if tuple(sys.argv[1:]) not in targets:
-    raise SystemExit("Use build.py with no option, --splice, --pool, --paired, --bends, --trace, --second, --chains, --reserve, --controls, --double, --extra, --coverage, --long-joins, --joint, --bridge, --window or --two")
+    raise SystemExit("Use build.py with no option, --splice, --pool, --paired, --bends, --trace, --second, --chains, --reserve, --controls, --double, --extra, --coverage, --long-joins, --joint, --bridge, --window, --two or --tail-repair")
 for target in targets[tuple(sys.argv[1:])]:
     name = target + (".exe" if win else "")
     args = ["/Fe:" + name, "/link", "/STACK:8388608"] if win else ["-o", name]

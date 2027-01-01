@@ -60,7 +60,7 @@ DEEP_DIGEST='632578895b8eb3e8ae56291f85324fe36f6dbeaf8856826b643d3caebe94ab43'
 COMBINED='f6d50dfb55c569bf0e308b24452e2d9faa7db5dd6986c41b6ed5572e532f7449'
 
 
-def release_windows(z,ring,readings):
+def release_windows(z,ring,readings,required_gaps=EXPECTED):
     """Smallest row intervals restoring individual coverage of the original gaps.
 
     Keep every other entry fixed. A covering piece may retain at most one
@@ -75,7 +75,7 @@ def release_windows(z,ring,readings):
         for e in group:
             assert ring[e] not in owner
             owner[ring[e]]=i,e
-    required={x:set() for x in EXPECTED}
+    required={x:set() for x in required_gaps}
     assert not set(owner).intersection(required)
     for labels,ways in readings.items():
         targets=set(required).intersection(labels)
@@ -114,7 +114,9 @@ def checked_row(cache, family, p, groups):
     return raw,trial.check([p],raw.decode())[0]
 
 
-def check_focus(cache,extended=False):
+def check_focus(cache,extended=False,export_tail=False):
+    if export_tail and not extended:
+        raise ValueError('Use --extended with --export-tail')
     import two_regions as trial
     results=Counter()
     h,deep,combined=sha256(),sha256(),sha256()
@@ -143,6 +145,7 @@ def check_focus(cache,extended=False):
         assert len(results)==81 and sum(results.values())==165
     ring=read_rings(trial.HERE)
     readings=available(ring)
+    inputs=[]
     widths=Counter()
     spellings=set()
     region_sets=set()
@@ -164,9 +167,19 @@ def check_focus(cache,extended=False):
         spellings.add(region)
         region_sets.add(frozenset(ring[e] for e in entries))
         widths[j-i]+=1
+        inputs.append((z,j-i))
     assert widths==({25:8,26:30,27:50} if extended else {25:8,26:28,27:45})
     if extended:
         assert len(spellings)==10 and len(region_sets)==4
+    if export_tail and not trial.stopped():
+        from tail_repair import INPUT, INPUT_HASH
+        data=''.join(f'{width} {z}\n' for z,width in sorted(inputs)).encode()
+        assert sha256(data).hexdigest()==INPUT_HASH
+        if INPUT.exists():
+            assert INPUT.read_bytes()==data
+        else:
+            with INPUT.open('xb') as f:
+                f.write(data)
     print('Verified',len(results),'best spellings across',sum(results.values()),'cases')
     print('Common gaps',EXPECTED,'minimum release widths',sorted(widths.items()))
 
@@ -179,5 +192,6 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('cache',type=Path)
     parser.add_argument('--extended',action='store_true')
+    parser.add_argument('--export-tail',action='store_true')
     args=parser.parse_args()
-    check_focus(args.cache,args.extended)
+    check_focus(args.cache,args.extended,args.export_tail)

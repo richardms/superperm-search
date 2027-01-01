@@ -112,6 +112,28 @@ This points to moving the right edit towards the free end and retaining the fina
 
 In the focused comparison, case 18,908 uses source 238 at offset 21. Give the earlier interval three extra rings, requiring three fewer on the right. Exactly one left alternative survives, and two new right spellings compose with it. Both change the ring set and transfer rings across intervals. The better pair leaves **11 uncovered rings**. This case finished without a limit. It was reproduced independently on Windows. It is a useful test case for the method and is still short of the necessary coverage.
 
+### Moving the boundaries with three extra rings on the left
+
+All 21,480 cases of `three` ran. Of these, 7,852 reached a limit. We observed 31,356 legal pairs including repeats. Each transferred rings and changed the main ring set. None passed the coverage screen. The best 2,801 cases left 11 gaps. Taking one best spelling from each gave 94 distinct spellings, 72 already in the focused set of 88. All 94 had the same eleven gaps listed above. The digest in index order is `25e0c2fcc0b3ff349426029e6415ea2711eb5d079b50a737d8a57022298ac908`.
+
+### Rebuilding the whole interval before the final row
+
+Return to the 88 focused paths. Keep the prefix up to entry `2415637` and the final row beginning at `2134567`. Replace everything in between, allowing the replacement to use a different number of rows. For join budgets *b* from 24 through 32 and score changes *d* of −1, 0 or 1, require exactly `5b + 3 + d` rings in the replacement. A three-letter join uses one budget unit and a four-letter join uses two. This gives a total main path score of 21 + *d*.
+
+First forbid only the 368 rings common to all the fixed exteriors. Enumerate replacements that meet the two boundaries, then replay each against every actual exterior to reject collisions. All **27 settings** completed within their limits. We recovered each of the 88 unchanged inputs once at its original budget and score. We count identical oriented paths once within each setting in the fourth column. The same path can occur in more than one setting.
+
+| Total score | Boundary spellings | Legal replays including repeats | Sum of distinct counts per setting | Fewest gaps |
+|---:|---:|---:|---:|---:|
+| 20 | 882 | 48,472 | 5,510 | **8** |
+| 21 | 218 | 12,609 | 1,431 | 11 |
+| 22 | 271 | 15,323 | 1,727 | **8** |
+
+Under the ordinary closing rule, scores 20, 21 and 22 need zero, one and two whole cycles respectively. At score 20 we count only individual coverage by six-ring loops. At higher scores we also allow individual coverage by whole cycles. No path had complete individual coverage.
+
+The independent check in `tail_audit.py` reconstructs one least-gap path per nonempty setting from permutation strings. The three saved score-20 paths with eight gaps (budgets 26–28) lack rings `122 357 477 552 669 693 695 714`. The four at score 22 (budgets 25–28) lack `190 232 477 552 669 693 695 714`. Each of those four has just one available whole cycle and needs two. The two groups share six uncovered rings. These lists describe the saved examples only. Other tied paths, different boundaries and more general closing pieces remain open.
+
+The exported input SHA-256 is `59a7e0ce50227727d42fb9d0e163895ed410a73ac159fce23f0f38fcf150828f`. The combined output SHA-256 is `77ef0617051d090e4deeb554232c7fe8e336d7bb309485f32e64e4435b537152` in the command order below with LF endings.
+
 ## Offline reproduction
 
 Follow the [stranded-edit instructions](stranded_edits.md) first. In `experiments/map_elites` substitute the completed pivot and window cache directories below. Keep assertions enabled. Follow the local sharing and pause rules on a shared computer.
@@ -128,7 +150,17 @@ python two_regions.py focus --count 21480
 python focus_gaps.py FOCUS_CACHE_DIR
 ```
 
-Use the output directory printed by the full focused replay as `FOCUS_CACHE_DIR`. For each index I whose focused row reports a limit, run `python two_regions.py deep-focus --first I --count 1` with the same build. Then run `python focus_gaps.py FOCUS_CACHE_DIR --extended` to check the extended rows, combined digest and shortest intervals. To test the shifted boundaries run `python two_regions.py three --count 21480`. To reproduce the extended baseline, run `deep-paired --first I --count 1` with the same driver for each index I whose baseline row reports a limit. For the gap intersection run the compiled program with no arguments and feed it `changed.txt` on standard input. For a smaller slice add `--first` and reduce `--count`. The local driver saves each case in a directory keyed by the executable, driver and runtime files. Check for a partial receipt before proceeding. The two input files are rebuilt from sorted path spellings with pinned digests. The first ten reference cases gave identical output on Windows and Linux. Three overlap the fixed search and one overlaps the first paired search. They finished below their lower pilot limits and were counted only once in each family.
+Use the output directory printed by the full focused replay as `FOCUS_CACHE_DIR`. For each index I whose focused row reports a limit, run `python two_regions.py deep-focus --first I --count 1` with the same build. Then check the extended rows, combined digest and shortest intervals and export the 88 paths. Use the directory printed by `tail_repair.py` as `TAIL_CACHE_DIR`. The final command separately tests the shifted boundaries.
+
+```
+python focus_gaps.py FOCUS_CACHE_DIR --extended --export-tail
+python build.py --tail-repair
+python tail_repair.py --budget 24 25 26 27 28 29 30 31 32 --delta 0 -1 1
+python tail_audit.py TAIL_CACHE_DIR
+python two_regions.py three --count 21480
+```
+
+To reproduce the extended baseline, run `deep-paired --first I --count 1` with the same driver for each index I whose baseline row reports a limit. For the gap intersection run the compiled program with no arguments and feed it `changed.txt` on standard input. For a smaller slice add `--first` and reduce `--count`. The local driver saves each case in a directory keyed by the executable, driver and runtime files. Check for a partial receipt before proceeding. The two input files are rebuilt from sorted path spellings with pinned digests. The first ten reference cases gave identical output on Windows and Linux. Three overlap the fixed search and one overlaps the first paired search. They finished below their lower pilot limits and were counted only once in each family.
 
 A case is identified by its family and zero-based index. The parameter list specifies index, input index, earlier offset, width, later padding on both sides of the five core rows, score moved to the left, budget units moved to the left, total score change and per-direction visit cap. A padding of −1 keeps the rerouting fixed. Each changed unit adjusts the target by five rings before applying the score change. Forward and reverse enumeration, combinations and reported passes have independent limits.
 

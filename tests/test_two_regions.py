@@ -15,6 +15,8 @@ sys.path.insert(0,str(LAB))
 import two_regions as trial
 import bridge_edit
 import focus_gaps
+import tail_repair
+import tail_audit
 from bridge_verify import main_rings
 
 FIXED="1 0 16 29 -1 0 0 0 3000000 64666446666[4321]66664664[312]6[312]366646663[312]6[312]466466626663[213]65[213]46663[312]6[312]46666[4321]666646646666[4321]666646646666[4321]6666446664666\n"
@@ -29,6 +31,9 @@ DEEP_OUT="F 18148 -1 2 9580398 2258232 0 1818 78 78 78 0 17 721 66646663[213]6[3
 
 FOCUS_IN="18908 238 21 29 12 3 0 0 9000000 6664666446666[4321]666646646666[4321]666646646666[4321]66664[132]56[312]36664[132]5[312]46666[4321]666646646666[4321]666646646666[4321]66663[213]6[312]466646\n"
 FOCUS_OUT="F 18908 -1 2 5057493 851461 0 1 2 2 2 0 11 721 6664666446666[4321]666646646666[4321]6666466466646626646664666446666[4321]6666466446646664[312]6[312]43664666[4321]66663[213]6[312]466646\n"
+
+
+TAIL_OUT="F 26 -1 368 168347 43140 31 1167 0 131 0 8 66646663[213]6[312]46666[4321]666646646666[4321]6666466466646626646664666446666[4321]6666466446646664666463[312]6[312]32666646626646\n"
 
 
 class TwoRegions(unittest.TestCase):
@@ -154,6 +159,17 @@ class TwoRegions(unittest.TestCase):
                     with self.assertRaisesRegex(RuntimeError,'pending'):
                         trial.run('pilot',1,1)
                     call.assert_called_once()
+
+    def test_suffix_receipt_and_coverage(self):
+        fields=tail_repair.validate(TAIL_OUT,26,-1)
+        self.assertEqual(fields[-1],'8')
+        ways=focus_gaps.available(focus_gaps.read_rings(LAB))
+        gaps,_=tail_audit.check_spelling(TAIL_OUT.split()[-1],20,focus_gaps.read_rings(LAB),ways)
+        self.assertEqual(gaps,(122,357,477,552,669,693,695,714))
+        for bad in (TAIL_OUT.replace('F 26','F 27'),TAIL_OUT.replace('1167 0','1167 1'),
+                    'L 26 -1 20 30',TAIL_OUT.replace('131 0','131 1')):
+            with self.assertRaises(AssertionError):
+                tail_repair.validate(bad,26,-1)
 
     def test_native(self):
         if os.name!='nt' and not shutil.which('c++'):
