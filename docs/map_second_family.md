@@ -1,6 +1,6 @@
 # MAP-Elites on the second family of 5,905
 
-**No string of length 5,904 in 70 million attempted edits.** The stronger result concerns the 250 *fixed* main paths. In the tree model below, changing the closed chains beside any of those paths cannot save the last letter. This says nothing about an unseen main path or a different way of joining parts.
+**No string of length 5,904 in 100 million attempted edits.** The stronger result concerns the 250 *fixed* main paths. In the tree model below, changing the closed chains beside any of those paths cannot save the last letter. This says nothing about an unseen main path or a different way of joining parts.
 
 ## What was searched
 
@@ -8,7 +8,7 @@ The [second family](https://github.com/richardms/superperm-search/issues/344) co
 
 Every starting path has score 23. A whole 3-cycle costs one point and a loop with a hole costs six. Two whole 3-cycles plus a hole therefore leave 15 points, or 5,905 letters. We reconstructed a word of that length from **each** start and checked all 5,040 permutations directly in the letters. Three whole 3-cycles would leave 20 points, or 5,904 letters. All 250 such tests failed, in agreement with #344.
 
-## Three matched comparisons
+## The first three matched comparisons
 
 In each comparison, partition the 250 paths into 25 groups of ten by taking steps of 73 modulo 250. Use the same group and random seed for the two arms. Each run maintains an archive with one survivor per combination of path size, score, gaps, scarce exits, motif and a structural coordinate. Offspring come from replacing an end, replacing a short interior section with matching endpoints, changing a join or crossing two paths. Reject repeated 1-cycles. Ignore the starting spellings and their reversals when counting children.
 
@@ -49,14 +49,38 @@ The solver contracts the main path and each fixed chain. A new piece is legal on
 
 ## Does the same obstruction recur away from the seeds?
 
-Take every emitted child reaching at most 34 outside components in any main comparison. Reverse to a common spelling and deduplicate. That gives 312 score-20 and 2,971 score-21 paths. This is a selected sample, and the cutoff was chosen after seeing the first comparison.
+Take every emitted child reaching at most 34 outside components in any of the first three main comparisons. Reverse to a common spelling and deduplicate. That gives 312 score-20 and 2,971 score-21 paths. This is a selected sample, and the cutoff was chosen after seeing the first comparison.
 
 For a main of score S occupying M rings, the minimum chain value to test is 26 − S. The depth bound becomes floor((721 − M − (26 − S)) / 5). The same prefix argument works with these values. The extra search included all 3,283 paths, with no cap and no prefix that could admit a longer join. It also repeated the ordinary finish test in the canonical orientation.
 
 - On every score-20 path there was no chain of value 6 or more. A finish at 5,904 would have to use ordinary loops alone. All 312 failed.
 - Each score-21 path allowed 14 whole 3-cycle placements and no other chain of value 5 or more. All 2,971 failed with one whole 3-cycle and ordinary loops.
 
-**Decision.** Stop extending these same archives by more end edits or by exchanging supplements after selecting a path. The failure persists across very different choices of scoring. A useful new test would build the middle around a preselected arrangement of closed parts and reject a child as soon as it consumes two of a reserved part’s rings. This reverses the order of the decisions. It would need new controls for how much that restriction removes.
+## Fourth comparison, reserving the closed parts first
+
+Does the search need to preserve room for the required cycles *before* it chooses the next parent? Take one starting path at a time. Choose either one labelled whole 3-cycle out of 14 or a triple out of 24 compatible triples. Choose one set for each path and each case, using the same set and random seed in both arms. The first arm allows incompatible parents. The second drops them before they can enter the archive. Both arms require the same selected parts at completion. The early check requires a free reading against the main exits for each part and checks that its rings still join distinct components. Final spelling checks the exits jointly.
+
+One run gets 30,000 attempted edits. All four arms cover the 250 paths, including the first two from the matching platform pilot exactly once. This adds **30 million** edits. The target path score is 21 with one reserved cycle or 23 with three. Contract the reserved cycles, then try ordinary loops. Each run counts a spelling once and omits its own initial spelling. Reversals can change compatibility with a labelled set, so here we count them separately. The same spelling can recur across trials.
+
+| Cycles | Parent policy | Scored and compatible | Reached ≤60 | Starts reaching ≤60 | Fewest remaining |
+|---:|---|---:|---:|---:|---:|
+| 1 | Allow all | 78,131 | 2,357 | 64 | 15 |
+| 1 | Protect | 120,262 | 5,383 | 62 | 15 |
+| 3 | Allow all | 93,031 | 8,584 | 60 | 25 |
+| 3 | Protect | 116,824 | 10,522 | 60 | 25 |
+
+Protecting one cycle increased the number of compatible target-score children on 233 of 250 starts. Protecting three did so on 230. For the count reaching the diagnostic threshold, the one-cycle policy won on 51 starts, lost on 14 and tied on 185. The triple policy won on 49, lost on 9 and tied on 192. **More visits to the same difficult region did not increase the number of starts reaching it or improve the best residual.** The residual counts components in a partial branch. A residual of 15 does not mean 15 letters short. No completion test hit its cap.
+
+### Do the best new paths admit different chains?
+
+Take the first spelling attaining the lowest residual of each of the 1,000 runs. Canonicalise up to reversal, drop the 250 starts and the 3,283 previously checked spellings, and keep one copy per remaining spelling. There were 41 new paths at a cutoff of 34 and 117 at 60. We then removed the cutoff to include **all 562** additional paths. This is a post hoc sample. Unfix the reserved cycles before checking these paths so the solver can use *any* affordable placement.
+
+* The 309 score-21 paths each admitted only whole 3-cycles. The number of possible placements ranged from 3 to 17. All failed.
+* The 253 score-23 paths had the same counts by value and size as the 250 original starts. All 35,926 alternative placements failed, as did the three-whole-cycle option on each path.
+
+The 562 full checks had no capped calls or sites for a longer join. We compared each placement as the pair consisting of its value and its sorted set of labelled rings. In the supplied orientation for the seeds and the canonical orientation for the children, **the same 156 placements appeared on every one of these 503 score-23 paths**. Their intersection and union both had size 156. This compares membership of the rings. Exit maps and the ordinary loops available for completion can still differ. It is an observation about these selected paths, with no invariance claim for all relatives of this family.
+
+**Decision.** Stop increasing the number of edits under these policies. The one-cycle restriction is useful for generating more testable children. It did not improve the best residual, and the best score-23 children reproduced the original choices of closed parts. For a genuinely different search, measure how often a middle-section rewrite changes the set of whole 3-cycles at score 23 before spending more time on completion. A change of labels alone would have to be ruled out.
 
 ## Reproduction
 
@@ -65,14 +89,20 @@ The [experiment folder](../experiments/map_elites) contains the ordered seeds, s
 ```sh
 python build.py --second
 python build.py --chains
+python build.py --reserve
 python second_check.py
 python second_chains.py 0 250 43 30000000 second_chains43.json
 python second_evidence.py
 python second_evidence.py 0 51 100
+python second_reserve.py --verify 0 2
 ```
 
 The first check verifies all 250 reconstructed words and the 250 negative controls. The next checks the full closed-chain enumeration against the [saved rows](../experiments/map_elites/second_chains43.json). Each row gives visits, cap flag, whole 3-cycle placements, other placements, finish nodes, peak prefix score, possible longer-join sites and a histogram of value, size and placements.
 
 The [150 trial receipts](../experiments/map_elites/second_results.json) give the input plan (arm, first seed, group size, edit count, random seed), counters and SHA-256 of the full deterministic output. The first ten counters are arm, first seed, random seed, edits, valid visits, distinct edited spellings within the trial, archive cells, finish nodes, least residual and cap count. Five groups of six give the counts offered, checked, entering a branch, at the diagnostic threshold and greatest search depth for scores 20 to 25. For arms 4 and 5 the extra field gives the best residual at scores 26 to 29, then groups of four for occurrences, checks with one hole and checks without. A best residual of 721 means no qualifying test. Pilot and main directories must stay separate.
 
-The last two commands above recount the summaries and reproduce three sample trials. For a full replay run `python second_evidence.py all`, then `python second_audit.py`. These cache completed trials and blocks locally. Use a clean directory for a fresh computation. The first writes the hash-checked derived paths. The second verifies the [31 blocks](../experiments/map_elites/second_derived.json) and the combined output digest. Local pilot results were compared with Linux before each expansion. Hashes exclude wall time. No data from these heuristic searches are incorporated into the production ledger.
+The two `second_evidence.py` commands above recount the summaries and reproduce three sample trials. For a full replay run `python second_evidence.py all`, then `python second_audit.py`. These cache completed trials and blocks locally. Use a clean directory for a fresh computation. The first writes the hash-checked derived paths. The second verifies the [31 blocks](../experiments/map_elites/second_derived.json) and the combined output digest. Local pilot results were compared with Linux before each expansion. Hashes exclude wall time. No data from these heuristic searches are incorporated into the production ledger.
+
+For the fourth comparison, `python second_reserve.py --verify 0 2` replays the first two paths and checks all eight results. The [receipts](../experiments/map_elites/second_reserved.json) give the first path, path count and full output digest for each of 26 blocks. Each numeric row gives path index, cycles, protection flag, random seed, attempts, possible sets, distinct visited edits, compatible edits, target-score edits, compatible target-score edits, those reaching at most 60, least residual, solver nodes, archive cells and the selected cycle IDs. Distinct visits include candidates rejected by the early check. The digest also covers the spelling attaining the least residual.
+
+After `python second_evidence.py all` has created `derived.txt`, run `python second_reserve.py --audit` to check all 26 blocks, reconstruct the 562-path panel and repeat the unrestricted choice of supplements within the tree model. The extra rows store the number of cycles, best residual and closed-chain output in order of cycle count, residual and canonical spelling. Use `python second_reserve.py --inventory` to compare the labelled placements. Both commands reuse verified trials in `reserve_replay` and check for a pause between blocks. Run the Python programs with assertions enabled.

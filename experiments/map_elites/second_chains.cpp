@@ -58,7 +58,7 @@ struct Probe {
             taken.pop_back();
         }
     }
-    void run(const string &z, int n, long long cap) {
+    void run(const string &z, int n, long long cap, bool emit) {
         limit = cap;
         assert(main.replay({0, z}));
         assert(main.score == 23 || main.score == 20 || main.score == 21);
@@ -89,6 +89,12 @@ struct Probe {
             }
             if (ways.empty())
                 continue;
+            if (emit) {
+                cout << "P " << v;
+                for (int ring : rings)
+                    cout << "," << ring;
+                cout << '\n';
+            }
             ++hist[{v, int(rings.size())}];
             if (v == 5 && rings.size() == 30) {
                 ++nw;
@@ -146,11 +152,13 @@ struct Probe {
         cout << endl;
     }
 };
-int main() {
+int main(int argc, char **argv) {
+    bool emit = argc == 2 && string(argv[1]) == "--placements";
+    assert(argc == 1 || emit);
     setup();
     int n;
     long long cap;
     string z;
     while (cin >> z >> n >> cap)
-        Probe().run(parse(z), n, cap);
+        Probe().run(parse(z), n, cap, emit);
 }
