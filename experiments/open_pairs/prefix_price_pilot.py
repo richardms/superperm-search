@@ -6,8 +6,8 @@ tables at the pinned commit; the pilot itself has no external dependency.
 """
 import argparse
 import hashlib
-import json
 import itertools
+import json
 import random
 import re
 import sys
@@ -22,11 +22,10 @@ CLASSES = sorted(sc.ALL_CLASSES)
 CID = {c: i for i, c in enumerate(CLASSES)}
 ALL = frozenset(range(720))
 SUPPORTS = tuple(sorted(tuple(sorted(CID[c] for c in s)) for s in sc.supports()))
-# Retain cyclic order, not sorted sets: subrows must be contiguous.
-
 
 
 def circles():
+    """Retain cyclic order so subrows are contiguous."""
     seen = set()
     for p in itertools.permutations(range(1, 8)):
         if p in seen:
@@ -162,7 +161,7 @@ def bounds(a, q, nmain, ncomp, nloop, cat=None, u=7):
     return old, new_slack
 
 
-def propose(a, counts, split, cat, u=7):
+def propose(a, counts, split, cat, u=7, *, normalise=False):
     """LP proposal only. Constrain prices in [0,1] for a bounded objective."""
     import numpy as np
     from scipy.optimize import linprog
@@ -196,13 +195,19 @@ def propose(a, counts, split, cat, u=7):
         for subset in children(x) if split else (x,):
             constraint(subset,lam,lam+1+j)
     obj = np.array([-1.0]*720 + list(budgets) + [u] + [1.0]*len(s))
+    # The homogeneous LP may return all zeros on a pass. Fix the total
+    # for comparisons among nonzero price vectors on the late sample.
+    eq = {}
+    if normalise:
+        eq = dict(A_eq=np.array([[1.] * 720 + [0.] * (size - 720)]), b_eq=[1.])
     res = linprog(obj, A_ub=coo_matrix((vv,(rr,cc)),shape=(n,size)).tocsr(),
                   b_ub=np.zeros(n), bounds=[(0,0 if x in a else 1) for x in range(720)]
-                  + [(0,None)]*(size-720), method="highs")
+                  + [(0,None)]*(size-720), method="highs", **eq)
     if not res.success:
         return None
     # The solver never certifies anything. Independent exact sums below.
-    return [0 if x in a else max(0,round(float(res.x[x])*1000000)) for x in range(720)]
+    scale = 10**9 if normalise else 10**6
+    return [0 if x in a else max(0, round(float(res.x[x]) * scale)) for x in range(720)]
 
 
 def walk_sample(seed, depth, r, marks, cap=100_000):
@@ -310,12 +315,20 @@ def main():
     a = ALL-frozenset(SUPPORTS[0])
     assert bounds(a,[int(x not in a) for x in range(720)],0,0,0,u=1) == (0,-1)
     if args.verify:
-        for rec in json.loads(args.verify.read_text()):
-            rows,_ = sc.walk(rec["word"])
+        records = json.loads(args.verify.read_text())
+        assert records, "no records"
+        for rec in records:
+            rows, joins = sc.walk(rec["word"])
+            assert set(joins) <= set(CODES) and not rec["word"].endswith("]")
             a = frozenset(CID[c] for c in sc.classes_of(rows))
             i,r,B = rec["depth"],rec["r"],rec["B"]
             assert len(rows) == i and sum(map(len,rows)) == len(a)
-            assert i <= r and r+B <= 97
+            assert all(type(x) is int for x in (i, r, B, rec["marks"]))
+            assert 1 <= i <= r and 0 <= B < 97 - r
+            assert len(a) + (r-i) <= rec["marks"] <= len(a) + 6*(r-i)
+            masks = {k: int(v) for k, v, _ in (line.split() for line in
+                     Path(__file__).with_name("options.txt").read_text().splitlines() if line.strip())}
+            assert masks[f"{r}:{rec['marks']}"] & (1 << B)
             counts = (r-i,97-r-B,B)
             old,same = bounds(a,rec["old_prices"],*counts)
             _,split = bounds(a,rec["split_prices"],*counts)
