@@ -117,6 +117,27 @@ def test_duplicate_finish_chunk_stops_run(tmp_path):
     assert run() == 0
 
 
+def test_group_checker_options_and_child_rebuild_without_compiler(tmp_path):
+    """Pure-Python coverage for the two checker paths that do not need g++ or AVX-512."""
+    spec = importlib.util.spec_from_file_location("group_checker", HERE / "check_groups.py")
+    checker = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(checker)
+    options = tmp_path / "options"
+    options.write_text("\\n\\n41:222 3 -\\n\\n")
+    assert checker.expected_loop_counts("41:222", options) == {0, 1}
+
+    checker.MAIN = checker.main_classes(SMALL_MAIN.split()[1])
+    checker.SUP = [frozenset(checker.NUM[p] for p in x) for x in checker.s.supports()]
+    fit = [a for a in range(504) if len(checker.SUP[a] & checker.MAIN) < 2]
+    sets = next(checker.sets_of_seven(fit, [checker.MAIN]))
+    parent = checker.Node(0, 1, [sets], None)
+    expected = checker.Node(1, 1, [sets], None)
+    loop = next(i for i, (a, b) in enumerate(zip(parent.loop, expected.loop)) if a and b)
+    parent.loop[loop] = False
+    child = checker.Node(1, 1, [sets], parent)
+    assert child.loop[loop]
+
+
 def table(name):
     lines = gzip.open(ROOT / "data" / "open_pairs" / name, "rt").read().splitlines()
     head = lines[0].split("\t")
