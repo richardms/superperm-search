@@ -237,7 +237,9 @@ def windows(s: str, n: int) -> tuple[np.ndarray, np.ndarray]:
     a = np.frombuffer(s.encode(), np.uint8) - 49
     a[a == ord("A") - 49] = 9
     a[a == ord("B") - 49] = 10
-    bit = (1 << np.arange(n)).astype(np.uint16)[a]
+    bit = np.zeros(256, np.uint16)                          # none for a letter that is no symbol
+    bit[:n] = 1 << np.arange(n)
+    bit = bit[a]
     m = len(a) - n + 1
     code, bits = np.zeros(m, np.int64), np.zeros(m, np.uint16)
     for k in range(n):
