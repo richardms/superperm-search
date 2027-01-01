@@ -169,7 +169,8 @@ def test_two_ways_of_counting_agree(tool, n, args):
 def test_sevenfold_symmetry_gives_the_cheapest_cover(tool, tmp_path):
     """672 loops for 336 letters. The other 48 are the seven-cycles of one group of order 168, no two of them
     neighbours."""
-    tool("cool", 9, tmp_path / "plans.txt", "--group", "1234560", "--cycles", 8, "--steps", 100000)
+    tool("cool", 9, tmp_path / "plans.txt", "--group", "1234560", "--cycles", 8, "--steps", 100000,
+         "--seed", 3)
     found = min(lines(tmp_path / "plans.txt"), key=lambda f: float(f[0]))
     assert found[1:4] == ["336", "4", "48"]
     p = Plan(found[5], 9)
@@ -201,7 +202,7 @@ def test_a_tie_of_the_nine_symbol_record(tool, tmp_path):
     assert {name: p.walks() for name, p in simple.items()} == {
         "simple360": [66] * 6 + [32] * 9, "simple396": [66] * 6 + [32] * 9 + [12] * 3}
     for p in simple.values():
-        group = [w for w in itertools.permutations("0123456") if p.same_under(w)]
+        group = [w for w in map("".join, itertools.permutations("0123456")) if p.same_under(w)]
         assert len(group) == 9
     (tmp_path / "best.txt").write_text(" ".join(next(f for f in stored if f[4] == "443")) + "\n")
     out = tool("join", 9, tmp_path / "best.txt", "--times", 12, "--moves", 1000000, "--save", 443,
