@@ -25,7 +25,7 @@ One of the first ten fills works, in % of gaps. The two figures for the network 
 
 ## How it was done
 
-- **Main paths.** All 21,990 strings read back to 250 main paths of value 23 with 90 to 97 rows, the number given in issue #344.
+- **Main paths.** All 21,990 strings read back to 250 main paths of value 23 with 90 to 97 rows, the number given in issue #344. Some strings have two readings of equal value. The stored list holds one of them, and `family.py`, which has since got a fixed rule for such ties, can give the other.
 - **Gaps.** The 250 paths are close relatives. Two gaps count as one if the missing rows and three rows on each side are the same in either direction. Gaps were drawn from the different ones only.
 - **Same conditions.** Legal moves, habit table, weights and ten checked fills are those of the earlier test.
 - **The check.** These main paths need two whole 3-cycles and a loop with a hole beside the loops, so a check with loops only would call them dead. `finish.py` allows exactly these pieces. It finishes the 25 known main paths tried, and lists 20 finishes for each of ten of them, the known number. It decided every fill.

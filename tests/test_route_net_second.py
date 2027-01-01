@@ -40,8 +40,8 @@ def test_finish_and_reading():
     r = finish.finish(paths[0], 2, 1, 60, every=True)
     assert r["result"] == "works" and len(r["answers"]) == 20
     assert all(len(a["string"]) == 5905 for a in r["answers"])
-    got = family.main_path(r["answers"][0]["string"])
-    assert min(got, family.R.mirror(got)) == paths[0]
+    for a in r["answers"]:
+        assert paths[0] in {min(t, family.R.mirror(t)) for t in family.readings(a["string"])}
     assert finish.finish(paths[0], 3, 0, 60)["result"] == "dead"
 
 

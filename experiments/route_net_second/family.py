@@ -25,7 +25,8 @@ W1, W2, CYC = np.asarray(T.w1).tolist(), np.asarray(T.w2).tolist(), np.asarray(T
 POW = PLACE.tolist()
 
 
-def main_path(s):
+def readings(s):
+    """the one or two main paths of a string"""
     a = np.frombuffer(s.encode(), np.uint8).astype(np.int64) - 49 + LO
     win = np.lib.stride_tricks.sliding_window_view(a, 7)
     ok = (np.sort(win, 1) == np.arange(LO, LO + 7)).all(1)
@@ -33,7 +34,13 @@ def main_path(s):
     assert len(set(every)) == 5040
     first, last = list(dict.fromkeys(every)), list(dict.fromkeys(every[::-1]))[::-1]   # a join can pass a permutation
     found = {t for t in map(follow, [first] if first == last else [first, last]) if t}  # that is visited elsewhere
-    return sorted(found, key=lambda t: -(R.lay(t, 7) or R.lay("6", 7)).score)[0] if found else None
+    return sorted(found, key=lambda t: (-(R.lay(t, 7) or R.lay("6", 7)).score, t))
+
+
+def main_path(s):
+    """One reading: the highest value, then the first in the alphabet. data/route_net_second/main_paths.json was made
+    before ties were broken that way, so for some paths it holds the other reading of the same strings."""
+    return next(iter(readings(s)), None)
 
 
 def follow(seq):
