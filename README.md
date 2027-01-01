@@ -169,6 +169,7 @@ The numbers are those of n = 7. For n symbols there are (n-1)! 1-cycles and n(n-
 | [Restrictions at 5,904](docs/n7_restrictions/README.md) | What a string of 5,904 would have to look like, and which cases are left. This line of work has its own words and its own notes |
 | [Every main path of the record's make](docs/every_path.md) | No finish at the 5,904 level up to 58 rows. The 5,905 level is done in part |
 | [Longer main paths, listed faster](docs/long_paths.md) | Three tests on every partial main path make the same list about 17 times cheaper. No finish at the 5,904 level up to 72 rows of the record's make, past the 70 rows of the record's own main path; the cost still grows about 1.72 times a row |
+| [The price bound](docs/price_bound.md) | The method of the public 5,902 proof, tried on the 74-row search: sound, up to five times fewer steps in a branch, but no time saved. None of that proof's cases carries over to 5,904 |
 | [5,905 with 41 to 52 rows](docs/mid_lengths.md) | Every main path of the record's make with 41 to 52 rows: all but 9 of 74,926,529 are dead, and every one with 51 or 52 rows |
 | [The wall](docs/wall.md) | The 1,866 short main paths of 5,905 that the complete lists left undecided, taken in the order of an estimate of each search's size: 1,208 are dead, 658 are too hard so far |
 | [The wider make](docs/wider_make.md) | Rows of 5 and every three-letter join, the make of 90 of the 91 known main paths of 5,905. Nothing at the 5,904 level up to 54 rows, and at the 5,905 level up to 38 rows no finish of the known kind |
