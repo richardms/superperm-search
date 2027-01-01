@@ -49,7 +49,7 @@ class CoverageFirst(unittest.TestCase):
         if pilot.paused():
             self.skipTest('Interrupted')
         with tempfile.TemporaryDirectory() as tmp:
-            for name in (*pilot.FILES, 'second_chains.cpp', 'build.py'):
+            for name in (*pilot.FILES, 'second_chains.cpp', 'coverage_long.cpp', 'build.py'):
                 shutil.copyfile(LAB/name, Path(tmp)/name)
             subprocess.run([sys.executable, '-I', '-B', 'build.py', '--chains'],
                            cwd=tmp, timeout=160, check=True)
@@ -60,6 +60,19 @@ class CoverageFirst(unittest.TestCase):
             text = subprocess.check_output([str(exe)], cwd=tmp, input=path+' 0 30000000\n',
                                            text=True, timeout=60)
             self.assertEqual(text.strip(), '2358227 0 0 0 4 11 0')
+            if pilot.paused():
+                self.skipTest('Interrupted')
+            subprocess.run([sys.executable,'-I','-B','build.py','--long-joins'],
+                           cwd=tmp, timeout=160, check=True)
+            flagged = ('66663[312]65[213]46666[4321]666646646666[4321]666646646666[4321]66663'
+                       '[213]66[312]36663[213]6[312]46666[4321]666646646666[4321]666646646666')
+            ordinary = subprocess.check_output([str(exe)],cwd=tmp,input=flagged+' 0 30000000\n',
+                                               text=True, timeout=60)
+            self.assertEqual(ordinary.strip(), '1954832 0 0 0 155 14 1')
+            longer = Path(tmp)/('coverage_long.exe' if os.name=='nt' else 'coverage_long')
+            check = subprocess.check_output([str(longer)],cwd=tmp,input=flagged+'\n',
+                                            text=True, timeout=60)
+            self.assertEqual(check.strip(), '1954938 1 120 0 0')
 
     @unittest.skipUnless(toolchain(), 'requires a C++17 toolchain')
     def test_edited_and_original_starts(self):
