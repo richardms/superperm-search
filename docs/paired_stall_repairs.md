@@ -154,17 +154,57 @@ The saved score-20 examples at budgets 26 and 27 have the same eight uncovered r
 
 The two additional inputs together have SHA-256 `81fb3ced41d2332a99688144ae9a84c3e47800676788afc8597f01102d9bef87`. The corresponding output digest is `a4fbed525cdad272a0d94c6d03148cd1e921ec3db7b71051a5d426e7668904f7`.
 
-### Four five-gap examples at score 20
+### Nine five-gap examples at score 20
 
-The `near` family allows the total score to change. Cases 3,721, 3,839, 4,121 and 4,239 start the left interval at offset 20 on sources 891, 894, 886 and 889 respectively. Each keeps both join budgets and the left ring count unchanged while removing one ring on the right. All four finished within their bounds. Their saved paths are distinct and leave the same **five uncovered rings**.
+The first 10,740 cases of `near` reduce the total score by one. All ran and 5,167 reached a limit. Of 46,926 observed legal pairs, 43,942 exchanged rings. All changed the main ring set, and none passed the native screen for individual coverage. The ordered digest is `f200b30483f8f3d2601610653579e596e5e51bea15b912dac61f157d56e352db`.
+
+The native paired screen allows all available pieces when ranking paths. This can be optimistic at score 20 because whole cycles cannot be used. We independently checked the saved answer for every case reporting eight or fewer gaps, using the 840 six-ring loops only. All 814 answers (452 distinct spellings) retained the reported gap counts. There were 9 cases with five gaps, 54 with six, 181 with seven and 570 with eight.
+
+The nine best examples start the left interval at offset 20 and use sources 885 through 894 except 888. They keep both join budgets and the left ring count unchanged while removing one ring on the right. They finished within their bounds. Each has the same **five uncovered rings** and no available whole cycle.
 
 ```
 24 59 460 477 672
 ```
 
-All four output rows matched on independent Windows replays. For example, case 3,721 gave 441 left alternatives and 78 legal pairs. Of those, 62 exchanged rings. The native paired screen counts individual coverage using all available pieces. This can be optimistic for a score of 20 because whole cycles cannot be used. We checked the four saved paths directly from permutation strings with just the 840 six-ring loops. Each still has exactly these five gaps and no available whole cycle.
+Cases 3,721, 3,839, 4,121 and 4,239 also matched on separate Windows replays. Case 3,721 gave 441 left alternatives and 78 legal pairs. Of these, 62 exchanged rings. In all nine saved paths, the unique shortest interval whose removal restores individual loop coverage of these gaps is **rows 66 through 80**, indexed from zero. It visits 82 rings between entries `2415736` and `2435167` and uses 16 budget units.
 
-In all four, the unique shortest interval whose removal restores individual loop coverage of these five rings is **rows 66 through 80**, indexed from zero. This gives a 15-row region for another repair attempt. Any new path would have to preserve the required coverage or visit the affected rings itself. The four examples establish a result for these cases only. We have no complete closure or record string.
+### What happens when we replace these 15 rows?
+
+All nine paths contain the same segment `64666466636666[4132]5`. Replacing it with `64666466636666[4312]` preserves both boundary entries. The replacement uses 15 budget units and visits 77 rings. Its score stays at 2. We obtain **four gaps** on every one of these nine paths. Ring 24 is now covered, leaving `59 460 477 672`.
+
+We tested this interval and three wider ones. For each start and end below we fixed the actual outside paths and allowed budgets in the stated inclusive range. For an interval of original score *s*, budget *b* and target total score *T*, the replacement must visit `5b + s + T − 20` rings. We tested total scores 20, 21 and 22. All 153 settings finished within their limits. Each interval recovered its nine unchanged controls once. Counts include repeated paths between different settings.
+
+| Original rows, inclusive | Budgets | Settings | Legal replays at score 20 | At score 21 | At score 22 |
+|---|---:|---:|---:|---:|---:|
+| 66–80 | 12–28 | 51 | 18 | 0 | 0 |
+| 63–83 | 18–30 | 39 | 81 | 9 | 0 |
+| 60–83 | 21–32 | 36 | 234 | 9 | 0 |
+| 57–83 | 24–32 | 27 | 234 | 9 | 0 |
+
+### Why the individual coverage passes still fail
+
+The three wider intervals each produced the same nine distinct score-21 paths. **Every ring is individually reachable on each path.** The native solver rejected all nine. A second calculation in `middle_audit.py` checks why the pieces cannot form a single connected tree, even if we ignore reading conflicts between added pieces.
+
+Each path requires one whole cycle and has 14 available. For each choice, merge the rings of the main path into one component and then join the components touched by the cycle. Every remaining six-ring loop must touch six distinct components. If two of its rings already belong to the same component, later merges can never make it usable. Every component needs at least one incident loop until the tree is connected.
+
+At each step choose a component with the fewest options. An isolated component rules out that branch. A single possible loop is forced. Otherwise, try each option. The calculation checks all 126 path and cycle combinations. On **each** path, 12 choices fail by forced steps alone. The other two fail with at most three and four branching decisions respectively. The audit stops on a connected tree or a search limit. Neither occurred.
+
+This obstruction applies to these nine spellings and the ordinary closing model only. Individual coverage by itself is insufficient. A useful next test is to change which loops are forced while retaining coverage. No record string has been found.
+
+### Does the same obstruction recur on different exteriors?
+
+We extended all 1,696 limited cases with the left ring count unchanged (indices 3,580 through 7,159). Of these, 58 still reached a limit. The deeper results replace the original rows by case number. The revised comparison has 340,325 legal pairs, no coverage pass and 3,529 limited cases across the full 10,740. The 328 best cases now supply **76 distinct saved spellings**, all with the original five gaps. None of those 328 cases reached a limit.
+
+The same 15-row segment occurs in all 76 spellings. Its start is row 64 in eight paths, 65 in 38 and 66 in 30. We applied two fixed replacements to each path, checking the actual boundary entries, ring collisions and total score afresh. The shorter segment above leaves the same four gaps on every path. Extending the interval by three rows on each side gives the following substitution.
+
+| Segment | Row spelling |
+|---|---|
+| Original | `5[213]4664666466636666[4132]5666` |
+| Replacement | `6666[4321]666646646666[4321]6666` |
+
+The second substitution gives 76 distinct score-21 paths, including the original nine coverage passes. All have full individual coverage. **All 1,064 path and cycle choices fail the independent tree test**. For each path 12 choices fail by forced steps alone, and the other two require branching. These counts include the nine earlier examples once. The test transfers the two substitutions to the additional paths. It does not enumerate every repair on those paths.
+
+The extension digest is `00eb02f4899338ca867cabe5ce606fe0a69bfe6cb3f6402e627994e22da3bb67`. The combined digest is `9dc5a395a76d0cce20b88434f75f1a6a089ccc2681d26624fc880e0aedea8f36`.
 
 ## Offline reproduction
 
@@ -200,7 +240,21 @@ python tail_repair.py --extra --budget 24 25 26 27 28 29 30 31 32 --delta 0 -1 1
 python tail_audit.py EXTRA_CACHE_DIR --extra
 ```
 
-For the four score-20 examples run `python two_regions.py near --first I --count 1` for I equal to 3721, 3839, 4121 and 4239. The regression test in `tests/test_two_regions.py` includes the full input and expected output for case 3721, an independent check of its loop gaps and the shortest release interval.
+To reproduce the score-20 comparison, use the paired output directory as `NEAR_CACHE_DIR`. The four middle runs share a parent directory under `tail_replay`. Use this parent as `MIDDLE_CACHE_DIR`, one level above `middle-66`. The two audit scripts pin the input, initial comparison and interval digests.
+
+```
+python two_regions.py near --count 10740
+python middle_gaps.py NEAR_CACHE_DIR
+python tail_repair.py --middle 66
+python tail_repair.py --middle 63
+python tail_repair.py --middle 60
+python tail_repair.py --middle 57
+python middle_audit.py MIDDLE_CACHE_DIR
+```
+
+For each limited `near` case I with 3580 ≤ I < 7160 run `python two_regions.py deep-near --first I --count 1` using the same build. Then run `python middle_extended.py NEAR_CACHE_DIR` to verify the combined results and the two substitutions.
+
+For the four individual Windows controls run `python two_regions.py near --first I --count 1` for I equal to 3721, 3839, 4121 and 4239. The regression test in `tests/test_two_regions.py` includes the full input and expected output for case 3721, an independent check of its loop gaps and the shortest release interval.
 
 To reproduce the extended baseline, run `deep-paired --first I --count 1` with the same driver for each index I whose baseline row reports a limit. For the gap intersection run the compiled program with no arguments and feed it `changed.txt` on standard input. For a smaller slice add `--first` and reduce `--count`. The local driver saves each case in a directory keyed by the executable, driver and runtime files. Check for a partial receipt before proceeding. The two input files are rebuilt from sorted path spellings with pinned digests. The first ten reference cases gave identical output on Windows and Linux. Three overlap the fixed search and one overlaps the first paired search. They finished below their lower pilot limits and were counted only once in each family.
 

@@ -18,6 +18,8 @@ import focus_gaps
 import tail_repair
 import tail_audit
 import three_gaps
+import middle_gaps
+import middle_audit
 from bridge_verify import main_rings
 
 NEAR_IN="3721 891 20 29 12 0 0 -1 9000000 66646664[312]6[132]36666[4321]666646646666[4321]666646646666[4321]66664[312]6[312]36664[312]6[132]36666[4321]666646646666[4321]666646646666[4321]66664[132]5[312]466646\n"
@@ -197,6 +199,29 @@ class TwoRegions(unittest.TestCase):
         self.assertEqual((gaps,whole),((24,59,460,477,672),0))
         self.assertEqual(focus_gaps.release_windows(z,ring,loops,gaps),[(66,81)])
         self.assertEqual(len(main_rings(NEAR_IN.split()[-1],ring))-len(main_rings(z,ring)),1)
+
+    def test_shorter_interval_repair(self):
+        raw="F 15 0 418 26906 33 1 9 0 9 0 4 66646664[312]6[132]36666[4321]666646646666[4321]666646646666[4321]6666446663[312]66[132]36666[4321]666646645[213]4664666466636666[4312]6664[132]5[312]466646\n"
+        fields=tail_repair.validate(raw,15,0,middle=66)
+        self.assertEqual(fields[-1],'4')
+        ring=focus_gaps.read_rings(LAB)
+        ways=focus_gaps.available(ring)
+        z=NEAR_OUT.split()[-1]
+        middle_gaps.verify(z,ring,ways)
+        repaired=z.replace('64666466636666[4132]5','64666466636666[4312]')
+        self.assertEqual(repaired,raw.split()[-1])
+        self.assertEqual(tail_audit.check_spelling(repaired,20,ring,ways),((59,460,477,672),0))
+        with self.assertRaises(AssertionError):
+            tail_repair.validate(raw,15,0,middle=63)
+
+    def test_individual_coverage_without_joint_closure(self):
+        ring=focus_gaps.read_rings(LAB)
+        ways=focus_gaps.available(ring)
+        z="66646664[312]6[132]36666[4321]666646646666[4321]666646646666[4321]6666446663[312]66[132]36666[4321]666646646666[4321]666646646666[4321]66664[132]5[312]466646"
+        self.assertEqual(middle_audit.check_pass(z,ring,ways),{0:12,3:1,4:1})
+        # A connected test case must never be classified as an obstruction.
+        with self.assertRaisesRegex(RuntimeError,'connected forest'):
+            middle_audit.obstruction(set(range(691)),set(range(690,720)),[])
 
     def test_native(self):
         if os.name!='nt' and not shutil.which('c++'):

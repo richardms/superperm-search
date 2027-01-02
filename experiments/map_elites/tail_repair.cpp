@@ -1,5 +1,4 @@
-// Replace an entire minimum release interval. The right boundary remains
-// the real entry of the final row, including its unchanged row length.
+// Rebuild a release interval while keeping both exterior paths fixed.
 #define BRIDGE_WINDOW_LIBRARY
 #include "bridge_window.cpp"
 
@@ -8,33 +7,55 @@ using namespace attachment;
 struct Exterior {
     string prefix, old, suffix;
     bitset<C> outside;
-    Exterior(int width, const string &text) {
+    int start=0, target=0, localScore=0, totalScore=0, units=0;
+    Exterior(int key, const string &text, int middle) {
         string z=parse(text);
         Board b;
-        assert(b.replay({0,z}) && b.score==21 && show(z)==text);
-        assert(width>=25 && width<=27 && int(z.size())>width+1);
-        prefix=z.substr(0,z.size()-width-1);
-        old=z.substr(prefix.size(),width);
-        suffix=z.substr(z.size()-1);
-        int e=0;
+        assert(b.replay({0,z}) && show(z)==text);
+        totalScore=b.score;
+        int n=int(z.size());
+        int end=middle ? (middle==66 ? 81 : 84) : n-1;
+        int begin=middle ? middle : end-key;
+        assert(0<begin && begin<end && end<n);
+        prefix=z.substr(0,begin);
+        old=z.substr(begin,end-begin);
+        suffix=z.substr(end);
         for (char x:prefix)
-            e=after(e,x);
-        assert(perm[e]=="2415637");
+            start=after(start,x);
         Board part;
-        assert(part.replay({e,old}) && part.score==3 && part.count==5*(width+1)+3);
-        for (char x:old)
-            e=after(e,x);
-        assert(perm[e]=="2134567");
+        assert(part.replay({start,old}));
+        localScore=part.score;
+        target=start;
+        for (char x:old) {
+            target=after(target,x);
+            units+=1+(J(x)>=6);
+        }
+        assert(part.count==5*units+localScore);
+        if (middle) {
+            assert(totalScore==20 && key>=3580 && key<4475);
+            if (middle==66)
+                assert(perm[start]=="2415736" && perm[target]=="2435167" &&
+                       units==16 && localScore==2);
+        } else {
+            assert(totalScore==21 && key>=25 && key<=27);
+            assert(perm[start]=="2415637" && perm[target]=="2134567" &&
+                   units==key+1 && localScore==3);
+        }
         for (int i=0; i<C; ++i)
             outside[i]=b.mark[i] && !part.mark[i];
     }
 };
 void scan(const vector<Exterior> &paths,int budget,int delta) {
     Segment seg;
-    seg.start=idx.at("2415637");
-    seg.target=idx.at("2134567");
+    const auto &first=paths.front();
+    seg.start=first.start;
+    seg.target=first.target;
+    for (const auto &p:paths) {
+        assert(p.start==seg.start && p.target==seg.target);
+        assert(p.localScore==first.localScore && p.totalScore==first.totalScore);
+    }
     seg.budget=budget;
-    int need=5*budget+3+delta;
+    int need=5*budget+first.localScore+delta;
     Frame frame;
     // A superset of the legal replacements on each input path.
     bitset<C> common;
@@ -60,7 +81,7 @@ void scan(const vector<Exterior> &paths,int budget,int delta) {
     string nearest="-";
     for (const auto &word:fill.alternatives) {
         Board part;
-        assert(part.replay({seg.start,word}) && part.count==need && part.score==3+delta);
+        assert(part.replay({seg.start,word}) && part.count==need && part.score==first.localScore+delta);
         int e=seg.start;
         for (char x:word)
             e=after(e,x);
@@ -70,7 +91,7 @@ void scan(const vector<Exterior> &paths,int budget,int delta) {
             Board b;
             if (!b.replay({0,z}))
                 continue;
-            assert(b.score==21+delta && b.count==int(p.outside.count())+need);
+            assert(b.score==first.totalScore+delta && b.count==int(p.outside.count())+need);
             controls+=word==p.old;
             ++legal;
             if (!observed.insert(z).second)
@@ -102,7 +123,7 @@ void scan(const vector<Exterior> &paths,int budget,int delta) {
     }
     int expected=0;
     for (const auto &p:paths)
-        expected+=delta==0 && int(p.old.size())+1==budget;
+        expected+=delta==0 && p.units==budget;
     assert(controls==expected);
     cout << "F " << budget << " " << delta << " " << common.count() << " "
          << fill.backward << " " << fill.visits << " " << fill.matches << " "
@@ -111,15 +132,24 @@ void scan(const vector<Exterior> &paths,int budget,int delta) {
 }
 }
 int main(int argc,char **argv) {
-    assert(argc==3);
+    assert(argc==3 || argc==4);
     prepare();
     int budget=stoi(argv[1]),delta=stoi(argv[2]);
-    assert(budget>=24 && budget<=32 && delta>=-1 && delta<=1);
+    int middle=argc==4 ? stoi(argv[3]) : 0;
+    if (middle) {
+        assert(middle==66 || middle==63 || middle==60 || middle==57);
+        assert(budget>=12 && budget<=32 && delta>=0 && delta<=2);
+    } else {
+        assert(budget>=24 && budget<=32 && delta>=-1 && delta<=1);
+    }
     vector<tail::Exterior> paths;
     string z;
-    int width;
-    while (cin>>width>>z)
-        paths.emplace_back(width,z);
-    assert((paths.size()==88 || paths.size()==2) && cin.eof());
+    int key;
+    while (cin>>key) {
+        if (!(cin>>z))
+            return 2;
+        paths.emplace_back(key,z,middle);
+    }
+    assert(cin.eof() && (middle ? paths.size()==9 : (paths.size()==88 || paths.size()==2)));
     tail::scan(paths,budget,delta);
 }
