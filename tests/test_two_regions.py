@@ -26,6 +26,7 @@ import one_exchange
 import balanced_gaps
 import branch_loops
 import contact_core
+import wider_proof
 from bridge_verify import main_rings
 
 NEAR_IN="3721 891 20 29 12 0 0 -1 9000000 66646664[312]6[132]36666[4321]666646646666[4321]666646646666[4321]66664[312]6[312]36664[312]6[132]36666[4321]666646646666[4321]666646646666[4321]66664[132]5[312]466646\n"
@@ -312,6 +313,38 @@ class TwoRegions(unittest.TestCase):
         if trial.stopped():
             self.skipTest('Paused')
         self.assertEqual(slim_core.prove(),521)
+
+    def test_wider_groups(self):
+        ring=focus_gaps.read_rings(LAB)
+        ways=focus_gaps.available(ring)
+        common,outer=wider_proof.bounds(ring,ways)
+        panels=list(wider_proof.panels(common,ways))
+        self.assertEqual(len(panels),415)
+        # Check coverage of critical removals directly against all pieces.
+        choices={p for p in ways if p&wider_proof.GAPS}
+        self.assertEqual(len(choices),99)
+        critical=set().union(*(p&common for p in choices if len(p&common)<=4))
+        seen={}
+        for forced,options,blocks in panels:
+            for d in options:
+                self.assertTrue(d<=critical)
+                self.assertEqual(seen.setdefault(d,forced),forced)
+                self.assertEqual(len(d)+len(blocks),3)
+        self.assertEqual(len(seen),3430)
+        for d,forced in seen.items():
+            left=set(wider_proof.GAPS)
+            fixed=common-d
+            for p in choices:
+                if len(p&fixed)<=1:
+                    left-=p
+            self.assertEqual(left,forced)
+        # This group requires subdivision. Both halves must be checked.
+        graph=wider_proof.graph_for(ways)
+        final=[]
+        self.assertEqual(wider_proof.check_panel(graph,common,outer,panels[9],final),(4,4108))
+        self.assertEqual(len(final),4)
+        for fixed,required,allowance in final:
+            self.assertGreater(wider_proof.explicit_check(fixed,required,allowance,ways),0)
 
     def test_two_exchanges(self):
         graph=one_exchange.incidence(5,[],[{1,2}])

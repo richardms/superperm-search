@@ -421,6 +421,39 @@ For each case we use the earlier component test, allowing as many further outsid
 
 This proof concerns C and V in the ordinary score-21 model. It does not extend the earlier result about A to two exchanges. The next comparison, `widen`, uses starts 14 through 19 with widths 30 through 32. It holds the two budgets and the right padding fixed while changing which rows can be rebuilt around the shared contacts.
 
+### Wider intervals and five new compulsory gaps
+
+In 16,110 trials with left widths 30, 31 and 32 we saw 121,964 legal pairs. All changed the main set and 107,684 exchanged rings across the two intervals. None passed individual coverage. The best nine rows had the same five gaps as before, and two of those rows reached a limit. Altogether 6,269 cases reached a limit. The ordered digest of the initial comparison is `62b1efa6cb8797ce5c042621d5f433d029299e9d7aa76eb677cdfb642dfae9d4`.
+
+Among the 1,398 distinct saved spellings, 534 matched the score-raising repair. All 534 substitutions were legal. Of these, 82 reproduced paths from the earlier 380 with individual coverage, and 424 reproduced paths from the 425 with four gaps. The remaining 28 give four new main sets. All 28 arose in limited cases, two at width 30 and start 18, four at width 30 and start 19, and 22 at width 31 and start 18. We use their actual saved spellings as examples. No inference here requires the initial searches to have finished below their limits.
+
+All 28 have 12 possible whole cycles. Eight leave gaps 329, 335, 692, 693 and 695. The other 20 also miss ring 287. Their four main sets have intersection **D** of size 496 and union **W** of size 521. The 28 sorted spellings with LF after each have digest `f21c57992364d759d50bcb8b1b8ebc91d8ec24b69dca6db2eef1046295e9178e`.
+
+**An ordinary score-21 closing tree in this orientation requires omitting at least four rings of D or taking at least four rings outside W.** This rules out up to three single ring exchanges from any of the 28. It does not assert that four suffice.
+
+To check this, suppose at most three rings of D are omitted and at most three outer rings are taken on the main. Any piece that already touches D five times would retain at least two contacts. It cannot occur in a closing tree. Of 99 pieces containing one or more of the five shared gaps, only 17 remain possible, even ignoring entry conflicts. These 17 touch just 50 rings of D.
+
+Try all 20,876 ways to omit zero through three of those 50 rings. At each choice, any gap without a covering piece must itself be on the main. Discard choices requiring more than three outer rings. Even the survivors force at least one, leaving at most two further outside contacts for the component test.
+
+| Omitted among the 50 | One forced | Two forced | Three forced |
+|---:|---:|---:|---:|
+| 0 | 0 | 0 | 0 |
+| 1 | 0 | 0 | 2 |
+| 2 | 0 | 15 | 103 |
+| 3 | 42 | 686 | 2,582 |
+
+Group the 3,430 survivors by the number of omissions and the exact forced set. Treat the union of the possible omissions in each group as optional. For omissions among the remaining 446 rings of D, partition the sorted rings by index modulo 12 if one omission remains, or modulo 24 if two remain. Free a whole column for each possible omission. Try unordered column pairs with repetition, so both omissions may be in one column. This also covers taking fewer than three omissions.
+
+This gives 415 groups. For each, require the forced contacts, contract the remaining fixed main rings, and test all whole cycles and legal loop choices with the remaining allowance. When a relaxed group survives or reaches a limit, subdivide it and require both halves to fail. Nine groups required subdivision. All 439 final groups fail below the limit, with 200,682 states in those final checks.
+
+A second calculation rechecks each final group by replacing component labels explicitly after each contraction. It breaks ties in the opposite direction and rejects all 439 groups in 223,484 states. This checks the closure calculation using the same groups. It does not assert that four exchanges would work, or place a bound on other families.
+
+### Extending the wider cases
+
+We increased the search limit on all 2,727 limited cases with left widths 30 and 31. Of these, 77 still reached the new bound. After replacing the original 2,727 rows and retaining the initial width-32 rows, the 16,110 cases give 361,219 legal pairs. All change the main set, 318,071 exchange rings across the intervals, and none pass individual coverage. The 276 best rows give 75 spellings with the familiar five gaps. The digest of this intermediate comparison is `58cde5dc52a260dab60ca693ac63cbc3abe655708935478c03d8790840dacc87`.
+
+The 1,564 distinct saved spellings now include 749 matches for the repair. Five produce a ring collision. Of the remaining 744, all 319 paths with individual coverage appeared among the previous 380. The other 425 reproduce the entire four-gap family. The 28 examples used in the three-exchange proof are from the initial trials. After extension the best saved paths no longer include those examples. The proof applies to the original paths regardless of which example each extension saves.
+
 ## Offline reproduction
 
 Follow the [stranded-edit instructions](stranded_edits.md) first. In `experiments/map_elites` substitute the completed pivot and window cache directories below. Keep assertions enabled. Follow the local sharing and pause rules on a shared computer.
@@ -487,6 +520,8 @@ Run `python branch_loops.py` for the cumulative indirect-loop counts using just 
 For the transfer to the left run `python two_regions.py units --first 10740 --count 10740`. For each limited row I with 17900 ≤ I < 21480 run `python two_regions.py deep-units --first I --count 1`. Substitute each extended row at its original index before computing the combined digest. For the earlier score-20 starts run `python two_regions.py early --count 17005`.
 
 For every limited `early` row I run `python two_regions.py deep-early --first I --count 1`. Use `python contact_core.py --paths NEAR_CACHE_DIR` to check the digests, substitutions, common contacts and proof. To run the proof alone use `python contact_core.py` with the supplied permutation data. The next comparison uses `python two_regions.py widen --count 16110`.
+
+Use `python wider_proof.py --explicit` to run both three-exchange checks. To verify the original paths as well, add `--paths NEAR_CACHE_DIR`. For the intermediate comparison use `python two_regions.py deep-widen --first I --count 1` for each limited `widen` row I with 0 ≤ I < 10740 and substitute those outputs by index.
 
 The count of 23,887,872 sets can be reproduced directly with `python balanced_gaps.py` using only the supplied permutation data. Add `--exchanges` to check the enlarged single-exchange obstruction without replaying the searches. The regression suite includes a second count using the recurrence that either skips one loop or selects it and removes its neighbors.
 
