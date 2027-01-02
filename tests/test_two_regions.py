@@ -378,6 +378,45 @@ class TwoRegions(unittest.TestCase):
         self.assertEqual(union-common,reverse_audit.EXTRAS)
         self.assertEqual(len(common & forced_core.footprint(forced_core.EXAMPLE,ring)),462)
 
+    def test_three_coupled_substitutions(self):
+        from itertools import product
+        ring=focus_gaps.read_rings(LAB)
+        ways=focus_gaps.available(ring)
+        known=set(unit_repairs.splices())
+        suffix='6666[4321]666646646666[4312]65[213]462666644666466466646646666[4321]66664664636664466266636646646664466646'
+        edits=(('6[4312]65[213]','6[4321]6'),
+               ('4626666446664664666466','66646646666[4321]6666446663[312]6[312]'),
+               ('3666446626663664664','666[4321]666646646666[4321]6'))
+        gaps=(24,30,61,64,173,187,229,248,249,322,375,377,693)
+        clashes={(0,0,1):24,(0,1,0):52,(0,1,1):8,(1,0,1):24,(1,1,0):44}
+        for start in ('3[213]6[312]4','4[132]5[312]4','4[312]5[213]4','4[312]6[132]3'):
+            z='6664666'+start+suffix
+            self.assertEqual(tail_audit.check_spelling(z,20,ring,ways),(gaps,2))
+            for flags in product((0,1),repeat=3):
+                q=z
+                for use,(old,new) in zip(flags,edits):
+                    if use:
+                        self.assertEqual(q.count(old),1)
+                        entry=focus_gaps.visit(z.split(old)[0],'1234567')[1]
+                        self.assertEqual(focus_gaps.visit(old,entry)[1],focus_gaps.visit(new,entry)[1])
+                        q=q.replace(old,new)
+                entry='1234567'
+                used=set()
+                repeated=set()
+                for token in re.findall(r'\d(?:\[\d+\])?',q):
+                    batch,entry=focus_gaps.visit(token,entry)
+                    labels={ring[e] for e in batch}
+                    self.assertEqual(len(batch),len(labels))
+                    repeated.update(labels & used)
+                    used.update(labels)
+                self.assertEqual(entry,'1345267')
+                self.assertEqual(len(repeated),clashes.get(flags,0))
+                if flags==(1,0,0):
+                    self.assertEqual(len(tail_audit.check_spelling(q,20,ring,ways)[0]),15)
+                if flags==(1,1,1):
+                    self.assertIn(q,known)
+                    self.assertEqual(tail_audit.check_spelling(q,21,ring,ways),((),14))
+
     def test_wider_groups(self):
         ring=focus_gaps.read_rings(LAB)
         ways=focus_gaps.available(ring)

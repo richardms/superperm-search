@@ -577,6 +577,22 @@ All 7,160 cases ran. Of the 33,334 legal pairs, 33,183 exchange rings and all ch
 
 None of the 267 distinct saved spellings contain any of the four repair intervals used in `balanced_gaps.py`, `unit_repairs.py` and `reverse_audit.py`. The 3,556 cases that reached a limit remain open. The ordered output digest is `8f1a8a9e9c4798364bff86e8e9092b7ed292f92c8d6ca90bf6eab5353879966c`.
 
+### Three edits that depend on one another
+
+The reverse budget transfer had 40 limited cases with 15 gaps at offset 21. We raised the visit bound from 9 million to 40 million in each direction on all 492 limited cases with that offset in the five-ring group. Of these, 11 still reached a bound. After substituting by case ID in the 10,740 reverse cases, the counts become 118,604 legal pairs, 107,847 transfers across intervals, 6,614 limited cases and no passes. The digest is `5c31ddbaa894eecc057b7b2ef2985b5ac584c4ba7f1413c23c896088ae8b0f32`.
+
+The previous 19-row repair applies to 1,007 of the 1,923 distinct saved spellings. It gives 655 paths with individual coverage, all among the two known families, plus 111 with six gaps and 241 with seven.
+
+The best raw result improves from 14 gaps to 13. Nine cases, all within their bounds, give four spellings. Each has the same 13 loop gaps. Comparing common boundary entries with the original family suggests three substitutions. The first two lie next to one another and can be made as one change.
+
+| Edit | From | To | Ring count change | Budget change |
+|---|---|---|---:|---:|
+| 1 | `6[4312]65[213]` | `6[4321]6` | −5 | −1 |
+| 2 | `4626666446664664666466` | `66646646666[4321]6666446663[312]6[312]` | +5 | +1 |
+| 3 | `3666446626663664664` | `666[4321]666646646666[4321]6` | −4 | −1 |
+
+For each spelling, edit 1 alone makes coverage worse, increasing the gap count to 15. Edit 2 alone repeats 52 rings and edit 3 alone repeats 24. Every pair of edits also repeats rings, with 44 repeated rings for edits 1 and 2, 24 for 1 and 3, and eight for 2 and 3. **Only the combination of all three raises the score to 21 without a collision.** Each resulting path has individual coverage and belongs to the original 600. These paths fail ordinary closure. The example shows why rejecting an edit whenever immediate coverage gets worse can discard a useful intermediate step.
+
 ## Offline reproduction
 
 Follow the [stranded-edit instructions](stranded_edits.md) first. In `experiments/map_elites` substitute the completed pivot and window cache directories below. Keep assertions enabled. Follow the local sharing and pause rules on a shared computer.
@@ -653,6 +669,8 @@ For each limited `units20` row I below 3580, run `python two_regions.py deep-uni
 Use `python reverse_audit.py` to construct the second family and check the 1,792 closures. Add `--exchanges` for the one-ring obstruction and `--paths NEAR_CACHE_DIR` to check the reverse transfer receipts and the 870 substitutions.
 
 For the two later boundaries of the 27-row comparison run `python two_regions.py joint --first 3580 --count 7160`. Check best spellings with `tail_audit.check_spelling` at score 20.
+
+For the offset-21 comparison run `python two_regions.py deep-units20 --first I --count 1` for each limited original row I with 11635 ≤ I < 12530. Replace the corresponding rows of the reverse comparison before hashing. The test `test_three_coupled_substitutions` checks all eight combinations on the four paths without replaying the search.
 
 The count of 23,887,872 sets can be reproduced directly with `python balanced_gaps.py` using only the supplied permutation data. Add `--exchanges` to check the enlarged single-exchange obstruction without replaying the searches. The regression suite includes a second count using the recurrence that either skips one loop or selects it and removes its neighbors.
 
