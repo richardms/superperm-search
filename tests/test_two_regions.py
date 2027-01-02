@@ -21,6 +21,8 @@ import three_gaps
 import middle_gaps
 import middle_audit
 import forced_core
+import slim_core
+import one_exchange
 from bridge_verify import main_rings
 
 NEAR_IN="3721 891 20 29 12 0 0 -1 9000000 66646664[312]6[132]36666[4321]666646646666[4321]666646646666[4321]66664[312]6[312]36664[312]6[132]36666[4321]666646646666[4321]666646646666[4321]66664[132]5[312]466646\n"
@@ -257,6 +259,40 @@ class TwoRegions(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError,'Relaxed solution'):
             forced_core.obstruction({0,1},{2},{2,3},[])
         self.assertEqual(forced_core.obstruction({0,1},{3},{1,2},[]),(0,1))
+
+    def test_smaller_obstruction(self):
+        if trial.stopped():
+            self.skipTest('Paused')
+        self.assertEqual(slim_core.prove(),521)
+
+    def test_single_exchange_allowance(self):
+        # Toy pieces permit a direct check of the two relaxations.
+        # The compulsory piece reaches one outer vertex through an
+        # optional vertex, and a second vertex can be on the main.
+        graph=one_exchange.incidence(5,[],[{1,2}])
+        with self.assertRaisesRegex(RuntimeError,'Relaxed solution'):
+            one_exchange.reject(graph,{0},{1,3})
+        # With two further isolated vertices one free merge cannot suffice.
+        self.assertGreater(one_exchange.reject(graph,{0},{1,3,4}),0)
+        # Merging the compulsory piece into the main invalidates the
+        # loop meeting that component twice. No other loop is available.
+        graph=one_exchange.incidence(5,[{0,1,2,3}],[{0,1}])
+        self.assertGreater(one_exchange.reject(graph,{0},{1,2,3}),0)
+        # A usable loop and the free merge give a surviving branch.
+        graph=one_exchange.incidence(5,[{1,2}],[{0,1}])
+        with self.assertRaisesRegex(RuntimeError,'Relaxed solution'):
+            one_exchange.reject(graph,{0},{1,2,3})
+        with self.assertRaisesRegex(RuntimeError,'branch limit'):
+            one_exchange.reject(graph,{0},{1,2,3},limit=1)
+
+    def test_exchange_groups(self):
+        ring=focus_gaps.read_rings(LAB)
+        common=forced_core.footprint(forced_core.EXAMPLE,ring)
+        blocks=list(one_exchange.groups(common))
+        self.assertEqual(len(blocks),36)
+        self.assertEqual(sum(map(len,blocks)),491)
+        self.assertEqual(frozenset.union(*blocks),common)
+        self.assertEqual(len(common|one_exchange.EXTRAS),511)
 
     def test_native(self):
         if os.name!='nt' and not shutil.which('c++'):

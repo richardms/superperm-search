@@ -225,6 +225,35 @@ During the check require further connections **only for components lying entirel
 
 Choose a required component with the fewest incident loops and branch over every admissible incident loop. A branch fails if this component has none. The check would be inconclusive if a branch connected all required components to outside rings, or if a limit intervened. Instead all 14 choices fail in 294 search states. Ten fail without branching. The other four have maximum branching depths 3, 5, 6 and 6. This gives one obstruction covering all 76 examples and any other main with the stated score and ring conditions. It suggests directing the next edits to remove at least one ring from A or to bring a ring of B onto the main.
 
+### Reducing the 491 required contacts to 151
+
+A smaller subset of A already gives the same obstruction. If a score-21 main contains all **151** rings in `slim_core.CONTACTS`, it must visit at least one ring of B for ordinary closure. There are 511 other rings whose membership on the main is unrestricted. We obtained the subset by trying to remove contacts one at a time, then checked the final set independently with the component test above. We have no minimality claim.
+
+With just these contacts fixed, 504 loops and 25 whole cycles meet the fixed main at most once. All 25 cycle choices fail in 521 search states, 17 without branching. This test can rule out edits that remove many of the original 491 contacts. An edit that visits B evades this particular test but can still fail the next one.
+
+### Can one ring exchange rescue any of the 76 paths?
+
+**No, within ordinary score-21 closure in this orientation.** Even if we ignore all entry conflicts and allow arbitrary changes in the order of the rings, replacing one ring of the main with another cannot suffice. This is a statement about membership in the main ring set. An edit to a single row can change several rings.
+
+The 15 different main sets of the 76 paths have intersection A of size 491. Their union U has 511 rings, consisting of A and
+
+```
+19 22 23 29 32 43 56 61 62 97 100 101 159 201 208 209 245 248 259 279
+```
+
+Let O be the 209 rings outside U. The following test is independent of the 151-contact test. Partition A into 36 groups as specified in `one_exchange.groups`. We checked each group G under two simultaneous assumptions.
+
+* The main contains every ring of A outside G. Any ring of G and any of the 20 additional rings in U may also be on the main.
+* At most one ring in O is on the main.
+
+Every single exchange from any of the 76 paths satisfies these assumptions for some G. If a shared ring is removed, choose its group. Otherwise any group works. A single exchange can introduce at most one ring from O.
+
+For each G, contract the fixed main rings and try every admissible whole cycle first. As before, consider only components lying entirely in O to be required. Such a component must acquire an incident loop **or** it may contain the one permitted main ring in O. Branch on every possible incident loop. Also try joining this component directly to the fixed main once, representing that one permitted contact. This extra choice is available until used. A component ceases to be required as soon as it touches any optional ring. The search would stop as inconclusive if no required components remained.
+
+This covers a real tree because its pieces can be added in any order. For a chosen required component containing an actual main ring, the direct contraction models that contact. Otherwise the component needs some incident loop. Omitting the remaining optional main contacts can only relax the test. A piece meeting a contracted component twice would create a cycle and is permanently discarded.
+
+All 36 groups failed in **123,909 states**. No limit was reached. A surviving ordinary score-21 main must therefore omit shared rings from **at least two different groups** or include **at least two rings outside U**. These are necessary conditions only. This provides a way to screen candidate ring sets before attempting further closure searches. It does not exclude other score-21 paths or settle length 5,904.
+
 ### Comparison at score 22
 
 The next 10,740 `near` cases raise the score to 22. Of these, 1,213 hit a limit. The 2,127 legal pairs all exchanged rings and changed the main ring set. No pair passed individual coverage. The 13 best cases finished within their limits and gave 13 distinct saved paths, each with the same 18 gaps.
@@ -234,6 +263,8 @@ Each of these 13 paths has just two available whole cycles and needs both. After
 The `balanced` comparison returns to score 20, keeps the left ring count fixed, and drops one ring on the right. The existing `joint` family always changes the left ring count. Here we vary the right padding from 11 down to 8 and try left starts 20, 21, 19 and 22 for each. The first 14,320 cases keep the left width at 29. The next 14,320 extend it to the last end common to all sources for that padding.
 
 The first 14,320 cases produced 178,622 legal pairs, 171,617 exchanging rings. No pair passed individual coverage. All pairs came from paddings 11 and 10. Paddings 9 and 8 produced none in these placements. In all, 1,085 cases reached a bound, including 14 of the 384 cases with five gaps. Taking the saved best spelling from each of those 384 gives **precisely the same 76 spellings** as the extended score-20 comparison. The ordered digest is `98010e7b1d5c391e8dee0bd790e5a96e88fc2be20f74e554fcbdc069b0f19761`. This motivates trying longer left intervals first with paddings 11 and 10.
+
+We then widened the left interval for paddings 11 and 10 (indices 14,320 through 21,479). All 7,160 cases ran. Of these, 6,042 reached a search bound. All 151,848 legal pairs exchanged rings and changed the main set. No pair passed individual coverage. All 297 best cases came from padding 10. Of these, 75 were limited. Their 49 distinct best spellings have exactly the original five gaps under six-ring loops alone. All 49 already occurred among the 76 best score-20 spellings. The ordered digest for this slice is `300a7870bbd9ccdecddb6c8cd9516d27cbbdb793cb9bf2f65aa64a1a6116aa64`. We count the best spelling saved for each case, so this comparison can miss tied alternatives.
 
 ## Offline reproduction
 
@@ -283,7 +314,9 @@ python middle_audit.py MIDDLE_CACHE_DIR
 
 For each limited `near` case I with 3580 ≤ I < 7160 run `python two_regions.py deep-near --first I --count 1` using the same build. Then run `python middle_extended.py NEAR_CACHE_DIR` to verify the combined results and the two substitutions.
 
-The common obstruction can be checked directly using `python forced_core.py` with the supplied permutation data. Add `--paths NEAR_CACHE_DIR` to verify all 76 applications using the same combined comparison. To reproduce the score-22 comparison and the first variable-padding panel use the same paired cache.
+The common obstruction can be checked directly using `python forced_core.py` with the supplied permutation data. Add `--paths NEAR_CACHE_DIR` to verify all 76 applications using the same combined comparison. Run `python slim_core.py` for the 151-contact test and `python one_exchange.py` for the 36 groups. Use `python one_exchange.py --paths NEAR_CACHE_DIR` to check the intersection and union against all 76 paths before testing exchanges. These checks use assertions, so keep Python optimizations off.
+
+To reproduce the score-22 comparison and the variable-padding panels use the same paired cache.
 
 ```
 python two_regions.py near --first 10740 --count 10740
