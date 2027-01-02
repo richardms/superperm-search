@@ -206,6 +206,33 @@ The second substitution gives 76 distinct score-21 paths, including the original
 
 The extension digest is `00eb02f4899338ca867cabe5ce606fe0a69bfe6cb3f6402e627994e22da3bb67`. The combined digest is `9dc5a395a76d0cce20b88434f75f1a6a089ccc2681d26624fc880e0aedea8f36`.
 
+### A shared obstruction for the 76 paths
+
+The 76 score-21 spellings above have 15 different main ring sets. Their intersection has 491 rings and is itself the ring set of one of the 76 paths. Write **A** for these 491 rings. The row spelling defining A is `EXAMPLE` in `forced_core.py`. Write **B** for the following 58 rings, all absent from all 76 paths.
+
+```
+59 71 113 141 150 151 154 164 214 224 288 293 300 304 306 307 310 311
+334 348 349 352 358 360 361 362 363 364 365 372 373 381 382 410 411
+424 432 433 448 450 451 454 455 460 513 550 552 553 592 594 632 660
+661 664 670 672 685 712
+```
+
+**Necessary condition.** In this orientation, a score-21 main path containing A must visit at least one member of B to admit an ordinary tree closure. We place no conditions on which of the other 171 rings are on the main. We do not claim that B is minimal.
+
+To check this, suppose a main contains A and misses B. Merge only A. Allow any six-ring loop or whole cycle meeting A at most once, ignoring entry conflicts and all other rings on the actual main. This leaves 119 loops and 14 choices for the one required whole cycle. Choose the cycle first. In a tree we can add its pieces in any order, as joining two previously connected vertices would already create a cycle.
+
+During the check require further connections **only for components lying entirely in B**. Each such component must eventually meet an incident loop, since it cannot contain a main ring. Stop requiring it as soon as it meets *any* ring outside B, even if that ring has no connection to A. This last allowance matters because an unspecified ring could be on the actual main. We continue to permit incident loops through those other components. A loop touching the same component twice can never occur in a completion. Leaving some main contacts unmerged only increases the choices.
+
+Choose a required component with the fewest incident loops and branch over every admissible incident loop. A branch fails if this component has none. The check would be inconclusive if a branch connected all required components to outside rings, or if a limit intervened. Instead all 14 choices fail in 294 search states. Ten fail without branching. The other four have maximum branching depths 3, 5, 6 and 6. This gives one obstruction covering all 76 examples and any other main with the stated score and ring conditions. It suggests directing the next edits to remove at least one ring from A or to bring a ring of B onto the main.
+
+### Comparison at score 22
+
+The next 10,740 `near` cases raise the score to 22. Of these, 1,213 hit a limit. The 2,127 legal pairs all exchanged rings and changed the main ring set. No pair passed individual coverage. The 13 best cases finished within their limits and gave 13 distinct saved paths, each with the same 18 gaps.
+
+Each of these 13 paths has just two available whole cycles and needs both. After joining them, many individual loops would touch an already connected component twice. Eliminating those loops leaves **26 gaps on one path and 28 on the other twelve**. This extra check ignores entry conflicts between added pieces. The digest of the initial score-22 rows in index order is `07bfb66c5c1bbaaf783964fdc51c0a174408d7179d2a1a58a75f8f34eafdce8c`.
+
+The `balanced` comparison returns to score 20, keeps the left ring count fixed, and drops one ring on the right. The existing `joint` family always changes the left ring count. Here we vary the right padding from 11 down to 8 and try left starts 20, 21, 19 and 22 for each. The first 14,320 cases keep the left width at 29. The next 14,320 extend it to the last end common to all sources for that padding.
+
 ## Offline reproduction
 
 Follow the [stranded-edit instructions](stranded_edits.md) first. In `experiments/map_elites` substitute the completed pivot and window cache directories below. Keep assertions enabled. Follow the local sharing and pause rules on a shared computer.
@@ -253,6 +280,14 @@ python middle_audit.py MIDDLE_CACHE_DIR
 ```
 
 For each limited `near` case I with 3580 ≤ I < 7160 run `python two_regions.py deep-near --first I --count 1` using the same build. Then run `python middle_extended.py NEAR_CACHE_DIR` to verify the combined results and the two substitutions.
+
+The common obstruction can be checked directly using `python forced_core.py` with the supplied permutation data. Add `--paths NEAR_CACHE_DIR` to verify all 76 applications using the same combined comparison. To reproduce the score-22 comparison and the first variable-padding panel use the same paired cache.
+
+```
+python two_regions.py near --first 10740 --count 10740
+python cycle_pairs.py NEAR_CACHE_DIR
+python two_regions.py balanced --count 14320
+```
 
 For the four individual Windows controls run `python two_regions.py near --first I --count 1` for I equal to 3721, 3839, 4121 and 4239. The regression test in `tests/test_two_regions.py` includes the full input and expected output for case 3721, an independent check of its loop gaps and the shortest release interval.
 

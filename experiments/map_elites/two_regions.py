@@ -121,6 +121,15 @@ def settings(family):
             for shift in (0,-1,1):
                 for end in (49,50,51,52):
                     yield end-29,29,pad,shift,0,0
+    elif family=='balanced':
+        # Keep the left count, transfer no budget and remove one ring on
+        # the right. First alter only the right padding, then extend the
+        # left interval to the last safe boundary common to all sources.
+        for extend in (False,True):
+            for pad in (11,10,9,8):
+                for start in (20,21,19,22):
+                    width=51+(12-pad)-start if extend else 29
+                    yield start,width,pad,0,0,-1
     elif family=='joint':
         for delta in (-1,0,1):
             for pad in (12,11,10,9):

@@ -20,6 +20,7 @@ import tail_audit
 import three_gaps
 import middle_gaps
 import middle_audit
+import forced_core
 from bridge_verify import main_rings
 
 NEAR_IN="3721 891 20 29 12 0 0 -1 9000000 66646664[312]6[132]36666[4321]666646646666[4321]666646646666[4321]66664[312]6[312]36664[312]6[132]36666[4321]666646646666[4321]666646646666[4321]66664[132]5[312]466646\n"
@@ -106,6 +107,23 @@ class TwoRegions(unittest.TestCase):
             self.assertEqual((shift,units,delta),(3,0,0))
             self.assertEqual(offset+width,51+(12-pad))
         self.assertEqual(sum(1 for p in trial.cases('three',None)),21480)
+
+    def test_balanced_boundaries(self):
+        settings=list(trial.settings('balanced'))
+        self.assertEqual(len(set(settings)),32)
+        self.assertEqual(len(settings),32)
+        self.assertTrue(set(settings).isdisjoint(trial.settings('near')))
+        self.assertTrue(set(settings).isdisjoint(trial.settings('joint')))
+        for i,(start,width,pad,shift,units,delta) in enumerate(settings):
+            self.assertEqual((shift,units,delta),(0,0,-1))
+            self.assertLessEqual(start+width,51+(12-pad))
+            if i<16:
+                self.assertEqual(width,29)
+            else:
+                self.assertEqual(start+width,51+(12-pad))
+        self.assertEqual(sum(1 for _ in trial.cases('balanced',None)),28640)
+        first=next(trial.cases('deep-balanced',None))
+        self.assertEqual(first,[0,0,20,29,11,0,0,-1,40000000])
 
     def test_extended_plan(self):
         a=list(trial.cases('paired',None))[18148]
@@ -222,6 +240,23 @@ class TwoRegions(unittest.TestCase):
         # A connected test case must never be classified as an obstruction.
         with self.assertRaisesRegex(RuntimeError,'connected forest'):
             middle_audit.obstruction(set(range(691)),set(range(690,720)),[])
+
+    def test_relaxed_closure_condition(self):
+        if trial.stopped():
+            self.skipTest('Paused')
+        common=forced_core.prove()
+        self.assertEqual(len(common),491)
+        self.assertEqual(len(forced_core.REQUIRED),58)
+        self.assertTrue(common.isdisjoint(forced_core.REQUIRED))
+        # Optional components may remain separate. Reaching the required
+        # ring suffices to prevent a negative certificate.
+        with self.assertRaisesRegex(RuntimeError,'Relaxed solution'):
+            forced_core.obstruction({0,1},{2},{1,2},[])
+        # Reaching an optional vertex is sufficient even without
+        # reaching the common main component.
+        with self.assertRaisesRegex(RuntimeError,'Relaxed solution'):
+            forced_core.obstruction({0,1},{2},{2,3},[])
+        self.assertEqual(forced_core.obstruction({0,1},{3},{1,2},[]),(0,1))
 
     def test_native(self):
         if os.name!='nt' and not shutil.which('c++'):

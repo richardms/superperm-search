@@ -73,6 +73,7 @@ def audit(cache):
     assert starts=={64:8,65:38,66:30}
     assert depths=={0:912,3:76,4:76}
     print('Verified',len(paths),'paths. Branch depths',dict(depths))
+    return seen
 
 
 if __name__=='__main__':
