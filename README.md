@@ -16,17 +16,17 @@ tests with a known answer), 8, 9, 10 and 11.
 ## Where things stand
 
 Records and bounds from the [Superpermutation Almanac](https://superpermutations.com/),
-1 January 2027. **No string shorter than a record has been found here.**
+2 January 2027. **No string shorter than a record has been found here.**
 
 | n | Shortest known | Proved lower bound | What this project has |
 |---:|---:|---:|---|
 | 1 to 5 | 1, 3, 9, 33, 153 | the same | used as tests |
 | 6 | 872 | 872 | used as a test: the 45,116 known strings of 872 are stored |
-| 7 | 5,905 | 5,900 | new strings of 5,906 and more, an account of how the best strings are built, and long lists of cases proved to lead nowhere |
-| 8 | 46,173 | 46,135 | the plan behind a string of 46,173 found again from nothing, and [31,590 strings of that length](https://github.com/richardms/superperm-search/issues/343) made from the published one |
+| 7 | 5,905 | [5,902](https://superpermutations.com/b/83) | new strings of 5,906 and more, an account of how the best strings are built, and long lists of cases proved to lead nowhere |
+| 8 | 46,173 | [46,136](https://superpermutations.com/b/79) | the plan behind a string of 46,173 found again from nothing, and [31,590 strings of that length](https://github.com/richardms/superperm-search/issues/343) made from the published one |
 | 9 | 408,689 | 408,470 | [27 new strings of 408,689](docs/nine_symbols.md), which tie the record |
 | 10 | 4,034,841 | 4,033,380 | [23 new strings of 4,034,841](https://github.com/richardms/superperm-search/issues/357), which tie the record, with a way of joining learned from Andrei Teodorescu's [W-0512](https://superpermutations.com/w/W-0512). Before that one a string of 4,034,842, [W-0505](https://superpermutations.com/w/W-0505) ([issue 345](https://github.com/richardms/superperm-search/issues/345)), tied the record for an evening |
-| 11 | 43,929,494 | 43,917,906 | [30 new strings of 43,929,494](https://github.com/richardms/superperm-search/issues/357), which tie the record. They start from the regular plan inside Andrei Teodorescu's [W-0394](https://superpermutations.com/w/W-0394) |
+| 11 | 43,929,494 | [43,917,907](https://superpermutations.com/b/78) | [30 new strings of 43,929,494](https://github.com/richardms/superperm-search/issues/357), which tie the record. They start from the regular plan inside Andrei Teodorescu's [W-0394](https://superpermutations.com/w/W-0394) |
 
 The record at n = 7 is by Andrei Teodorescu (17 August 2026), one letter less than
 Greg Egan's 5,906 of 2019.
