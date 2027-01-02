@@ -24,6 +24,7 @@ import forced_core
 import slim_core
 import one_exchange
 import balanced_gaps
+import branch_loops
 from bridge_verify import main_rings
 
 NEAR_IN="3721 891 20 29 12 0 0 -1 9000000 66646664[312]6[132]36666[4321]666646646666[4321]666646646666[4321]66664[312]6[312]36664[312]6[132]36666[4321]666646646666[4321]666646646666[4321]66664[132]5[312]466646\n"
@@ -323,6 +324,40 @@ class TwoRegions(unittest.TestCase):
         self.assertEqual(sum(map(len,blocks)),491)
         self.assertEqual(frozenset.union(*blocks),common)
         self.assertEqual(len(common|balanced_gaps.EXTRAS),521)
+
+    def test_indirect_attachments_against_explicit_growth(self):
+        # Direct choices can overlap. The indirect pieces allow a chain,
+        # an ambiguous outer signature and a forbidden double contact.
+        parts=[frozenset(p) for p in (range(5),range(4,9),range(9,14))]
+        loops=[frozenset(p) for p in (
+            [1,14,15,16,17,18],[6,14,15,16,17,18],
+            [17,19,20,21,22,23],[2,3,24,25,26,27],
+            [9,14,19,24,28,29],[9,30,31,32,33,34],
+            [14,15,35,36,37,38],[1,9,10,11,12,13])]
+        explicit={frozenset()}
+        for part in parts:
+            explicit|={v|part for v in explicit if not v&part}
+        for limit in range(3):
+            ext=branch_loops.Extensions(parts,loops,limit)
+            self.assertEqual(ext.count(),len(explicit))
+            self.assertTrue(all(ext.includes(v) for v in explicit))
+            self.assertFalse(ext.includes(frozenset({999})))
+            self.assertFalse(ext.includes(parts[0]|loops[3]))
+            if limit==2:
+                self.assertTrue(ext.includes(parts[0]|loops[0]|loops[2]))
+            explicit|={v|p for v in explicit for p in loops if len(v&p)==1}
+
+    def test_indirect_attachment_count(self):
+        if trial.stopped():
+            self.skipTest('Paused')
+        ring=focus_gaps.read_rings(LAB)
+        common=forced_core.footprint(forced_core.EXAMPLE,ring)
+        ways=focus_gaps.available(ring)
+        parts=balanced_gaps.additions(common,ways)
+        indirect=[p for p in ways if len(p)==6 and not p&common]
+        ext=branch_loops.Extensions(parts,indirect,2)
+        self.assertTrue(ext.includes(balanced_gaps.EXTRAS))
+        self.assertEqual(ext.count(),7763654016)
 
     def test_native(self):
         if os.name!='nt' and not shutil.which('c++'):

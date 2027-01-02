@@ -322,6 +322,42 @@ The 380 paths have a union of 521 rings, namely A and the 30 outside rings in th
 
 Consequently **a single ring exchange cannot rescue any of the 380 paths**. This last test concerns the 521-ring union. It makes no such assertion about single exchanges from the full 23,887,872 sets. For the next search it is worth checking whether candidate changes can be undone by ordinary loop attachments before ranking them by their number of gaps.
 
+### When a loop attaches through another loop
+
+The ordinary tree obstruction also survives indirect attachments. Suppose we start with A and successively add six-ring loops meeting the current set in exactly one ring. At each step the other five rings were previously isolated. A closing tree for the final main would give one for A by adding the loops first. This reasoning works for any number of steps and ignores reading conflicts throughout.
+
+We counted distinct sets of rings obtained this way, allowing any number of direct loops and up to two indirect loops. A direct loop meets A once. An indirect loop misses A entirely, so it must attach through another loop. There are 28 direct and 91 indirect choices before checking conflicts.
+
+| Maximum indirect loops | Distinct ring sets, including A |
+|---:|---:|
+| 0 | 23,887,872 |
+| 1 | 554,056,704 |
+| 2 | **7,763,654,016** |
+
+The rows are cumulative. The last count includes chains of three loops and separate branches. It counts abstract ring sets in this orientation, without asserting that each set can occur as a path. The single-exchange result above remains confined to the 380 observed paths.
+
+To verify the count, put all direct loops first. Their groups of five new rings must be disjoint, since each already meets A. They can be moved first because the incidence graph of any legal sequence is a tree after contracting A. Adding a subset of its pieces in any order cannot create a cycle.
+
+For a fixed selection of indirect loops, group them into connected components by shared rings. A component of *k* loops on *v* rings has a connected incidence graph with *k + v* vertices and *6k* edges. It is a tree exactly when *v = 5k + 1*. Each such tree must meet the selected direct rings **exactly once**. Two contacts would close a cycle. With no contact the component could never attach. One contact suffices because we can follow the tree outwards from that ring.
+
+The union of all possible direct additions has 126 rings. First group indirect forests by the rings they add outside those 126. Different outside sets cannot produce the same final set. Within one group, process the 17 components of the direct conflict graph in turn. Keep all possible indirect forests and track which of their components already have a contact. Reject a second contact, either in the current block or across blocks. If several choices give the same visible rings in the current block, combine their surviving possibilities before counting the next block. At the end, count the visible set once if any possibility has exactly one contact per indirect component. This removes duplicates across attachment orders, forest choices and loop counts.
+
+An independent calculation added indirect loops in every possible order using the literal one-contact test and merged equal outcomes. All three totals agreed. The regression tests also compare the method with explicit growth on a small example that includes an indirect chain and overlapping choices.
+
+For screening a new ordinary score-21 main containing A, `Extensions.includes(main - A)` checks whether its extra rings belong to the indexed family. A positive answer certifies this obstruction. A negative answer leaves the main undecided.
+
+### Moving one budget unit to the right
+
+The first 10,740 `units` cases keep the overall score at 21. Move one budget unit from the earlier interval to the later one, then adjust the left score by 0, −1 or +1 and compensate on the right. This moves five, six or four rings respectively to the right. Each group tries the four earlier starts 20, 21, 19 and 22 on all 895 sources.
+
+| Rings moved right | Legal pairs | Fewest gaps |
+|---:|---:|---:|
+| 5 | 29,819 | 24 |
+| 6 | 37 | 25 |
+| 4 | 12,953 | 23 |
+
+All 42,809 pairs exchanged rings and changed the main ring set. None passed individual coverage. Of the 10,740 cases, 2,639 reached a limit, including 43 of the 94 best cases. Independent checks on their 72 distinct saved spellings confirmed 23 gaps in each. The best cases all started at 19 or 20. The ordered digest is `222e9f70e451b9a767d569faa5d88a172a2ca179ddb7e118ab82339aa04ff6e0`.
+
 ## Offline reproduction
 
 Follow the [stranded-edit instructions](stranded_edits.md) first. In `experiments/map_elites` substitute the completed pivot and window cache directories below. Keep assertions enabled. Follow the local sharing and pause rules on a shared computer.
@@ -382,6 +418,8 @@ python two_regions.py balanced --first 14320 --count 7160
 ```
 
 To reproduce the extended balanced comparison, run `python two_regions.py deep-balanced --first I --count 1` for each limited `balanced` row with 0 ≤ I < 21480. Use the same executable and cache directory for both. Check the combined rows, repair and 40 exchange groups with `python balanced_gaps.py --paths NEAR_CACHE_DIR --exchanges`. The cache argument names the paired output directory that holds the balanced rows.
+
+Run `python branch_loops.py` for the cumulative indirect-loop counts using just the permutation data. Run `python two_regions.py units --first 0 --count 10740` to reproduce the comparison that moves one budget unit to the right.
 
 The count of 23,887,872 sets can be reproduced directly with `python balanced_gaps.py` using only the supplied permutation data. Add `--exchanges` to check the enlarged single-exchange obstruction without replaying the searches. The regression suite includes a second count using the recurrence that either skips one loop or selects it and removes its neighbors.
 
