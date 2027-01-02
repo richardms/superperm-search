@@ -110,7 +110,7 @@ Most notes name their tools in `experiments/`, their data in `data/` and their
 tests. "New" means that a string was not in this repository before.
 
 All strings we found are gathered in [`data/corpus`](data/corpus/README.md) with the technique that made each one:
-309,118 of seven symbols (21,997 of the record length 5,905), 39,027 of eight, 27 of nine, 24 of ten and 30 of eleven.
+309,120 of seven symbols (21,999 of the record length 5,905), 39,061 of eight, 27 of nine, 165 of ten and 30 of eleven.
 Its lists also say which of them other people had published before.
 
 ### Words that the notes share
@@ -263,6 +263,7 @@ The notes above are about n = 7 unless they say otherwise. These are about other
 | 7, 8, 9 | [Plans and their joining](docs/nine_symbols.md) | The best strings of Pantone's construction come from nothing in less than a minute: 5,907, 46,173 and 408,689 letters. 27 new strings tie the record of nine symbols, none is shorter. The cheapest plans leave 48 single loops that cost too much to join |
 | 10 | [Issue 342](https://github.com/richardms/superperm-search/issues/342), [issue 345](https://github.com/richardms/superperm-search/issues/345) | Swaps between the best strings, and an archive search (MAP-Elites) over starting plans: a new string of 4,034,842 letters, which tied the record until W-0512. Programs and data are on the branch [`claude/n10-swaps`](https://github.com/richardms/superperm-search/tree/claude/n10-swaps/experiments) |
 | 10 | [Issue 357](https://github.com/richardms/superperm-search/issues/357) | Two long exchanges on a regular plan, and the "hook" of W-0512, which ties two pieces of one closed walk for nothing: 23 new strings of 4,034,841 letters tie the record, none is shorter. The strings are in the corpus, the programs not yet |
+| 8, 9, 10 | [Issue 388](https://github.com/richardms/superperm-search/issues/388) | The cheap part of the record strings is a small puzzle on two symbols fewer. Complete searches in it find the plans under the records of nine and ten symbols from nothing, and no better ones. They also give 80 new strings of 4,034,841 letters. The strings are in the corpus, the programs not yet |
 | 11 | [Issue 357](https://github.com/richardms/superperm-search/issues/357) | One long closed chain of links through eleven of the twelve large groups of walks of a regular plan, then small exchanges and hundreds of free ones: 30 new strings of 43,929,494 letters tie the record, none is shorter. The strings are in the corpus, the programs not yet |
 
 ## Stage 3: annealing
