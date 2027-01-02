@@ -14,7 +14,7 @@ from pathlib import Path
 CORPUS = Path(__file__).resolve().parents[2] / "data" / "corpus"
 LENGTHS = range(5905, 5911)
 # symbols -> letters of the shortest known string: change a number here when a record falls
-RECORDS = {7: 5905, 8: 46173, 9: 408689, 10: 4034841, 11: 43929494}
+RECORDS = {7: 5905, 8: 46173, 9: 408689, 10: 4034836, 11: 43929494}
 
 
 def lines(rows) -> str:

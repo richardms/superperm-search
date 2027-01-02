@@ -61,7 +61,7 @@ def test_the_names_are_different_and_not_in_the_index():
         assert len(names) == len(rows) and not names & seen
         seen |= names
         count[c["n"]] += len(rows)
-    assert dict(count) == {7: 301_438, 8: 39_061, 9: 27, 10: 165, 11: 30}
+    assert dict(count) == {7: 301_438, 8: 39_061, 9: 27, 10: 278, 11: 30}
 
 
 @pytest.mark.parametrize("c", [c for c in SEVEN if c["count"] < 8000], ids=lambda c: c["technique"])

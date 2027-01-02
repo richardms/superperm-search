@@ -137,12 +137,14 @@ COLLECTIONS = [
       ["pf:new_strings_2027-01-01/n9_408689_issue355.txt.xz"]),
     C(10, "two_long_exchanges", "Two long exchanges and many free ones on a regular plan of Pantone's construction, "
       "then an exact search for the joining, with the hook learned from Andrei Teodorescu's W-0512 (Superpermutation "
-      "Almanac, CC BY 4.0). Ties the record. 12 of the plans differ from that of W-0512 in 40 to 60 of 5,040 rows, "
-      "8 stand on the other regular plan, the one under W-0505", [357], "2027-01-01", "new",
+      "Almanac, CC BY 4.0). Tied the record until W-0537 of 2 January 2027. 12 of the plans differ from that of "
+      "W-0512 in 40 to 60 of 5,040 rows, 8 stand on the other regular plan, the one under W-0505", [357],
+      "2027-01-01", "new",
       ["pf:new_strings_2027-01-01/n10_4034841_issue357.txt.xz"]),
     C(10, "known_plans_with_a_hook", "The plans of three published strings (W-0512 by Andrei Teodorescu, W-0483 by "
-      "Bruno Bucciotti, CC BY 4.0, and our W-0505) joined anew, with a hook. Ties the record", [357], "2027-01-01",
-      "near relative", ["pf:new_strings_2027-01-01/n10_4034841_known_plans_issue357.txt.xz"]),
+      "Bruno Bucciotti, CC BY 4.0, and our W-0505) joined anew, with a hook. Tied the record until W-0537"
+      " of 2 January 2027", [357], "2027-01-01", "near relative",
+      ["pf:new_strings_2027-01-01/n10_4034841_known_plans_issue357.txt.xz"]),
     C(11, "one_long_chain", "One long closed chain of links through eleven large groups of walks of a regular plan of "
       "Pantone's construction, small exchanges after it and hundreds of free ones, then an exact search for the "
       "joining. Ties the record. The regular plan is the one under Andrei Teodorescu's W-0394 (Superpermutation "
@@ -157,14 +159,20 @@ COLLECTIONS = [
       ["pf:new_strings_2027-01-02/n8_46173_plan_archive_issue355.txt.xz"]),
     C(8, "plan_sampler", "Annealing over plans of Pantone's construction with the joining inside. Ties the record",
       [355], "2026-12-31", "new", ["pf:new_strings_2027-01-02/n8_46173_plan_sampler_issue355.txt.xz"]),
-    C(10, "annealed_plans_with_a_hook", "Annealing over plans with the joining inside, from plans that tie the record, "
+    C(10, "annealed_plans_with_a_hook", "Annealing over plans with the joining inside, from plans that tied the record, "
       "then an exact search for the joining, with the hook learned from Andrei Teodorescu's W-0512 (Superpermutation "
-      "Almanac, CC BY 4.0). Ties the record", [357], "2027-01-02", "new",
+      "Almanac, CC BY 4.0). Tied the record until W-0537 of 2 January 2027", [357], "2027-01-02", "new",
       ["pf:new_strings_2027-01-02/n10_4034841_annealed_plans_issue357.tar"]),
     C(10, "every_pair_of_knots", "From a complete search: two regular plans, one of them the one under Andrei "
       "Teodorescu's W-0512 (Superpermutation Almanac, CC BY 4.0), every pair of knots that tie 17 long walks each, all "
-      "small knots for the rest. Nothing beats the record and four kinds of plans tie it, 20 strings of each kind",
-      [388], "2027-01-02", "new", ["pf:new_strings_2027-01-02/n10_4034841_pairs_of_knots_issue388.tar"]),
+      "small knots for the rest. Nothing shorter comes out, and four kinds of plans give this length, 20 strings of each "
+      "kind. Tied the record until W-0537 of 2 January 2027", [388], "2027-01-02", "new",
+      ["pf:new_strings_2027-01-02/n10_4034841_pairs_of_knots_issue388.tar"]),
+    C(10, "orders_left_alone", "THE RECORD since 2 January 2027. The regular plan under Andrei Teodorescu's W-0512 "
+      "(Superpermutation Almanac, CC BY 4.0), its walks tied into a single one by two large knots and a third one that "
+      "leaves eight circular orders of eight letters unvisited. 13 joining letters collect these. 111 different plans, "
+      "found by annealing over sets of knots. Richard published the first as W-0537 on the Superpermutation Almanac", [388], "2027-01-02", "new",
+      ["pf:new_strings_2027-01-02/n10_4034836_orders_left_alone_issue388.tar"]),
 ]
 
 

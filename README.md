@@ -25,7 +25,7 @@ Records and bounds from the [Superpermutation Almanac](https://superpermutations
 | 7 | 5,905 | 5,900 | new strings of 5,906 and more, an account of how the best strings are built, and long lists of cases proved to lead nowhere |
 | 8 | 46,173 | 46,135 | the plan behind a string of 46,173 found again from nothing, and [31,590 strings of that length](https://github.com/richardms/superperm-search/issues/343) made from the published one |
 | 9 | 408,689 | 408,470 | [27 new strings of 408,689](docs/nine_symbols.md), which tie the record |
-| 10 | 4,034,841 | 4,033,380 | [23 new strings of 4,034,841](https://github.com/richardms/superperm-search/issues/357), which tie the record, with a way of joining learned from Andrei Teodorescu's [W-0512](https://superpermutations.com/w/W-0512). Before that one a string of 4,034,842, [W-0505](https://superpermutations.com/w/W-0505) ([issue 345](https://github.com/richardms/superperm-search/issues/345)), tied the record for an evening |
+| 10 | 4,034,836 | 4,033,380 | the record itself, [W-0537](https://superpermutations.com/w/W-0537), found here on 2 January 2027 ([issue 388](https://github.com/richardms/superperm-search/issues/388)), and 112 more strings of that length. They start from the regular plan inside Andrei Teodorescu's [W-0512](https://superpermutations.com/w/W-0512) of 4,034,841 letters, the record before it. Also [164 strings of 4,034,841](data/corpus/README.md) |
 | 11 | 43,929,494 | 43,917,906 | [30 new strings of 43,929,494](https://github.com/richardms/superperm-search/issues/357), which tie the record. They start from the regular plan inside Andrei Teodorescu's [W-0394](https://superpermutations.com/w/W-0394) |
 
 The record at n = 7 is by Andrei Teodorescu (17 August 2026), one letter less than
@@ -110,7 +110,7 @@ Most notes name their tools in `experiments/`, their data in `data/` and their
 tests. "New" means that a string was not in this repository before.
 
 All strings we found are gathered in [`data/corpus`](data/corpus/README.md) with the technique that made each one:
-309,120 of seven symbols (21,999 of the record length 5,905), 39,061 of eight, 27 of nine, 165 of ten and 30 of eleven.
+309,120 of seven symbols (21,999 of the record length 5,905), 39,061 of eight, 27 of nine, 278 of ten and 30 of eleven.
 Its lists also say which of them other people had published before.
 
 ### Words that the notes share
@@ -262,8 +262,8 @@ The notes above are about n = 7 unless they say otherwise. These are about other
 | 8, 9 | [Issue 343](https://github.com/richardms/superperm-search/issues/343) | Exchanges on whole strings: many strings of 46,173, nothing shorter at either n. Not in `main` yet |
 | 7, 8, 9 | [Plans and their joining](docs/nine_symbols.md) | The best strings of Pantone's construction come from nothing in less than a minute: 5,907, 46,173 and 408,689 letters. 27 new strings tie the record of nine symbols, none is shorter. The cheapest plans leave 48 single loops that cost too much to join |
 | 10 | [Issue 342](https://github.com/richardms/superperm-search/issues/342), [issue 345](https://github.com/richardms/superperm-search/issues/345) | Swaps between the best strings, and an archive search (MAP-Elites) over starting plans: a new string of 4,034,842 letters, which tied the record until W-0512. Programs and data are on the branch [`claude/n10-swaps`](https://github.com/richardms/superperm-search/tree/claude/n10-swaps/experiments) |
-| 10 | [Issue 357](https://github.com/richardms/superperm-search/issues/357) | Two long exchanges on a regular plan, and the "hook" of W-0512, which ties two pieces of one closed walk for nothing: 23 new strings of 4,034,841 letters tie the record, none is shorter. The strings are in the corpus, the programs not yet |
-| 8, 9, 10 | [Issue 388](https://github.com/richardms/superperm-search/issues/388) | The cheap part of the record strings is a small puzzle on two symbols fewer. Complete searches in it find the plans under the records of nine and ten symbols from nothing, and no better ones. They also give 80 new strings of 4,034,841 letters. The strings are in the corpus, the programs not yet |
+| 10 | [Issue 357](https://github.com/richardms/superperm-search/issues/357) | Two long exchanges on a regular plan, and the "hook" of W-0512, which ties two pieces of one closed walk for nothing: 23 new strings of 4,034,841 letters, as short as the record of that day, none shorter. The strings are in the corpus, the programs not yet |
+| 8, 9, 10 | [Issue 388](https://github.com/richardms/superperm-search/issues/388) | The cheap part of the record strings is a small puzzle on two symbols fewer. Complete searches in it find the plans under the records of nine and ten symbols from nothing, and no better ones. They also give 80 new strings of 4,034,841 letters. With eight orders of the ten-symbol plan left for the joining letters to collect, strings of 4,034,836 letters come out, the record since 2 January 2027 ([W-0537](https://superpermutations.com/w/W-0537)). The strings are in the corpus, the programs not yet |
 | 11 | [Issue 357](https://github.com/richardms/superperm-search/issues/357) | One long closed chain of links through eleven of the twelve large groups of walks of a regular plan, then small exchanges and hundreds of free ones: 30 new strings of 43,929,494 letters tie the record, none is shorter. The strings are in the corpus, the programs not yet |
 
 ## Stage 3: annealing
