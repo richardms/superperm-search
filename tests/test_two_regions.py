@@ -505,6 +505,19 @@ class TwoRegions(unittest.TestCase):
             self.assertEqual(windows.refills(z,ring,ways,10),(3,1,outcome))
             self.assertEqual(windows.refills(z,ring,ways,15),(72,23,outcome))
 
+    def test_four_single_row_extensions(self):
+        import four_windows as windows
+        ring=focus_gaps.read_rings(LAB)
+        ways=focus_gaps.available(ring)
+        expected=[(16,173,23),(13,21,23),(16,72,34),(16,72,37)]
+        for cut,(budget,left,right) in zip(windows.EXTENSIONS,expected,strict=True):
+            for z in sorted(windows.examples()):
+                outcome=(((11,20,10,0),1),)
+                self.assertEqual(windows.refills(z,ring,ways,budget,cut),
+                                 (left,right,outcome))
+                with self.assertRaises(AssertionError):
+                    windows.refills(z,ring,ways,budget+1,cut)
+
     def test_wider_groups(self):
         ring=focus_gaps.read_rings(LAB)
         ways=focus_gaps.available(ring)
