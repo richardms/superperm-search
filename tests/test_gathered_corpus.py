@@ -64,12 +64,16 @@ def test_the_main_paths_give_the_strings():
             assert e["length"] == 5908 - e["value"] / 5
 
 
-def test_the_readme_table_is_the_index():
+def test_the_readme_tables_are_the_lists():
     path = ROOT / "experiments" / "gather_corpus" / "readme_table.py"
     spec = importlib.util.spec_from_file_location("readme_table", path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    assert module.table() in (CORPUS / "README.md").read_text()
+    for page in module.PAGES:
+        assert module.filled(page) == (CORPUS / page).read_text()
+    packed = module.packed()                                        # every collection has its line
+    for c in packed:
+        assert f"| `{c['technique']}` | {c['how']} |" in (CORPUS / "README.md").read_text()
 
 
 def test_loose_spellings_name_the_shorter_string():
