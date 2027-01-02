@@ -25,6 +25,7 @@ import slim_core
 import one_exchange
 import balanced_gaps
 import branch_loops
+import contact_core
 from bridge_verify import main_rings
 
 NEAR_IN="3721 891 20 29 12 0 0 -1 9000000 66646664[312]6[132]36666[4321]666646646666[4321]666646646666[4321]66664[312]6[312]36664[312]6[132]36666[4321]666646646666[4321]666646646666[4321]66664[132]5[312]466646\n"
@@ -63,7 +64,7 @@ class TwoRegions(unittest.TestCase):
         self.assertEqual({p[1] for p in seeds[:895]},set(range(895)))
         self.assertEqual(len({tuple(p[1:]) for p in seeds}),len(seeds))
         for family in ('paired','exchange','budget','scores','asymmetric',
-                       'focus','three','near','early','slide','units','interior','joint'):
+                       'focus','three','near','early','widen','slide','units','interior','joint'):
             settings=list(trial.settings(family))
             self.assertEqual(len(settings),len(set(settings)))
             for i,width,pad,exchange,shift,delta in settings:
@@ -141,6 +142,19 @@ class TwoRegions(unittest.TestCase):
         self.assertEqual(len(extended),len(plans))
         for i,(p,q) in enumerate(zip(plans,extended,strict=True)):
             self.assertEqual(p,[i,i*311%895,i//895,29,12,0,0,-1,9000000])
+            self.assertEqual(q,[*p[:-1],40000000])
+
+    def test_widen(self):
+        settings=list(trial.settings('widen'))
+        self.assertEqual(len(settings),18)
+        for family in ('early','near','balanced','joint'):
+            self.assertTrue(set(settings).isdisjoint(trial.settings(family)))
+        plans=list(trial.cases('widen',None))
+        deeper=list(trial.cases('deep-widen',None))
+        self.assertEqual(len(plans),16110)
+        for i,(p,q) in enumerate(zip(plans,deeper,strict=True)):
+            width=30+i//5370
+            self.assertEqual(p,[i,i*311%895,14+i//895%6,width,12,0,0,-1,9000000])
             self.assertEqual(q,[*p[:-1],40000000])
 
     def test_six_ring_transfer(self):
@@ -298,6 +312,40 @@ class TwoRegions(unittest.TestCase):
         if trial.stopped():
             self.skipTest('Paused')
         self.assertEqual(slim_core.prove(),521)
+
+    def test_two_exchanges(self):
+        graph=one_exchange.incidence(5,[],[{1,2}])
+        # An extra outer contact changes the answer on this small graph.
+        self.assertGreater(one_exchange.reject(graph,{0},{1,3,4},allowance=1),0)
+        with self.assertRaisesRegex(RuntimeError,'Relaxed solution'):
+            one_exchange.reject(graph,{0},{1,3,4},allowance=2)
+        self.assertGreater(one_exchange.reject(graph,{0},{1,3},allowance=0),0)
+        with self.assertRaisesRegex(RuntimeError,'branch limit'):
+            one_exchange.reject(graph,{0},{1,3,4},limit=1,allowance=2)
+
+    def test_four_gap_contacts(self):
+        ring=focus_gaps.read_rings(LAB)
+        ways=focus_gaps.available(ring)
+        main=forced_core.footprint(contact_core.EXAMPLE,ring)
+        outer=frozenset(range(720))-main-contact_core.ADDITIONS
+        self.assertEqual(len(main),491)
+        self.assertEqual(len(outer),199)
+        self.assertEqual(tail_audit.check_spelling(contact_core.EXAMPLE,21,ring,ways),
+                         ((311,353,692,693),14))
+        # Enumerate unreached rings directly for every single removal.
+        # No assumptions about which of the four gaps must be visited.
+        allowed={}
+        for c in main:
+            fixed=main-{c}
+            missing=set(outer)
+            for p in ways:
+                if len(p&fixed)<=1:
+                    missing-=p
+            if len(missing)<=2:
+                allowed[c]=missing
+        self.assertEqual(allowed,{112:{311,353},616:{311,353},665:{311},689:{311}})
+        self.assertEqual({next(iter(d)):s for d,s in contact_core.candidates(main,ways)
+                          if len(d)==1},allowed)
 
     def test_single_exchange_allowance(self):
         # Toy pieces permit a direct check of the two relaxations.

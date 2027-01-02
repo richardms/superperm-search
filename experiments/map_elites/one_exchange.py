@@ -35,8 +35,9 @@ def incidence(size,loops,cycles):
     return masks,(1<<len(loops))-1,(1<<(len(loops)+len(cycles)))-1
 
 
-def reject(graph,core,outer,limit=25000):
-    """Allow one outer main ring and arbitrarily many unassigned main rings."""
+def reject(graph,core,outer,limit=25000,allowance=1):
+    """Allow a bounded number of outer main rings and any unassigned main rings."""
+    assert allowance in (0,1,2)
     masks,loops,pool=graph
     assert core and not core & outer and core|outer<=set(range(len(masks)))
     root=0
@@ -61,10 +62,10 @@ def reject(graph,core,outer,limit=25000):
             j=min(range(len(need)),key=lambda i:(need[i]&live).bit_count())
             candidates=need[j]&live
             if credit:
-                # This component might contain the one allowed outer main
+                # This component might contain an allowed outer main
                 # ring. Contract it to the main without adding a loop.
                 m=need[j]
-                search(main|m,need[:j]+need[j+1:],other,live&~(main&m),False)
+                search(main|m,need[:j]+need[j+1:],other,live&~(main&m),credit-1)
         while candidates:
             edge=candidates & -candidates
             candidates-=edge
@@ -94,7 +95,7 @@ def reject(graph,core,outer,limit=25000):
                 (pending if len(rest)==len(other) else rest).append(joined)
             search(new_main,pending,rest,allowed,credit)
 
-    search(root,required,optional,pool,True,True)
+    search(root,required,optional,pool,allowance,True)
     return nodes
 
 

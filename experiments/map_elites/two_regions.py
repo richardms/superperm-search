@@ -110,6 +110,12 @@ def settings(family):
         # that keeps the left count and both budgets unchanged.
         for offset in range(19):
             yield offset,29,12,0,0,-1
+    elif family=='widen':
+        # Widen the left interval at the boundary between the two
+        # observed score-20 outcomes. The right interval stays fixed.
+        for width in (30,31,32):
+            for offset in range(14,20):
+                yield offset,width,12,0,0,-1
     elif family=='slide':
         # Vary the boundary between the regions as well as the earlier length.
         for width in (27,28,30,31,25,26):

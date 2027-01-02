@@ -386,6 +386,41 @@ The best count stayed at 14 gaps across 46 cases, only one still limited. The 23
 
 Moving budget between the two intervals changed the main substantially but left more gaps than the score-20 setting. To isolate the effect of position, keep the left count and both budgets fixed, and remove one ring on the right. Keep the left width at 29 and the right padding at 12. The `near` comparison tested starts 19 through 22. The `early` comparison adds starts 0 through 18 on all 895 inputs, giving 17,005 further cases. The right interval starts at row 51 or later in every input.
 
+The initial run gave 58,222 legal pairs with 191 limited cases. The ordered digest was `cc7abac123ffe7b244b5b13df72a9386ee9e99403e322e3b3488966d4e40027e`. All 191 extensions finished below their limits. After substituting the extended rows we have 62,319 legal pairs. All changed the main set and 51,477 exchanged rings across the two intervals. None passed individual coverage. The combined digest is `43581b670811f9075f3bab531069476172bc136bbc7672239e2174ed8fb516ad`.
+
+The 120 best rows give 28 distinct spellings, each missing rings 460, 477, 672, 677, 691 and 693. Across all 875 distinct saved spellings the earlier score-raising repair matches 425 times, including all 28 of these. Every match is legal. The 425 repaired paths all have 14 available whole cycles and the **same four gaps** at score 21.
+
+| Initial gaps | Distinct paths repaired | Gaps after the repair |
+|---:|---:|---|
+| 6 | 28 | 311, 353, 692, 693 |
+| 7 | 177 | 311, 353, 692, 693 |
+| 8 | 220 | 311, 353, 692, 693 |
+
+On every repaired path there are two shortest cuts restoring the possibility of individually covering the four gaps. They remove either the row `4` or the following row `6` in `46` starting at entry `3214567`. Freeing a row says nothing yet about whether we can refill it. The digest of the 425 sorted repaired spellings with LF after each is `fa62a5703cd038b34d9e9d5f4269b65d30686892a205ac90661c75f863aae8f1`.
+
+### Can two ring exchanges fix the four gaps?
+
+The 425 paths give 61 distinct main ring sets. Write **C** for their 491-ring intersection and **V** for their 521-ring union in the saved orientation. The counts happen to match the earlier 380 paths. The sets differ. For instance, C contains 26 rings outside A and omits 26 from A. The spelling for C and the 30 rings in V outside C appear in `contact_core.py`.
+
+**Any main admitting ordinary score-21 tree closure must omit at least three rings of C or include at least three rings outside V.** In particular no sequence of up to two single ring exchanges can rescue any of the 425 paths.
+
+Here is the test. Ignore entry conflicts throughout. Suppose the proposed main omits a set D of at most two rings from C and takes at most two rings outside V. Start by fixing C minus D on the main. Each of the four gaps is outside V. Any gap lacking an available piece must itself be added to the main. Every available piece meets the fixed main at most once. For the first test it therefore suffices to inspect pieces with at most three contacts in C.
+
+Of the 120,787 possibilities for D, only four single removals and 1,957 double removals leave at most two of the four gaps without a piece. Now check all rings outside V and all omitted rings in D. Force any uncovered outside rings onto the main and repeat, as this can block further pieces. Reject if this requires a ring from D or more than two outside rings. This leaves 485 cases.
+
+For each case we use the earlier component test, allowing as many further outside contacts as remain of the two. A component containing only required outside rings must either gain a loop or contain a future main ring. The latter branch contracts that component with the main and uses one allowance. We try every legal whole cycle first. We can even forget the ban on rings in D after the forcing step, treating them as optional alongside V minus C. This relaxation still fails in all cases.
+
+| Removed from C | Outside V already forced | Cases | Search states |
+|---:|---:|---:|---:|
+| 1 | 1 | 2 | 1,645 |
+| 1 | 2 | 2 | 176 |
+| 2 | 0 | 8 | 32,042 |
+| 2 | 1 | 241 | 204,455 |
+| 2 | 2 | 232 | 20,642 |
+| | **Total** | **485** | **258,960** |
+
+This proof concerns C and V in the ordinary score-21 model. It does not extend the earlier result about A to two exchanges. The next comparison, `widen`, uses starts 14 through 19 with widths 30 through 32. It holds the two budgets and the right padding fixed while changing which rows can be rebuilt around the shared contacts.
+
 ## Offline reproduction
 
 Follow the [stranded-edit instructions](stranded_edits.md) first. In `experiments/map_elites` substitute the completed pivot and window cache directories below. Keep assertions enabled. Follow the local sharing and pause rules on a shared computer.
@@ -450,6 +485,8 @@ To reproduce the extended balanced comparison, run `python two_regions.py deep-b
 Run `python branch_loops.py` for the cumulative indirect-loop counts using just the permutation data. Run `python two_regions.py units --first 0 --count 10740` to reproduce the comparison that moves one budget unit to the right.
 
 For the transfer to the left run `python two_regions.py units --first 10740 --count 10740`. For each limited row I with 17900 ≤ I < 21480 run `python two_regions.py deep-units --first I --count 1`. Substitute each extended row at its original index before computing the combined digest. For the earlier score-20 starts run `python two_regions.py early --count 17005`.
+
+For every limited `early` row I run `python two_regions.py deep-early --first I --count 1`. Use `python contact_core.py --paths NEAR_CACHE_DIR` to check the digests, substitutions, common contacts and proof. To run the proof alone use `python contact_core.py` with the supplied permutation data. The next comparison uses `python two_regions.py widen --count 16110`.
 
 The count of 23,887,872 sets can be reproduced directly with `python balanced_gaps.py` using only the supplied permutation data. Add `--exchanges` to check the enlarged single-exchange obstruction without replaying the searches. The regression suite includes a second count using the recurrence that either skips one loop or selects it and removes its neighbors.
 
