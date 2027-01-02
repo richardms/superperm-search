@@ -639,6 +639,21 @@ For each of the ten paths, the unique shortest single interval is [31, 51), with
 
 Enumerating all permitted three- and four-symbol joins gives 72 left and 23 right candidates per path before pairing. These lists allow the other window at least one budget unit. After requiring disjoint rings, a combined cost at most fifteen and a combined score of at least four, **only the original pair remains** on each path. An independent enumeration reproduced the result. This rules out changing those exact two windows under these bounds. Changing the endpoints, increasing the budget or directly putting some missing rings on the main path in other windows remains open.
 
+### Moving one endpoint by one row
+
+Can we change a refill by adding a neighbouring row to either window? On each of the ten paths, expanding one window while leaving the other unchanged gives the following counts. Both intervals must be nonempty.
+
+| Released intervals | Score required from both | Maximum combined budget | Left candidates | Right candidates | Legal pairs per path |
+|---|---:|---:|---:|---:|---:|
+| [26, 33) and [47, 51) | 5 | 16 | 173 | 23 | 1 |
+| [27, 34) and [47, 51) | 2 | 13 | 21 | 23 | 1 |
+| [27, 33) and [46, 51) | 5 | 16 | 72 | 34 | 1 |
+| [27, 33) and [47, 52) | 5 | 16 | 72 | 37 | 1 |
+
+The added row costs one unit. Row 33 visits three rings, contributing −2 points. The other three choices each visit six rings, contributing one point. This changes the score needed to keep the full path at 20 or higher. Each budget allows the same maximum shortfall of eleven as before. Candidates in each column respect the fixed exterior and leave at least one budget unit for the other side.
+
+**All 40 checks return only the original two fragments.** A separate enumeration replayed the row orders and confirmed the counts. With these bounds, moving just one of these endpoints out by one row preserves all ten gaps. Larger changes and other placements remain open.
+
 ### All four starts in the four-ring group
 
 The remaining 2,685 cases gave 19,217 legal pairs after extension. The best result among them was 12 gaps, at offset 22. All four starts together gave 30,271 legal pairs. Every pair exchanged rings between the two regions.
@@ -737,7 +752,7 @@ For the offset-21 comparison run `python two_regions.py deep-units20 --first I -
 
 For all four starts, use the same extended command on each originally limited five-ring row with 10740 ≤ I < 14320. Use the extended receipt once per ID, including offset 21. For the six-ring comparison also replace the originally limited rows with 14320 ≤ I < 17900. The test `test_all_five_ring_minima` reconstructs the ten best spellings and checks every score-raising combination of the stated edits against the known family.
 
-For the four-ring comparison at offset 21, additionally replace the original `units20` rows with indices 18795 ≤ I < 19690 using `python two_regions.py deep-units20 --first I --count 1`. Run `python four_windows.py` for the ten saved examples without rerunning the search. The regression test `test_four_ring_windows_and_refills` checks both budget bounds.
+For the four-ring comparison at offset 21, additionally replace the original `units20` rows with indices 18795 ≤ I < 19690 using `python two_regions.py deep-units20 --first I --count 1`. Run `python four_windows.py` for the ten saved examples without rerunning the search. The regression test `test_four_ring_windows_and_refills` checks both budget bounds. `test_four_single_row_extensions` checks the four expansions and rejects budgets that would require considering longer joins.
 
 For the complete reverse panel, replace all originally limited `units20` rows with indices 10740 ≤ I < 21480 by their extended results, including the offset-21 rows exactly once. Run `python two_regions.py early5 --count 17005` to test the earlier five-ring starts separately. The test `test_earlier_five_ring_transfers` checks the indices, offsets, budgets and visit bounds.
 
