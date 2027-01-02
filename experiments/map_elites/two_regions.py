@@ -110,6 +110,11 @@ def settings(family):
         # that keeps the left count and both budgets unchanged.
         for offset in range(19):
             yield offset,29,12,0,0,-1
+    elif family=='early5':
+        # Complete the score-20 starts for the five-ring transfer
+        # to the right. The left loses five rings and the right gains four.
+        for offset in range(19):
+            yield offset,29,12,0,-1,-1
     elif family=='widen':
         # Widen the left interval at the boundary between the two
         # observed score-20 outcomes. The right interval stays fixed.
