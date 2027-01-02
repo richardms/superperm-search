@@ -472,6 +472,40 @@ The 369 are all among the original 380 with individual coverage. The 425 reprodu
 
 The wider left intervals kept producing familiar repaired paths. To vary which rings can move between intervals, repeat the score-21 budget comparison at score 20. Keep the left width at 29, the right padding at 12 and the four starts at 20, 21, 19 and 22. When the earlier interval receives a budget unit, its target grows by five, four or six rings. The later interval must give up six, five or seven respectively. The full `units20` plan also includes the reverse budget direction, starting at index 10740. The total target always drops by one.
 
+The first 10,740 cases gave 47,495 legal pairs. The fewest gaps were six, all with five rings gained on the left. We raised the limit for the 1,521 limited cases of this type. The table uses the extended row in place of the original for each such case. Each row covers 3,580 cases.
+
+| Earlier change | Later change | Legal pairs | Exchanging rings | Cases still limited | Fewest gaps |
+|---:|---:|---:|---:|---:|---:|
+| +5 | −6 | 225,677 | 161,146 | 58 | 4 |
+| +4 | −5 | 27,197 | 27,197 | 1,895 | 14 |
+| +6 | −7 | 3,730 | 3,730 | 1,420 | 21 |
+
+All 256,604 legal pairs change the main. None pass individual coverage at score 20. The 71 best cases finished within their bounds. Their 28 distinct saved spellings all miss rings 59, 460, 477 and 672. The initial and combined digests are `5b9388045ab14e61efe5d07bf2abeffb0a07c8d74324d37c2c508df4ba9eaa56` and `9fbf3c4af21f582cd13f3572b2bd99d6dc732559add5dbb938fd7b76dee42cbd`.
+
+The previous repair interval occurs in none of the 2,568 distinct saved spellings. Two variations preserve the end entry while adding six rings and one budget unit, so both raise the score by one. Here X stands for `6666[4321]666646646666[4321]6666`.
+
+| Replace | With | Matches | No repeated ring | Gaps after a legal repair |
+|---|---|---:|---:|---|
+| `4[312]4664666466636666[4132]5666` | `4` followed by X | 126 | 48 | 311, 353, 692, 693 |
+| `5[213]4664666466636666[4312]666` | X | 610 | 206 | None |
+
+The second substitution works on all 28 best spellings. Among its 206 individually covered paths, 204 already appeared among the 380 from the balanced experiment. The other two share a main set absent from those 61 sets. Both start from six gaps. They add the groups at contacts 5, 60 and 665 to A. Both fail all 14 whole-cycle choices. The regression test includes both input paths and a separate example where the substitution would repeat a ring.
+
+### All 64 subsets of the six observed loops occur
+
+We can build examples directly. Split the earlier 380 paths at common row boundaries and tabulate the alternatives between successive shared entries. Four portions vary. The first and last have the same transition up to relabelling. The last has ten observed spellings, including the eight found at the first. Try all ten at both ends.
+
+| Start entry | End entry | Choices tested |
+|---|---|---:|
+| 1364527 | 4213567 | 10 |
+| 3214567 | 6321547 | 2 |
+| 3125674 | 4125367 | 3 |
+| 5124367 | 4651327 | 10 |
+
+Keeping the intervening rows fixed gives **600 distinct score-21 paths**. All end at 1345267, have no repeated ring and admit individual coverage of every ring. They include the previous 380 and the two additional paths above. The 600 realize every one of the 64 subsets of the six five-ring groups in the table of contacts with A. This gives actual paths for those 64 sets. The much larger attachment counts above still refer to abstract sets.
+
+Directly checking allowed readings gives exactly one graph per set. Each has 14 eligible whole cycles. Of the 896 graph and cycle combinations, 768 fail by forced steps alone. The other 128 fail at maximum branching depths three and four, 64 each. This independently confirms the attachment obstruction on this family. The result concerns ordinary tree closure in the saved orientation. It does not rule out a length of 5,904.
+
 ## Offline reproduction
 
 Follow the [stranded-edit instructions](stranded_edits.md) first. In `experiments/map_elites` substitute the completed pivot and window cache directories below. Keep assertions enabled. Follow the local sharing and pause rules on a shared computer.
@@ -542,6 +576,8 @@ For every limited `early` row I run `python two_regions.py deep-early --first I 
 Use `python wider_proof.py --explicit` to run both three-exchange checks. To verify the original paths as well, add `--paths NEAR_CACHE_DIR`. For the intermediate comparison use `python two_regions.py deep-widen --first I --count 1` for each limited `widen` row I with 0 ≤ I < 10740 and substitute those outputs by index.
 
 For the final wider comparison also substitute the extended output for each limited index I with 10740 ≤ I < 16110. Use `python two_regions.py units20 --first 0 --count 10740` for the score-20 transfer to the left.
+
+For each limited `units20` row I below 3580, run `python two_regions.py deep-units20 --first I --count 1`. Run `python unit_repairs.py` to construct and check all 600 paths using only the supplied permutation data. Add `--paths NEAR_CACHE_DIR` to check the left transfer receipts and substitutions. Add `--compare NEAR_CACHE_DIR` as well to compare with the earlier balanced results in that directory. To test the reverse direction run `python two_regions.py units20 --first 10740 --count 10740`.
 
 The count of 23,887,872 sets can be reproduced directly with `python balanced_gaps.py` using only the supplied permutation data. Add `--exchanges` to check the enlarged single-exchange obstruction without replaying the searches. The regression suite includes a second count using the recurrence that either skips one loop or selects it and removes its neighbors.
 

@@ -26,6 +26,7 @@ import one_exchange
 import balanced_gaps
 import branch_loops
 import contact_core
+import unit_repairs
 import wider_proof
 from bridge_verify import main_rings
 
@@ -330,6 +331,31 @@ class TwoRegions(unittest.TestCase):
         if trial.stopped():
             self.skipTest('Paused')
         self.assertEqual(slim_core.prove(),521)
+
+    def test_budget_repairs_and_splices(self):
+        ring=focus_gaps.read_rings(LAB)
+        ways=focus_gaps.available(ring)
+        examples=["6664666446666[4321]666646646666[4321]666646646666[4321]66663[213]6[312]46663[312]66[132]36666[4321]666646645[213]4664666466636666[4312]6664[312]6[132]366646",
+                  "6664666446666[4321]666646646666[4321]666646646666[4321]66663[213]6[312]46663[312]65[213]46666[4321]666646645[213]4664666466636666[4312]6664[312]6[132]366646"]
+        paths=set(unit_repairs.splices())
+        self.assertEqual(len(paths),600)
+        self.assertEqual(len({forced_core.footprint(q,ring) for q in paths}),64)
+        mains=set()
+        for z in examples:
+            self.assertEqual(tail_audit.check_spelling(z,20,ring,ways),((59,460,477,672,677,691),0))
+            q=unit_repairs.repair(z,ring,*unit_repairs.REPAIRS[1])
+            self.assertIn(q,paths)
+            self.assertEqual(middle_audit.check_pass(q,ring,ways),{0:12,3:1,4:1})
+            mains.add(forced_core.footprint(q,ring))
+        self.assertEqual(len(mains),1)
+        extra=mains.pop()-forced_core.footprint(forced_core.EXAMPLE,ring)
+        self.assertEqual(extra,{19,22,23,29,32,56,61,62,245,248,353,689,692,693,695})
+        a="66646664[312]6[132]36666[4321]666646646666[4321]666646646666[4321]66664636664[312]55[312]46666[4321]66664664[312]4664666466636666[4132]56664[312]5[213]466646"
+        q=unit_repairs.repair(a,ring,*unit_repairs.REPAIRS[0])
+        self.assertEqual(tail_audit.check_spelling(q,21,ring,ways),((311,353,692,693),14))
+        clash="66646664[312]5[213]46666[4321]666646646666[4321]666646646666[4321]66663[312]6[312]4664663[213]6[312]46666[4321]666646645[213]4664666466636666[4312]6663[213]65[213]466646"
+        self.assertIn(unit_repairs.REPAIRS[1][0],clash)
+        self.assertIsNone(unit_repairs.repair(clash,ring,*unit_repairs.REPAIRS[1]))
 
     def test_wider_groups(self):
         ring=focus_gaps.read_rings(LAB)
