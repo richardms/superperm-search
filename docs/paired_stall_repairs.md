@@ -639,6 +639,23 @@ For each of the ten paths, the unique shortest single interval is [31, 51), with
 
 Enumerating all permitted three- and four-symbol joins gives 72 left and 23 right candidates per path before pairing. These lists allow the other window at least one budget unit. After requiring disjoint rings, a combined cost at most fifteen and a combined score of at least four, **only the original pair remains** on each path. An independent enumeration reproduced the result. This rules out changing those exact two windows under these bounds. Changing the endpoints, increasing the budget or directly putting some missing rings on the main path in other windows remains open.
 
+### All four starts in the four-ring group
+
+The remaining 2,685 cases gave 19,217 legal pairs after extension. The best result among them was 12 gaps, at offset 22. All four starts together gave 30,271 legal pairs. Every pair exchanged rings between the two regions.
+
+| Left offset | Legal pairs | Still limited | Fewest gaps |
+|---:|---:|---:|---:|
+| 19 | 402 | 8 | 29 |
+| 20 | 2,506 | 97 | 23 |
+| 21 | 11,054 | 174 | 10 |
+| 22 | 16,309 | 333 | 12 |
+
+Offset 22 generated the most alternatives. Offset 21 still supplied all ten best spellings. The same ten rings remain uncovered on each one.
+
+After replacing each originally limited row once in the full reverse panel, the 10,740 cases give **641,462 legal pairs, 617,593 exchanges and no direct passes**. Of these cases, 711 still hit a search bound. Across the 2,287 distinct saved spellings, the 19-row repair still gives the same 793 individually covered paths. The ordered digest is `6779233998dbb80e2b03ff3ce3409880a50714edb942b5bdcc5b15867b40c952`.
+
+The earlier offsets offer a different test. At score 20 the five-ring transfer already produced individually covered paths after repair. Moving the left boundary through offsets 0 to 18 keeps that transfer fixed, so any new repairs can be compared directly with the two known families. The left interval loses one budget unit and five rings. The right interval gains one unit and four rings. All 895 exteriors admit every new start without overlapping the right interval.
+
 ## Offline reproduction
 
 Follow the [stranded-edit instructions](stranded_edits.md) first. In `experiments/map_elites` substitute the completed pivot and window cache directories below. Keep assertions enabled. Follow the local sharing and pause rules on a shared computer.
@@ -721,6 +738,8 @@ For the offset-21 comparison run `python two_regions.py deep-units20 --first I -
 For all four starts, use the same extended command on each originally limited five-ring row with 10740 ≤ I < 14320. Use the extended receipt once per ID, including offset 21. For the six-ring comparison also replace the originally limited rows with 14320 ≤ I < 17900. The test `test_all_five_ring_minima` reconstructs the ten best spellings and checks every score-raising combination of the stated edits against the known family.
 
 For the four-ring comparison at offset 21, additionally replace the original `units20` rows with indices 18795 ≤ I < 19690 using `python two_regions.py deep-units20 --first I --count 1`. Run `python four_windows.py` for the ten saved examples without rerunning the search. The regression test `test_four_ring_windows_and_refills` checks both budget bounds.
+
+For the complete reverse panel, replace all originally limited `units20` rows with indices 10740 ≤ I < 21480 by their extended results, including the offset-21 rows exactly once. Run `python two_regions.py early5 --count 17005` to test the earlier five-ring starts separately. The test `test_earlier_five_ring_transfers` checks the indices, offsets, budgets and visit bounds.
 
 The count of 23,887,872 sets can be reproduced directly with `python balanced_gaps.py` using only the supplied permutation data. Add `--exchanges` to check the enlarged single-exchange obstruction without replaying the searches. The regression suite includes a second count using the recurrence that either skips one loop or selects it and removes its neighbors.
 
