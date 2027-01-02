@@ -5,6 +5,7 @@ struct Segment {
     int start, target, offset, budget = 0;
     string old;
     bitset<C> rings, outside;
+    Segment() = default;
     explicit Segment(const string &z, int pad) {
         Board b;
         assert(b.replay({0,z}) && b.score == 21);
@@ -85,6 +86,7 @@ struct Fill {
     long long visits = 0, matches = 0, changed = 0, hits = 0, control = 0;
     int most = 0;
     bool capped = false;
+    long long maxReverse = 40000000, maxForward = 150000000;
     string current;
     vector<string> alternatives;
     vector<array<int,N>> bound;
@@ -114,7 +116,7 @@ struct Fill {
     vector<array<int,30>> previous;
     long long backward = 0;
     void reverseVisit(int end, int budget, int loss) {
-        if (++backward > 40000000) {
+        if (++backward > maxReverse) {
             capped = true;
             return;
         }
@@ -181,7 +183,7 @@ struct Fill {
         }
     }
     void visit(int e, int left, int budget, int fresh) {
-        if (++visits > 150000000) {
+        if (++visits > maxForward) {
             capped = true;
             return;
         }
@@ -296,6 +298,7 @@ void solve(const vector<pair<string,Stall>> &cases, int pad, int drop) {
          << " " << fill.control << " " << fill.hits << " " << fill.capped << endl;
 }
 } // namespace attachment
+#ifndef BRIDGE_WINDOW_LIBRARY
 int main(int argc, char **argv) {
     assert(argc == 3);
     prepare();
@@ -309,3 +312,4 @@ int main(int argc, char **argv) {
     assert(drop == 0 || drop == 468 || drop == 670 || drop == 712);
     attachment::solve(cases,stoi(argv[1]),drop);
 }
+#endif

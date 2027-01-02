@@ -29,3 +29,12 @@
 /bridge_edit
 /bridge_window
 /bridge_replay/
+/two_regions
+/two_replay/
+/previous.txt
+/changed.txt
+/tail_repair
+/tail_inputs.txt
+/extra_tail_inputs.txt
+/middle_inputs.txt
+/tail_replay/
