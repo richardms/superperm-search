@@ -554,6 +554,29 @@ There is a stronger obstruction. In this orientation an ordinary score-21 main m
 
 To check this, split sorted D into 16 columns by index modulo 16. Relax a whole column at once by making all its rings optional, along with the 35 possible additions. Contract the rest of D. Use the earlier relaxed component search with one free outside ring, ignoring entry conflicts. Subdivide any surviving or limited column in halves until rejected, requiring a completed rejection for every final block. The 64 final blocks partition D and take 625,217 states in total, excluding superseded probes. This covers every possible single deletion from D and permits one addition outside the union at the same time. The test makes no claim about two exchanges.
 
+### Shortening the earlier interval at score 20
+
+Keep the right padding at 12 and move no budget units. Use 27 rows on the left with exclusive end 50 or 51. For each end and each change in the left ring count, try all 895 sources. The change on the right makes the overall change −1.
+
+| Left end | Left change | Cases reaching a limit | Legal pairs | Fewest gaps |
+|---:|---:|---:|---:|---:|
+| 50 | −2 | 114 | 0 | — |
+| 50 | +2 | 895 | 0 | — |
+| 50 | −1 | 238 | 11,383 | 20 |
+| 50 | +1 | 285 | 775 | 17 |
+| 51 | −2 | 327 | 0 | — |
+| 51 | +2 | 832 | 114 | 35 |
+| 51 | −1 | 415 | 18,298 | 21 |
+| 51 | +1 | 450 | 2,764 | 17 |
+
+All 7,160 cases ran. Of the 33,334 legal pairs, 33,183 exchange rings and all change the main set. None pass individual coverage. Of the 100 best cases, 46 reached a limit. Their 28 distinct saved paths all miss the same 17 rings under loop-only coverage.
+
+```
+24 30 61 64 268 314 315 361 364 553 556 570 594 606 608 667 693
+```
+
+None of the 267 distinct saved spellings contain any of the four repair intervals used in `balanced_gaps.py`, `unit_repairs.py` and `reverse_audit.py`. The 3,556 cases that reached a limit remain open. The ordered output digest is `8f1a8a9e9c4798364bff86e8e9092b7ed292f92c8d6ca90bf6eab5353879966c`.
+
 ## Offline reproduction
 
 Follow the [stranded-edit instructions](stranded_edits.md) first. In `experiments/map_elites` substitute the completed pivot and window cache directories below. Keep assertions enabled. Follow the local sharing and pause rules on a shared computer.
@@ -628,6 +651,8 @@ For the final wider comparison also substitute the extended output for each limi
 For each limited `units20` row I below 3580, run `python two_regions.py deep-units20 --first I --count 1`. Run `python unit_repairs.py` to construct and check all 600 paths using only the supplied permutation data. Add `--paths NEAR_CACHE_DIR` to check the left transfer receipts and substitutions. Add `--compare NEAR_CACHE_DIR` as well to compare with the earlier balanced results in that directory. To test the reverse direction run `python two_regions.py units20 --first 10740 --count 10740`.
 
 Use `python reverse_audit.py` to construct the second family and check the 1,792 closures. Add `--exchanges` for the one-ring obstruction and `--paths NEAR_CACHE_DIR` to check the reverse transfer receipts and the 870 substitutions.
+
+For the two later boundaries of the 27-row comparison run `python two_regions.py joint --first 3580 --count 7160`. Check best spellings with `tail_audit.check_spelling` at score 20.
 
 The count of 23,887,872 sets can be reproduced directly with `python balanced_gaps.py` using only the supplied permutation data. Add `--exchanges` to check the enlarged single-exchange obstruction without replaying the searches. The regression suite includes a second count using the recurrence that either skips one loop or selects it and removes its neighbors.
 
