@@ -61,7 +61,7 @@ def test_the_names_are_different_and_not_in_the_index():
         assert len(names) == len(rows) and not names & seen
         seen |= names
         count[c["n"]] += len(rows)
-    assert dict(count) == {7: 301_438, 8: 39_061, 9: 27, 10: 165, 11: 30}
+    assert dict(count) == {7: 301_438, 8: 39_061, 9: 27, 10: 278, 11: 30}
 
 
 @pytest.mark.parametrize("c", [c for c in SEVEN if c["count"] < 8000], ids=lambda c: c["technique"])
@@ -87,7 +87,7 @@ def test_the_strings_of_nine_symbols():
 @pytest.mark.parametrize("technique, count, length", [
     ("map_elites_plans", 1, 4_034_842), ("two_long_exchanges", 20, 4_034_841),
     ("known_plans_with_a_hook", 3, 4_034_841), ("annealed_plans_with_a_hook", 61, 4_034_841),
-    ("every_pair_of_knots", 80, 4_034_841)])
+    ("every_pair_of_knots", 80, 4_034_841), ("orders_left_alone", 113, 4_034_836)])
 def test_the_strings_of_ten_symbols(technique, count, length):
     names = [r["name"] for r in bulk.rows(next(c for c in LISTED if c["technique"] == technique))]
     got = [s for _, s in bulk.strings(10, [technique])]

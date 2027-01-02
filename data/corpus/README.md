@@ -7,7 +7,8 @@ with, or to train models on.
 
 **What stands out**
 
-- **Strings as short as the record for 7, 8, 9, 10 and 11 symbols.** None here is shorter than a record.
+- **Strings as short as the record for 7, 8, 9, 10 and 11 symbols.** The record for ten symbols, 4,034,836 letters,
+  was found in this project on 2 January 2027 ([W-0537](https://superpermutations.com/w/W-0537)).
 - **Nearly 22,000 strings of 5,905 letters**, the record for seven symbols. Almost all belong to a second family of such
   strings, which starts from one that Julien Launay published on 31 December 2026.
 - **About 287,000 longer strings of seven symbols**, most of them one to five letters over the record, built in many
@@ -33,16 +34,17 @@ with, or to train models on.
 | 8 | 46,174 | 1 |
 | 8 | all lengths | **39,061** |
 | 9 | **408,689**, the record length | 27 |
-| 10 | **4,034,841**, the record length | 164 |
+| 10 | **4,034,836**, the record length | 113 |
+| 10 | 4,034,841 | 164 |
 | 10 | 4,034,842 | 1 |
-| 10 | all lengths | **165** |
+| 10 | all lengths | **278** |
 | 11 | **43,929,494**, the record length | 30 |
 
 <!-- end -->
 
 Two strings count as different when they stay different after renaming the symbols and reading backwards.
 
-Records are those of the [Superpermutation Almanac](https://superpermutations.com) on 1 January 2027.
+Records are those of the [Superpermutation Almanac](https://superpermutations.com) on 2 January 2027.
 
 ## Get the strings
 
@@ -94,9 +96,11 @@ Where these strings come from:
   98 published strings, of which seven are in this corpus and the others are in `data/known/` or listed by name in
   `data/cross_finish/`. The second is the family of Julien Launay's
   [W-0500](https://superpermutations.com/w/W-0500) (CC BY 4.0). All the collections of 5,905 below belong to it.
-- **Ten symbols.** The strings of 4,034,841 use a "hook", which ties two pieces of one closed walk without extra
-  letters. We learned it from Andrei Teodorescu's [W-0512](https://superpermutations.com/w/W-0512).
-  The one string of 4,034,842 is our own [W-0505](https://superpermutations.com/w/W-0505), which tied the record until
+- **Ten symbols.** The strings of 4,034,836 are our own record of 2 January 2027, [W-0537](https://superpermutations.com/w/W-0537).
+  They start from the regular plan inside Andrei Teodorescu's [W-0512](https://superpermutations.com/w/W-0512), the record
+  before it, and leave eight circular orders of the letters for the joining letters to collect. The strings of 4,034,841
+  are as short as W-0512. They use a "hook", learned from it, which ties two pieces of one closed walk without extra
+  letters. The one string of 4,034,842 is our own [W-0505](https://superpermutations.com/w/W-0505), which tied the record until
   W-0512 came out.
 - **Eleven symbols.** The strings start from the regular plan inside another string of Teodorescu's,
   [W-0394](https://superpermutations.com/w/W-0394).
@@ -113,10 +117,11 @@ Where these strings come from:
 | 8 | 46,173 | 4 | `plan_sampler` | Annealing over plans of Pantone's construction with the joining inside. Ties the record | [355](https://github.com/richardms/superperm-search/issues/355) |  | new |
 | 8 | 46,173 to 46,174 | 2 | `symbol_reinsert_starts` | Strings of eight symbols on which the reinsertion of a symbol was tried | [182](https://github.com/richardms/superperm-search/issues/182) | 1 | near relative |
 | 9 | 408,689 | 27 | `plan_sampler` | Annealing over plans of Pantone's construction with the joining inside. Ties the record. The two plans are those of the published strings of this length (W-0270 and others on the Superpermutation Almanac, CC BY 4.0), the joinings are ours | [355](https://github.com/richardms/superperm-search/issues/355) |  | near relative |
-| 10 | 4,034,841 | 80 | `every_pair_of_knots` | From a complete search: two regular plans, one of them the one under Andrei Teodorescu's W-0512 (Superpermutation Almanac, CC BY 4.0), every pair of knots that tie 17 long walks each, all small knots for the rest. Nothing beats the record and four kinds of plans tie it, 20 strings of each kind | [388](https://github.com/richardms/superperm-search/issues/388) |  | new |
-| 10 | 4,034,841 | 61 | `annealed_plans_with_a_hook` | Annealing over plans with the joining inside, from plans that tie the record, then an exact search for the joining, with the hook learned from Andrei Teodorescu's W-0512 (Superpermutation Almanac, CC BY 4.0). Ties the record | [357](https://github.com/richardms/superperm-search/issues/357) |  | new |
-| 10 | 4,034,841 | 20 | `two_long_exchanges` | Two long exchanges and many free ones on a regular plan of Pantone's construction, then an exact search for the joining, with the hook learned from Andrei Teodorescu's W-0512 (Superpermutation Almanac, CC BY 4.0). Ties the record. 12 of the plans differ from that of W-0512 in 40 to 60 of 5,040 rows, 8 stand on the other regular plan, the one under W-0505 | [357](https://github.com/richardms/superperm-search/issues/357) |  | new |
-| 10 | 4,034,841 | 3 | `known_plans_with_a_hook` | The plans of three published strings (W-0512 by Andrei Teodorescu, W-0483 by Bruno Bucciotti, CC BY 4.0, and our W-0505) joined anew, with a hook. Ties the record | [357](https://github.com/richardms/superperm-search/issues/357) |  | near relative |
+| 10 | 4,034,836 | 113 | `orders_left_alone` | THE RECORD since 2 January 2027. The regular plan under Andrei Teodorescu's W-0512 (Superpermutation Almanac, CC BY 4.0), its walks tied into a single one by two large knots and a third one that leaves eight circular orders of eight letters unvisited. 13 joining letters collect these. 111 different plans, found by annealing over sets of knots. Richard published the first as W-0537 on the Superpermutation Almanac | [388](https://github.com/richardms/superperm-search/issues/388) |  | new |
+| 10 | 4,034,841 | 80 | `every_pair_of_knots` | From a complete search: two regular plans, one of them the one under Andrei Teodorescu's W-0512 (Superpermutation Almanac, CC BY 4.0), every pair of knots that tie 17 long walks each, all small knots for the rest. Nothing shorter comes out, and four kinds of plans give this length, 20 strings of each kind. Tied the record until W-0537 of 2 January 2027 | [388](https://github.com/richardms/superperm-search/issues/388) |  | new |
+| 10 | 4,034,841 | 61 | `annealed_plans_with_a_hook` | Annealing over plans with the joining inside, from plans that tied the record, then an exact search for the joining, with the hook learned from Andrei Teodorescu's W-0512 (Superpermutation Almanac, CC BY 4.0). Tied the record until W-0537 of 2 January 2027 | [357](https://github.com/richardms/superperm-search/issues/357) |  | new |
+| 10 | 4,034,841 | 20 | `two_long_exchanges` | Two long exchanges and many free ones on a regular plan of Pantone's construction, then an exact search for the joining, with the hook learned from Andrei Teodorescu's W-0512 (Superpermutation Almanac, CC BY 4.0). Tied the record until W-0537 of 2 January 2027. 12 of the plans differ from that of W-0512 in 40 to 60 of 5,040 rows, 8 stand on the other regular plan, the one under W-0505 | [357](https://github.com/richardms/superperm-search/issues/357) |  | new |
+| 10 | 4,034,841 | 3 | `known_plans_with_a_hook` | The plans of three published strings (W-0512 by Andrei Teodorescu, W-0483 by Bruno Bucciotti, CC BY 4.0, and our W-0505) joined anew, with a hook. Tied the record until W-0537 of 2 January 2027 | [357](https://github.com/richardms/superperm-search/issues/357) |  | near relative |
 | 10 | 4,034,842 | 1 | `map_elites_plans` | MAP-Elites on plans of walks from a starting plan with the record's symmetry. Tied the record until W-0512 of 31 December 2026; published by Richard as W-0505 on the Superpermutation Almanac | [342](https://github.com/richardms/superperm-search/issues/342), [345](https://github.com/richardms/superperm-search/issues/345) |  | new |
 | 11 | 43,929,494 | 30 | `one_long_chain` | One long closed chain of links through eleven large groups of walks of a regular plan of Pantone's construction, small exchanges after it and hundreds of free ones, then an exact search for the joining. Ties the record. The regular plan is the one under Andrei Teodorescu's W-0394 (Superpermutation Almanac, CC BY 4.0), the record W-0439 is built in the same way. Each of these plans differs from that of W-0394 in more than 2,000 of 40,320 rows | [357](https://github.com/richardms/superperm-search/issues/357) |  | new |
 

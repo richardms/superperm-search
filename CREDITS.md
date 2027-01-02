@@ -72,9 +72,10 @@ From the NOTICE file of jhalfar/superpermutations, on the strings in `data/known
   [published the kernel and how he searched](https://groups.google.com/g/superpermutators/c/D5sKkV2jBuc/m/bjLMtWZiAQAJ).
   Our own first 5,905 is a completion of his kernel, and many questions in
   these notes start from it. His later strings of ten and eleven symbols taught us their
-  symmetric plans, and his record of ten symbols ([W-0512](https://superpermutations.com/w/W-0512))
-  a way to tie two pieces of one closed walk for nothing. Our 23 strings of 4,034,841 use it, and our
-  30 strings of 43,929,494 start from the regular plan inside his [W-0394](https://superpermutations.com/w/W-0394).
+  symmetric plans, and his [W-0512](https://superpermutations.com/w/W-0512), the record of ten symbols until
+  2 January 2027, a way to tie two pieces of one closed walk for nothing. Our 164 strings of 4,034,841 use it.
+  Our record of 4,034,836 ([W-0537](https://superpermutations.com/w/W-0537)) starts from the regular plan inside
+  W-0512, and our 30 strings of 43,929,494 from the one inside his [W-0394](https://superpermutations.com/w/W-0394).
 - **Jay Pantone** gave the [construction](https://github.com/jaypantone/superperm-upper-43-80)
   behind the best strings of eight and more symbols. All our work on eight, nine, ten
   and eleven symbols uses it, and so do the "Pantone-type" strings of seven.
