@@ -616,6 +616,29 @@ At the initial bound, moving six rings out of the earlier interval gave 11,136 l
 
 The full reverse panel now has 612,449 legal pairs, 588,580 exchanges, 3,679 limited cases and no direct passes. The number of distinct saved spellings rises to 2,088. The 19-row substitution still gives 793 individually covered paths, all known. The best ten spellings with 13 gaps are unchanged. The digest is `a4babbfafe0dabb705c43061840a2957857c40e2e05523253673c1adf21cbe74`. The four-ring group is still at the original bound in this comparison.
 
+### Two short windows restore the options but cannot be refilled differently
+
+In the four-ring transfer at offset 21 all 895 initial cases reached a limit. Extending them raised the legal pair count from 284 to 11,054 and reduced the best observed gap count from 26 to 10. Of these cases, 174 are still limited. The 20 best cases all finished within their bounds. Their ten distinct saved paths have no eligible whole cycle and leave exactly the following ten rings uncovered by ordinary loops.
+
+```
+24 30 337 358 557 571 595 606 608 693
+```
+
+After replacing those rows in the preceding comparison, the 10,740 reverse cases give 623,219 legal pairs, 599,350 exchanges, 2,958 limited cases and no direct passes. The ordered digest is `1a6941dbefe18ec3de81b1ae083d6366d56b431a2ecb666cad64835ecdf87939`.
+
+**Which rows prevent loops from reaching the ten rings?** Keep the exterior entries fixed. For a loop that could reach a missing ring, remove the rows containing all its current contacts except at most one. The retained contact must permit a reading of the loop that avoids its entry. The question here is which rows to release so that every one of the ten rings has at least one such loop. The choices for different rings need not be mutually compatible.
+
+For each of the ten paths, the unique shortest single interval is [31, 51), with 20 rows. Allowing two intervals cuts that total to **ten rows**. The unique optimum is [27, 33) together with [47, 51). Indices start at zero and omit the upper endpoint. To check minimality, enumerate the first interval. For each possible start of the second interval find the earliest end that offers a loop for each ring, then take the latest of these ends. Check the surviving cuts again using the fixed entries directly.
+
+| Rows | Original | Entry | Next entry | Rings | Score |
+|---|---|---|---|---:|---:|
+| [27, 33) | `666466` | `1462357` | `3165247` | 34 | 4 |
+| [47, 51) | `4664` | `3124567` | `4125367` | 20 | 0 |
+
+**Can different rows use those openings?** Hold both pairs of boundary entries fixed. The rest of the path scores 16. Reaching at least 20 requires the new intervals to contribute at least four points between them. Allow their combined budget to grow from ten units to fifteen, with any split. A row with `d` rings and cost `u` has score `d − 5u`. Its shortfall from one point per unit is `6u − d`, which is nonnegative. The combined shortfall can be at most eleven. Any join of length at least five costs at least three units and would spend at least twelve of that allowance.
+
+Enumerating all permitted three- and four-symbol joins gives 72 left and 23 right candidates per path before pairing. These lists allow the other window at least one budget unit. After requiring disjoint rings, a combined cost at most fifteen and a combined score of at least four, **only the original pair remains** on each path. An independent enumeration reproduced the result. This rules out changing those exact two windows under these bounds. Changing the endpoints, increasing the budget or directly putting some missing rings on the main path in other windows remains open.
+
 ## Offline reproduction
 
 Follow the [stranded-edit instructions](stranded_edits.md) first. In `experiments/map_elites` substitute the completed pivot and window cache directories below. Keep assertions enabled. Follow the local sharing and pause rules on a shared computer.
@@ -696,6 +719,8 @@ For the two later boundaries of the 27-row comparison run `python two_regions.py
 For the offset-21 comparison run `python two_regions.py deep-units20 --first I --count 1` for each limited original row I with 11635 ≤ I < 12530. Replace the corresponding rows of the reverse comparison before hashing. The test `test_three_coupled_substitutions` checks all eight combinations on the four paths without replaying the search.
 
 For all four starts, use the same extended command on each originally limited five-ring row with 10740 ≤ I < 14320. Use the extended receipt once per ID, including offset 21. For the six-ring comparison also replace the originally limited rows with 14320 ≤ I < 17900. The test `test_all_five_ring_minima` reconstructs the ten best spellings and checks every score-raising combination of the stated edits against the known family.
+
+For the four-ring comparison at offset 21, additionally replace the original `units20` rows with indices 18795 ≤ I < 19690 using `python two_regions.py deep-units20 --first I --count 1`. Run `python four_windows.py` for the ten saved examples without rerunning the search. The regression test `test_four_ring_windows_and_refills` checks both budget bounds.
 
 The count of 23,887,872 sets can be reproduced directly with `python balanced_gaps.py` using only the supplied permutation data. Add `--exchanges` to check the enlarged single-exchange obstruction without replaying the searches. The regression suite includes a second count using the recurrence that either skips one loop or selects it and removes its neighbors.
 
