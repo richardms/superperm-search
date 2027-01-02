@@ -506,6 +506,54 @@ Keeping the intervening rows fixed gives **600 distinct score-21 paths**. All en
 
 Directly checking allowed readings gives exactly one graph per set. Each has 14 eligible whole cycles. Of the 896 graph and cycle combinations, 768 fail by forced steps alone. The other 128 fail at maximum branching depths three and four, 64 each. This independently confirms the attachment obstruction on this family. The result concerns ordinary tree closure in the saved orientation. It does not rule out a length of 5,904.
 
+### Moving a budget unit to the right at score 20
+
+Cases 10740 through 21479 in `units20` form the reverse comparison. Each row below represents 3,580 cases. All 43,165 legal pairs change the main set and 37,030 exchange rings. None pass the initial individual coverage screen. The output digest is `37eb6d55e72bb27a8b49020ba65d5e88064ddd08c8c82a980a76526eadf28c7f`.
+
+| Earlier change | Later change | Legal pairs | Limited cases | Fewest gaps |
+|---:|---:|---:|---:|---:|
+| −5 | +4 | 30,771 | 1,663 | 14 |
+| −6 | +5 | 11,136 | 1,852 | 15 |
+| −4 | +3 | 1,258 | 3,580 | 26 |
+
+Ten of the 176 best cases reached a limit. The 146 distinct best spellings all miss the same rings under loop-only coverage.
+
+```
+169 172 186 228 290 291 310 352 369 487 490 500 578 661
+```
+
+On each of these paths, the unique shortest interval whose removal permits individual coverage of these gaps is `66646636664663666`. Extend it by one row at either end. From entry `1352467`, both of the following sequences finish at `4351267`.
+
+| Interval | Rows | Rings | Budget | Score |
+|---|---:|---:|---:|---:|
+| `2666466366646636662` | 19 | 96 | 19 | 1 |
+| `66[4321]666646646666[4321]66` | 16 | 92 | 18 | 2 |
+
+The substitution drops four rings and saves one budget unit. This raises the overall score to 21, allowing a whole cycle. Of the 1,828 distinct saved spellings, 870 accept the substitution. All 870 give different paths without repeated rings.
+
+| Original reported gaps | Repaired paths | Remaining gaps | Available whole cycles |
+|---:|---:|---:|---:|
+| 14 | 146 | 0 | 14 |
+| 15 | 120 | 0 | 14 |
+| 16 | 282 | 0 | 14 |
+| 17 | 81 | 6 | 13 |
+| 18 | 87 | 7 | 13 |
+| 21 | 154 | 7 | 13 |
+
+The best original paths lead back to the earlier 600. **All 402 results from the 15- and 16-gap rows belong to a different family.** Keeping paths beyond the best score exposed this alternative.
+
+### A second family with seven independent loops
+
+In the construction for the 600, retain the first and last variable portions. Between the two copies of `FIXED` in `unit_repairs.py`, use either `4[312]6[312]3666` or `3[213]66[312]3666` to get from `3214567` to `2564317`. Any of the ten outer fragments can then reach `4125367`. The product 10 × 2 × 10 × 10 gives **2,000 distinct paths** including the 402 above. Every path admits individual coverage. None of the 2,000 occur among the 600.
+
+Write D for the intersection of the main ring sets in this family. It has 491 rings, of which 462 belong to A. The union contains 526 rings. The 35 rings outside D are the six five-ring additions from the first family and one more group, rings 33, 57, 63, 64 and 249 attached at 65. Every subset occurs. Checking entry compatibility gives one graph per main set and 14 possible whole cycles on every graph.
+
+For **all 128 graphs**, the component search rejects each of the 14 whole cycles. Forced choices alone reject 1,536 of the 1,792 combinations. The other 256 split equally between maximum branching depths six and seven.
+
+There is a stronger obstruction. In this orientation an ordinary score-21 main must omit at least two rings of D or include at least two rings outside the 526-ring union. In particular, one exchange cannot rescue any of these 2,000 paths.
+
+To check this, split sorted D into 16 columns by index modulo 16. Relax a whole column at once by making all its rings optional, along with the 35 possible additions. Contract the rest of D. Use the earlier relaxed component search with one free outside ring, ignoring entry conflicts. Subdivide any surviving or limited column in halves until rejected, requiring a completed rejection for every final block. The 64 final blocks partition D and take 625,217 states in total, excluding superseded probes. This covers every possible single deletion from D and permits one addition outside the union at the same time. The test makes no claim about two exchanges.
+
 ## Offline reproduction
 
 Follow the [stranded-edit instructions](stranded_edits.md) first. In `experiments/map_elites` substitute the completed pivot and window cache directories below. Keep assertions enabled. Follow the local sharing and pause rules on a shared computer.
@@ -578,6 +626,8 @@ Use `python wider_proof.py --explicit` to run both three-exchange checks. To ver
 For the final wider comparison also substitute the extended output for each limited index I with 10740 ≤ I < 16110. Use `python two_regions.py units20 --first 0 --count 10740` for the score-20 transfer to the left.
 
 For each limited `units20` row I below 3580, run `python two_regions.py deep-units20 --first I --count 1`. Run `python unit_repairs.py` to construct and check all 600 paths using only the supplied permutation data. Add `--paths NEAR_CACHE_DIR` to check the left transfer receipts and substitutions. Add `--compare NEAR_CACHE_DIR` as well to compare with the earlier balanced results in that directory. To test the reverse direction run `python two_regions.py units20 --first 10740 --count 10740`.
+
+Use `python reverse_audit.py` to construct the second family and check the 1,792 closures. Add `--exchanges` for the one-ring obstruction and `--paths NEAR_CACHE_DIR` to check the reverse transfer receipts and the 870 substitutions.
 
 The count of 23,887,872 sets can be reproduced directly with `python balanced_gaps.py` using only the supplied permutation data. Add `--exchanges` to check the enlarged single-exchange obstruction without replaying the searches. The regression suite includes a second count using the recurrence that either skips one loop or selects it and removes its neighbors.
 

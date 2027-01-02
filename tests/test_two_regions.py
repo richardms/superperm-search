@@ -26,6 +26,7 @@ import one_exchange
 import balanced_gaps
 import branch_loops
 import contact_core
+import reverse_audit
 import unit_repairs
 import wider_proof
 from bridge_verify import main_rings
@@ -356,6 +357,26 @@ class TwoRegions(unittest.TestCase):
         clash="66646664[312]5[213]46666[4321]666646646666[4321]666646646666[4321]66663[312]6[312]4664663[213]6[312]46666[4321]666646645[213]4664666466636666[4312]6663[213]65[213]466646"
         self.assertIn(unit_repairs.REPAIRS[1][0],clash)
         self.assertIsNone(unit_repairs.repair(clash,ring,*unit_repairs.REPAIRS[1]))
+
+    def test_reverse_budget_repair(self):
+        ring=focus_gaps.read_rings(LAB)
+        ways=focus_gaps.available(ring)
+        first="66646664[312]5[213]46666[4321]666646646666[4321]666646646666[4321]6666446663[312]65[213]46666[4321]66664664662666466366646636662664[132]56[132]366646"
+        later="66646663[213]65[213]46666[4321]666646646666[4321]666646646666[4321]66664[312]6[312]36663[213]65[213]46666[4321]66664664662666466366646636662663[213]65[213]466646"
+        self.assertEqual(tail_audit.check_spelling(first,20,ring,ways),(reverse_audit.GAPS,0))
+        self.assertIn(reverse_audit.repair(first),set(unit_repairs.splices()))
+        q=reverse_audit.repair(later)
+        paths=set(reverse_audit.splices())
+        self.assertIn(q,paths)
+        self.assertEqual(len(paths),2000)
+        self.assertTrue(paths.isdisjoint(unit_repairs.splices()))
+        self.assertEqual(tail_audit.check_spelling(q,21,ring,ways),((),14))
+        mains={forced_core.footprint(z,ring) for z in paths}
+        common=frozenset.intersection(*mains)
+        union=frozenset.union(*mains)
+        self.assertEqual((len(mains),len(common),len(union)),(128,491,526))
+        self.assertEqual(union-common,reverse_audit.EXTRAS)
+        self.assertEqual(len(common & forced_core.footprint(forced_core.EXAMPLE,ring)),462)
 
     def test_wider_groups(self):
         ring=focus_gaps.read_rings(LAB)
