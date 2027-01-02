@@ -233,6 +233,8 @@ Each of these 13 paths has just two available whole cycles and needs both. After
 
 The `balanced` comparison returns to score 20, keeps the left ring count fixed, and drops one ring on the right. The existing `joint` family always changes the left ring count. Here we vary the right padding from 11 down to 8 and try left starts 20, 21, 19 and 22 for each. The first 14,320 cases keep the left width at 29. The next 14,320 extend it to the last end common to all sources for that padding.
 
+The first 14,320 cases produced 178,622 legal pairs, 171,617 exchanging rings. No pair passed individual coverage. All pairs came from paddings 11 and 10. Paddings 9 and 8 produced none in these placements. In all, 1,085 cases reached a bound, including 14 of the 384 cases with five gaps. Taking the saved best spelling from each of those 384 gives **precisely the same 76 spellings** as the extended score-20 comparison. The ordered digest is `98010e7b1d5c391e8dee0bd790e5a96e88fc2be20f74e554fcbdc069b0f19761`. This motivates trying longer left intervals first with paddings 11 and 10.
+
 ## Offline reproduction
 
 Follow the [stranded-edit instructions](stranded_edits.md) first. In `experiments/map_elites` substitute the completed pivot and window cache directories below. Keep assertions enabled. Follow the local sharing and pause rules on a shared computer.
@@ -287,6 +289,7 @@ The common obstruction can be checked directly using `python forced_core.py` wit
 python two_regions.py near --first 10740 --count 10740
 python cycle_pairs.py NEAR_CACHE_DIR
 python two_regions.py balanced --count 14320
+python two_regions.py balanced --first 14320 --count 7160
 ```
 
 For the four individual Windows controls run `python two_regions.py near --first I --count 1` for I equal to 3721, 3839, 4121 and 4239. The regression test in `tests/test_two_regions.py` includes the full input and expected output for case 3721, an independent check of its loop gaps and the shortest release interval.
