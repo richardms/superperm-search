@@ -417,6 +417,66 @@ class TwoRegions(unittest.TestCase):
                     self.assertIn(q,known)
                     self.assertEqual(tail_audit.check_spelling(q,21,ring,ways),((),14))
 
+    def test_all_five_ring_minima(self):
+        """The two extra starts need a fourth boundary-preserving substitution."""
+        from itertools import product
+        ring=focus_gaps.read_rings(LAB)
+        ways=focus_gaps.available(ring)
+        known=set(unit_repairs.splices())
+        starts=('3[213]6[312]4','4[132]5[312]4','4[312]5[213]4','4[312]6[132]3','44')
+        first=('6[4312]65[213]','6[4312]6[312]')
+        second=('4626666446664664666466','66646646666[4321]6666446663[312]6[312]')
+        third=('3666446626663664664','666[4321]666646646666[4321]6')
+        fourth=('4[312]6[312]','46')
+        gaps=((24,30,61,64,173,187,229,248,249,322,375,377,693),
+              (24,30,61,64,159,173,209,248,249,322,375,377,693))
+        seen=set()
+        results=set()
+        for start,source in product(starts,first):
+            extra=start=='44'
+            middle=fourth[0] if extra else fourth[1]
+            z=('6664666'+start+'6666[4321]66664664666'+source+second[0]
+               +'46666[4321]6666466'+middle+third[0]+'6664466646')
+            seen.add(z)
+            self.assertEqual(tail_audit.check_spelling(z,20,ring,ways),(gaps[extra],2))
+            edits=[(source,'6[4321]6'),second,third]
+            if extra:
+                edits.append(fourth)
+            for old,new in edits:
+                self.assertEqual(z.count(old),1)
+                before=z.split(old)[0]
+                self.assertIsNotNone(re.fullmatch(r'(?:\d(?:\[\d+\])?)*',before))
+                entry=focus_gaps.visit(before,'1234567')[1]
+                self.assertEqual(focus_gaps.visit(old,entry)[1],focus_gaps.visit(new,entry)[1])
+            # Edit 3 is the only one that raises the score. Check every
+            # subset containing it, including the three-edit attempt on 44.
+            for flags in product((0,1),repeat=len(edits)):
+                if not flags[2]:
+                    continue
+                q=z
+                for use,(old,new) in zip(flags,edits):
+                    if use:
+                        self.assertEqual(q.count(old),1)
+                        q=q.replace(old,new)
+                entry='1234567'
+                occupied=set()
+                repeated=set()
+                for token in re.findall(r'\d(?:\[\d+\])?',q):
+                    entries,entry=focus_gaps.visit(token,entry)
+                    labels={ring[e] for e in entries}
+                    self.assertEqual(len(labels),len(entries))
+                    repeated.update(occupied & labels)
+                    occupied.update(labels)
+                self.assertEqual(entry,'1345267')
+                self.assertEqual(not repeated,all(flags))
+                if flags==(1,1,1,0):
+                    self.assertEqual(len(repeated),3)
+                if all(flags):
+                    self.assertIn(q,known)
+                    self.assertEqual(tail_audit.check_spelling(q,21,ring,ways),((),14))
+                    results.add(q)
+        self.assertEqual((len(seen),len(results)),(10,5))
+
     def test_wider_groups(self):
         ring=focus_gaps.read_rings(LAB)
         ways=focus_gaps.available(ring)
