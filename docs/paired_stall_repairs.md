@@ -593,6 +593,29 @@ The best raw result improves from 14 gaps to 13. Nine cases, all within their bo
 
 For each spelling, edit 1 alone makes coverage worse, increasing the gap count to 15. Edit 2 alone repeats 52 rings and edit 3 alone repeats 24. Every pair of edits also repeats rings, with 44 repeated rings for edits 1 and 2, 24 for 1 and 3, and eight for 2 and 3. **Only the combination of all three raises the score to 21 without a collision.** Each resulting path has individual coverage and belongs to the original 600. These paths fail ordinary closure. The example shows why rejecting an edit whenever immediate coverage gets worse can discard a useful intermediate step.
 
+### All four starts in the five-ring group
+
+Extending the remaining 1,171 limited cases in this group gives 162,690 legal pairs, with 35 cases still limited. Across all 3,580 five-ring cases, including the earlier offset-21 extension, the results are as follows.
+
+| Left offset | Legal pairs | Still limited | Fewest gaps |
+|---:|---:|---:|---:|
+| 20 | 45,040 | 3 | 13 |
+| 21 | 82,518 | 11 | 13 |
+| 19 | 15,695 | 0 | 13 |
+| 22 | 119,283 | 32 | 14 |
+
+Replacing rows by case ID in the full 10,740-case reverse panel gives 274,930 legal pairs, 251,061 exchanges, 5,478 limited cases and no direct passes. Among 1,793 distinct saved spellings, the earlier 19-row repair applies to 1,194. It gives 793 individually covered paths already present in the two known families. The other 157 and 244 leave six and seven gaps respectively. The ordered digest is `147c2a2da83bad5e734611016ae2dc972bcc6fe9474cb6d3ef9b522e26d69aec`.
+
+**The 19 cases with 13 gaps give ten spellings, all from cases that finished within their bounds.** They split into five pairs. The two choices for the first edit's input are `6[4312]65[213]` and `6[4312]6[312]`. Both connect the same endpoints as `6[4321]6`. The shorter version preserves the ring count. Replacing either input by that same output makes the two members of each pair agree.
+
+In four pairs the three edits above, using the appropriate input, give individual coverage. In the fifth pair they still repeat three rings. A fourth edit, replacing `4[312]6[312]` by `46` immediately before edit 3, preserves both endpoints and the score and clears those collisions. Each of the four edits is necessary **among these choices** for a collision-free score-21 result on the fifth pair. Adjacent edits can be grouped into a single interval change. The ten spellings yield five distinct repaired paths, all in the earlier 600 and therefore all rejected by the ordinary tree check.
+
+### Extending the six-ring group
+
+At the initial bound, moving six rings out of the earlier interval gave 11,136 legal pairs. Extending its 1,852 limited cases gave 347,741 legal pairs on those cases alone. After replacement the six-ring group has **348,655 legal pairs**. All exchange rings. Each of the four offsets reaches 14 gaps, and 53 cases still hit a bound.
+
+The full reverse panel now has 612,449 legal pairs, 588,580 exchanges, 3,679 limited cases and no direct passes. The number of distinct saved spellings rises to 2,088. The 19-row substitution still gives 793 individually covered paths, all known. The best ten spellings with 13 gaps are unchanged. The digest is `a4babbfafe0dabb705c43061840a2957857c40e2e05523253673c1adf21cbe74`. The four-ring group is still at the original bound in this comparison.
+
 ## Offline reproduction
 
 Follow the [stranded-edit instructions](stranded_edits.md) first. In `experiments/map_elites` substitute the completed pivot and window cache directories below. Keep assertions enabled. Follow the local sharing and pause rules on a shared computer.
@@ -671,6 +694,8 @@ Use `python reverse_audit.py` to construct the second family and check the 1,792
 For the two later boundaries of the 27-row comparison run `python two_regions.py joint --first 3580 --count 7160`. Check best spellings with `tail_audit.check_spelling` at score 20.
 
 For the offset-21 comparison run `python two_regions.py deep-units20 --first I --count 1` for each limited original row I with 11635 ≤ I < 12530. Replace the corresponding rows of the reverse comparison before hashing. The test `test_three_coupled_substitutions` checks all eight combinations on the four paths without replaying the search.
+
+For all four starts, use the same extended command on each originally limited five-ring row with 10740 ≤ I < 14320. Use the extended receipt once per ID, including offset 21. For the six-ring comparison also replace the originally limited rows with 14320 ≤ I < 17900. The test `test_all_five_ring_minima` reconstructs the ten best spellings and checks every score-raising combination of the stated edits against the known family.
 
 The count of 23,887,872 sets can be reproduced directly with `python balanced_gaps.py` using only the supplied permutation data. Add `--exchanges` to check the enlarged single-exchange obstruction without replaying the searches. The regression suite includes a second count using the recurrence that either skips one loop or selects it and removes its neighbors.
 
