@@ -63,7 +63,7 @@ class TwoRegions(unittest.TestCase):
         self.assertEqual({p[1] for p in seeds[:895]},set(range(895)))
         self.assertEqual(len({tuple(p[1:]) for p in seeds}),len(seeds))
         for family in ('paired','exchange','budget','scores','asymmetric',
-                       'focus','three','near','slide','units','interior','joint'):
+                       'focus','three','near','early','slide','units','interior','joint'):
             settings=list(trial.settings(family))
             self.assertEqual(len(settings),len(set(settings)))
             for i,width,pad,exchange,shift,delta in settings:
@@ -128,6 +128,38 @@ class TwoRegions(unittest.TestCase):
         self.assertEqual(sum(1 for _ in trial.cases('balanced',None)),28640)
         first=next(trial.cases('deep-balanced',None))
         self.assertEqual(first,[0,0,20,29,11,0,0,-1,40000000])
+
+    def test_early_starts(self):
+        early=list(trial.settings('early'))
+        near=[s for s in trial.settings('near') if s[3:]==(0,0,-1)]
+        self.assertEqual(early,[(i,29,12,0,0,-1) for i in range(19)])
+        self.assertEqual(sorted(s[0] for s in early+near),list(range(23)))
+        self.assertTrue(set(early).isdisjoint(trial.settings('balanced')))
+        plans=list(trial.cases('early',None))
+        extended=list(trial.cases('deep-early',None))
+        self.assertEqual(len(plans),17005)
+        self.assertEqual(len(extended),len(plans))
+        for i,(p,q) in enumerate(zip(plans,extended,strict=True)):
+            self.assertEqual(p,[i,i*311%895,i//895,29,12,0,0,-1,9000000])
+            self.assertEqual(q,[*p[:-1],40000000])
+
+    def test_six_ring_transfer(self):
+        # Left transfer case 20042, one of the limited 14-gap examples.
+        z="6664666446666[4321]66664663666446666[4321]666646666[4321]666466646646666[4321]666646636664[312]6[312]26466636646646664[132]5[312]466646"
+        ring=focus_gaps.read_rings(LAB)
+        ways=focus_gaps.available(ring)
+        gaps,whole=tail_audit.check_spelling(z,21,ring,ways)
+        self.assertEqual(gaps,(24,30,64,238,322,370,372,380,431,473,477,606,608,693))
+        self.assertEqual(whole,3)
+        self.assertEqual(focus_gaps.release_windows(z,ring,ways,gaps),[(25,50)])
+        main=forced_core.footprint(z,ring)
+        common=forced_core.footprint(forced_core.EXAMPLE,ring)
+        self.assertEqual(len(common-main),110)
+        self.assertEqual(len(main-common-balanced_gaps.EXTRAS),104)
+        rows=re.findall(r'\d(?:\[\d+\])?',z)
+        _,start=focus_gaps.visit(''.join(rows[:25]),'1234567')
+        entries,end=focus_gaps.visit(''.join(rows[25:50]),start)
+        self.assertEqual((start,end,len(entries)),('5263417','4125367',140))
 
     def test_extended_plan(self):
         a=list(trial.cases('paired',None))[18148]

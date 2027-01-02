@@ -105,6 +105,11 @@ def settings(family):
             for shift in (delta,0,1 if delta<0 else -1):
                 for offset in (20,21,19,22):
                     yield offset,29,12,shift,0,delta
+    elif family=='early':
+        # Complete the earlier starts for the score-20 near setting
+        # that keeps the left count and both budgets unchanged.
+        for offset in range(19):
+            yield offset,29,12,0,0,-1
     elif family=='slide':
         # Vary the boundary between the regions as well as the earlier length.
         for width in (27,28,30,31,25,26):

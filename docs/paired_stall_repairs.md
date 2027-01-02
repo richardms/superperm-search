@@ -358,6 +358,34 @@ The first 10,740 `units` cases keep the overall score at 21. Move one budget uni
 
 All 42,809 pairs exchanged rings and changed the main ring set. None passed individual coverage. Of the 10,740 cases, 2,639 reached a limit, including 43 of the 94 best cases. Independent checks on their 72 distinct saved spellings confirmed 23 gaps in each. The best cases all started at 19 or 20. The ordered digest is `222e9f70e451b9a767d569faa5d88a172a2ca179ddb7e118ab82339aa04ff6e0`.
 
+### Moving one budget unit to the left
+
+The next 10,740 `units` cases reverse the direction. All 27,696 legal pairs exchanged rings and changed the main set. None passed individual coverage. In total 2,658 cases reached the bound.
+
+| Rings moved left | Legal pairs | Fewest gaps |
+|---:|---:|---:|
+| 5 | 12,595 | 15 |
+| 4 | 979 | 23 |
+| 6 | 14,122 | 14 |
+
+All 18 best cases moved six rings left and reached a limit. Their 18 distinct saved spellings each have three whole cycles available and the same 14 gaps.
+
+```
+24 30 64 238 322 370 372 380 431 473 477 606 608 693
+```
+
+Each of these 18 main sets omits 110 members of A and includes 104 rings outside the 521-ring union. So this transfer does change the common structure, at the cost of losing coverage. For ten of the spellings, removing the shortest interval that restores an individual covering piece for each original gap takes 25 rows. Those ten intervals share start entry `5263417`, target entry `4125367`, budget 27 and local score 5. The other eight spellings each have two shortest intervals of 36 rows.
+
+The digest of the 10,740 original rows is `132f0651fd573376d7fb995613b0c160b93ec5a72dbce7abe1bf987941b42543`. The limits on all 18 best cases motivate extending the 912 limited cases in the six-ring panel before drawing conclusions.
+
+Extending all 912 limited six-ring transfers left two of those 912 at a bound. Replacing the original 912 rows with their extended results gives 58,325 legal pairs across the 10,740 cases, with 1,748 cases still limited. None passed. The ordered digest after replacement is `b861640f4010ea3c361d9dc4096c9378bb86e510f5e90b2fe7b99121b54b8c26`.
+
+The best count stayed at 14 gaps across 46 cases, only one still limited. The 23 distinct saved spellings all have the same gaps, three cycles and the same counts of 110 omitted and 104 added rings. Counting cases, 26 have a shortest interval of 25 rows and 20 have two shortest intervals of 36 rows. The shorter intervals all contain the same sequence between the same entries, even where their offsets differ. Test `test_six_ring_transfer` checks the original example at index 20042, including the two endpoints and the 140 rings in that interval.
+
+### Earlier left starts at score 20
+
+Moving budget between the two intervals changed the main substantially but left more gaps than the score-20 setting. To isolate the effect of position, keep the left count and both budgets fixed, and remove one ring on the right. Keep the left width at 29 and the right padding at 12. The `near` comparison tested starts 19 through 22. The `early` comparison adds starts 0 through 18 on all 895 inputs, giving 17,005 further cases. The right interval starts at row 51 or later in every input.
+
 ## Offline reproduction
 
 Follow the [stranded-edit instructions](stranded_edits.md) first. In `experiments/map_elites` substitute the completed pivot and window cache directories below. Keep assertions enabled. Follow the local sharing and pause rules on a shared computer.
@@ -420,6 +448,8 @@ python two_regions.py balanced --first 14320 --count 7160
 To reproduce the extended balanced comparison, run `python two_regions.py deep-balanced --first I --count 1` for each limited `balanced` row with 0 ≤ I < 21480. Use the same executable and cache directory for both. Check the combined rows, repair and 40 exchange groups with `python balanced_gaps.py --paths NEAR_CACHE_DIR --exchanges`. The cache argument names the paired output directory that holds the balanced rows.
 
 Run `python branch_loops.py` for the cumulative indirect-loop counts using just the permutation data. Run `python two_regions.py units --first 0 --count 10740` to reproduce the comparison that moves one budget unit to the right.
+
+For the transfer to the left run `python two_regions.py units --first 10740 --count 10740`. For each limited row I with 17900 ≤ I < 21480 run `python two_regions.py deep-units --first I --count 1`. Substitute each extended row at its original index before computing the combined digest. For the earlier score-20 starts run `python two_regions.py early --count 17005`.
 
 The count of 23,887,872 sets can be reproduced directly with `python balanced_gaps.py` using only the supplied permutation data. Add `--exchanges` to check the enlarged single-exchange obstruction without replaying the searches. The regression suite includes a second count using the recurrence that either skips one loop or selects it and removes its neighbors.
 
