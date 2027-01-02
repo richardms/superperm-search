@@ -1050,6 +1050,121 @@
    "sources": [
     "project files: new_strings_2027-01-01/n11_43929494_corpus_issue357.tar"
    ]
+  },
+  {
+   "n": 7,
+   "technique": "plan_archive",
+   "how": "MAP-Elites over plans of Pantone's construction: every plan is measured by a strict lower limit for its joining, and the best are joined by an exact search",
+   "issues": [
+    355
+   ],
+   "found": "2027-01-02",
+   "relation": "new",
+   "strings": "n7/plan_archive.txt.lzma",
+   "list": "n7/plan_archive.tsv.lzma",
+   "count": 2,
+   "by_length": {
+    "5905": 2
+   },
+   "sha256_unpacked": "08fc7e9abae3dd8bd6e622588b9ea9e86af8a10b965206f9d6c97583e38082c0",
+   "loose": 0,
+   "published": 0,
+   "stored_before": {},
+   "sources": [
+    "project files: new_strings_2027-01-02/n7_5905_plan_archive_issue355.txt.xz"
+   ]
+  },
+  {
+   "n": 8,
+   "technique": "plan_archive",
+   "how": "MAP-Elites over plans of Pantone's construction: every plan is measured by a strict lower limit for its joining, and the best are joined by an exact search. Ties the record",
+   "issues": [
+    355
+   ],
+   "found": "2027-01-02",
+   "relation": "new",
+   "strings": "n8/plan_archive.txt.lzma",
+   "list": "n8/plan_archive.tsv.lzma",
+   "count": 30,
+   "by_length": {
+    "46173": 30
+   },
+   "sha256_unpacked": "348c01ad7dd5f00febfcc3ee8ab30e572dfa171ead8ea4a5023b2a3416268af9",
+   "loose": 0,
+   "published": 0,
+   "stored_before": {},
+   "sources": [
+    "project files: new_strings_2027-01-02/n8_46173_plan_archive_issue355.txt.xz"
+   ]
+  },
+  {
+   "n": 8,
+   "technique": "plan_sampler",
+   "how": "Annealing over plans of Pantone's construction with the joining inside. Ties the record",
+   "issues": [
+    355
+   ],
+   "found": "2026-12-31",
+   "relation": "new",
+   "strings": "n8/plan_sampler.txt.lzma",
+   "list": "n8/plan_sampler.tsv.lzma",
+   "count": 4,
+   "by_length": {
+    "46173": 4
+   },
+   "sha256_unpacked": "b393c9adf46279d72b379885b8e2001453dab52fbd9d103c7493086d7fa0c577",
+   "loose": 0,
+   "published": 0,
+   "stored_before": {},
+   "sources": [
+    "project files: new_strings_2027-01-02/n8_46173_plan_sampler_issue355.txt.xz"
+   ]
+  },
+  {
+   "n": 10,
+   "technique": "annealed_plans_with_a_hook",
+   "how": "Annealing over plans with the joining inside, from plans that tie the record, then an exact search for the joining, with the hook learned from Andrei Teodorescu's W-0512 (Superpermutation Almanac, CC BY 4.0). Ties the record",
+   "issues": [
+    357
+   ],
+   "found": "2027-01-02",
+   "relation": "new",
+   "strings": "n10/annealed_plans_with_a_hook.detour.lzma",
+   "list": "n10/annealed_plans_with_a_hook.tsv.lzma",
+   "count": 61,
+   "by_length": {
+    "4034841": 61
+   },
+   "sha256_unpacked": "625a9b60bbfccd162ae1361dee7428fb258ce4a7b21a64e59ab727d569b48e8b",
+   "loose": 0,
+   "published": 0,
+   "stored_before": {},
+   "sources": [
+    "project files: new_strings_2027-01-02/n10_4034841_annealed_plans_issue357.tar"
+   ]
+  },
+  {
+   "n": 10,
+   "technique": "every_pair_of_knots",
+   "how": "From a complete search: two regular plans, one of them the one under Andrei Teodorescu's W-0512 (Superpermutation Almanac, CC BY 4.0), every pair of knots that tie 17 long walks each, all small knots for the rest. Nothing beats the record and four kinds of plans tie it, 20 strings of each kind",
+   "issues": [
+    388
+   ],
+   "found": "2027-01-02",
+   "relation": "new",
+   "strings": "n10/every_pair_of_knots.detour.lzma",
+   "list": "n10/every_pair_of_knots.tsv.lzma",
+   "count": 80,
+   "by_length": {
+    "4034841": 80
+   },
+   "sha256_unpacked": "74411a87c0f1d0d7c0a92ffb25d0b0d72fa23027cbb8628b219984ce2f8c2d44",
+   "loose": 0,
+   "published": 0,
+   "stored_before": {},
+   "sources": [
+    "project files: new_strings_2027-01-02/n10_4034841_pairs_of_knots_issue388.tar"
+   ]
   }
  ]
 }

@@ -2,8 +2,9 @@
 
 data/corpus/n<symbols>/<technique>.txt.lzma holds the strings, one a line, in canonical form
 (`superperm.corpus.canonical`: the smaller of the string and its reverse, renamed to start 1234567...).
-At eleven symbols a string has 44 million letters, so <technique>.detour.lzma holds the steps of the strings instead, in
-the Detour format of the Superpermutation Almanac (see `undetour`), one string after the other.
+A string of eleven symbols has 44 million letters, so <technique>.detour.lzma holds the steps of the strings instead, in
+the Detour format of the Superpermutation Almanac (see `undetour`), one string after the other. Newer files of ten
+symbols do the same: 1,500 bytes a string, where the letters take about 60,000.
 data/corpus/n<symbols>/<technique>.tsv.lzma has a line for each of them, in the same order: name (first 16 digits of
 the SHA-256 of the string), length, M, loose_form_of, published_as (`-` for nothing).
 data/corpus/collections.json lists the files with their technique, issue, date, counts and SHA-256.
@@ -148,6 +149,22 @@ COLLECTIONS = [
       "Almanac, CC BY 4.0), the record W-0439 is built in the same way. Each of these plans differs from that of "
       "W-0394 in more than 2,000 of 40,320 rows", [357], "2027-01-01", "new",
       ["pf:new_strings_2027-01-01/n11_43929494_corpus_issue357.tar"]),
+    C(7, "plan_archive", "MAP-Elites over plans of Pantone's construction: every plan is measured by a strict lower "
+      "limit for its joining, and the best are joined by an exact search", [355], "2027-01-02", "new",
+      ["pf:new_strings_2027-01-02/n7_5905_plan_archive_issue355.txt.xz"]),
+    C(8, "plan_archive", "MAP-Elites over plans of Pantone's construction: every plan is measured by a strict lower "
+      "limit for its joining, and the best are joined by an exact search. Ties the record", [355], "2027-01-02", "new",
+      ["pf:new_strings_2027-01-02/n8_46173_plan_archive_issue355.txt.xz"]),
+    C(8, "plan_sampler", "Annealing over plans of Pantone's construction with the joining inside. Ties the record",
+      [355], "2026-12-31", "new", ["pf:new_strings_2027-01-02/n8_46173_plan_sampler_issue355.txt.xz"]),
+    C(10, "annealed_plans_with_a_hook", "Annealing over plans with the joining inside, from plans that tie the record, "
+      "then an exact search for the joining, with the hook learned from Andrei Teodorescu's W-0512 (Superpermutation "
+      "Almanac, CC BY 4.0). Ties the record", [357], "2027-01-02", "new",
+      ["pf:new_strings_2027-01-02/n10_4034841_annealed_plans_issue357.tar"]),
+    C(10, "every_pair_of_knots", "From a complete search: two regular plans, one of them the one under Andrei "
+      "Teodorescu's W-0512 (Superpermutation Almanac, CC BY 4.0), every pair of knots that tie 17 long walks each, all "
+      "small knots for the rest. Nothing beats the record and four kinds of plans tie it, 20 strings of each kind",
+      [388], "2027-01-02", "new", ["pf:new_strings_2027-01-02/n10_4034841_pairs_of_knots_issue388.tar"]),
 ]
 
 
@@ -305,7 +322,7 @@ def built(job):
 
 def source(where: str, n: int, files: Path):
     """(string, M or None) for every string of n symbols in a source; M only where its lines give it (n = 8).
-    At eleven symbols the source is a .tar of Detour files, and their unpacked data take the place of M."""
+    A .tar holds Detour files (ten and eleven symbols), and their unpacked data take the place of M."""
     if where == "tight:gathered":
         from gather import read_index, shorter_spelling
         index = read_index()
@@ -333,7 +350,7 @@ def source(where: str, n: int, files: Path):
                 yield from ((w, None) for w in ws)
         return
     path = files / where[3:] if where.startswith("pf:") else ROOT / where
-    if n == 11:
+    if path.suffix == ".tar":
         with tarfile.open(path) as tar:
             for member in sorted((m for m in tar if m.name.endswith(".detour")), key=lambda m: m.name):
                 data = lzma.decompress(tar.extractfile(member).read())
@@ -421,14 +438,15 @@ def build(files: Path, public: dict) -> None:
             if (c.n, c.id) in old:
                 continue
             mine, at = have.setdefault(c.n, {}), {}
-            steps = c.n == 11                                       # stored as steps, not as letters
+            steps = c.files[0].endswith(".tar")                     # stored as steps, not as letters
             text, table = f"n{c.n}/{c.id}." + ("detour.lzma" if steps else "txt.lzma"), []
             listing = f"n{c.n}/{c.id}.tsv.lzma"
             digest, tally, again = hashlib.sha256(), collections.Counter(), {}
             with packer(CORPUS / text, c.n, "wb" if steps else "wt") as out:
                 for where in c.files:
                     jobs = ((w, c.n, m) for w, m in source(where, c.n, files))
-                    for got in pool.imap(facts, jobs, chunksize=1 if c.n == 10 else 16) if c.n < 10 else map(facts, jobs):
+                    size = 1 if c.n == 10 else 16
+                    for got in pool.imap(facts, jobs, chunksize=size) if c.n < 11 else map(facts, jobs):
                         if isinstance(got, str):
                             raise SystemExit(f"{where}: {got}")
                         s, length, m, short = got
@@ -468,7 +486,7 @@ def check(only=None) -> None:
             mine, digest, k = seen.setdefault(c["n"], set()), hashlib.sha256(), 0
             table = rows(c)
             it = ((s, c["n"], None) for _, s in strings(c["n"], [c["technique"]]))
-            for got in pool.imap(facts, it, chunksize=16) if c["n"] < 10 else map(facts, it):
+            for got in pool.imap(facts, it, chunksize=1 if c["n"] == 10 else 16) if c["n"] < 11 else map(facts, it):
                 assert not isinstance(got, str), got
                 s, length, m, short = got
                 r = next(table)
