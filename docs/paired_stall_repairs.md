@@ -266,6 +266,62 @@ The first 14,320 cases produced 178,622 legal pairs, 171,617 exchanging rings. N
 
 We then widened the left interval for paddings 11 and 10 (indices 14,320 through 21,479). All 7,160 cases ran. Of these, 6,042 reached a search bound. All 151,848 legal pairs exchanged rings and changed the main set. No pair passed individual coverage. All 297 best cases came from padding 10. Of these, 75 were limited. Their 49 distinct best spellings have exactly the original five gaps under six-ring loops alone. All 49 already occurred among the 76 best score-20 spellings. The ordered digest for this slice is `300a7870bbd9ccdecddb6c8cd9516d27cbbdb793cb9bf2f65aa64a1a6116aa64`. We count the best spelling saved for each case, so this comparison can miss tied alternatives.
 
+### Testing the same repair beyond the best score-20 paths
+
+We extended all 7,127 limited cases from the 21,480 balanced trials above. Replacing the earlier rows by case number leaves 1,634 limited cases. The 1,337,961 legal pairs all changed the main ring set, with 1,209,762 exchanging rings between intervals. None passed individual coverage. The best 1,570 cases (including 35 limited) give the familiar 76 distinct spellings with five gaps. The ordered digest after replacement is `d732f200a10120e740a0b3ee4e3db18099157a0425ff8cbfcf4cd748da968913`.
+
+What if we also try the successful score-raising repair on paths with **more** gaps? Taking one saved best spelling for every case that produced a pair gave 1,475 distinct inputs. Of these, 1,008 contained the exact wider interval from the previous comparison. We replaced it as follows and checked the two boundary entries.
+
+| Interval | Spelling |
+|---|---|
+| Old | `5[213]4664666466636666[4132]5666` |
+| New | `6666[4321]666646646666[4321]6666` |
+
+The replacement repeated a ring on 242 inputs. The other 766 gave distinct score-21 paths. We rechecked the original gap counts with the same optimistic screen as the paired worker, which includes whole cycles even at score 20. The repaired paths require one whole cycle.
+
+| Original gaps | Legal replacements | All rings individually reachable | Four gaps left | Five gaps left |
+|---:|---:|---:|---:|---:|
+| 5 | 76 | 76 | 0 | 0 |
+| 6 | 150 | 130 | 20 | 0 |
+| 7 | 208 | 64 | 144 | 0 |
+| 8 | 330 | 110 | 220 | 0 |
+| 10 | 2 | 0 | 0 | 2 |
+| **Total** | **766** | **380** | **384** | **2** |
+
+This finds **304 additional paths** with individual coverage. Of these, 240 escape both earlier tests based on 151 shared contacts and the 511-ring union. These two tests are necessary conditions, so we still need to check closure. Grouping by main ring set and admissible pieces gives 61 different graphs, one per main set. Each has 14 possible whole cycles. All 854 graph and cycle combinations fail the independent tree test. Counting multiplicities gives 5,320 path and cycle combinations. Forced steps alone reject 4,560. The remaining 760 split equally between maximum branching depths three and four. The digest of the 380 sorted spellings, each followed by LF, is `24061641afd4009d63f122ebdd6304406c0cdf04069d9c6e6eca131fbe36ad2d`.
+
+### Why all 380 still fail
+
+Every main contains the same 491 rings A. The only differences are combinations of six ordinary loops. Each line below gives the loop's single contact in A followed by its five other rings.
+
+```
+  5     19  22  23  29 245
+ 60     32  56  61  62 248
+103     43  97 100 101 259
+207    159 201 208 209 279
+213    161 203 214 215 281
+665    353 689 692 693 695
+```
+
+**Attachment rule.** Suppose a main consists of A plus disjoint groups of five rings, each coming from a six-ring loop meeting A once. If this main admitted ordinary score-21 tree closure, we could start with A contracted and add the selected loops first. Each joins the main to five previously isolated rings. The resulting components are exactly the components after contracting the proposed larger main. All the remaining pieces of its closing tree could then be added in their original order. That would give a tree for A with one whole cycle, contradicting the earlier obstruction for A. That obstruction ignored entry conflicts, so the added loops need only have the stated ring sets.
+
+This applies well beyond the six loops observed here. Among the 840 loops, 28 meet A once. Join two of these 28 in a conflict graph if they share any ring outside A. Every loop has at least one outside ring unique to it among the 28, so different independent subsets give different unions. Counting the independent subsets of each connected component gives the following product.
+
+| Component size | Number of components | Choices per component, including empty |
+|---:|---:|---:|
+| 1 | 12 | 2 |
+| 2 | 2 | 3 |
+| 4 | 2 | 9 |
+| 4 | 1 | 8 |
+
+The product is **2¹² × 3² × 9² × 8 = 23,887,872 distinct ring sets** excluded for ordinary score-21 closure, including A. This counts abstract sets. We have no claim that all can be realized as main paths. The proof does not require enumerating that many paths.
+
+### Extending the one-ring exchange test
+
+The 380 paths have a union of 521 rings, namely A and the 30 outside rings in the six lines above. For this union the test has 199 outside rings. Reuse the earlier partition of A, splitting groups 2 and 4 (zero-based) in sorted order into consecutive parts of sizes 7, 8 and 16. The earlier grouping was inconclusive for these two enlarged tests. All 40 resulting groups fail in 211,851 states with the same allowance of one outer main contact.
+
+Consequently **a single ring exchange cannot rescue any of the 380 paths**. This last test concerns the 521-ring union. It makes no such assertion about single exchanges from the full 23,887,872 sets. For the next search it is worth checking whether candidate changes can be undone by ordinary loop attachments before ranking them by their number of gaps.
+
 ## Offline reproduction
 
 Follow the [stranded-edit instructions](stranded_edits.md) first. In `experiments/map_elites` substitute the completed pivot and window cache directories below. Keep assertions enabled. Follow the local sharing and pause rules on a shared computer.
@@ -324,6 +380,10 @@ python cycle_pairs.py NEAR_CACHE_DIR
 python two_regions.py balanced --count 14320
 python two_regions.py balanced --first 14320 --count 7160
 ```
+
+To reproduce the extended balanced comparison, run `python two_regions.py deep-balanced --first I --count 1` for each limited `balanced` row with 0 ≤ I < 21480. Use the same executable and cache directory for both. Check the combined rows, repair and 40 exchange groups with `python balanced_gaps.py --paths NEAR_CACHE_DIR --exchanges`. The cache argument names the paired output directory that holds the balanced rows.
+
+The count of 23,887,872 sets can be reproduced directly with `python balanced_gaps.py` using only the supplied permutation data. Add `--exchanges` to check the enlarged single-exchange obstruction without replaying the searches. The regression suite includes a second count using the recurrence that either skips one loop or selects it and removes its neighbors.
 
 For the four individual Windows controls run `python two_regions.py near --first I --count 1` for I equal to 3721, 3839, 4121 and 4239. The regression test in `tests/test_two_regions.py` includes the full input and expected output for case 3721, an independent check of its loop gaps and the shortest release interval.
 

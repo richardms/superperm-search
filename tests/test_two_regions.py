@@ -23,6 +23,7 @@ import middle_audit
 import forced_core
 import slim_core
 import one_exchange
+import balanced_gaps
 from bridge_verify import main_rings
 
 NEAR_IN="3721 891 20 29 12 0 0 -1 9000000 66646664[312]6[132]36666[4321]666646646666[4321]666646646666[4321]66664[312]6[312]36664[312]6[132]36666[4321]666646646666[4321]666646646666[4321]66664[132]5[312]466646\n"
@@ -293,6 +294,35 @@ class TwoRegions(unittest.TestCase):
         self.assertEqual(sum(map(len,blocks)),491)
         self.assertEqual(frozenset.union(*blocks),common)
         self.assertEqual(len(common|one_exchange.EXTRAS),511)
+
+    def test_balanced_transfer(self):
+        ring=focus_gaps.read_rings(LAB)
+        z=NEAR_OUT.split()[-1]
+        repaired=balanced_gaps.repair(z,ring)
+        self.assertIsNotNone(repaired)
+        self.assertIsNone(balanced_gaps.repair(repaired,ring))
+        self.assertEqual(tail_audit.check_spelling(
+            repaired,21,ring,focus_gaps.available(ring)),((),14))
+
+    def test_attachment_count(self):
+        from functools import cache
+        ring=focus_gaps.read_rings(LAB)
+        common=forced_core.footprint(forced_core.EXAMPLE,ring)
+        parts=balanced_gaps.additions(common,focus_gaps.available(ring))
+        # Independent inclusion/exclusion recurrence for the 28 choices.
+        @cache
+        def count(options):
+            if not options:
+                return 1
+            x=max(options,key=lambda p:sum(bool(p&q) for q in options))
+            return count(options-{x})+count(frozenset(q for q in options if not x&q))
+        self.assertEqual(count(frozenset(parts)),23887872)
+        self.assertEqual(balanced_gaps.count_unions(parts),23887872)
+        blocks=list(balanced_gaps.larger_groups(common))
+        self.assertEqual(len(blocks),40)
+        self.assertEqual(sum(map(len,blocks)),491)
+        self.assertEqual(frozenset.union(*blocks),common)
+        self.assertEqual(len(common|balanced_gaps.EXTRAS),521)
 
     def test_native(self):
         if os.name!='nt' and not shutil.which('c++'):
