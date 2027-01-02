@@ -1,4 +1,4 @@
-"""Offline suffix repair on the 88 independently verified focused paths."""
+"""Offline suffix repair on the focused paths or two additional exteriors."""
 import argparse
 from hashlib import sha256
 import json
@@ -14,16 +14,23 @@ from two_regions import DATA, stopped
 EXE=HERE/('tail_repair.exe' if os.name=='nt' else 'tail_repair')
 INPUT=HERE/'tail_inputs.txt'
 INPUT_HASH='59a7e0ce50227727d42fb9d0e163895ed410a73ac159fce23f0f38fcf150828f'
+EXTRA=HERE/'extra_tail_inputs.txt'
+EXTRA_HASH='81fb3ced41d2332a99688144ae9a84c3e47800676788afc8597f01102d9bef87'
 
 
-def validate(out,budget,delta):
+def source(extra):
+    return (EXTRA,EXTRA_HASH) if extra else (INPUT,INPUT_HASH)
+
+
+def validate(out,budget,delta,extra=False):
     lines=out.splitlines()
     assert lines and lines[-1].startswith('F ')
     tag,*fields,nearest=lines[-1].split()
     b,d,shared,backward,forward,matches,legal,controls,unique,passes,best=map(int,fields)
     assert (b,d)==(budget,delta) and 0<=shared<=720
-    assert backward>0 and forward>0 and 0<=legal<=88*matches
-    assert controls==({26:8,27:30,28:50}.get(b,0) if d==0 else 0)
+    assert backward>0 and forward>0 and 0<=legal<=(2 if extra else 88)*matches
+    expected={28:2} if extra else {26:8,27:30,28:50}
+    assert controls==(expected.get(b,0) if d==0 else 0)
     assert controls<=unique<=legal and 0<=passes<=unique
     assert (nearest=='-')==(unique==0)==(best==721)
     assert len(lines)==passes+1 and (not passes or best==0)
@@ -31,9 +38,10 @@ def validate(out,budget,delta):
     return fields
 
 
-def run(budgets,deltas):
-    raw=INPUT.read_bytes()
-    assert sha256(raw).hexdigest()==INPUT_HASH
+def run(budgets,deltas,extra=False):
+    path,input_hash=source(extra)
+    raw=path.read_bytes()
+    assert sha256(raw).hexdigest()==input_hash
     h=sha256(raw)
     for path in (EXE,Path(__file__),*(HERE/f for f in DATA)):
         h.update(sha256(path.read_bytes()).digest())
@@ -52,7 +60,7 @@ def run(budgets,deltas):
             if pending.exists():
                 raise RuntimeError(f'Inspect {pending}')
             if not target.exists():
-                data=dict(budget=b,delta=d,inputs=INPUT_HASH)
+                data=dict(budget=b,delta=d,inputs=input_hash)
                 with pending.open('x') as f:
                     json.dump(data,f)
                 try:
@@ -72,13 +80,13 @@ def run(budgets,deltas):
                     with (HERE/name).open('x') as f:
                         json.dump(data,f)
                     raise RuntimeError(f'Inspect {name}')
-                validate(out,b,d)
+                validate(out,b,d,extra)
                 pending.replace(target)
             data=json.loads(target.read_bytes())
-            assert (data['budget'],data['delta'],data['inputs'])==(b,d,INPUT_HASH)
+            assert (data['budget'],data['delta'],data['inputs'])==(b,d,input_hash)
             out=data['output']
             assert data['digest']==sha256(out.encode()).hexdigest()
-            fields=validate(out,b,d)
+            fields=validate(out,b,d,extra)
             digest.update(out.encode())
             print(' '.join(fields),flush=True)
     print('Complete',cache,digest.hexdigest())
@@ -90,5 +98,6 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--budget',nargs='+',type=int,choices=range(24,33),default=[26,27,28])
     parser.add_argument('--delta',nargs='+',type=int,choices=[-1,0,1],default=[0])
+    parser.add_argument('--extra',action='store_true')
     args=parser.parse_args()
-    run(args.budget,args.delta)
+    run(args.budget,args.delta,args.extra)

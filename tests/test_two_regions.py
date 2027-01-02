@@ -17,8 +17,11 @@ import bridge_edit
 import focus_gaps
 import tail_repair
 import tail_audit
+import three_gaps
 from bridge_verify import main_rings
 
+NEAR_IN="3721 891 20 29 12 0 0 -1 9000000 66646664[312]6[132]36666[4321]666646646666[4321]666646646666[4321]66664[312]6[312]36664[312]6[132]36666[4321]666646646666[4321]666646646666[4321]66664[132]5[312]466646\n"
+NEAR_OUT="F 3721 -1 2 4272341 3522756 0 441 78 62 78 0 5 721 66646664[312]6[132]36666[4321]666646646666[4321]666646646666[4321]6666446663[312]66[132]36666[4321]666646645[213]4664666466636666[4132]56664[132]5[312]466646\n"
 FIXED="1 0 16 29 -1 0 0 0 3000000 64666446666[4321]66664664[312]6[312]366646663[312]6[312]466466626663[213]65[213]46663[312]6[312]46666[4321]666646646666[4321]666646646666[4321]6666446664666\n"
 PAIR="4 0 8 29 12 0 0 0 3000000 66646663[213]65[213]46666[4321]666646646666[4321]666646646666[4321]66663[213]66[312]36663[213]65[213]46666[4321]666646646666[4321]666646646666[4321]66663[213]65[213]466646\n"
 FIXED_OUT="F 1 12 1 175603 37966 0 8 8 0 8 0 27 721 6664666446666[4321]666646646666[4321]66664663[312]6[312]46666[4321]666646664[132]56[132]366626664664[312]6[312]366646663[312]6[312]46646666[4321]66664466646\n"
@@ -171,6 +174,30 @@ class TwoRegions(unittest.TestCase):
             with self.assertRaises(AssertionError):
                 tail_repair.validate(bad,26,-1)
 
+    def test_extra_exterior_controls(self):
+        raw='F 28 0 378 112331 73911 18 36 2 36 0 11 66646663[213]6[312]46666[4321]666646646666[4321]66664664666466266466646663[213]6[312]46666[4321]6666466446646664[312]6[312]43664666[4321]66663[213]65[213]466646\n'
+        fields=tail_repair.validate(raw,28,0,extra=True)
+        self.assertEqual(fields[7:9],['2','36'])
+        z=raw.split()[-1]
+        (head,last),middle=three_gaps.split(z,27)
+        self.assertEqual(head+middle+last,z)
+        self.assertEqual(last,'6')
+        self.assertEqual(focus_gaps.visit(head,'1234567')[1],'2415637')
+        with self.assertRaises(AssertionError):
+            tail_repair.validate(raw,28,0)
+        with self.assertRaises(AssertionError):
+            tail_repair.validate(raw.replace('36 2 36','36 1 36'),28,0,extra=True)
+
+    def test_score_twenty_five_gaps(self):
+        ring=focus_gaps.read_rings(LAB)
+        ways=focus_gaps.available(ring)
+        loops={k:v for k,v in ways.items() if len(k)==6}
+        z=NEAR_OUT.split()[-1]
+        gaps,whole=tail_audit.check_spelling(z,20,ring,ways)
+        self.assertEqual((gaps,whole),((24,59,460,477,672),0))
+        self.assertEqual(focus_gaps.release_windows(z,ring,loops,gaps),[(66,81)])
+        self.assertEqual(len(main_rings(NEAR_IN.split()[-1],ring))-len(main_rings(z,ring)),1)
+
     def test_native(self):
         if os.name!='nt' and not shutil.which('c++'):
             self.skipTest('Needs C++17')
@@ -186,9 +213,9 @@ class TwoRegions(unittest.TestCase):
             subprocess.run([sys.executable,'-I','-B','build.py','--two'],cwd=d,timeout=180,check=True)
             if trial.stopped():
                 self.skipTest('Paused')
-            raw=subprocess.check_output([str(Path(d)/trial.EXE.name),'run'],input=FIXED+PAIR+FOCUS_IN,
+            raw=subprocess.check_output([str(Path(d)/trial.EXE.name),'run'],input=FIXED+PAIR+FOCUS_IN+NEAR_IN,
                                         cwd=d,text=True,timeout=90)
-            self.assertEqual(raw,FIXED_OUT+PAIR_OUT+FOCUS_OUT)
+            self.assertEqual(raw,FIXED_OUT+PAIR_OUT+FOCUS_OUT+NEAR_OUT)
             if trial.stopped():
                 self.skipTest('Paused')
             audited=subprocess.check_output([str(Path(d)/trial.EXE.name),'audit'],input=DEEP_IN,

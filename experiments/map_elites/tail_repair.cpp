@@ -36,7 +36,7 @@ void scan(const vector<Exterior> &paths,int budget,int delta) {
     seg.budget=budget;
     int need=5*budget+3+delta;
     Frame frame;
-    // A superset of the legal replacements on each of the 88 paths.
+    // A superset of the legal replacements on each input path.
     bitset<C> common;
     common.set();
     for (const auto &p:paths)
@@ -120,6 +120,6 @@ int main(int argc,char **argv) {
     int width;
     while (cin>>width>>z)
         paths.emplace_back(width,z);
-    assert(paths.size()==88 && cin.eof());
+    assert((paths.size()==88 || paths.size()==2) && cin.eof());
     tail::scan(paths,budget,delta);
 }

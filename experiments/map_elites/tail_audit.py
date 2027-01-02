@@ -1,4 +1,5 @@
 """Independently audit the best saved spelling per suffix budget and score."""
+import argparse
 from collections import Counter
 from hashlib import sha256
 from pathlib import Path
@@ -12,6 +13,7 @@ import tail_repair as trial
 import focus_gaps as coverage
 
 DIGEST='77ef0617051d090e4deeb554232c7fe8e336d7bb309485f32e64e4435b537152'
+EXTRA_DIGEST='a4fbed525cdad272a0d94c6d03148cd1e921ec3db7b71051a5d426e7668904f7'
 
 
 def check_spelling(z,score,ring,ways):
@@ -27,8 +29,10 @@ def check_spelling(z,score,ring,ways):
     return coverage.gaps(z,ring,allowed),whole
 
 
-def audit(cache):
-    if sha256(trial.INPUT.read_bytes()).hexdigest()!=trial.INPUT_HASH:
+def audit(cache,extra=False):
+    source,input_hash=trial.source(extra)
+    expected=EXTRA_DIGEST if extra else DIGEST
+    if sha256(source.read_bytes()).hexdigest()!=input_hash:
         raise ValueError('Unexpected input set')
     ring=coverage.read_rings(HERE)
     ways=coverage.available(ring)
@@ -43,11 +47,11 @@ def audit(cache):
             if path.with_suffix('.pending').exists():
                 raise RuntimeError(f'Inspect the partial receipt for {path}')
             data=json.loads(path.read_bytes())
-            assert (data['budget'],data['delta'],data['inputs'])==(b,d,trial.INPUT_HASH)
+            assert (data['budget'],data['delta'],data['inputs'])==(b,d,input_hash)
             out=data['output']
             h.update(out.encode())
             assert sha256(out.encode()).hexdigest()==data['digest']
-            fields=list(map(int,trial.validate(out,b,d)))
+            fields=list(map(int,trial.validate(out,b,d,extra)))
             totals.update(dict(zip(('matches','legal','controls','unique','passes'),fields[5:10])))
             if fields[-1]==721:
                 continue
@@ -56,11 +60,15 @@ def audit(cache):
             if len(missing)==8:
                 print('Budget',b,'score',21+d,'uncovered',missing,'whole cycles',whole)
         print(21+d,totals)
-    assert h.hexdigest()==DIGEST
-    print('Verified',DIGEST)
+    assert h.hexdigest()==expected
+    print('Verified',expected)
 
 
 if __name__=='__main__':
     if not __debug__:
         raise RuntimeError('Keep assertions enabled')
-    audit(Path(sys.argv[1]))
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('cache',type=Path)
+    parser.add_argument('--extra',action='store_true')
+    args=parser.parse_args()
+    audit(args.cache,args.extra)

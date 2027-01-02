@@ -116,6 +116,8 @@ In the focused comparison, case 18,908 uses source 238 at offset 21. Give the ea
 
 All 21,480 cases of `three` ran. Of these, 7,852 reached a limit. We observed 31,356 legal pairs including repeats. Each transferred rings and changed the main ring set. None passed the coverage screen. The best 2,801 cases left 11 gaps. Taking one best spelling from each gave 94 distinct spellings, 72 already in the focused set of 88. All 94 had the same eleven gaps listed above. The digest in index order is `25e0c2fcc0b3ff349426029e6415ea2711eb5d079b50a737d8a57022298ac908`.
 
+We extended all 7,852 limited cases. Of these, 5,327 still reached a bound. Substituting the deeper rows by case number gives 46,796 legal pairs in all, with no coverage pass. The number of cases reaching 11 gaps rose to 3,324. Their saved answers give **exactly the same set of 94 spellings** as before. The extended rows alone have digest `e26397ccdc5cebdc8734b6639a15169669546c1228b1e628057172d37ad23f4c`. The combined digest is `3b15a71962b2b26d5f6c5a168071bfb87ba575a0f082b9f16c87e690bbfefcc9`.
+
 ### Rebuilding the whole interval before the final row
 
 Return to the 88 focused paths. Keep the prefix up to entry `2415637` and the final row beginning at `2134567`. Replace everything in between, allowing the replacement to use a different number of rows. For join budgets *b* from 24 through 32 and score changes *d* of −1, 0 or 1, require exactly `5b + 3 + d` rings in the replacement. A three-letter join uses one budget unit and a four-letter join uses two. This gives a total main path score of 21 + *d*.
@@ -133,6 +135,36 @@ Under the ordinary closing rule, scores 20, 21 and 22 need zero, one and two who
 The independent check in `tail_audit.py` reconstructs one least-gap path per nonempty setting from permutation strings. The three saved score-20 paths with eight gaps (budgets 26–28) lack rings `122 357 477 552 669 693 695 714`. The four at score 22 (budgets 25–28) lack `190 232 477 552 669 693 695 714`. Each of those four has just one available whole cycle and needs two. The two groups share six uncovered rings. These lists describe the saved examples only. Other tied paths, different boundaries and more general closing pieces remain open.
 
 The exported input SHA-256 is `59a7e0ce50227727d42fb9d0e163895ed410a73ac159fce23f0f38fcf150828f`. The combined output SHA-256 is `77ef0617051d090e4deeb554232c7fe8e336d7bb309485f32e64e4435b537152` in the command order below with LF endings.
+
+### Which shifted paths add new suffix searches?
+
+The 94 shifted paths include 22 spellings absent from the 88 focused examples. In each of the 94, the shortest release interval again runs from `2415637` to `2134567` immediately before the final row. Its width is 25 rows in 10 examples, 26 in 34 and 27 in 50.
+
+Once the interval is removed, only the prefix and final row determine the exterior. The original 88 paths give ten distinct exteriors. The 94 shifted paths also give ten, of which eight overlap the earlier ten. All the removed segments occur among the original ten segment spellings. So only **two new exteriors** need a suffix search. For each, `three_gaps.py` takes the lexicographically first saved spelling as a control.
+
+We repeated the 27 settings on just these two exteriors. Both controls returned at budget 28 and score 21. The 378 rings common to these exteriors gave the following results. No setting hit a limit and no replay passed individual coverage.
+
+| Total score | Boundary spellings | Legal replays | Fewest gaps |
+|---:|---:|---:|---:|
+| 20 | 558 | 1,116 | 8 |
+| 21 | 113 | 226 | 11 |
+| 22 | 110 | 220 | 10 |
+
+The saved score-20 examples at budgets 26 and 27 have the same eight uncovered rings as before. This comparison covers the 12 distinct exteriors obtained from the saved paths. The remaining limited cases and alternative tied paths may yield others.
+
+The two additional inputs together have SHA-256 `81fb3ced41d2332a99688144ae9a84c3e47800676788afc8597f01102d9bef87`. The corresponding output digest is `a4fbed525cdad272a0d94c6d03148cd1e921ec3db7b71051a5d426e7668904f7`.
+
+### Four five-gap examples at score 20
+
+The `near` family allows the total score to change. Cases 3,721, 3,839, 4,121 and 4,239 start the left interval at offset 20 on sources 891, 894, 886 and 889 respectively. Each keeps both join budgets and the left ring count unchanged while removing one ring on the right. All four finished within their bounds. Their saved paths are distinct and leave the same **five uncovered rings**.
+
+```
+24 59 460 477 672
+```
+
+All four output rows matched on independent Windows replays. For example, case 3,721 gave 441 left alternatives and 78 legal pairs. Of those, 62 exchanged rings. The native paired screen counts individual coverage using all available pieces. This can be optimistic for a score of 20 because whole cycles cannot be used. We checked the four saved paths directly from permutation strings with just the 840 six-ring loops. Each still has exactly these five gaps and no available whole cycle.
+
+In all four, the unique shortest interval whose removal restores individual loop coverage of these five rings is **rows 66 through 80**, indexed from zero. This gives a 15-row region for another repair attempt. Any new path would have to preserve the required coverage or visit the affected rings itself. The four examples establish a result for these cases only. We have no complete closure or record string.
 
 ## Offline reproduction
 
@@ -159,6 +191,16 @@ python tail_repair.py --budget 24 25 26 27 28 29 30 31 32 --delta 0 -1 1
 python tail_audit.py TAIL_CACHE_DIR
 python two_regions.py three --count 21480
 ```
+
+For each limited index I in `three`, run `python two_regions.py deep-three --first I --count 1` with the same build. Use the paired replay directory for `THREE_CACHE_DIR` and the new suffix output directory for `EXTRA_CACHE_DIR`. Keep the earlier `tail_inputs.txt` for comparison.
+
+```
+python three_gaps.py THREE_CACHE_DIR
+python tail_repair.py --extra --budget 24 25 26 27 28 29 30 31 32 --delta 0 -1 1
+python tail_audit.py EXTRA_CACHE_DIR --extra
+```
+
+For the four score-20 examples run `python two_regions.py near --first I --count 1` for I equal to 3721, 3839, 4121 and 4239. The regression test in `tests/test_two_regions.py` includes the full input and expected output for case 3721, an independent check of its loop gaps and the shortest release interval.
 
 To reproduce the extended baseline, run `deep-paired --first I --count 1` with the same driver for each index I whose baseline row reports a limit. For the gap intersection run the compiled program with no arguments and feed it `changed.txt` on standard input. For a smaller slice add `--first` and reduce `--count`. The local driver saves each case in a directory keyed by the executable, driver and runtime files. Check for a partial receipt before proceeding. The two input files are rebuilt from sorted path spellings with pinned digests. The first ten reference cases gave identical output on Windows and Linux. Three overlap the fixed search and one overlaps the first paired search. They finished below their lower pilot limits and were counted only once in each family.
 
