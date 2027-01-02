@@ -477,6 +477,19 @@ class TwoRegions(unittest.TestCase):
                     results.add(q)
         self.assertEqual((len(seen),len(results)),(10,5))
 
+    def test_four_ring_windows_and_refills(self):
+        import four_windows as windows
+        ring=focus_gaps.read_rings(LAB)
+        ways=focus_gaps.available(ring)
+        paths=windows.examples()
+        self.assertEqual(len(paths),10)
+        for z in sorted(paths):
+            self.assertEqual(windows.analyze(z,ring,ways),
+                             (((31,51),),10,(((27,33),(47,51)),)))
+            outcome=(((10,20,10,0),1),)
+            self.assertEqual(windows.refills(z,ring,ways,10),(3,1,outcome))
+            self.assertEqual(windows.refills(z,ring,ways,15),(72,23,outcome))
+
     def test_wider_groups(self):
         ring=focus_gaps.read_rings(LAB)
         ways=focus_gaps.available(ring)
