@@ -65,7 +65,7 @@ class TwoRegions(unittest.TestCase):
         self.assertEqual({p[1] for p in seeds[:895]},set(range(895)))
         self.assertEqual(len({tuple(p[1:]) for p in seeds}),len(seeds))
         for family in ('paired','exchange','budget','scores','asymmetric',
-                       'focus','three','near','early','widen','slide','units','interior','joint'):
+                       'focus','three','near','early','widen','slide','units','units20','interior','joint'):
             settings=list(trial.settings(family))
             self.assertEqual(len(settings),len(set(settings)))
             for i,width,pad,exchange,shift,delta in settings:
@@ -144,6 +144,23 @@ class TwoRegions(unittest.TestCase):
         for i,(p,q) in enumerate(zip(plans,extended,strict=True)):
             self.assertEqual(p,[i,i*311%895,i//895,29,12,0,0,-1,9000000])
             self.assertEqual(q,[*p[:-1],40000000])
+
+    def test_score_twenty_budget_transfer(self):
+        settings=list(trial.settings('units20'))
+        original=list(trial.settings('units'))
+        self.assertEqual(settings,[(*s[:-1],-1) for s in original[12:24]+original[:12]])
+        for family in ('units','near','early','balanced','widen','joint'):
+            self.assertTrue(set(settings).isdisjoint(trial.settings(family)))
+        plans=list(trial.cases('units20',None))
+        deep=list(trial.cases('deep-units20',None))
+        self.assertEqual(len(plans),21480)
+        for i,(p,q) in enumerate(zip(plans,deep,strict=True)):
+            self.assertEqual(p,[i,i*311%895,*settings[i//895],9000000])
+            self.assertEqual(q,[*p[:-1],40000000])
+            left=5*p[6]+p[5]
+            right=-5*p[6]+p[7]-p[5]
+            self.assertEqual(left+right,-1)
+            self.assertEqual(left,(5,4,6,-5,-6,-4)[i//3580])
 
     def test_widen(self):
         settings=list(trial.settings('widen'))

@@ -454,6 +454,24 @@ We increased the search limit on all 2,727 limited cases with left widths 30 and
 
 The 1,564 distinct saved spellings now include 749 matches for the repair. Five produce a ring collision. Of the remaining 744, all 319 paths with individual coverage appeared among the previous 380. The other 425 reproduce the entire four-gap family. The 28 examples used in the three-exchange proof are from the initial trials. After extension the best saved paths no longer include those examples. The proof applies to the original paths regardless of which example each extension saves.
 
+We then extended the other 3,542 limited cases at width 32. Of those, 572 still reached a bound. With all 6,269 initial limited rows replaced, 649 of 16,110 cases remain limited. The resulting 612,923 legal pairs all changed the main set, with 542,801 exchanging rings across the two intervals. None passed individual coverage. The 454 best rows include 25 limited results and give the same 75 distinct five-gap spellings as the intermediate comparison. The combined digest is `39f181d7bb4333b2544f6d9a12773d5d9c0152363b20ee2abff2ca531cba4da4`.
+
+Of 1,361 distinct saved spellings, 834 contain the interval used in the repair. Forty substitutions repeat a ring. The other 794 again fall into the two previously checked families.
+
+| Gaps before the repair | Individual coverage at score 21 | Four gaps at score 21 |
+|---:|---:|---:|
+| 5 | 75 | 0 |
+| 6 | 130 | 28 |
+| 7 | 64 | 177 |
+| 8 | 100 | 220 |
+| **Total** | **369** | **425** |
+
+The 369 are all among the original 380 with individual coverage. The 425 reproduce the entire four-gap family. The digest of all 794 sorted repaired spellings with LF after each is `253ec6ef6e7d028dd875ff81dfb6698da511a369b4f53133db5cea34840df9eb`. These counts describe one saved spelling per successful interval search, after deduplication.
+
+### Moving one budget unit at score 20
+
+The wider left intervals kept producing familiar repaired paths. To vary which rings can move between intervals, repeat the score-21 budget comparison at score 20. Keep the left width at 29, the right padding at 12 and the four starts at 20, 21, 19 and 22. When the earlier interval receives a budget unit, its target grows by five, four or six rings. The later interval must give up six, five or seven respectively. The full `units20` plan also includes the reverse budget direction, starting at index 10740. The total target always drops by one.
+
 ## Offline reproduction
 
 Follow the [stranded-edit instructions](stranded_edits.md) first. In `experiments/map_elites` substitute the completed pivot and window cache directories below. Keep assertions enabled. Follow the local sharing and pause rules on a shared computer.
@@ -522,6 +540,8 @@ For the transfer to the left run `python two_regions.py units --first 10740 --co
 For every limited `early` row I run `python two_regions.py deep-early --first I --count 1`. Use `python contact_core.py --paths NEAR_CACHE_DIR` to check the digests, substitutions, common contacts and proof. To run the proof alone use `python contact_core.py` with the supplied permutation data. The next comparison uses `python two_regions.py widen --count 16110`.
 
 Use `python wider_proof.py --explicit` to run both three-exchange checks. To verify the original paths as well, add `--paths NEAR_CACHE_DIR`. For the intermediate comparison use `python two_regions.py deep-widen --first I --count 1` for each limited `widen` row I with 0 ≤ I < 10740 and substitute those outputs by index.
+
+For the final wider comparison also substitute the extended output for each limited index I with 10740 ≤ I < 16110. Use `python two_regions.py units20 --first 0 --count 10740` for the score-20 transfer to the left.
 
 The count of 23,887,872 sets can be reproduced directly with `python balanced_gaps.py` using only the supplied permutation data. Add `--exchanges` to check the enlarged single-exchange obstruction without replaying the searches. The regression suite includes a second count using the recurrence that either skips one loop or selects it and removes its neighbors.
 

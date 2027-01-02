@@ -127,6 +127,13 @@ def settings(family):
             for shift in (0,-1,1):
                 for offset in (20,21,19,22):
                     yield offset,29,12,shift,u,0
+    elif family=='units20':
+        # Reuse the two one-unit panels at score 20. The left count
+        # changes by 5*units+shift, the right by its negative minus one.
+        for units in (1,-1):
+            for shift in (0,-1,1):
+                for offset in (20,21,19,22):
+                    yield offset,29,12,shift,units,-1
     elif family=='interior':
         for pad in (11,10,9,8,7,6):
             for shift in (0,-1,1):
