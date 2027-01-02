@@ -12,7 +12,7 @@ usage: gather.py [--project-files DIR] [--public CLONE]
 A source that cannot be read (a branch or folder that is not there) is skipped, and what the last run recorded
 from it is kept.  Then run families.py, which adds the structure family.
 
-Writes data/corpus/gathered/strings_<length>.txt and data/corpus/index.jsonl (see data/corpus/README.md).
+Writes data/corpus/gathered/strings_<length>.txt and data/corpus/index.jsonl (see data/corpus/FIRST_PART.md).
 """
 from __future__ import annotations
 
