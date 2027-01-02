@@ -164,6 +164,21 @@ class TwoRegions(unittest.TestCase):
             self.assertEqual(left+right,-1)
             self.assertEqual(left,(5,4,6,-5,-6,-4)[i//3580])
 
+    def test_earlier_five_ring_transfers(self):
+        early=list(trial.settings('early5'))
+        later=[s for s in trial.settings('units20') if s[3:]==(0,-1,-1)]
+        self.assertEqual(early,[(i,29,12,0,-1,-1) for i in range(19)])
+        self.assertEqual(sorted(s[0] for s in early+later),list(range(23)))
+        for family in ('units20','early','units','near','balanced','widen','joint'):
+            self.assertTrue(set(early).isdisjoint(trial.settings(family)))
+        plans=list(trial.cases('early5',None))
+        deep=trial.cases('deep-early5',None)
+        self.assertEqual(len(plans),17005)
+        for i,(p,q) in enumerate(zip(plans,deep,strict=True)):
+            self.assertEqual(p,[i,i*311%895,i//895,29,12,0,-1,-1,9000000])
+            self.assertLessEqual(p[2]+p[3],51)
+            self.assertEqual(q,[*p[:-1],40000000])
+
     def test_widen(self):
         settings=list(trial.settings('widen'))
         self.assertEqual(len(settings),18)
