@@ -118,15 +118,18 @@ def analyze(z,ring,ways):
     return tuple(one),cost,tuple(windows)
 
 
-def fillings(start,end,blocked,ring,budget=10):
-    """Enumerate nonempty replacements that can still have a partner.
+MINIMUM=(27,33,47,51)
+EXTENSIONS=((26,33,47,51),(27,34,47,51),(27,33,46,51),(27,33,47,52))
 
-    The fixed rows score 16. A row of d rings using u units spends
-    6*u-d deficit. Combined score >=4 permits total deficit <=budget-4.
-    For budgets up to 15, orders of length five or more would spend
-    at least 12 deficit and cannot occur.
+
+def fillings(start,end,blocked,ring,budget=10,required=4):
+    """Each candidate must leave at least one budget unit for its partner.
+
+    A row of d rings using u units spends 6*u-d of the allowed deficit.
+    Total score >= required allows deficit <= budget-required. An order
+    of length five or more would spend at least 12 deficit by itself.
     """
-    assert 10<=budget<=15
+    assert 0<=budget-required<=11
     orders={w:[(''.join(p),tuple(int(x)-1 for x in p))
                for p in permutations('1234'[:w])] for w in (3,4)}
     assert start!=end and ring[end] in blocked
@@ -151,7 +154,7 @@ def fillings(start,end,blocked,ring,budget=10):
             for width in (3,4):
                 cost=width-2
                 loss=deficit+6*cost-d
-                if units+cost>=budget or loss>budget-4:
+                if units+cost>=budget or loss>budget-required:
                     continue
                 for order,indices in orders[width]:
                     nxt=last[width:]+''.join(last[i] for i in indices)
@@ -160,33 +163,42 @@ def fillings(start,end,blocked,ring,budget=10):
     return list(dfs(start,frozenset(),0,0,''))
 
 
-def refills(z,ring,ways,budget=10):
+def refills(z,ring,ways,budget=10,window=MINIMUM):
+    """Keep the score at least 20, with the exterior fixed for this cut."""
+    assert window in (MINIMUM,*EXTENSIONS)
+    i,j,k,l=window
     tokens=re.findall(r'\d(?:\[\d+\])?',z)
-    pre,a,mid,b,post=(''.join(tokens[i:j]) for i,j in
-                     ((0,27),(27,33),(33,47),(47,51),(51,len(tokens))))
-    assert (a,b)==('666466','4664')
+    pre,a,mid,b,post=(''.join(tokens[r:s]) for r,s in
+                     ((0,i),(i,j),(j,k),(k,l),(l,len(tokens))))
+    # On these examples every released row costs one unit.
+    assert (a+b).isdigit() and len(a+b)==j-i+l-k
+    required=sum(int(n)-5 for n in a+b)
+    if window==MINIMUM:
+        assert (a,b)==('666466','4664')
+    assert len(a+b)<=budget<=required+11
     fixed=set()
     entry='1234567'
     cuts=[]
-    for i,block in enumerate((pre,a,mid,b,post)):
+    for idx,block in enumerate((pre,a,mid,b,post)):
         begin=entry
         entries,entry=g.visit(block,entry)
-        if i%2:
+        if idx%2:
             cuts.append((begin,entry))
         else:
             fixed.update(ring[p] for p in entries)
-    assert cuts==[('1462357','3165247'),('3124567','4125367')]
-    left,right=(fillings(s,t,fixed,ring,budget) for s,t in cuts)
+    if window==MINIMUM:
+        assert cuts==[('1462357','3165247'),('3124567','4125367')]
+    left,right=(fillings(s,t,fixed,ring,budget,required) for s,t in cuts)
     outcomes=Counter()
     original=0
     for (u,d,x,first),(v,e,y,second) in product(left,right):
-        gain=u+v-d-e
-        if u+v>budget or gain<4 or not x.isdisjoint(y):
+        gain=u+v-d-e-required
+        if u+v>budget or gain<0 or not x.isdisjoint(y):
             continue
         q=pre+first+mid+second+post
         original+=int(q==z)
-        missing,cycles=check_spelling(q,16+gain,ring,ways)
-        outcomes[u+v,16+gain,len(missing),cycles]+=1
+        missing,cycles=check_spelling(q,20+gain,ring,ways)
+        outcomes[u+v,20+gain,len(missing),cycles]+=1
     assert original==1
     return len(left),len(right),tuple(sorted(outcomes.items()))
 
@@ -200,7 +212,10 @@ def main():
         if stopped():
             return
         summary[analyze(z,ring,ways)]+=1
-        repairs[refills(z,ring,ways,15)]+=1
+        for cut,budget in zip((MINIMUM,*EXTENSIONS),(15,16,13,16,16),strict=True):
+            if stopped():
+                return
+            repairs[cut,budget,refills(z,ring,ways,budget,cut)]+=1
     print('Refills',repairs)
     for (one,cost,windows),count in summary.items():
         print(count,'paths',one,'two-window minimum',cost,'choices',len(windows),windows[:5])
